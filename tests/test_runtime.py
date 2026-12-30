@@ -92,16 +92,23 @@ class Diagnostics(RuntimeCase):
 
     def test_prefix_equivalence_is_narrow(self):
         data = jewel_capture()
+        data["modules"] = [
+            dict(id="gu-levels", version="v0.9.21", state="loaded", order=2, kind="wasm",
+                 hooks_disabled=False, batch="rejected", accepted_batches=0, batch_rc=2,
+                 notes_incomplete=False, content=[]),
+            dict(id="anjanath-lab", version="1.1.0", state="loaded", order=1, kind="native",
+                 native_abi=17, hooks_disabled=False, batch="none"),
+        ]
         mod = data["modules"][0]
-        self.disk("dianshu-rm", "V3.1.0")
-        self.disk("gu-levels", "v0.9.21")
+        self.disk("gu-levels", "V0.9.21")
+        self.disk("anjanath-lab", "1.1.0", kind="native")
         self.write(data)
         catalog = registry()
         check_install(self.home, {m["id"]: catalog[m["id"]] for m in data["modules"]})
         result = self.cli("--snapshot", self.first, "--installed", self.home)
         self.assertEqual([m["changes"] for m in result["modules"]], [{}, {}])
-        self.assertEqual(result["modules"][1]["version"], "v3.1.0")
-        for version in ("3.1", "v3.1.0-rc1", "3.1.0+build"):
+        self.assertEqual(result["modules"][1]["version"], "v0.9.21")
+        for version in ("0.9", "v0.9.21-rc1", "0.9.21+build"):
             mod["version"] = version
             self.write(data)
             self.assertEqual(self.cli("--snapshot", self.first)["catalog_exclusions"], [])
@@ -119,11 +126,10 @@ class Diagnostics(RuntimeCase):
         self.write(data)
         result = self.cli("--diagnose", self.first, status=1)
         self.assertEqual({f["rule"] for f in result["findings"] if f["level"] == "block"},
-                         {"exclusive", "batch_rejected"})
+                         {"batch_rejected"})
         self.assertEqual(result["overlaps"], [])
         row = result["modules"][1]
         self.assertEqual(row["reservations"], [["item", 2991]])
-        self.assertIn(["item", 2991, 3187], row["claims"]["not_seen"])
         self.assertEqual(row["claims"]["added"], [])
         data["modules"][0].update(accepted_batches=1, content=[dict(type="item", id=2991)])
         self.write(data)
@@ -131,19 +137,13 @@ class Diagnostics(RuntimeCase):
         self.assertTrue(any(f["rule"] == "id" and f["source"] == "snapshot"
                             and f["level"] == "block" for f in result["findings"]))
 
-    def test_filter_keeps_counterpart_and_honors_real_boot_state(self):
+    def test_filter_does_not_invent_a_catalog_exclusion_after_withdrawal(self):
         self.write(jewel_capture())
-        self.disk("dianshu-rm", "3.1.0")
         self.disk("gu-levels", "0.9.21")
-        for flag, value, status in [("--snapshot", self.first, 0), ("--diagnose", self.first, 1),
-                                    ("--diff-installed", self.home, 0)]:
+        for flag, value, status in [("--snapshot", self.first, 0), ("--diff-installed", self.home, 0)]:
             view = self.cli(flag, value, "--mods", "gu-levels", status=status)
             self.assertEqual([m["id"] for m in view["modules"]], ["gu-levels"])
-            self.assertEqual(len(view["catalog_exclusions"]), 1)
-        (self.home / "enabled.txt").write_text("# off: dianshu-rm\n", encoding="utf8")
-        self.assertFalse(self.cli("--diff-installed", self.home, "--mods", "gu-levels")["catalog_exclusions"])
-        view = self.cli("--snapshot", self.first, "--mods", "gu-levels", "--installed", self.home)
-        self.assertTrue(view["catalog_exclusions"])
+            self.assertEqual(view["catalog_exclusions"], [])
 
     def test_host_events_and_static_overlap_are_distinct(self):
         data = fixture()
@@ -271,14 +271,17 @@ class Drafts(RuntimeCase):
 
     def test_existing_rejected_provider_keeps_its_own_metadata(self):
         data = jewel_capture()
-        data["claims"] = [dict(owner="dianshu-rm", type="item", id=9200)]
+        data["modules"] = [data["modules"][1]]
+        data["modules"][0].update(version="v0.9.21", order=1, batch="rejected", accepted_batches=0,
+                                  batch_rc=2, content=[])
+        data["claims"] = [dict(owner="gu-levels", type="item", id=9200)]
         self.write(data)
-        original = registry()["dianshu-rm"]
-        report = write_candidate(self.first, "dianshu-rm", self.out)
-        result = registry(self.out)["dianshu-rm"]
+        original = registry()["gu-levels"]
+        report = write_candidate(self.first, "gu-levels", self.out)
+        result = registry(self.out)["gu-levels"]
         self.assertFalse(report["new_module"])
         self.assertEqual(report["review"]["reservations"], [("item", 9200)])
-        for key in ("claims", "hooks", "conflicts", "archives", "files", "owner", "version"):
+        for key in ("claims", "hooks", "archives", "files", "owner", "version"):
             self.assertEqual(result[key], original[key])
 
 
@@ -331,7 +334,7 @@ class OrderComparison(RuntimeCase):
         report = self.home / "orders.md"
         result = self.compare(a, b, "--report", report, status=1)
         self.assertEqual(result["reversed_pairs"], [["gu-levels", "dianshu-rm"]])
-        self.assertEqual(result["blocks"], 4)
+        self.assertEqual(result["blocks"], 2)
         changed = {i["id"]: i["changes"] for i in result["modules"]}
         self.assertEqual(changed["dianshu-rm"]["batch"], ["rejected", "registered"])
         self.assertEqual(changed["gu-levels"]["claims"]["only_a"], [["item", 2991, 2991]])

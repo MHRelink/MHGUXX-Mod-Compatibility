@@ -38,9 +38,9 @@ IDs starting with `_` or `-` are discovered automatically. Dot-prefixed director
 
 ## 互斥组合 / Mutually exclusive pairs
 
-**`dianshu-rm` 3.1.0（秘传珠兼容版）与 `gu-levels` 0.9.21、`anjanath-lab` 1.1.0（蛮颚龙）分别互斥。** 使用兼容版时请同时停用后两者。若要同时使用蛮颚龙和 `gu-levels`，请先停用 `dianshu-rm`，再按[道具补丁说明](docs/fixes.md)操作。
+当前没有已核准的互斥组合。
 
-**Disable both `gu-levels` 0.9.21 and `anjanath-lab` 1.1.0 when using `dianshu-rm` 3.1.0.** The [item overlay](docs/fixes.md) supports Anjanath with `gu-levels` and requires `dianshu-rm` to remain disabled.
+There are currently no approved mutually exclusive pairs.
 
 全库报告将[已核准的互斥组合](conflicts/exclusive.json)单列，`--json` 的 `exclusive_pairs[].findings` 保留每条记录。实际检查请用 `--installed`、`--enabled` 或 `--mods`。同开互斥模块会返回 1，调整加载顺序或加上 `--patched` 都不会解除互斥。停用时请在 Relink 中关闭模块或写入 `# off: id`，仅从列表删去普通目录的名称仍会自动启用。
 
@@ -62,8 +62,8 @@ A passing workflow does not certify arbitrary combinations. Shared addresses and
 
 ```sh
 python tools/compat.py --diagnose runtime_mods/compatibility.json
-python tools/compat.py --diagnose runtime_mods/compatibility.json --mods dianshu-rm --report diagnosis.md
-python tools/compat.py --compare-orders first.json second.json --mods gu-levels dianshu-rm --json
+python tools/compat.py --diagnose runtime_mods/compatibility.json --mods gu-levels --report diagnosis.md
+python tools/compat.py --compare-orders first.json second.json --mods anjanath-lab gu-levels --json
 python tools/register.py --snapshot runtime_mods/compatibility.json --id rise-ls --out ../rise-ls-draft
 ```
 

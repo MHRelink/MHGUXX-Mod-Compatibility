@@ -1,18 +1,1 @@
-[
-  {
-    "versions": {
-      "anjanath-lab": "1.1.0",
-      "dianshu-rm": "3.1.0"
-    },
-    "evidence": "蛮颚龙素材与兼容版秘传珠均占用道具 3180–3187。静态登记重叠，现有道具补丁未验证此组合。",
-    "action": "两者只启用一个。Enable only one. The gu-levels overlay does not cover this pair."
-  },
-  {
-    "versions": {
-      "dianshu-rm": "3.1.0",
-      "gu-levels": "0.9.21"
-    },
-    "evidence": "两版秘传珠共用道具表、资源和补丁位置。PR #3 作者报告两种顺序均因道具 2991 重复而拒绝登记。",
-    "action": "两版秘传珠二选一。Enable only one jewel provider, regardless of load order."
-  }
-]
+[]
