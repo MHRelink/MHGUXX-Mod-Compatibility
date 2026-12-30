@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "rise-mobile-medicine",
+  "entry": "relink/01_plugins/rise_mobile_medicine/mobile_medicine.c",
+  "build": "relink/BUILD.md",
+  "repo": "Akumi-xu/MHGU-Rise-Mobile-Medicine",
+  "ref": "8f73f6e1e1a166dcc90b452f9ac7c9196591cab9",
+  "visibility": "public"
+}

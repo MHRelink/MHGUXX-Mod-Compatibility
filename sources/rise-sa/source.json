@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "rise-sa",
+  "entry": "relink/01_plugins/rise_switch_axe/runtime/entry.c",
+  "build": "relink/BUILD.md",
+  "repo": "Akumi-xu/MHGU-Rise-Style-Switch-Axe",
+  "ref": "ea9de69cb5bca64fd67b85e3d062fb2b9f0af221",
+  "visibility": "public"
+}

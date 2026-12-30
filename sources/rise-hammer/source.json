@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "rise-hammer",
+  "entry": "01_plugins/rise_hammer/hammer.c",
+  "build": "README.md",
+  "repo": "Akumi-xu/MHGU-Rise-Style-Hammer",
+  "ref": "019fd88498563800f9e79ebf65f639f9d5bfb0ae",
+  "visibility": "public"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "quest-slowmo",
+  "entry": "relink/01_plugins/_shared/runtime_batch/runtime.c",
+  "build": "relink/BUILD.md",
+  "repo": "Akumi-xu/MHGU-Quest-Slowmo",
+  "ref": "7f32e776299a7c532729d76b64de9d5e60d2b729",
+  "visibility": "public"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "free-transmog",
+  "entry": "relink/01_plugins/free_transmog/src/lib.rs",
+  "build": "relink/BUILD.md",
+  "repo": "Akumi-xu/MHGU-Free-Transmog",
+  "ref": "808ac8a631c3a3cfe60a14ece600aa852487cfb2",
+  "visibility": "public"
+}

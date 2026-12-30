@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "rise-ls",
+  "entry": "relink/01_plugins/mhw_ls_rebuild/runtime/entry.c",
+  "build": "relink/BUILD.md",
+  "repo": "Akumi-xu/MHRS-Style-Long-Sword-for-MHGU-Recomp",
+  "ref": "e95adb797d74d6c00d4d899425a090850b02c9c4",
+  "visibility": "public"
+}

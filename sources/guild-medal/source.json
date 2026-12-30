@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "guild-medal",
+  "entry": "relink/01_plugins/guild_medal/medal.c",
+  "build": "relink/BUILD.md",
+  "repo": "Akumi-xu/MHGU-Saviors-Guild-Crystal",
+  "ref": "d1d75cd552e6d3ef012a0234bca21883ab40886a",
+  "visibility": "public"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "rise-sharpness",
+  "entry": "relink/01_plugins/sharpness_hud/runtime/sharp.c",
+  "build": "relink/BUILD.md",
+  "repo": "Akumi-xu/MHGU-Rise-Sharpness-HUD",
+  "ref": "037df173d96ce110f9db862b5cd50fd0b4182e14",
+  "visibility": "public"
+}

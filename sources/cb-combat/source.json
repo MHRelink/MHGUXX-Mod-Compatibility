@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "cb-combat",
+  "entry": "01_plugins/rise_charge_blade/style.c",
+  "build": "BUILD.md",
+  "repo": "Akumi-xu/MHGU-Rise-Style-Charge-Blade",
+  "ref": "47005c5b996348ab4bd6d99159d5e1b4cd4ff038",
+  "visibility": "public"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "monster-hide",
+  "entry": "relink/01_plugins/monster_hide/src/lib.rs",
+  "build": "relink/BUILD.md",
+  "repo": "Akumi-xu/MHGU-Monster-Hide",
+  "ref": "ad4b45cd804d38bbf5b60364ef453585e5bbb4ab",
+  "visibility": "public"
+}
