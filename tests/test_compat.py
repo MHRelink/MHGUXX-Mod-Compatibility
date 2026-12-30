@@ -244,6 +244,23 @@ class Catalog(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run(args + ["--set", "rathian-ride:typo=1"])
 
+    def test_disabled_profile(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as out:
+            folder = Path(tmp)
+            (folder / "rise-ls").mkdir()
+            (folder / "rise-ls/mod.ini").touch()
+            (folder / "enabled.txt").write_text("# off: rise-ls\n", encoding="utf8")
+            self.assertEqual(run(["--installed", tmp, "--json"]), 0)
+            self.assertEqual(json.loads(out.getvalue())["modules"], [])
+
+    def test_install_detects_stale_or_missing_modules(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            folder = Path(tmp)
+            (folder / "rise-ls").mkdir()
+            (folder / "rise-ls/mod.ini").write_text("[mod]\nid=rise-ls\nversion=0.0\n", encoding="utf8")
+            with self.assertRaisesRegex(ValueError, "version"):
+                run(["--installed", tmp])
+
     def test_invalid_selection(self):
         for args in [
             ["--mods", "unknown"],

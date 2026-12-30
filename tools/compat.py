@@ -199,7 +199,7 @@ def run(argv=None):
     if a.enabled or (folder and ids is None):
         ids, folder = profile(a.enabled or folder / "enabled.txt", folder)
     if ids is not None:
-        ensure(ids and len(ids) == len(set(ids)), "empty selection or duplicate ID")
+        ensure((ids or folder) and len(ids) == len(set(ids)), "empty selection or duplicate ID")
         ensure(set(ids) <= mods.keys(), f"unknown modules: {sorted(set(ids) - mods.keys())}")
         mods = {k: mods[k] for k in ids}
     if folder:
