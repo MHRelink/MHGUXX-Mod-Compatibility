@@ -9,15 +9,11 @@ import os
 import re
 import stat
 from collections import Counter, defaultdict
-from configparser import ConfigParser
 from pathlib import Path
 
 from checks import scan
-from registry import VERSION, check_claim, ensure, load, parse_hook, resource
+from registry import MODULE_ID, VERSION, check_claim, ensure, load, parse_hook, read_manifest, resource
 
-# The loader accepts leading underscores/dashes and dotted IDs that can be
-# absent from the stricter catalog. They may be previewed without registering.
-MODULE_ID = re.compile(r"[a-zA-Z0-9_.-]{1,48}")
 HOST_KINDS = {
     "style_id": "style", "model_id": "model", "monster": "species",
     "item": "item", "quest": "quest", "map": "map", "trait": "trait",
@@ -25,10 +21,6 @@ HOST_KINDS = {
 }
 GU_KINDS = {"style", "item", "quest", "map", "species", "weapon_icon"}
 REVIEW = "Preview only. Unobserved registrations are not deletions. No compatibility verdict."
-
-
-def discovery_id(ident):
-    return not ident.startswith(".") and MODULE_ID.fullmatch(ident)
 
 
 def integer(n, low=0, high=2**32 - 1):
@@ -52,18 +44,15 @@ def installed(folder, ident):
     # Only an explicitly supplied local directory is eligible. Match an exact
     # child name before reading its manifest. No resource path comes from JSON.
     path = folder / ident
-    ensure(MODULE_ID.fullmatch(ident) and ident not in {".", ".."} and path.name == ident, "invalid ID")
+    ensure(MODULE_ID.fullmatch(ident) and path.name == ident, "invalid ID")
     ensure(any(entry.name == ident for entry in folder.iterdir()), f"{ident}: no installed directory")
     ensure(stat.S_ISDIR(regular(path).st_mode), "invalid mod directory")
     ini = path / "mod.ini"
     ensure(stat.S_ISREG(regular(ini).st_mode), "invalid mod.ini")
-    cfg = ConfigParser(interpolation=None, inline_comment_prefixes=("#", ";"))
-    cfg.read_string(ini.read_text("utf-8-sig"))
-    m = cfg["mod"]
+    m = read_manifest(ini)["mod"]
     ensure(m["id"] == ident and VERSION.fullmatch(m["version"]), f"invalid manifest for {ident}")
-    # Relink defaults to a Lua mod on API 1 when these optional fields are absent.
-    row = {"id": ident, "version": m["version"], "kind": m.get("kind", "lua"),
-           "game": m["game"], "api": m.getint("api", fallback=1)}
+    row = {"id": ident, "version": m["version"], "kind": m["kind"],
+           "game": m["game"], "api": m.getint("api")}
     ensure(row["kind"] in {"native", "wasm", "lua"}, "bad installed mod kind")
     ensure(VERSION.fullmatch(row["game"]) and row["api"] > 0, "bad installed game/API")
     files = []
@@ -137,7 +126,7 @@ def read_snapshot(path):
     modules, active, orders = {}, {}, []
     for m in array(data, "modules"):
         ident, state, batch = m["id"], m["state"], m["batch"]
-        ensure(MODULE_ID.fullmatch(ident) and ident not in {".", ".."} and ident not in modules,
+        ensure(MODULE_ID.fullmatch(ident) and ident not in modules,
                "invalid or duplicate module ID")
         ensure(state in {"loaded", "failed", "disabled"} and batch in
                {"none", "pending", "registered", "unavailable", "rejected"}, "bad module status")

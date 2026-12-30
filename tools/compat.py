@@ -14,7 +14,7 @@ from pathlib import Path
 import solutions
 from checks import assess, scan
 from ports import attach, snapshot
-from registry import ID, ROOT, ensure, load, registry
+from registry import MODULE_ID, ROOT, ensure, load, read_manifest, registry
 
 
 def markdown(mods, issues, pending, overlays=(), installed=False):
@@ -107,7 +107,7 @@ def markdown(mods, issues, pending, overlays=(), installed=False):
 def args_for(argv):
     p = argparse.ArgumentParser(description=__doc__)
     group = p.add_mutually_exclusive_group()
-    group.add_argument("--mods", nargs="+", metavar="ID")
+    group.add_argument("--mods", nargs="+", action="extend", metavar="ID")
     group.add_argument("--enabled", type=Path, help="Relink enabled.txt with sibling module discovery")
     p.add_argument(
         "--installed", type=Path, help="compare selected versions with runtime_mods/*/mod.ini"
@@ -155,17 +155,19 @@ def lines(path):
     ]
 
 
-def profile(path, installed=None, *, valid_id=ID.fullmatch):
+def profile(path, installed=None):
     # Relink: this is an opt-out/order file, not an allowlist.
     folder = installed or path.parent
-    discovered = {
+    available = {
         d.name
         for d in folder.iterdir()
-        if d.is_dir() and valid_id(d.name) and d.name != "shared" and (d / "mod.ini").is_file()
+        if d.is_dir() and MODULE_ID.fullmatch(d.name) and (d / "mod.ini").is_file()
     }
+    # Only automatic discovery skips dot-prefixed names and the shared directory.
+    discovered = {k for k in available if not k.startswith(".") and k != "shared"}
     if installed:
-        ensure(discovered, f"no installed manifests found under {folder}")
-    ensure(path.is_file() or discovered, f"missing enabled file and module directories: {path}")
+        ensure(available, f"no installed manifests found under {folder}")
+    ensure(path.is_file() or available, f"missing enabled file and module directories: {path}")
     listed, off = [], set()
     if path.exists():
         for line in path.read_text("utf-8-sig").splitlines():
@@ -174,17 +176,17 @@ def profile(path, installed=None, *, valid_id=ID.fullmatch):
             name = re.split(r"(?:^|\s)[#;]", line.removeprefix("# off: ").strip(), maxsplit=1)[
                 0
             ].strip()
-            if not name or not valid_id(name) or discovered and name not in discovered:
+            if not MODULE_ID.fullmatch(name) or available and name not in available:
                 continue
             if disabled:
                 off.add(name)
             elif name not in listed:
                 listed.append(name)
-    if not discovered:
+    if not available:
         print("Only an order file was found. Unlisted mods cannot be detected.", file=sys.stderr)
     return [
         k for k in listed + sorted(discovered - set(listed)) if k not in off
-    ], folder if discovered else None
+    ], folder if available else None
 
 
 def check_install(folder, selected):
@@ -192,19 +194,10 @@ def check_install(folder, selected):
     for k, m in selected.items():
         if m["group"] == "ports":
             continue
-        ini = folder / k / "mod.ini"
-        pairs = {}
-        active = False
-        for line in lines(ini):
-            if line.startswith("["):
-                active = line.lower() == "[mod]"
-            elif active and "=" in line:
-                key, val = map(str.strip, line.split("=", 1))
-                val = re.split(r"\s;", val, maxsplit=1)[0].strip()
-                ensure(key not in pairs, f"duplicate {key} in {k}/mod.ini")
-                pairs[key] = val
+        pairs = read_manifest(folder / k / "mod.ini")["mod"]
         for key in ("id", "version", "kind", "game", "api"):
-            if pairs.get(key) != str(m[key]):
+            value = pairs.getint(key) if key == "api" else pairs.get(key)
+            if value != m[key]:
                 mismatches.append(f"{k}: {key} {pairs.get(key)!r} differs from {m[key]!r}")
     ensure(not mismatches, "profile differs from catalog. " + " / ".join(mismatches))
 
@@ -215,7 +208,7 @@ def run(argv=None):
     port_data = snapshot(a.ports) if a.ports else load(ROOT / "catalog/monster-ports.json")
     attach(mods, port_data)
     if a.snapshot or a.diff_installed:
-        from observed import discovery_id, preview, regular, show
+        from observed import preview, regular, show
 
         ids = a.mods
         if a.diff_installed and ids is None:
@@ -223,7 +216,7 @@ def run(argv=None):
             order = a.diff_installed / "enabled.txt"
             if order.exists() or order.is_symlink():
                 regular(order)
-            ids, _ = profile(order, a.diff_installed, valid_id=discovery_id)
+            ids, _ = profile(order, a.diff_installed)
         result = preview(mods, snapshot=a.snapshot, folder=a.installed or a.diff_installed, ids=ids)
         show(result, a.json, a.all)
         return 0  # completed preview, not a verdict

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import configparser
 import csv
 import json
 import re
@@ -10,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}")
+# Relink's name_ok also permits leading punctuation. Never accept path components.
+MODULE_ID = re.compile(r"(?!\.{1,2}\Z)[a-zA-Z0-9_.-]{1,48}")
 VERSION = re.compile(r"[0-9]+(?:\.[0-9]+)*(?:[-+][a-zA-Z0-9.+_-]+)?")
 KINDS = {
     "item",
@@ -54,6 +57,27 @@ NEEDED = {
 def ensure(test, why):
     if not test:
         raise ValueError(why)
+
+
+def read_manifest(path):
+    """Read the same case-sensitive Relink metadata for draft, check and preview."""
+    cfg = configparser.ConfigParser(
+        interpolation=None, delimiters=("=",), inline_comment_prefixes=("#", ";")
+    )
+    cfg.optionxform = str
+    # The loader starts in [mod] and treats leading whitespace as indentation only.
+    lines = [s.strip() for s in path.read_text("utf-8-sig").splitlines()]
+    first = next((s for s in lines if s and not s.startswith(("#", ";"))), "")
+    if not first.startswith("["):
+        lines.insert(0, "[mod]")
+    try:
+        cfg.read_string("\n".join(lines), source=str(path))
+    except configparser.Error as exc:
+        raise ValueError(f"{path}: {exc}") from exc
+    ensure("mod" in cfg and not cfg.defaults(), f"{path}: invalid [mod] section")
+    cfg["mod"].setdefault("kind", "lua")
+    cfg["mod"].setdefault("api", "1")
+    return cfg
 
 
 def unique(pairs):
@@ -231,7 +255,7 @@ def validate_data(meta):
     )
     ensure(type(meta["schema"]) is int and meta["schema"] == 1, "unknown schema")
     ensure(all(clean(meta[k]) for k in ("id", "name", "owner", "version", "game")), "empty field")
-    ensure(ID.fullmatch(meta["id"]) and VERSION.fullmatch(meta["version"]), "invalid ID/version")
+    ensure(MODULE_ID.fullmatch(meta["id"]) and VERSION.fullmatch(meta["version"]), "invalid ID/version")
     ensure(meta["kind"] in {"native", "wasm", "lua"} and meta["group"] in GROUPS, "kind/group")
     ensure(type(meta["api"]) is int and meta["api"] > 0 and VERSION.fullmatch(meta["game"]), "game/API")
     ev = meta["evidence"]
@@ -267,7 +291,10 @@ def validate_data(meta):
             f"invalid {field}",
         )
         if field in {"requires", "conflicts", "exports"}:
-            ensure(all(ID.fullmatch(s) and s != meta["id"] for s in values), f"invalid {field}")
+            pattern = ID if field == "exports" else MODULE_ID
+            ensure(all(pattern.fullmatch(s) and s != meta["id"] for s in values), f"invalid {field}")
+    ensure(not set(meta.get("requires", [])) & set(meta.get("conflicts", [])),
+           "same module required and excluded")
     ensure(set(meta.get("original_tables", [])) <= KINDS, "bad table")
     ensure(
         isinstance(meta["archives"], dict) and isinstance(meta["claims"], list), "bad claims/archives"
@@ -297,7 +324,7 @@ def registry(root=ROOT):
     base = root / "mods"
     ensure(base.is_dir() and not base.is_symlink(), "missing mods directory")
     for d in sorted(base.iterdir()):
-        ensure(d.is_dir() and not d.is_symlink() and ID.fullmatch(d.name), f"bad folder {d}")
+        ensure(d.is_dir() and not d.is_symlink() and MODULE_ID.fullmatch(d.name), f"bad folder {d}")
         ensure(d.name.casefold() not in ids, f"ambiguous module ID {d.name}")
         ids.add(d.name.casefold())
         ensure({p.name for p in d.iterdir()} == {"mod.json", "hooks.csv"}, f"{d.name}: metadata only")
