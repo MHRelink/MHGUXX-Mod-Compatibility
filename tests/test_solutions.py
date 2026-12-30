@@ -35,7 +35,7 @@ class Solutions(unittest.TestCase):
                           if i["level"] == "block"])
 
     def test_baseline_and_overlay(self):
-        for args, expected in [([], 3), (["--patched"], 0)]:
+        for args, expected in [([], 2), (["--patched"], 0)]:
             out = io.StringIO()
             with redirect_stdout(out):
                 status = run(["--json", *args, "--mods", "rise-hammer", "frontier-five",
@@ -43,7 +43,7 @@ class Solutions(unittest.TestCase):
             report = json.loads(out.getvalue())
             self.assertEqual((status, report["blocks"]), (int(bool(expected)), expected))
             self.assertEqual(len(report["modules"]), 6)
-            self.assertEqual(report["overlays"], ["items", "hammer"] if args else [])
+            self.assertEqual(report["overlays"], ["items", "hammer-private"] if args else [])
 
     def test_no_blanket_waiver(self):
         base = projection()
@@ -55,9 +55,33 @@ class Solutions(unittest.TestCase):
         for key in ("frontier-five", "rise-hammer"):
             mods[key]["archives"][path].append("other/member")
         findings = scan(mods)
-        self.assertTrue(any(f["rule"] == "arc-shared" for f in findings))
+        self.assertFalse(any(f["rule"] == "arc-shared" for f in findings))
         self.assertEqual({f["target"] for f in findings if f["level"] == "block"},
                          {"item:3517", "arc/player/quest/w02.arc#other/member"})
+
+    def test_integrated_hammer_still_checks_the_other_mod(self):
+        base = projection()
+        mods = {k: base[k] for k in ("rise-hammer", "frontier-five")}
+        self.assertEqual(apply(mods), ["hammer-private"])
+        self.assertFalse(any(f["level"] == "block" for f in scan(mods)))
+        path = "romfs/nativeNX/arc/player/quest/w02.arc"
+        private = "player/mot/fz19_hammer"
+        mods["rise-hammer"]["archives"][path].append(private)
+        self.assertEqual(apply(mods), ["hammer-private"])
+        self.assertEqual([f["rule"] for f in scan(mods) if f["level"] == "block"], ["arc-entry"])
+        mods["frontier-five"]["archives"][path].append("player/mot/w02/w02")
+        with self.assertRaises(ValueError):
+            apply(mods)
+
+    def test_historical_hammer_overlay(self):
+        base = projection()
+        mods = {k: base[k] for k in ("rise-hammer", "frontier-five")}
+        path = "romfs/nativeNX/arc/player/quest/w02.arc"
+        mods["frontier-five"].update(version="1.2.0", motion_banks=[],
+                                     archives={path: ["player/mot/w02/w02"]})
+        self.assertEqual([f["rule"] for f in scan(mods) if f["level"] == "block"], ["arc-entry"])
+        self.assertEqual(apply(mods), ["hammer"])
+        self.assertTrue(any(f["rule"] == "arc-shared" for f in scan(mods)))
 
     def test_wrong_inputs(self):
         mods = projection()

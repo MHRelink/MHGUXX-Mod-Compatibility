@@ -1,4 +1,4 @@
-"""Version-scoped projections for the two locally generated compatibility overlays."""
+"""Version-scoped checks for integrated assets and local compatibility overlays."""
 import json
 
 from hammer import build as hammer
@@ -59,11 +59,28 @@ def check_hammer(folder):
                f"unmatched Rise Hammer resource {name}")
 
 
+def integrated_hammer(frontier, folder):
+    path = hammer.ARC.as_posix()
+    entries = set(map(resource, frontier["archives"][path]))
+    require_bank = resource(hammer.INTEGRATED)
+    ensure(require_bank in entries and
+           require_bank in set(map(resource, frontier["motion_banks"])) and
+           not entries.intersection(map(resource, (hammer.W02, hammer.HIT))),
+           "Frontier 2.0.0 must leave the shared W02 motion and hit shapes untouched")
+    if folder:
+        hammer.verify_integrated(folder / "frontier-five")
+
+
 def apply(mods, folder=None, enabled=()):
     """Change the active declarations before scanning. Never discard a finding."""
     applied = []
     for pair in (ITEM_PAIR, HAMMER_PAIR):
         if not pair.keys() <= mods.keys():
+            continue
+        if pair == HAMMER_PAIR and mods["frontier-five"]["version"] == "2.0.0":
+            ensure(mods["rise-hammer"]["version"] == pair["rise-hammer"], "unsupported Rise Hammer version")
+            integrated_hammer(mods["frontier-five"], folder)
+            applied.append("hammer-private")
             continue
         ensure(all(mods[k]["version"] == v for k, v in pair.items()), f"unsupported overlay {pair}")
         if pair == ITEM_PAIR:

@@ -4,11 +4,11 @@
 
 **[三组修复 / Fixes](docs/fixes.md) · [补丁后 / Patched](PATCHED.md) · [原包 / Base](REPORT.md) · [登记与修改 / Contributing](CONTRIBUTING.md) · [证据和限制 / Evidence](docs/evidence.md) · [自动检查 / Actions](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions)**
 
-这是 MHRelink 团队的公开兼容登记库。当前收录 28 个自制 Relink Runtime MOD 和 RM-API-MOD 的 9 个模块，按实际模块 ID 管理。本库提供自动检查和本地兼容补丁生成工具。崛起太刀需使用 3.8，另两组请按[修复说明](docs/fixes.md)生成补丁。
+这是 MHRelink 团队的公开兼容登记库。当前收录 28 个自制 Relink Runtime MOD 和 RM-API-MOD 的 9 个模块，按实际模块 ID 管理。本库提供自动检查和本地兼容补丁生成工具。崛起太刀请用 3.8。`frontier-five` 2.0.0 已内置独立大锤动作库，无需再生成锤补丁。蛮颚龙与秘传珠组合仍需[道具补丁](docs/fixes.md)。
 
 **蛮颚龙 1.1.0 与秘传珠 0.9.21 未打补丁时请勿同开。补丁请用新测试角色，遇道具表错误时退出且不要保存。**
 
-This public team registry tracks Relink Runtime Mods by module ID. The catalog covers 28 in-house releases and nine RM-API modules. Use Rise LS 3.8 and the [local builders](docs/fixes.md) for the other two combinations. Only metadata and tools are hosted here.
+This public team registry tracks Relink Runtime Mods by module ID. The catalog covers 28 in-house releases and nine RM-API modules. Use Rise LS 3.8. Frontier 2.0.0 already isolates its hammer motions. See the [item overlay](docs/fixes.md) for Anjanath and gu-levels. Only metadata and tools are hosted here.
 
 **Do not combine unpatched Anjanath 1.1.0 and gu-levels 0.9.21. Use a fresh test character for the overlay. If the stock item table warning appears, exit without saving.**
 
@@ -24,7 +24,7 @@ python tools/compat.py --installed "D:/Relink/runtime_mods"
 python tools/compat.py --mods rise-sa rise-db cb-combat --json
 ```
 
-- `--patched` 模拟已应用兼容补丁的组合。配合 `--installed` 可核对实际安装声明。With --installed, --patched checks installed overlay declarations. Otherwise it simulates the changes.
+- `--patched` 模拟道具补丁并核对已内置的锤动作库。配合 `--installed` 可检查实际安装声明和锤资源。With --installed, --patched checks installed overlay declarations and the integrated hammer bank. Without a folder it uses registry metadata.
 - `--installed` 检查指定目录的 `enabled.txt`、自动启用的未列目录和清单版本。`# off: id` 停用优先。`--enabled` 可以指定另外的顺序文件。若只有一份文本，无法发现未列模块。`--mods` 则按指定 ID 检查登记的版本。
 - `--set` 只模拟已登记的配置条件。不会修改用户配置。
 - 默认比较全部登记、GU 1.4.0、API 1、Native ABI 17。可传 `--game`、`--api`、`--abi` 和 `--exports`（每行一个宿主导出）。只有已申报的接口能被检查。`--ports` 可直接读取 Monster-Ports 工作树。

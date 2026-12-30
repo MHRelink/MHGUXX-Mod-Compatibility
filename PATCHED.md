@@ -1,10 +1,10 @@
 # MOD 兼容检查 / Compatibility report
 
-**补丁方案模拟 / Patch simulation** · items, hammer · [说明 / Guide](docs/fixes.md)
+**补丁方案模拟 / Patch simulation** · items, hammer-private · [说明 / Guide](docs/fixes.md)
 
-自制 28 · RM-API 9 · 合计 37 个 Runtime MOD。共 995 条入口和补丁记录，379 条资源路径。
+自制 28 · RM-API 9 · 合计 37 个 Runtime MOD。共 1048 条入口和补丁记录，398 条资源路径。
 
-**0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 659 条复核提示、5 条分范围共享记录。
+**0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 664 条复核提示、4 条分范围共享记录。
 
 阻断项包含保守拦截，并非每项都在当前版本复现了故障。未报冲突的组合也可能未经实测。
 
@@ -25,7 +25,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | 4002-Rise-Bow 4.0.1 + 4100-Rise-GS 4.6.0 | hook | 34 | +0x169548, +0x268818, +0x26934 |
 | 4002-Rise-Bow 4.0.1 + 4200-HS-Blade 0.54.0 | hook | 13 | +0x268818, +0x27c6a0, +0x27c6d4 |
 | 4002-Rise-Bow 4.0.1 + cb-combat 4.1 | hook | 21 | +0x169548, +0x28015c, +0x2a2720 |
-| 4002-Rise-Bow 4.0.1 + frontier-five 1.2.0 | hook | 2 | +0x27c6a0, +0x27c6d4 |
+| 4002-Rise-Bow 4.0.1 + frontier-five 2.0.0 | hook | 4 | +0x268818, +0x28bbc, +0x28cf8 |
 | 4002-Rise-Bow 4.0.1 + gu-levels 0.9.21 | hook | 5 | +0x1696fc, +0x2ee508, +0x2f4ee0 |
 | 4002-Rise-Bow 4.0.1 + rise-db 2.2.0 | hook | 13 | +0x169548, +0x2878a0, +0x2a2720 |
 | 4002-Rise-Bow 4.0.1 + rise-hammer 0.8.9 | hook | 11 | +0x2878a0, +0x2a2720, +0x2e846c |
@@ -34,7 +34,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | 4002-Rise-Bow 4.0.1 + rise-sa 2.7.0 | hook | 17 | +0x169548, +0x2878a0, +0x2a2720 |
 | 4100-Rise-GS 4.6.0 + 4200-HS-Blade 0.54.0 | hook | 17 | +0x170968, +0x175ff4, +0x178b00 |
 | 4100-Rise-GS 4.6.0 + cb-combat 4.1 | hook | 24 | +0x169548, +0x175ff4, +0x178b00 |
-| 4100-Rise-GS 4.6.0 + frontier-five 1.2.0 | hook | 3 | +0x27c6a0, +0x27c6d4, +0x3078b8 |
+| 4100-Rise-GS 4.6.0 + frontier-five 2.0.0 | hook | 3 | +0x178b00, +0x268818, +0x308b3c |
 | 4100-Rise-GS 4.6.0 + gu-levels 0.9.21 | hook | 4 | +0x170968, +0x178b00, +0x2f4ee0 |
 | 4100-Rise-GS 4.6.0 + rise-db 2.2.0 | hook | 13 | +0x169548, +0x2878a0, +0x2a2720 |
 | 4100-Rise-GS 4.6.0 + rise-hammer 0.8.9 | hook | 12 | +0x2878a0, +0x2a2720, +0x2e846c |
@@ -42,7 +42,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | 4100-Rise-GS 4.6.0 + rise-mobile-medicine 2.2 | hook | 5 | +0x2a5ce4, +0x2e9720, +0x2f0c9c |
 | 4100-Rise-GS 4.6.0 + rise-sa 2.7.0 | hook | 19 | +0x169548, +0x175ff4, +0x178b00 |
 | 4200-HS-Blade 0.54.0 + cb-combat 4.1 | hook | 15 | +0x175ff4, +0x178b00, +0x21a90 |
-| 4200-HS-Blade 0.54.0 + frontier-five 1.2.0 | hook | 4 | +0x27c6a0, +0x27c6d4, +0x2f0670 |
+| 4200-HS-Blade 0.54.0 + frontier-five 2.0.0 | hook | 5 | +0x178b00, +0x268818, +0x2f0670 |
 | 4200-HS-Blade 0.54.0 + gu-levels 0.9.21 | hook | 7 | +0x170968, +0x178b00, +0x2ee508 |
 | 4200-HS-Blade 0.54.0 + rise-db 2.2.0 | hook | 5 | +0x21a90, +0x2ee508, +0x2f4ee0 |
 | 4200-HS-Blade 0.54.0 + rise-hammer 0.8.9 | hook | 4 | +0x2ee508, +0x2f4ee0, +0x3078b8 |
@@ -58,7 +58,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | bow-spread 1.0.0 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + three-palicos 0.4.2 | hook | 2 | +0x887810, +0x88784c |
-| cb-combat 4.1 + frontier-five 1.2.0 | hook | 2 | +0x2f0670, +0x3078b8 |
+| cb-combat 4.1 + frontier-five 2.0.0 | hook | 3 | +0x178b00, +0x2f0670, +0x308b3c |
 | cb-combat 4.1 + gu-levels 0.9.21 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
 | cb-combat 4.1 + gu-levels 0.9.21 | hook | 7 | +0x178b00, +0x2ad288, +0x2ee508 |
 | cb-combat 4.1 + rise-db 2.2.0 | hook | 18 | +0x169548, +0x17cf40, +0x21a90 |
@@ -75,13 +75,10 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | free-transmog 2.0 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
 | free-transmog 2.0 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
 | free-transmog 2.0 + three-palicos 0.4.2 | hook | 2 | +0x887810, +0x88784c |
-| frontier-five 1.2.0 + gu-levels 0.9.21 | hook | 2 | +0x2f0670, +0x97ddc |
-| frontier-five 1.2.0 + rise-db 2.2.0 | hook | 1 | +0x3078b8 |
-| frontier-five 1.2.0 + rise-hammer 0.8.9 | arc-shared | 1 | arc/player/quest/w02.arc#player/mot/w02/w02 |
-| frontier-five 1.2.0 + rise-hammer 0.8.9 | hook | 1 | +0x3078b8 |
-| frontier-five 1.2.0 + rise-ls 3.8 | hook | 1 | +0x3078b8 |
-| frontier-five 1.2.0 + rise-sa 2.7.0 | hook | 1 | +0x3078b8 |
-| frontier-five 1.2.0 + yukumo-hall 0.9.6 | hook | 1 | +0x3da8fc |
+| frontier-five 2.0.0 + gu-levels 0.9.21 | hook | 3 | +0x178b00, +0x2f0670, +0xe1fe4 |
+| frontier-five 2.0.0 + rise-hammer 0.8.9 | arc | 1 | arc/player/quest/w02.arc |
+| frontier-five 2.0.0 + rise-ls 3.8 | hook | 2 | +0x268818, +0x308b3c |
+| frontier-five 2.0.0 + rise-sa 2.7.0 | hook | 2 | +0x178b00, +0x308b3c |
 | gu-levels 0.9.21 + rise-db 2.2.0 | hook | 3 | +0x16b15c, +0x2ee508, +0x2f4ee0 |
 | gu-levels 0.9.21 + rise-hammer 0.8.9 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
 | gu-levels 0.9.21 + rise-hammer 0.8.9 | hook | 3 | +0x16b15c, +0x2ee508, +0x2f4ee0 |
@@ -128,7 +125,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | rm-api | [4100-Rise-GS](mods/4100-Rise-GS/mod.json) | 崛起大剑 | 4.6.0 | wasm | 55 | 52 |
 | rm-api | [4200-HS-Blade](mods/4200-HS-Blade/mod.json) | 黑伤·炽刃 | 0.54.0 | wasm | 40 | 6 |
 | rm-api | [better-camera](mods/better-camera/mod.json) | 更好的镜头 | 2.0.0-preview.1 | native | 3 | 0 |
-| rm-api | [frontier-five](mods/frontier-five/mod.json) | 极之型五武器 | 1.2.0 | wasm | 8 | 7 |
+| rm-api | [frontier-five](mods/frontier-five/mod.json) | 边境极之型 · 霸玉 · 爆速斧（19 风格） | 2.0.0 | wasm | 61 | 26 |
 | rm-api | [gu-levels](mods/gu-levels/mod.json) | 秘传珠 12 点数制（允许免素材） | 0.9.21 | wasm | 423 | 23 |
 | rm-api | [hunter-wardrobe](mods/hunter-wardrobe/mod.json) | 猎人衣橱 | 3.1.0 | native | 0 | 0 |
 | rm-api | [qtan](mods/qtan/mod.json) | Q 弹 | 1.0.14 | lua | 2 | 0 |
