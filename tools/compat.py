@@ -112,6 +112,9 @@ def args_for(argv):
     p.add_argument(
         "--installed", type=Path, help="compare selected versions with runtime_mods/*/mod.ini"
     )
+    p.add_argument("--snapshot", type=Path, help="preview a Relink F1 compatibility.json capture")
+    p.add_argument("--diff-installed", type=Path, metavar="DIR",
+                   help="preview local manifest and resource changes without a capture")
     p.add_argument("--ports", type=Path, help="use a local Monster-Ports checkout instead of snapshot")
     p.add_argument("--game", default="1.4.0")
     p.add_argument("--api", type=int, default=1)
@@ -132,6 +135,11 @@ def args_for(argv):
         "--check-report", action="store_true", help="require committed REPORT.md to be current"
     )
     a = p.parse_args(argv)
+    if a.snapshot or a.diff_installed:
+        ensure(not (a.diff_installed and (a.snapshot or a.installed)), "choose one preview source")
+        ensure(not (a.ci or a.check_report or a.patched or a.report or a.enabled or a.options
+                    or a.ports or a.exports) and (a.game, a.api, a.abi) == ("1.4.0", 1, 17),
+               "preview accepts only --mods, --json, --all and a matching --installed with --snapshot")
     if a.ci or a.check_report:
         ensure(
             not (a.patched or a.mods or a.enabled or a.options or a.installed or a.ports or a.exports)
@@ -147,13 +155,13 @@ def lines(path):
     ]
 
 
-def profile(path, installed=None):
+def profile(path, installed=None, *, valid_id=ID.fullmatch):
     # Relink: this is an opt-out/order file, not an allowlist.
     folder = installed or path.parent
     discovered = {
         d.name
         for d in folder.iterdir()
-        if d.is_dir() and ID.fullmatch(d.name) and d.name != "shared" and (d / "mod.ini").is_file()
+        if d.is_dir() and valid_id(d.name) and d.name != "shared" and (d / "mod.ini").is_file()
     }
     if installed:
         ensure(discovered, f"no installed manifests found under {folder}")
@@ -166,7 +174,7 @@ def profile(path, installed=None):
             name = re.split(r"(?:^|\s)[#;]", line.removeprefix("# off: ").strip(), maxsplit=1)[
                 0
             ].strip()
-            if not name or not ID.fullmatch(name) or discovered and name not in discovered:
+            if not name or not valid_id(name) or discovered and name not in discovered:
                 continue
             if disabled:
                 off.add(name)
@@ -206,6 +214,19 @@ def run(argv=None):
     mods = registry()
     port_data = snapshot(a.ports) if a.ports else load(ROOT / "catalog/monster-ports.json")
     attach(mods, port_data)
+    if a.snapshot or a.diff_installed:
+        from observed import discovery_id, preview, regular, show
+
+        ids = a.mods
+        if a.diff_installed and ids is None:
+            regular(a.diff_installed)
+            order = a.diff_installed / "enabled.txt"
+            if order.exists() or order.is_symlink():
+                regular(order)
+            ids, _ = profile(order, a.diff_installed, valid_id=discovery_id)
+        result = preview(mods, snapshot=a.snapshot, folder=a.installed or a.diff_installed, ids=ids)
+        show(result, a.json, a.all)
+        return 0  # completed preview, not a verdict
     ids, folder = a.mods, a.installed
     if a.enabled or (folder and ids is None):
         ids, folder = profile(a.enabled or folder / "enabled.txt", folder)

@@ -42,6 +42,23 @@ python tools/compat.py --mods rise-sa rise-db cb-combat --json
 
 A passing workflow does not certify arbitrary combinations. Shared addresses and archives need review. The registry cannot see undeclared runtime behavior. Always check the evidence for the exact versions involved.
 
+## 对照本机版本 / Preview local changes
+
+当安装的版本与登记库不一致时，可以先查看差异。使用提供导出功能的 Relink，在 F1 → 模组 → 运行时模组选择 **导出模组兼容性报告**。复现问题后再导出一次，能看到本次运行中已发生的诊断事件。报告存放在当前运行时模组目录下的 `compatibility.json`。没有该菜单时仍能用最后一条命令核对本地清单和相对文件名。
+
+```sh
+python tools/compat.py --snapshot runtime_mods/compatibility.json --all
+python tools/compat.py --snapshot runtime_mods/compatibility.json --mods rise-db --json
+python tools/compat.py --snapshot runtime_mods/compatibility.json --installed runtime_mods
+python tools/compat.py --diff-installed runtime_mods
+```
+
+- `--snapshot` 读取 v1 报告。`added` 列出登记外的条目，`not_seen` 表示本次未观察到。延迟注册、配置、加载失败都会影响结果。`events` 来自本次运行，`overlaps` 是对所选模块的可见条目做的静态比较。同址共享和主动截断都可能符合设计。
+- 搭配 `--installed` 可补充已加载模块的 `romfs` 文件名。ID、版本、类型、游戏或 API 不一致时停止比较，避免混用两次安装。`--diff-installed` 单独使用时按 `enabled.txt` 选择模块，只比较清单和文件名。两种预览都可用 `--mods` 指定模块。
+- 预览只输出到终端，退出码 0 表示完成预览，2 表示输入有误。它不判断兼容性，也不会生成补丁、更新登记或上传数据。原有 `--installed` 版本检查、`--patched` 和 CI 行为保持不变。
+
+Use `--snapshot` with a Relink v1 F1 export to compare actual registrations against the catalog. An optional matching `--installed` directory adds relative resource names. Use `--diff-installed` alone for an offline manifest and file comparison. Both previews write only to stdout. Exit 0 means the preview completed, with no compatibility verdict. Treat missing rows as unobserved. Runtime events and possible overlaps are listed separately. Keep captures private and submit only [reviewed metadata](CONTRIBUTING.md).
+
 ## 协作方式 / Related projects
 
 - [MHGUXX-Relink](https://github.com/MHRelink/MHGUXX-Relink) 提供宿主和运行时接口。风格路由见 [PR #77](https://github.com/MHRelink/MHGUXX-Relink/pull/77)。接入前先确认目标宿主提供了接口。

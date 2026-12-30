@@ -17,6 +17,16 @@ python tools/compat.py --ci --check-report
 
 The draft command never replaces an existing registration. Optional `--companion` and `--trace` add overlay paths and hook_audit rows. Verify the release, dependency semantics and dynamic behavior before submitting. Update existing files in place.
 
+## 用本机报告复核差异 / Reviewing an F1 capture
+
+先按 [本机版本对照](README.md#对照本机版本--preview-local-changes) 运行 `--snapshot ... --mods <id> --all`。报告包含本机模组列表，包括未启用的模块。请将原始报告和预览输出留在本机。
+
+1. 先核对版本、加载顺序和批次状态。之前成功的批次可能仍然有效。`notes_incomplete` 表示记录不完整。`host_only` 中的预留缺少对应的登记命名空间。
+2. 仅将 `main` 相对偏移与登记表对照。`other_sites` 统计其他地址。`scopes` 反映显式 SDK 过滤器，`manual_review` 保留旧登记中的写入目标、作用范围和条件供人工核实。多次注册同一入口时分别计数。
+3. 复查 `not_seen`、虚表、直接写入、ARC 内成员及未导出的内容类型。根据源码或目标版本的实测证据修改登记，再运行原有检查。只做预览时无需改变任何登记。
+
+Check load order, accepted batches and incomplete notes before editing. The preview compares main-relative sites, explicit SDK filters, supported content IDs and logical motion banks. Review write targets, conditional hooks, ownership and unobserved entries against the actual release. A host reservation alone cannot prove successful game registration. Do not commit captures or preview output.
+
 ## 两个文件 / Two files
 
 ### mod.json
