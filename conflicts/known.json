@@ -13,5 +13,10 @@
     "key": "stock-table|anjanath-lab@1.1.0|gu-levels@0.9.21|item",
     "evidence": "Windows 两种顺序均初始化失败，秘传珠要求原版道具表，实得 3188 行。",
     "action": "原包见退出警告时不要保存。使用 tools/items 的共享登记补丁。"
+  },
+  {
+    "key": "id|anjanath-lab@1.1.0|dianshu-rm@3.2.0|item:3180-3187",
+    "evidence": "蛮颚龙 8 个素材号与 dianshu-rm 物品号段重叠；dianshu-rm 3.2.0 在检测到 anjanath-lab 时让出这 8 个 ID，只注册其余 256 个物品。",
+    "action": "启用 dianshu-rm 3.2.0 与 anjanath-lab 1.1.0 时接受 3180-3187 归蛮颚龙；无需改号。不要与 gu-levels 同时启用。"
   }
 ]

@@ -118,7 +118,7 @@ class JewelProviders(unittest.TestCase):
             self.assertEqual(self.check(0, "--mods", ident, "fadongjineng-rm")["blocks"], 0)
         report = self.check(0, "--ci")
         separate = {tuple(row["mods"]): row for row in report["exclusive_pairs"]}
-        for other, count in (("gu-levels", 389), ("anjanath-lab", 2)):
+        for other, count in (("gu-levels", 389),):
             pair = sorted(("dianshu-rm", other))
             entry = separate[tuple(pair)]
             self.assertEqual(entry["blocks"], count)
@@ -126,6 +126,11 @@ class JewelProviders(unittest.TestCase):
                 active = self.check(1, "--mods", *order)
                 self.assertEqual(active["blocks"], count)
                 self.assertEqual(active["findings"], entry["findings"])
+        base = self.check(1, "--mods", "anjanath-lab", "dianshu-rm")
+        self.assertEqual({f["rule"] for f in base["findings"] if f["level"] == "block"}, {"id"})
+        patched = self.check(0, "--patched", "--mods", "anjanath-lab", "dianshu-rm")
+        self.assertEqual(patched["overlays"], ["dianshu-yield"])
+        self.assertEqual(patched["blocks"], 0)
 
     def test_item_overlay_does_not_allow_a_second_jewel_provider(self):
         choices = ["gu-levels", "anjanath-lab"]
@@ -133,4 +138,4 @@ class JewelProviders(unittest.TestCase):
         for flags in ([], ["--patched"]):
             result = self.check(1, *flags, "--mods", *choices, "dianshu-rm")
             declared = [f["mods"] for f in result["findings"] if f["rule"] == "declared"]
-            self.assertCountEqual(declared, [sorted((name, "dianshu-rm")) for name in choices])
+            self.assertCountEqual(declared, [["dianshu-rm", "gu-levels"]])

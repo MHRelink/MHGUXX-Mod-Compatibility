@@ -13,8 +13,9 @@
 
 - [#2](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/2) 增加 `fadongjineng-rm` 2.1.0。作者声明只读显示技能，未申报 Hook、写入或资源占用。The author reports a read-only skill HUD with no hook, write or resource claims.
 - [#3](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/3) 增加 `dianshu-rm` 3.1.0。作者报告与 `gu-levels` 两种顺序均因道具 2991 重复而拒绝注册。与 `anjanath-lab` 的冲突依据为 3180–3187 号段重叠。两组互斥见[登记](../conflicts/exclusive.json)。归档内部差异尚未逐条列出。
+- 3.2.0 更新：`dianshu-rm` 与 `gu-levels` 仍互斥（`mod.ini` 的 `[conflicts] gu-levels = *`）；与 `anjanath-lab 1.1.0` 改由本模组检测到它时让出 3180–3187，只注册其余 256 个物品，`--patched` 记为 `dianshu-yield`。测试使用实现相同模组 ID/注册接口的占位模块，真实蛮颚龙原包未验证；归档内部差异尚未逐条列出。
 
-The author of #3 reported duplicate item 2991 in both load orders with `gu-levels`. The Anjanath restriction is based on overlapping item IDs 3180–3187. Archive member changes remain unverified. See the [pair registrations](../conflicts/exclusive.json).
+The author of #3 reported duplicate item 2991 in both load orders with `gu-levels`. For 3.2.0 the `gu-levels` pair remains exclusive; `dianshu-rm` yields item IDs 3180–3187 to `anjanath-lab 1.1.0` at runtime and registers the other 256 items. The projection is named `dianshu-yield`; the evidence uses a placeholder module rather than the real Anjanath package. Archive member changes remain unverified. See the [pair registrations](../conflicts/exclusive.json).
 
 ## 证据来源 / Sources
 
@@ -28,7 +29,7 @@ The author of #3 reported duplicate item 2991 in both load orders with `gu-level
 
 ## 原包复现与历史证据 / Original releases
 
-修复及实测范围见[三组兼容修复](fixes.md)。当前太刀已升级到 3.8，下述 3.7 为回归对照。
+修复及实测范围见[兼容修复](fixes.md)。当前太刀已升级到 3.8，下述 3.7 为回归对照。
 
 1. **蛮颚龙与秘传珠**。两种顺序都在初始化报原版道具表不符，实得 3188 行。另有 3180 至 3187 的目录占用冲突。调整顺序不能修复，遇到退出提示不要保存。
 2. **崛起太刀与黑伤**。Windows 1.0-preview 上太刀 3.7 与黑伤 0.54.0 两种顺序均复现。黑伤先装时太刀拒绝外部虚表，太刀先装时黑伤未安装战斗 Hook。两场均正常退出，加载摘要不能代表功能正常。

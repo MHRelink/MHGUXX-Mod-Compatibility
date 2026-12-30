@@ -22,7 +22,7 @@ from test_observed import fixture
 def jewel_capture():
     data = fixture()
     data.update(registrations=[], conflicts=[], claims=[], modules=[
-        dict(id="dianshu-rm", version="v3.1.0", state="loaded", order=2, kind="wasm",
+        dict(id="dianshu-rm", version="v3.2.0", state="loaded", order=2, kind="wasm",
              hooks_disabled=False, batch="rejected", accepted_batches=0, batch_rc=2,
              notes_incomplete=False, content=[]),
         dict(id="gu-levels", version="0.9.21", state="loaded", order=1, kind="wasm",
@@ -93,15 +93,15 @@ class Diagnostics(RuntimeCase):
     def test_prefix_equivalence_is_narrow(self):
         data = jewel_capture()
         mod = data["modules"][0]
-        self.disk("dianshu-rm", "V3.1.0")
+        self.disk("dianshu-rm", "V3.2.0")
         self.disk("gu-levels", "v0.9.21")
         self.write(data)
         catalog = registry()
         check_install(self.home, {m["id"]: catalog[m["id"]] for m in data["modules"]})
         result = self.cli("--snapshot", self.first, "--installed", self.home)
         self.assertEqual([m["changes"] for m in result["modules"]], [{}, {}])
-        self.assertEqual(result["modules"][1]["version"], "v3.1.0")
-        for version in ("3.1", "v3.1.0-rc1", "3.1.0+build"):
+        self.assertEqual(result["modules"][1]["version"], "v3.2.0")
+        for version in ("3.2", "v3.2.0-rc1", "3.2.0+build"):
             mod["version"] = version
             self.write(data)
             self.assertEqual(self.cli("--snapshot", self.first)["catalog_exclusions"], [])
@@ -133,7 +133,7 @@ class Diagnostics(RuntimeCase):
 
     def test_filter_keeps_counterpart_and_honors_real_boot_state(self):
         self.write(jewel_capture())
-        self.disk("dianshu-rm", "3.1.0")
+        self.disk("dianshu-rm", "3.2.0")
         self.disk("gu-levels", "0.9.21")
         for flag, value, status in [("--snapshot", self.first, 0), ("--diagnose", self.first, 1),
                                     ("--diff-installed", self.home, 0)]:
