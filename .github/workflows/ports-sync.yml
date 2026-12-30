@@ -1,16 +1,21 @@
 name: Sync Monster-Ports
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/ports-sync.yml'
+      - 'tools/ports.py'
+      - 'tools/ports_diff.py'
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: monster-ports-sync
+  group: monster-ports-sync-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: false
 jobs:
   sync:
-    if: github.repository == 'MHRelink/MHGUXX-Mod-Compatibility' && github.ref == 'refs/heads/main'
+    if: github.repository == 'MHRelink/MHGUXX-Mod-Compatibility' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -36,21 +41,26 @@ jobs:
           echo "Monster-Ports revision $source_sha" >> "$GITHUB_STEP_SUMMARY"
           python3 -B tools/ports_diff.py ../ports
           python3 -B tools/ports.py ../ports --update
-          if git diff --quiet -- catalog/monster-ports.json; then exit 0; fi
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]] && git diff --quiet -- catalog/monster-ports.json; then exit 0; fi
           python3 -B tools/team.py check
           python3 -B tools/compat.py --ci --report REPORT.md
           python3 -B tools/compat.py --patched --report PATCHED.md
           git diff --stat >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            echo "Read-only sync preview, no PR or artifact."
+            git diff --stat
+            exit 0
+          fi
           git diff -- catalog/monster-ports.json REPORT.md PATCHED.md > ../ports-sync.patch
           echo 'changed=true' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
-        if: steps.project.outputs.changed == 'true'
+        if: github.event_name != 'pull_request' && steps.project.outputs.changed == 'true'
         with:
           name: ports-sync
           path: ports-sync.patch
           retention-days: 7
       - name: Propose a metadata-only update for human review
-        if: steps.project.outputs.changed == 'true'
+        if: github.event_name != 'pull_request' && steps.project.outputs.changed == 'true'
         working-directory: compat
         env:
           GH_TOKEN: ${{ secrets.PORTS_SYNC_TOKEN }}
