@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "rise-sharpness",
+  "name": "崛起原生斩味条",
+  "version": "1.1.2",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "RM-API-20261229 / own.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "files": [
+    "romfs/nativeNX/GUI/99_texture/RiseSharpness.tex",
+    "romfs/nativeNX/GUI/99_texture/RiseSharpnessFX.tex",
+    "romfs/nativeNX/chS/arc/quest_chS.arc",
+    "romfs/nativeNX/chT/arc/quest_chT.arc",
+    "romfs/nativeNX/eng/arc/quest_eng.arc",
+    "romfs/nativeNX/fre/arc/quest_fre.arc",
+    "romfs/nativeNX/ger/arc/quest_ger.arc",
+    "romfs/nativeNX/ita/arc/quest_ita.arc",
+    "romfs/nativeNX/spa/arc/quest_spa.arc"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "anjanath-lab",
+  "name": "冰原蛮颚龙",
+  "version": "1.1.0",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "Monster-Ports port.json reservations, not a runtime capture.",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "Linked Monster-Ports port.json. Cross-checked species and quest against content.json."
+  },
+  "claims": [],
+  "archives": {},
+  "port": "anjanath-lab",
+  "files": [
+    "romfs/nativeNX/GUI/icon/anjanath_mr.tex",
+    "romfs/nativeNX/arc/enemy/em180_00.arc",
+    "romfs/nativeNX/chS/quest/questData/questData_12000100_chS.gmd",
+    "romfs/nativeNX/chT/quest/questData/questData_12000100_chT.gmd",
+    "romfs/nativeNX/eng/quest/questData/questData_12000100_eng.gmd",
+    "romfs/nativeNX/fre/quest/questData/questData_12000100_fre.gmd",
+    "romfs/nativeNX/ger/quest/questData/questData_12000100_ger.gmd",
+    "romfs/nativeNX/ita/quest/questData/questData_12000100_ita.gmd",
+    "romfs/nativeNX/loc/arc/quest/q12000100.arc",
+    "romfs/nativeNX/loc/quest/questData/questData_12000100.ext",
+    "romfs/nativeNX/loc/quest/questLink/questLink_12000100.qdl",
+    "romfs/nativeNX/spa/quest/questData/questData_12000100_spa.gmd"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "stygian-zinogre",
+  "name": "狱狼龙",
+  "version": "0.8.0",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "Monster-Ports port.json reservations, not a runtime capture.",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "Linked Monster-Ports port.json. Cross-checked species and quest against content.json."
+  },
+  "claims": [],
+  "archives": {},
+  "port": "stygian-zinogre",
+  "files": [
+    "romfs/nativeNX/GUI/icon/mh4g_stygian_zinogre.tex",
+    "romfs/nativeNX/arc/enemy/em057_01.arc",
+    "romfs/nativeNX/chS/quest/questData/questData_12000313_chS.gmd",
+    "romfs/nativeNX/chT/quest/questData/questData_12000313_chT.gmd",
+    "romfs/nativeNX/eng/quest/questData/questData_12000313_eng.gmd",
+    "romfs/nativeNX/fre/quest/questData/questData_12000313_fre.gmd",
+    "romfs/nativeNX/ger/quest/questData/questData_12000313_ger.gmd",
+    "romfs/nativeNX/ita/quest/questData/questData_12000313_ita.gmd",
+    "romfs/nativeNX/loc/arc/quest/q12000313.arc",
+    "romfs/nativeNX/loc/quest/questData/questData_12000313.ext",
+    "romfs/nativeNX/loc/quest/questLink/questLink_12000313.qdl",
+    "romfs/nativeNX/spa/quest/questData/questData_12000313_spa.gmd"
+  ]
+}

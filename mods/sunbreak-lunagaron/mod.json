@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "sunbreak-lunagaron",
+  "name": "曙光冰狼龙",
+  "version": "0.7.0",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "Monster-Ports port.json reservations, not a runtime capture.",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "Linked Monster-Ports port.json. Cross-checked species and quest against content.json."
+  },
+  "claims": [],
+  "archives": {},
+  "port": "sunbreak-lunagaron",
+  "files": [
+    "romfs/nativeNX/GUI/icon/lunagaron_mr.tex",
+    "romfs/nativeNX/arc/enemy/em181_00.arc",
+    "romfs/nativeNX/chS/quest/questData/questData_12000133_chS.gmd",
+    "romfs/nativeNX/chT/quest/questData/questData_12000133_chT.gmd",
+    "romfs/nativeNX/eng/quest/questData/questData_12000133_eng.gmd",
+    "romfs/nativeNX/fre/quest/questData/questData_12000133_fre.gmd",
+    "romfs/nativeNX/ger/quest/questData/questData_12000133_ger.gmd",
+    "romfs/nativeNX/ita/quest/questData/questData_12000133_ita.gmd",
+    "romfs/nativeNX/loc/arc/quest/q12000133.arc",
+    "romfs/nativeNX/loc/quest/questData/questData_12000133.ext",
+    "romfs/nativeNX/loc/quest/questLink/questLink_12000133.qdl",
+    "romfs/nativeNX/spa/quest/questData/questData_12000133_spa.gmd"
+  ]
+}

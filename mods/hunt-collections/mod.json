@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "hunt-collections",
+  "name": "怪猎任务合集",
+  "version": "1.3.0",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "Hunt Collections 1.3.0 / collections.c hook table.",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "files": []
+}

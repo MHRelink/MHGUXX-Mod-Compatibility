@@ -1,0 +1,4 @@
+offset,kind,phase,priority,size,writes,scope,disabled_by
+0x50005c,hook,around,0,4,,,
+0x887810,hook,before,0,4,,,
+0x88784c,hook,before,0,4,,,

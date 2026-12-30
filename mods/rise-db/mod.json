@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "rise-db",
+  "name": "曙光双刀",
+  "version": "2.2.0",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "Windows 1.0-preview / 九模块设置 / hammerread-hooks.csv (2026-12-30)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "files": [
+    "romfs/nativeNX/arc/player/quest/w11.arc",
+    "romfs/nativeNX/arc/rise_db/actions.arc",
+    "romfs/nativeNX/arc/rise_db/silk.arc"
+  ]
+}

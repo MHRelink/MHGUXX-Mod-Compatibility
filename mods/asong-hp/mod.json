@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "asong-hp",
+  "name": "怪物血条",
+  "version": "1.0.0",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "HUD export in hp.c. No direct function hook identified.",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "exports": [
+    "rm_native_hud_add"
+  ],
+  "notes": [
+    "Relink adaptation of Asongguo/mhgu-hp-overlay (MIT)."
+  ],
+  "files": []
+}

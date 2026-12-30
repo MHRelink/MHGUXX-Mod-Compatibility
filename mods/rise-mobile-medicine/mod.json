@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "rise-mobile-medicine",
+  "name": "崛起移动用药",
+  "version": "2.2",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "Windows 1.0-preview / 九模块设置 / hammerread-hooks.csv (2026-12-30)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "files": []
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "native-menu",
+  "name": "原版菜单 MOD 开关",
+  "version": "0.5.4",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "RM-API-20261229 / own.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "notes": [
+    "Optional Windows companion gu_native_cheat_menu."
+  ],
+  "files": []
+}

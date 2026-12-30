@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "4200-HS-Blade",
+  "name": "黑伤·炽刃",
+  "version": "0.54.0",
+  "owner": "MHRelink (owner unassigned)",
+  "group": "rm-api",
+  "kind": "wasm",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "RM-API-20261229 / hsfirst.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "Registration metadata or shipped catalog. ID ranges are inclusive. References and aliases are excluded."
+  },
+  "claims": [
+    {
+      "type": "style",
+      "first": 4200
+    }
+  ],
+  "archives": {},
+  "notes": [
+    "影之刃风格太刀 AQ054，Relink WASM 联机版",
+    "Style 4200 / W07 / art slots 2"
+  ],
+  "files": [
+    "romfs/nativeNX/arc/player/quest/hs4200.arc",
+    "romfs/nativeNX/effect/p0_blade/fy.pel",
+    "romfs/nativeNX/effect/p0_blade/fy0.efl",
+    "romfs/nativeNX/effect/p0_blade/scar.mod",
+    "romfs/nativeNX/effect/p0_blade/scar.mrl",
+    "romfs/nativeNX/effect/p0_blade/scar_HQ_NOMIP.tex"
+  ]
+}

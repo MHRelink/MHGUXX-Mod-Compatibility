@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "qtan",
+  "name": "Q 弹",
+  "version": "1.0.14",
+  "owner": "MHRelink (owner unassigned)",
+  "group": "rm-api",
+  "kind": "lua",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "notes": [
+    "Lua，Q 弹与自转"
+  ],
+  "files": []
+}

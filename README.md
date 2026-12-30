@@ -1,0 +1,50 @@
+# MHGUXX Mod Compatibility · MOD 兼容登记
+
+[![Compatibility](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions/workflows/compatibility.yml/badge.svg)](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions/workflows/compatibility.yml)
+
+**[兼容报告 / Report](REPORT.md) · [登记与修改 / Contributing](CONTRIBUTING.md) · [证据和限制 / Evidence](docs/evidence.md) · [自动检查 / Actions](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions)**
+
+这是 MHRelink 团队的私有兼容登记库。首批收录 29 个自制 Relink Runtime MOD 和 RM-API-MOD 的 9 个模块，按实际模块 ID 管理。项目只存登记数据、检查代码和测试，不要求玩家安装额外插件。
+
+**蛮颚龙 1.1.0 与秘传珠 0.9.21 请勿同开。出现原版道具表不匹配提示时，退出且不要保存。**
+
+This private team registry tracks Relink Runtime Mods by module ID. The initial catalog covers 29 in-house releases and nine RM-API modules. It contains metadata and Python tools only. No extra runtime plugin is required.
+
+**Do not enable Anjanath 1.1.0 and gu-levels 0.9.21 together. If the stock item table warning appears, exit without saving.**
+
+## 查自己的组合 / Check a selection
+
+使用 Python 3.10 或更高版本，无第三方依赖。在仓库根目录运行。命令只读检查，除非明确指定报告路径。Use Python 3.10+ from the repository root. No pip packages or game launch are required.
+
+```sh
+python tools/compat.py --mods rise-ls 4200-HS-Blade
+python tools/compat.py --mods rathian-ride 4002-Rise-Bow --all
+python tools/compat.py --mods rathian-ride 4002-Rise-Bow --set rathian-ride:Charge.WindupSpeedMultiplier=1
+python tools/compat.py --installed "D:/Relink/runtime_mods"
+python tools/compat.py --mods rise-sa rise-db cb-combat --json
+```
+
+- `--installed` 检查指定目录的 `enabled.txt`、自动启用的未列目录和清单版本。`# off: id` 停用优先。`--enabled` 可以指定另外的顺序文件。若只有一份文本，无法发现未列模块。`--mods` 则按指定 ID 检查登记的版本。
+- `--set` 只模拟已登记的配置条件。上面御龙的设置会恢复原版冲撞前摇，未修改用户配置。
+- 默认比较全部登记、GU 1.4.0、API 1、Native ABI 17。可传 `--game`、`--api`、`--abi` 和 `--exports`（每行一个宿主导出）。只有已申报的接口能被检查。`--ports` 可直接读取 Monster-Ports 工作树。
+- `--all` 展开复核地址和优先级，`--json` 提供完整机器可读结果。`--report PATH.md` 输出 Markdown 摘要。
+
+`--installed` checks actual manifests, including unlisted drop-ins, and honors disabled entries. With a standalone `--enabled` file only listed IDs can be evaluated. `--mods` uses catalog versions. Settings simulate documented conditions without editing your files. Provide a host export list with `--exports` to check declared symbols.
+
+| 退出码 / Exit | 普通检查 / Normal | 团队 CI / CI mode |
+|---|---|---|
+| 0 | 未命中阻断项，仍须看复核项 / No registered blocker | 无新增阻断，已知项仍展示 / No new blockers |
+| 1 | 存在阻断项 / Blocker found | 新增未登记的阻断 / New blocker |
+| 2 | 清单、选择或版本不符 / Invalid input or version mismatch | 登记无效、旧豁免或报告过期 / Invalid registry, stale record or report |
+
+**CI 通过不代表所有 MOD 可以同时启用。** 同地址、同 ARC 未必相互覆盖，静态检查也无法看见所有运行时写入。请结合版本、实际启用配置与[验证记录](docs/evidence.md)判断。
+
+A passing workflow does not certify arbitrary combinations. Shared addresses and archives need review. The registry cannot see undeclared runtime behavior. Always check the evidence for the exact versions involved.
+
+## 协作方式 / Related projects
+
+- [MHGUXX-Relink](https://github.com/MHRelink/MHGUXX-Relink) 提供宿主和运行时接口。风格路由见 [PR #77](https://github.com/MHRelink/MHGUXX-Relink/pull/77)。接入前先确认目标宿主提供了接口。
+- [MHGUXX-Monster-Ports](https://github.com/MHRelink/MHGUXX-Monster-Ports) 继续管理物种、任务、武器和风格的预留。检查器通过[派生快照](catalog/monster-ports.json)复用这些登记。同步方法见贡献说明。
+- [MHGUXX-RM-Tools](https://github.com/MHRelink/MHGUXX-RM-Tools) 用于模组制作和依赖检查。本库提供 JSON 输出，本次未修改 Workbench 或游戏。
+
+Relink owns runtime APIs. Monster-Ports remains authoritative for port reservations. This repository consumes a metadata projection and exposes JSON for tooling. Workbench integration is separate.

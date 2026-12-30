@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "hunter-wardrobe",
+  "name": "猎人衣橱",
+  "version": "3.1.0",
+  "owner": "MHRelink (owner unassigned)",
+  "group": "rm-api",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "notes": [
+    "双平台原生版，空外观目录"
+  ],
+  "files": []
+}

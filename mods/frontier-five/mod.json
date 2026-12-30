@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "frontier-five",
+  "name": "极之型五武器",
+  "version": "1.2.0",
+  "owner": "MHRelink (owner unassigned)",
+  "group": "rm-api",
+  "kind": "wasm",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "Registration metadata or shipped catalog. ID ranges are inclusive. References and aliases are excluded."
+  },
+  "claims": [
+    {
+      "type": "style",
+      "first": 51002
+    },
+    {
+      "type": "style",
+      "first": 51003
+    },
+    {
+      "type": "style",
+      "first": 51212
+    },
+    {
+      "type": "style",
+      "first": 53016
+    },
+    {
+      "type": "style",
+      "first": 53017
+    },
+    {
+      "type": "weapon_type",
+      "first": 16
+    },
+    {
+      "type": "weapon_icon",
+      "first": 204
+    },
+    {
+      "type": "equipment",
+      "first": 52016
+    },
+    {
+      "type": "weapon_type",
+      "first": 17
+    },
+    {
+      "type": "weapon_icon",
+      "first": 205
+    },
+    {
+      "type": "equipment",
+      "first": 52017
+    }
+  ],
+  "archives": {
+    "romfs/nativeNX/arc/player/quest/w02.arc": [
+      "player/mot/w02/w02"
+    ]
+  },
+  "conflicts": [
+    "frontier-trio",
+    "frontier-twins"
+  ],
+  "motion_banks": [
+    "player\\mot\\twinsmod_ms\\0",
+    "player\\mot\\twinsmod_ms\\4",
+    "player\\mot\\twinsmod_tf\\4"
+  ],
+  "notes": [
+    "标准 W16/W17，独立 WASM 测试版",
+    "Style 51002 / W02 / art slots 3",
+    "Style 51003 / W03 / art slots 3",
+    "Style 51212 / W12 / art slots 3",
+    "Style 53016 / W16 / art slots 0",
+    "Style 53017 / W17 / art slots 0"
+  ],
+  "files": [
+    "romfs/nativeNX/GUI/fz_twins/ms.tex",
+    "romfs/nativeNX/GUI/fz_twins/tf.tex",
+    "romfs/nativeNX/arc/fz_twins/ms.arc",
+    "romfs/nativeNX/arc/fz_twins/tf.arc",
+    "romfs/nativeNX/arc/player/quest/w02.arc",
+    "romfs/nativeNX/arc/player/quest/w03.arc",
+    "romfs/nativeNX/arc/player/quest/w12.arc"
+  ]
+}

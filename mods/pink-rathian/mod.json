@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "pink-rathian",
+  "name": "4G 樱火龙",
+  "version": "0.4.0",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "Monster-Ports port.json reservations, not a runtime capture.",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "Linked Monster-Ports port.json. Cross-checked species and quest against content.json."
+  },
+  "claims": [],
+  "archives": {},
+  "port": "pink-rathian",
+  "files": [
+    "romfs/nativeNX/GUI/icon/mh4g_pink_rathian.tex",
+    "romfs/nativeNX/arc/enemy/em001_01.arc",
+    "romfs/nativeNX/chS/quest/questData/questData_12000257_chS.gmd",
+    "romfs/nativeNX/chT/quest/questData/questData_12000257_chT.gmd",
+    "romfs/nativeNX/eng/quest/questData/questData_12000257_eng.gmd",
+    "romfs/nativeNX/fre/quest/questData/questData_12000257_fre.gmd",
+    "romfs/nativeNX/ger/quest/questData/questData_12000257_ger.gmd",
+    "romfs/nativeNX/ita/quest/questData/questData_12000257_ita.gmd",
+    "romfs/nativeNX/loc/arc/quest/q12000257.arc",
+    "romfs/nativeNX/loc/quest/questData/questData_12000257.ext",
+    "romfs/nativeNX/loc/quest/questLink/questLink_12000257.qdl",
+    "romfs/nativeNX/spa/quest/questData/questData_12000257_spa.gmd"
+  ]
+}

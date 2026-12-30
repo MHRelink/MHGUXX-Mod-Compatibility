@@ -1,0 +1,506 @@
+{
+  "schema": 1,
+  "id": "gu-levels",
+  "name": "秘传珠 12 点数制（允许免素材）",
+  "version": "0.9.21",
+  "owner": "MHRelink (owner unassigned)",
+  "group": "rm-api",
+  "kind": "wasm",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "Registration metadata or shipped catalog. ID ranges are inclusive. References and aliases are excluded."
+  },
+  "claims": [
+    {
+      "type": "item",
+      "first": 2991,
+      "last": 3500
+    },
+    {
+      "type": "item",
+      "first": 10044,
+      "last": 10150
+    },
+    {
+      "type": "item",
+      "first": 16000,
+      "last": 16000
+    },
+    {
+      "type": "item",
+      "first": 16101,
+      "last": 16131
+    },
+    {
+      "type": "item",
+      "first": 16201,
+      "last": 16235
+    },
+    {
+      "type": "trait",
+      "first": 328,
+      "last": 338
+    },
+    {
+      "type": "trait",
+      "first": 340,
+      "last": 643
+    },
+    {
+      "type": "forge_recipe",
+      "first": 2991,
+      "last": 2991
+    },
+    {
+      "type": "forge_recipe",
+      "first": 2996,
+      "last": 2996
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3001,
+      "last": 3001
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3006,
+      "last": 3006
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3011,
+      "last": 3011
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3016,
+      "last": 3016
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3021,
+      "last": 3021
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3026,
+      "last": 3026
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3031,
+      "last": 3031
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3036,
+      "last": 3036
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3041,
+      "last": 3041
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3046,
+      "last": 3046
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3051,
+      "last": 3051
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3056,
+      "last": 3056
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3061,
+      "last": 3061
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3066,
+      "last": 3066
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3071,
+      "last": 3071
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3076,
+      "last": 3076
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3081,
+      "last": 3081
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3086,
+      "last": 3086
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3091,
+      "last": 3091
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3096,
+      "last": 3096
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3101,
+      "last": 3101
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3106,
+      "last": 3106
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3111,
+      "last": 3111
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3116,
+      "last": 3116
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3121,
+      "last": 3121
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3126,
+      "last": 3126
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3131,
+      "last": 3131
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3136,
+      "last": 3136
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3141,
+      "last": 3141
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3146,
+      "last": 3146
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3151,
+      "last": 3151
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3156,
+      "last": 3156
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3161,
+      "last": 3161
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3166,
+      "last": 3166
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3171,
+      "last": 3172
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3174,
+      "last": 3175
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3177,
+      "last": 3178
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3180,
+      "last": 3181
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3183,
+      "last": 3184
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3186,
+      "last": 3187
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3189,
+      "last": 3190
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3192,
+      "last": 3193
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3195,
+      "last": 3199
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3201,
+      "last": 3202
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3204,
+      "last": 3205
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3207,
+      "last": 3208
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3210,
+      "last": 3211
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3213,
+      "last": 3214
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3216,
+      "last": 3217
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3219,
+      "last": 3220
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3222,
+      "last": 3223
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3225,
+      "last": 3226
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3228,
+      "last": 3229
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3231,
+      "last": 3232
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3234,
+      "last": 3235
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3237,
+      "last": 3238
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3240,
+      "last": 3241
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3243,
+      "last": 3244
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3246,
+      "last": 3247
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3249,
+      "last": 3250
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3252,
+      "last": 3254
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3289,
+      "last": 3290
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3292,
+      "last": 3296
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3298,
+      "last": 3299
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3301,
+      "last": 3304
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3306,
+      "last": 3306
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3308,
+      "last": 3311
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3313,
+      "last": 3314
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3316,
+      "last": 3317
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3319,
+      "last": 3320
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3322,
+      "last": 3323
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3325,
+      "last": 3329
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3331,
+      "last": 3500
+    },
+    {
+      "type": "forge_recipe",
+      "first": 10044,
+      "last": 10150
+    },
+    {
+      "type": "forge_recipe",
+      "first": 16385,
+      "last": 16385
+    },
+    {
+      "type": "forge_recipe",
+      "first": 16687,
+      "last": 16718
+    },
+    {
+      "type": "forge_recipe",
+      "first": 16744,
+      "last": 16745
+    },
+    {
+      "type": "forge_recipe",
+      "first": 16749,
+      "last": 16751
+    },
+    {
+      "type": "forge_recipe",
+      "first": 17385,
+      "last": 17390
+    },
+    {
+      "type": "shop_recipe",
+      "first": 16201,
+      "last": 16234
+    }
+  ],
+  "archives": {
+    "romfs/nativeNX/chS/arc/village/common_chS.arc": [
+      "Kitchen"
+    ],
+    "romfs/nativeNX/chT/arc/village/common_chT.arc": [
+      "Kitchen"
+    ],
+    "romfs/nativeNX/eng/arc/village/common_eng.arc": [
+      "Kitchen"
+    ]
+  },
+  "original_tables": [
+    "item"
+  ],
+  "notes": [
+    "秘传珠兼容版 12，独立，点数制，允许免素材，WASM",
+    "Requires stock item table. If prompted, exit without saving."
+  ],
+  "files": [
+    "romfs/nativeNX/arc/facility/blacksmith.arc",
+    "romfs/nativeNX/chS/arc/resident_chS.arc",
+    "romfs/nativeNX/chS/arc/result_chS.arc",
+    "romfs/nativeNX/chS/arc/village/common_chS.arc",
+    "romfs/nativeNX/chT/arc/resident_chT.arc",
+    "romfs/nativeNX/chT/arc/result_chT.arc",
+    "romfs/nativeNX/chT/arc/village/common_chT.arc",
+    "romfs/nativeNX/eng/arc/resident_eng.arc",
+    "romfs/nativeNX/eng/arc/result_eng.arc",
+    "romfs/nativeNX/eng/arc/village/common_eng.arc",
+    "romfs/nativeNX/fre/arc/resident_fre.arc",
+    "romfs/nativeNX/ger/arc/resident_ger.arc",
+    "romfs/nativeNX/ita/arc/resident_ita.arc",
+    "romfs/nativeNX/loc/arc/resident.arc",
+    "romfs/nativeNX/loc/arc/result.arc",
+    "romfs/nativeNX/loc/arc/village/common.arc",
+    "romfs/nativeNX/spa/arc/resident_spa.arc",
+    "romfs/nativeNX/table/decoData.deco",
+    "romfs/nativeNX/table/item/gu_levels_rm.json",
+    "romfs/nativeNX/table/itemData.itm",
+    "romfs/nativeNX/table/itemPreData.itp",
+    "romfs/nativeNX/table/skillData.skd",
+    "romfs/nativeNX/table/skillTypeData.skt"
+  ]
+}

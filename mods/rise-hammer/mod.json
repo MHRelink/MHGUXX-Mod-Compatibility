@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "rise-hammer",
+  "name": "曙光大锤",
+  "version": "0.8.9",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "2026-12-30 Windows 1.0-preview, 0.8.9 isolated startup only. 18 hooks + 7 patches.",
+    "resources": "Companion paths, w02 member verified in build source.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {
+    "romfs/nativeNX/arc/player/quest/w02.arc": [
+      "player/mot/w02/w02"
+    ]
+  },
+  "files": [
+    "romfs/nativeNX/arc/forge/rise_hammer_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_hammer_fx.arc",
+    "romfs/nativeNX/arc/player/quest/w02.arc",
+    "romfs/nativeNX/chS/arc/village/common_chS.arc",
+    "romfs/nativeNX/chT/arc/village/common_chT.arc",
+    "romfs/nativeNX/eng/arc/village/common_eng.arc",
+    "romfs/nativeNX/fre/arc/village/common_fre.arc",
+    "romfs/nativeNX/ger/arc/village/common_ger.arc",
+    "romfs/nativeNX/ita/arc/village/common_ita.arc",
+    "romfs/nativeNX/spa/arc/village/common_spa.arc"
+  ]
+}

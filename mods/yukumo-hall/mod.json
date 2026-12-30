@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "yukumo-hall",
+  "name": "结云村集会浴场",
+  "version": "0.9.6",
+  "owner": "MHRelink (owner unassigned)",
+  "group": "rm-api",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    null
+  ],
+  "evidence": {
+    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "notes": [
+    "结云村集会浴场，双平台原生版"
+  ],
+  "files": []
+}

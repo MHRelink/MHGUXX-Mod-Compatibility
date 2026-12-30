@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "monster-hide",
+  "name": "怪物显隐",
+  "version": "0.3",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "RM-API-20261229 / own.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "files": [
+    "romfs/nativeNX/plugins/monster_hide.ini"
+  ]
+}

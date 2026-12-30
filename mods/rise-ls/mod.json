@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "rise-ls",
+  "name": "崛起风格太刀",
+  "version": "3.7",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "Windows 1.0-preview / 九模块设置 / hammerread-hooks.csv (2026-12-30)",
+    "resources": "Current release build list from resources.py / package_flow.py. Member-level coverage is partial.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "files": [
+    "romfs/nativeNX/GUI/99_texture/RiseSpiritGauge.tex",
+    "romfs/nativeNX/arc/forge/rise_ls_core.arc",
+    "romfs/nativeNX/arc/forge/rise_ls_vfx_data.arc",
+    "romfs/nativeNX/arc/forge/rise_ls_vfx_std.arc",
+    "romfs/nativeNX/arc/player/quest/w07.arc",
+    "romfs/nativeNX/arc/weapon/w07/g00.arc",
+    "romfs/nativeNX/arc/weapon/w07/g01.arc",
+    "romfs/nativeNX/arc/weapon/w07/g02.arc",
+    "romfs/nativeNX/arc/weapon/w07/g04.arc",
+    "romfs/nativeNX/arc/weapon/w07/g07.arc",
+    "romfs/nativeNX/arc/weapon/w07/g08.arc",
+    "romfs/nativeNX/arc/weapon/w07/g10.arc",
+    "romfs/nativeNX/arc/weapon/w07/g11.arc",
+    "romfs/nativeNX/chS/arc/quest_chS.arc",
+    "romfs/nativeNX/chS/arc/village/common_chS.arc",
+    "romfs/nativeNX/chT/arc/quest_chT.arc",
+    "romfs/nativeNX/chT/arc/village/common_chT.arc",
+    "romfs/nativeNX/eng/arc/quest_eng.arc",
+    "romfs/nativeNX/eng/arc/village/common_eng.arc",
+    "romfs/nativeNX/fre/arc/quest_fre.arc",
+    "romfs/nativeNX/fre/arc/village/common_fre.arc",
+    "romfs/nativeNX/ger/arc/quest_ger.arc",
+    "romfs/nativeNX/ger/arc/village/common_ger.arc",
+    "romfs/nativeNX/ita/arc/quest_ita.arc",
+    "romfs/nativeNX/ita/arc/village/common_ita.arc",
+    "romfs/nativeNX/spa/arc/quest_spa.arc",
+    "romfs/nativeNX/spa/arc/village/common_spa.arc"
+  ]
+}

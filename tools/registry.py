@@ -1,0 +1,313 @@
+"""Read declarative ownership data. No game process, package or executable is loaded."""
+
+from __future__ import annotations
+
+import csv
+import json
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}")
+VERSION = re.compile(r"[0-9]+(?:\.[0-9]+)*(?:[-+][a-zA-Z0-9.+_-]+)?")
+KINDS = {
+    "item",
+    "quest",
+    "species",
+    "reward",
+    "map",
+    "style",
+    "art",
+    "equipment",
+    "weapon_type",
+    "weapon_icon",
+    "monster_icon",
+    "effect",
+    "sound",
+    "model",
+    "trait",
+    "forge_recipe",
+    "shop_recipe",
+}
+FIELDS = ["offset", "kind", "phase", "priority", "size", "writes", "scope", "disabled_by"]
+PHASE = {"1": "before", "2": "around", "3": "after", "4": "replace"}
+GROUPS = {"team", "rm-api"}
+EXTRA = {"notes", "abi", "exports", "requires", "conflicts", "port", "original_tables", "motion_banks"}
+NEEDED = {
+    "schema",
+    "id",
+    "name",
+    "version",
+    "owner",
+    "group",
+    "kind",
+    "game",
+    "api",
+    "evidence",
+    "claims",
+    "files",
+    "archives",
+}
+
+
+def ensure(test, why):
+    if not test:
+        raise ValueError(why)
+
+
+def unique(pairs):
+    out = {}
+    for key, value in pairs:
+        ensure(key not in out, f"duplicate JSON key {key}")
+        out[key] = value
+    return out
+
+
+def load(path):
+    ensure(not path.is_symlink(), f"no links: {path}")
+    try:
+        return json.loads(path.read_text("utf-8-sig"), object_pairs_hook=unique)
+    except ValueError as e:
+        raise ValueError(f"{path}: {e}") from e
+
+
+def save(path, obj):
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+
+
+def clean(value):
+    return isinstance(value, str) and value.strip() and not any(ord(c) < 32 for c in value)
+
+
+def resource(name):
+    ensure(clean(name), "empty resource")
+    path = name.strip().replace("\\", "/").casefold()
+    ensure(
+        ":" not in path and all(x not in {"", ".", ".."} for x in path.split("/")),
+        f"invalid resource path: {name}",
+    )
+    path = path.removeprefix("romfs/").removeprefix("nativenx/")
+    ensure(path, "empty resource")
+    return path
+
+
+@dataclass(frozen=True)
+class Hook:
+    start: int
+    kind: str
+    phase: str
+    priority: int
+    size: int
+    writes: str = ""
+    scope: str = ""
+    disabled_by: str = ""
+
+    def record(self):
+        return [
+            hex(self.start),
+            self.kind,
+            self.phase,
+            self.priority,
+            self.size,
+            self.writes,
+            self.scope,
+            self.disabled_by,
+        ]
+
+    @property
+    def end(self):
+        return self.start + self.size
+
+
+def parse_hook(row):
+    start, kind, phase, priority, size, writes, scope, condition = row
+    ensure(re.fullmatch(r"0x[0-9a-fA-F]{1,8}", start), "offset must be main-relative 0x hex")
+    start, priority, size = int(start, 16), int(priority), int(size)
+    ensure(kind in {"hook", "insn", "patch", "vtable"}, f"bad kind {kind}")
+    ensure(
+        0 <= start and 0 < size and start + size <= 2**32 and -(2**31) <= priority < 2**31,
+        "invalid range",
+    )
+    if kind in {"patch", "vtable"}:
+        ensure(phase == "exclusive" and not writes, "patches/vtables need exclusive")
+    else:
+        ensure(phase in {"before", "after", "around", "replace", "exclusive"}, "unknown phase")
+        ensure(size == 4 and start % 4 == 0, "function/instruction should be one aligned ARM word")
+        ensure(kind != "insn" or phase in {"before", "after"}, "invalid instruction phase")
+    if writes:
+        ensure(
+            all(re.fullmatch(r"r[0-3]|result|sp\+\d+|s\d+", x) for x in writes.split("|")),
+            "bad write targets",
+        )
+    if scope:
+        ensure(
+            re.fullmatch(r"(?:species:[1-9][0-9]*|style:[1-9][0-9]*:r[0-3])", scope), "bad hook scope"
+        )
+        marker, number, *_ = scope.split(":")
+        if marker == "style":
+            ensure(
+                kind == "hook"
+                and phase in {"before", "around", "after"}
+                and 10 <= int(number) <= 65535,
+                "style filtering needs a function hook and custom style ID",
+            )
+        else:
+            ensure(1 <= int(number) <= 4095, "invalid species scope")
+    if condition:
+        ensure(re.fullmatch(r"[a-zA-Z0-9_.-]+=[a-zA-Z0-9_.-]+", condition), "bad condition")
+    return Hook(start, kind, phase, priority, size, writes, scope, condition)
+
+
+def read_hooks(path):
+    ensure(not path.is_symlink(), f"no links: {path}")
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rows = csv.reader(f, strict=True)
+        ensure(next(rows, None) == FIELDS, f"{path}: bad hook header")
+        result = []
+        for row in rows:
+            try:
+                result.append(parse_hook(row))
+            except ValueError as e:
+                raise ValueError(f"{path}:{rows.line_num}: {e}") from e
+        return result
+
+
+def write_hooks(path, hooks):
+    with path.open("w", encoding="utf8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(FIELDS)
+        for h in sorted(hooks, key=lambda row: (row.start, row.kind, row.phase, row.priority)):
+            w.writerow(h.record())
+
+
+def import_trace(path, owner):
+    """The GU hook_audit export stores patch length in its priority column."""
+    result = []
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        rows = csv.DictReader(stream, strict=True)
+        ensure(
+            rows.fieldnames == ["type", "address", "offset", "phase", "priority", "seq", "owner"],
+            "unexpected hook_audit CSV",
+        )
+        for r in rows:
+            if r["owner"] != owner:
+                continue
+            off, prio = int(r["offset"], 16), int(r["priority"])
+            ensure(int(r["address"], 16) == 0x200000 + off, "wrong GU main base")
+            kind = r["type"]
+            patch = kind == "patch"
+            phase = "exclusive" if patch else PHASE.get(r["phase"])
+            result.append(
+                parse_hook(
+                    [hex(off), kind, phase, 0 if patch else prio, prio if patch else 4, "", "", ""]
+                )
+            )
+    return result
+
+
+def check_claim(c):
+    ensure(
+        isinstance(c, dict) and set(c) in ({"type", "first"}, {"type", "first", "last"}),
+        f"bad claim: {c}",
+    )
+    k, lo, hi = c["type"], c["first"], c.get("last", c["first"])
+    ensure(k in KINDS or re.fullmatch(r"(equipment|model):\d+", k), f"unknown ID space {k}")
+    ensure(type(lo) is int and type(hi) is int and 0 <= lo <= hi < 2**32, f"bad ID range: {c}")
+    if k == "style":
+        ensure(10 <= lo and hi <= 65535, "invalid custom style ID")
+    if k == "equipment" or k.startswith("equipment:"):
+        ensure(
+            256 <= lo <= hi <= 65535 if k == "equipment" else hi < 256,
+            "equipment below 256 must be class scoped, 256+ global",
+        )
+    return k, lo, hi
+
+
+def validate_data(meta):
+    ensure(
+        isinstance(meta, dict) and NEEDED <= meta.keys() <= NEEDED | EXTRA,
+        f"missing/extra fields: {(NEEDED - meta.keys()) | (meta.keys() - NEEDED - EXTRA)}",
+    )
+    ensure(type(meta["schema"]) is int and meta["schema"] == 1, "unknown schema")
+    ensure(all(clean(meta[k]) for k in ("id", "name", "owner", "version", "game")), "empty field")
+    ensure(ID.fullmatch(meta["id"]) and VERSION.fullmatch(meta["version"]), "invalid ID/version")
+    ensure(meta["kind"] in {"native", "wasm", "lua"} and meta["group"] in GROUPS, "kind/group")
+    ensure(type(meta["api"]) is int and meta["api"] > 0 and VERSION.fullmatch(meta["game"]), "game/API")
+    ev = meta["evidence"]
+    ensure(
+        set(ev) == {"hooks", "resources", "content"} and all(clean(s) for s in ev.values()),
+        "declare evidence and any unknowns",
+    )
+    if "abi" in meta:
+        lo, hi = meta["abi"]
+        ensure(
+            meta["kind"] == "native"
+            and type(lo) is int
+            and lo > 0
+            and (hi is None or type(hi) is int and lo <= hi),
+            "invalid ABI limits",
+        )
+    if "port" in meta:
+        ensure(meta["port"] == meta["id"], "foreign port ID")
+    for field in [
+        "requires",
+        "conflicts",
+        "exports",
+        "notes",
+        "files",
+        "original_tables",
+        "motion_banks",
+    ]:
+        values = meta.get(field, [])
+        ensure(
+            isinstance(values, list)
+            and all(clean(x) for x in values)
+            and len(values) == len(set(values)),
+            f"invalid {field}",
+        )
+        if field in {"requires", "conflicts", "exports"}:
+            ensure(all(ID.fullmatch(s) and s != meta["id"] for s in values), f"invalid {field}")
+    ensure(set(meta.get("original_tables", [])) <= KINDS, "bad table")
+    ensure(
+        isinstance(meta["archives"], dict) and isinstance(meta["claims"], list), "bad claims/archives"
+    )
+    for c in meta["claims"]:
+        check_claim(c)
+    for path in meta.get("motion_banks", []):
+        ensure(resource(path).startswith("player/mot/"), "expected a player motion bank")
+    paths = [resource(x) for x in meta["files"]]
+    ensure(len(set(paths)) == len(paths), "duplicate normalized path")
+    seen = set()
+    for arc, entries in meta["archives"].items():
+        key = resource(arc)
+        ensure(
+            key in paths and key.endswith(".arc") and key not in seen, "ARC must appear in files once"
+        )
+        seen.add(key)
+        ensure(
+            isinstance(entries, list) and entries and len(set(map(resource, entries))) == len(entries),
+            "empty or duplicate ARC entries",
+        )
+
+
+def registry(root=ROOT):
+    result = {}
+    ids = set()
+    base = root / "mods"
+    ensure(base.is_dir() and not base.is_symlink(), "missing mods directory")
+    for d in sorted(base.iterdir()):
+        ensure(d.is_dir() and not d.is_symlink() and ID.fullmatch(d.name), f"bad folder {d}")
+        ensure(d.name.casefold() not in ids, f"ambiguous module ID {d.name}")
+        ids.add(d.name.casefold())
+        ensure({p.name for p in d.iterdir()} == {"mod.json", "hooks.csv"}, f"{d.name}: metadata only")
+        m = load(d / "mod.json")
+        try:
+            validate_data(m)
+            ensure(d.name == m["id"], "module ID / directory mismatch")
+            m["hooks"] = read_hooks(d / "hooks.csv")
+        except (TypeError, KeyError, AttributeError, ValueError) as e:
+            raise ValueError(f"{d.name}: {e}") from e
+        result[d.name] = m
+    ensure(result, "empty registry")
+    return result

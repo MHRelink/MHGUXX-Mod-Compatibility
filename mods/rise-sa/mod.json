@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "rise-sa",
+  "name": "崛起风格斩斧",
+  "version": "2.7.0",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "Windows 2.7.0 / sa-hooks.csv includes 15 extra registrations seen with the switch axe active.",
+    "resources": "Current release build list from package.py / runtime/stage.py. Member-level coverage is partial.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "files": [
+    "romfs/nativeNX/arc/forge/rise_base_wire.arc",
+    "romfs/nativeNX/arc/forge/rise_sa_audio.arc",
+    "romfs/nativeNX/arc/player/quest/w08.arc",
+    "romfs/nativeNX/arc/weapon/w08/g02.arc",
+    "romfs/nativeNX/arc/weapon/w08/g03.arc",
+    "romfs/nativeNX/arc/weapon/w08/g04.arc",
+    "romfs/nativeNX/arc/weapon/w08/g05.arc",
+    "romfs/nativeNX/arc/weapon/w08/g06.arc",
+    "romfs/nativeNX/arc/weapon/w08/g07.arc",
+    "romfs/nativeNX/arc/weapon/w08/g09.arc",
+    "romfs/nativeNX/arc/weapon/w08/g10.arc",
+    "romfs/nativeNX/arc/weapon/w08/g20.arc",
+    "romfs/nativeNX/chS/arc/village/common_chS.arc",
+    "romfs/nativeNX/chT/arc/village/common_chT.arc",
+    "romfs/nativeNX/eng/arc/village/common_eng.arc",
+    "romfs/nativeNX/fre/arc/village/common_fre.arc",
+    "romfs/nativeNX/ger/arc/village/common_ger.arc",
+    "romfs/nativeNX/ita/arc/village/common_ita.arc",
+    "romfs/nativeNX/spa/arc/village/common_spa.arc"
+  ]
+}

@@ -1,0 +1,821 @@
+{
+  "anjanath-lab": {
+    "runtime": "anjanath-lab",
+    "claims": [
+      {
+        "type": "species",
+        "first": 180
+      },
+      {
+        "type": "monster_icon",
+        "first": 12000100
+      },
+      {
+        "type": "quest",
+        "first": 12000100
+      },
+      {
+        "type": "reward",
+        "first": 791180
+      },
+      {
+        "type": "reward",
+        "first": 891180
+      },
+      {
+        "type": "reward",
+        "first": 991180
+      },
+      {
+        "type": "item",
+        "first": 3180,
+        "last": 3187
+      }
+    ],
+    "files": [
+      "arc/enemy/em180_00.arc",
+      "GUI/icon/anjanath_mr.tex",
+      "loc/arc/quest/q12000100.arc",
+      "loc/quest/questdata/questdata_12000100.ext",
+      "loc/quest/questlink/questlink_12000100.qdl",
+      "chs/quest/questdata/questdata_12000100_chs.gmd",
+      "cht/quest/questdata/questdata_12000100_cht.gmd",
+      "eng/quest/questdata/questdata_12000100_eng.gmd",
+      "fre/quest/questdata/questdata_12000100_fre.gmd",
+      "ger/quest/questdata/questdata_12000100_ger.gmd",
+      "ita/quest/questdata/questdata_12000100_ita.gmd",
+      "spa/quest/questdata/questdata_12000100_spa.gmd"
+    ],
+    "hooks": []
+  },
+  "azure-rathalos": {
+    "runtime": "azure-rathalos",
+    "claims": [
+      {
+        "type": "species",
+        "first": 258
+      },
+      {
+        "type": "monster_icon",
+        "first": 12000258
+      },
+      {
+        "type": "quest",
+        "first": 12000258
+      },
+      {
+        "type": "reward",
+        "first": 791258
+      },
+      {
+        "type": "reward",
+        "first": 891258
+      },
+      {
+        "type": "reward",
+        "first": 991258
+      }
+    ],
+    "files": [
+      "arc/enemy/em002_01.arc",
+      "GUI/icon/mh4g_azure_rathalos.tex",
+      "loc/arc/quest/q12000258.arc",
+      "loc/quest/questdata/questdata_12000258.ext",
+      "loc/quest/questlink/questlink_12000258.qdl",
+      "chs/quest/questdata/questdata_12000258_chs.gmd",
+      "cht/quest/questdata/questdata_12000258_cht.gmd",
+      "eng/quest/questdata/questdata_12000258_eng.gmd",
+      "fre/quest/questdata/questdata_12000258_fre.gmd",
+      "ger/quest/questdata/questdata_12000258_ger.gmd",
+      "ita/quest/questdata/questdata_12000258_ita.gmd",
+      "spa/quest/questdata/questdata_12000258_spa.gmd"
+    ],
+    "hooks": [
+      [
+        "0x684b4",
+        "hook",
+        "before",
+        0,
+        4,
+        "",
+        "species:258",
+        ""
+      ],
+      [
+        "0x75338",
+        "hook",
+        "exclusive",
+        0,
+        4,
+        "",
+        "species:258",
+        ""
+      ],
+      [
+        "0x48c4f0",
+        "hook",
+        "before",
+        0,
+        4,
+        "",
+        "species:258",
+        ""
+      ],
+      [
+        "0xd0ca90",
+        "hook",
+        "before",
+        0,
+        4,
+        "",
+        "species:258",
+        ""
+      ]
+    ]
+  },
+  "hypnoc-forest": {
+    "runtime": "hypnoc-forest",
+    "claims": [
+      {
+        "type": "species",
+        "first": 174
+      },
+      {
+        "type": "monster_icon",
+        "first": 19774
+      },
+      {
+        "type": "map",
+        "first": 78
+      },
+      {
+        "type": "quest",
+        "first": 11974001
+      },
+      {
+        "type": "reward",
+        "first": 774001
+      },
+      {
+        "type": "reward",
+        "first": 874001
+      },
+      {
+        "type": "reward",
+        "first": 974001
+      }
+    ],
+    "files": [
+      "arc/stage/m78d/a00.arc",
+      "arc/stage/m78d/a01.arc",
+      "arc/stage/m78d/a02.arc",
+      "arc/stage/m78d/a03.arc",
+      "arc/stage/m78d/a04.arc",
+      "arc/stage/m78d/a05.arc",
+      "arc/stage/m78d/a06.arc",
+      "arc/stage/m78d/a07.arc",
+      "arc/stage/m78d/a08.arc",
+      "arc/stage/m78d/m78d.arc",
+      "chS/arc/stage/mapUI/m78d/a00_ui_chS.arc",
+      "chS/arc/stage/mapUI/m78d/a01_ui_chS.arc",
+      "chS/arc/stage/mapUI/m78d/a02_ui_chS.arc",
+      "chS/arc/stage/mapUI/m78d/a03_ui_chS.arc",
+      "chS/arc/stage/mapUI/m78d/a04_ui_chS.arc",
+      "chS/arc/stage/mapUI/m78d/a05_ui_chS.arc",
+      "chS/arc/stage/mapUI/m78d/a06_ui_chS.arc",
+      "chS/arc/stage/mapUI/m78d/a07_ui_chS.arc",
+      "chS/arc/stage/mapUI/m78d/a08_ui_chS.arc",
+      "chS/arc/stage/map_com/m78_chS.arc",
+      "chT/arc/stage/mapUI/m78d/a00_ui_chT.arc",
+      "chT/arc/stage/mapUI/m78d/a01_ui_chT.arc",
+      "chT/arc/stage/mapUI/m78d/a02_ui_chT.arc",
+      "chT/arc/stage/mapUI/m78d/a03_ui_chT.arc",
+      "chT/arc/stage/mapUI/m78d/a04_ui_chT.arc",
+      "chT/arc/stage/mapUI/m78d/a05_ui_chT.arc",
+      "chT/arc/stage/mapUI/m78d/a06_ui_chT.arc",
+      "chT/arc/stage/mapUI/m78d/a07_ui_chT.arc",
+      "chT/arc/stage/mapUI/m78d/a08_ui_chT.arc",
+      "chT/arc/stage/map_com/m78_chT.arc",
+      "eng/arc/stage/mapUI/m78d/a00_ui_eng.arc",
+      "eng/arc/stage/mapUI/m78d/a01_ui_eng.arc",
+      "eng/arc/stage/mapUI/m78d/a02_ui_eng.arc",
+      "eng/arc/stage/mapUI/m78d/a03_ui_eng.arc",
+      "eng/arc/stage/mapUI/m78d/a04_ui_eng.arc",
+      "eng/arc/stage/mapUI/m78d/a05_ui_eng.arc",
+      "eng/arc/stage/mapUI/m78d/a06_ui_eng.arc",
+      "eng/arc/stage/mapUI/m78d/a07_ui_eng.arc",
+      "eng/arc/stage/mapUI/m78d/a08_ui_eng.arc",
+      "eng/arc/stage/map_com/m78_eng.arc",
+      "fre/arc/stage/mapUI/m78d/a00_ui_fre.arc",
+      "fre/arc/stage/mapUI/m78d/a01_ui_fre.arc",
+      "fre/arc/stage/mapUI/m78d/a02_ui_fre.arc",
+      "fre/arc/stage/mapUI/m78d/a03_ui_fre.arc",
+      "fre/arc/stage/mapUI/m78d/a04_ui_fre.arc",
+      "fre/arc/stage/mapUI/m78d/a05_ui_fre.arc",
+      "fre/arc/stage/mapUI/m78d/a06_ui_fre.arc",
+      "fre/arc/stage/mapUI/m78d/a07_ui_fre.arc",
+      "fre/arc/stage/mapUI/m78d/a08_ui_fre.arc",
+      "fre/arc/stage/map_com/m78_fre.arc",
+      "ger/arc/stage/mapUI/m78d/a00_ui_ger.arc",
+      "ger/arc/stage/mapUI/m78d/a01_ui_ger.arc",
+      "ger/arc/stage/mapUI/m78d/a02_ui_ger.arc",
+      "ger/arc/stage/mapUI/m78d/a03_ui_ger.arc",
+      "ger/arc/stage/mapUI/m78d/a04_ui_ger.arc",
+      "ger/arc/stage/mapUI/m78d/a05_ui_ger.arc",
+      "ger/arc/stage/mapUI/m78d/a06_ui_ger.arc",
+      "ger/arc/stage/mapUI/m78d/a07_ui_ger.arc",
+      "ger/arc/stage/mapUI/m78d/a08_ui_ger.arc",
+      "ger/arc/stage/map_com/m78_ger.arc",
+      "ita/arc/stage/mapUI/m78d/a00_ui_ita.arc",
+      "ita/arc/stage/mapUI/m78d/a01_ui_ita.arc",
+      "ita/arc/stage/mapUI/m78d/a02_ui_ita.arc",
+      "ita/arc/stage/mapUI/m78d/a03_ui_ita.arc",
+      "ita/arc/stage/mapUI/m78d/a04_ui_ita.arc",
+      "ita/arc/stage/mapUI/m78d/a05_ui_ita.arc",
+      "ita/arc/stage/mapUI/m78d/a06_ui_ita.arc",
+      "ita/arc/stage/mapUI/m78d/a07_ui_ita.arc",
+      "ita/arc/stage/mapUI/m78d/a08_ui_ita.arc",
+      "ita/arc/stage/map_com/m78_ita.arc",
+      "loc/arc/stage/map_com/m78.arc",
+      "sound/bgm/map/m78d/wav/m78a00d.opus",
+      "sound/bgm/map/m78d/wav/m78a01d.opus",
+      "sound/bgm/map/m78d/wav/m78a02d.opus",
+      "sound/bgm/map/m78d/wav/m78a03d.opus",
+      "sound/bgm/map/m78d/wav/m78a04d.opus",
+      "sound/bgm/map/m78d/wav/m78a05d.opus",
+      "sound/bgm/map/m78d/wav/m78a06d.opus",
+      "sound/bgm/map/m78d/wav/m78a07d.opus",
+      "sound/bgm/map/m78d/wav/m78a09d.opus",
+      "sound/bgm/map/m78d/wav/m78a10d.opus",
+      "sound/bgm/map/m78d/wav/m78a11d.opus",
+      "sound/bgm/map/m78d/wav/m78a12d.opus",
+      "sound/bgm/map/m78d/wav/m78cmpd.opus",
+      "spa/arc/stage/mapUI/m78d/a00_ui_spa.arc",
+      "spa/arc/stage/mapUI/m78d/a01_ui_spa.arc",
+      "spa/arc/stage/mapUI/m78d/a02_ui_spa.arc",
+      "spa/arc/stage/mapUI/m78d/a03_ui_spa.arc",
+      "spa/arc/stage/mapUI/m78d/a04_ui_spa.arc",
+      "spa/arc/stage/mapUI/m78d/a05_ui_spa.arc",
+      "spa/arc/stage/mapUI/m78d/a06_ui_spa.arc",
+      "spa/arc/stage/mapUI/m78d/a07_ui_spa.arc",
+      "spa/arc/stage/mapUI/m78d/a08_ui_spa.arc",
+      "spa/arc/stage/map_com/m78_spa.arc",
+      "arc/enemy/em174_00.arc",
+      "GUI/hypnoc/em174_00.tex",
+      "loc/arc/quest/q11974001.arc",
+      "loc/quest/questdata/questdata_11974001.ext",
+      "loc/quest/questlink/questlink_11974001.qdl",
+      "chs/quest/questdata/questdata_11974001_chs.gmd",
+      "cht/quest/questdata/questdata_11974001_cht.gmd",
+      "eng/quest/questdata/questdata_11974001_eng.gmd",
+      "fre/quest/questdata/questdata_11974001_fre.gmd",
+      "ger/quest/questdata/questdata_11974001_ger.gmd",
+      "ita/quest/questdata/questdata_11974001_ita.gmd",
+      "spa/quest/questdata/questdata_11974001_spa.gmd"
+    ],
+    "hooks": []
+  },
+  "mhfz-em078": {
+    "runtime": "hypnoc-forest",
+    "claims": [
+      {
+        "type": "species",
+        "first": 430
+      },
+      {
+        "type": "monster_icon",
+        "first": 19778
+      },
+      {
+        "type": "quest",
+        "first": 11974002
+      },
+      {
+        "type": "reward",
+        "first": 774002
+      },
+      {
+        "type": "reward",
+        "first": 874002
+      },
+      {
+        "type": "reward",
+        "first": 974002
+      }
+    ],
+    "files": [
+      "arc/enemy/em174_01.arc",
+      "GUI/hypnoc/em174_01.tex",
+      "loc/arc/quest/q11974002.arc",
+      "loc/quest/questdata/questdata_11974002.ext",
+      "loc/quest/questlink/questlink_11974002.qdl",
+      "chs/quest/questdata/questdata_11974002_chs.gmd",
+      "cht/quest/questdata/questdata_11974002_cht.gmd",
+      "eng/quest/questdata/questdata_11974002_eng.gmd",
+      "fre/quest/questdata/questdata_11974002_fre.gmd",
+      "ger/quest/questdata/questdata_11974002_ger.gmd",
+      "ita/quest/questdata/questdata_11974002_ita.gmd",
+      "spa/quest/questdata/questdata_11974002_spa.gmd"
+    ],
+    "hooks": []
+  },
+  "mhfz-em082": {
+    "runtime": "hypnoc-forest",
+    "claims": [
+      {
+        "type": "species",
+        "first": 686
+      },
+      {
+        "type": "monster_icon",
+        "first": 19782
+      },
+      {
+        "type": "quest",
+        "first": 11974003
+      },
+      {
+        "type": "reward",
+        "first": 774003
+      },
+      {
+        "type": "reward",
+        "first": 874003
+      },
+      {
+        "type": "reward",
+        "first": 974003
+      }
+    ],
+    "files": [
+      "arc/enemy/em174_02.arc",
+      "GUI/hypnoc/em174_02.tex",
+      "loc/arc/quest/q11974003.arc",
+      "loc/quest/questdata/questdata_11974003.ext",
+      "loc/quest/questlink/questlink_11974003.qdl",
+      "chs/quest/questdata/questdata_11974003_chs.gmd",
+      "cht/quest/questdata/questdata_11974003_cht.gmd",
+      "eng/quest/questdata/questdata_11974003_eng.gmd",
+      "fre/quest/questdata/questdata_11974003_fre.gmd",
+      "ger/quest/questdata/questdata_11974003_ger.gmd",
+      "ita/quest/questdata/questdata_11974003_ita.gmd",
+      "spa/quest/questdata/questdata_11974003_spa.gmd"
+    ],
+    "hooks": []
+  },
+  "mhfz-em140": {
+    "runtime": "mhfz-em140",
+    "claims": [
+      {
+        "type": "species",
+        "first": 330
+      },
+      {
+        "type": "monster_icon",
+        "first": 19841
+      },
+      {
+        "type": "quest",
+        "first": 11914001
+      },
+      {
+        "type": "reward",
+        "first": 714001
+      },
+      {
+        "type": "reward",
+        "first": 814001
+      },
+      {
+        "type": "reward",
+        "first": 914001
+      },
+      {
+        "type": "item",
+        "first": 23140,
+        "last": 23144
+      }
+    ],
+    "files": [
+      "arc/enemy/em074_01.arc",
+      "GUI/shiginryu/em074_01.tex",
+      "loc/arc/quest/q11914001.arc",
+      "loc/quest/questdata/questdata_11914001.ext",
+      "loc/quest/questlink/questlink_11914001.qdl",
+      "chs/quest/questdata/questdata_11914001_chs.gmd",
+      "cht/quest/questdata/questdata_11914001_cht.gmd",
+      "eng/quest/questdata/questdata_11914001_eng.gmd",
+      "fre/quest/questdata/questdata_11914001_fre.gmd",
+      "ger/quest/questdata/questdata_11914001_ger.gmd",
+      "ita/quest/questdata/questdata_11914001_ita.gmd",
+      "spa/quest/questdata/questdata_11914001_spa.gmd"
+    ],
+    "hooks": []
+  },
+  "mhfz-em140-zenith": {
+    "runtime": "mhfz-em140",
+    "claims": [
+      {
+        "type": "species",
+        "first": 586
+      },
+      {
+        "type": "monster_icon",
+        "first": 19842
+      },
+      {
+        "type": "quest",
+        "first": 11914002
+      },
+      {
+        "type": "reward",
+        "first": 714002
+      },
+      {
+        "type": "reward",
+        "first": 814002
+      },
+      {
+        "type": "reward",
+        "first": 914002
+      },
+      {
+        "type": "item",
+        "first": 23145
+      }
+    ],
+    "files": [
+      "arc/enemy/em074_02.arc",
+      "GUI/shiginryu/em074_02.tex",
+      "loc/arc/quest/q11914002.arc",
+      "loc/quest/questdata/questdata_11914002.ext",
+      "loc/quest/questlink/questlink_11914002.qdl",
+      "chs/quest/questdata/questdata_11914002_chs.gmd",
+      "cht/quest/questdata/questdata_11914002_cht.gmd",
+      "eng/quest/questdata/questdata_11914002_eng.gmd",
+      "fre/quest/questdata/questdata_11914002_fre.gmd",
+      "ger/quest/questdata/questdata_11914002_ger.gmd",
+      "ita/quest/questdata/questdata_11914002_ita.gmd",
+      "spa/quest/questdata/questdata_11914002_spa.gmd"
+    ],
+    "hooks": []
+  },
+  "molten-tigrex": {
+    "runtime": "molten-tigrex",
+    "claims": [
+      {
+        "type": "species",
+        "first": 544
+      },
+      {
+        "type": "monster_icon",
+        "first": 12000544
+      },
+      {
+        "type": "quest",
+        "first": 12000544
+      },
+      {
+        "type": "reward",
+        "first": 791544
+      },
+      {
+        "type": "reward",
+        "first": 891544
+      },
+      {
+        "type": "reward",
+        "first": 991544
+      }
+    ],
+    "files": [
+      "arc/enemy/em032_02.arc",
+      "GUI/icon/mh4g_molten_tigrex.tex",
+      "loc/arc/quest/q12000544.arc",
+      "loc/quest/questdata/questdata_12000544.ext",
+      "loc/quest/questlink/questlink_12000544.qdl",
+      "chs/quest/questdata/questdata_12000544_chs.gmd",
+      "cht/quest/questdata/questdata_12000544_cht.gmd",
+      "eng/quest/questdata/questdata_12000544_eng.gmd",
+      "fre/quest/questdata/questdata_12000544_fre.gmd",
+      "ger/quest/questdata/questdata_12000544_ger.gmd",
+      "ita/quest/questdata/questdata_12000544_ita.gmd",
+      "spa/quest/questdata/questdata_12000544_spa.gmd"
+    ],
+    "hooks": []
+  },
+  "pink-rathian": {
+    "runtime": "pink-rathian",
+    "claims": [
+      {
+        "type": "species",
+        "first": 257
+      },
+      {
+        "type": "monster_icon",
+        "first": 12000257
+      },
+      {
+        "type": "quest",
+        "first": 12000257
+      },
+      {
+        "type": "reward",
+        "first": 791257
+      },
+      {
+        "type": "reward",
+        "first": 891257
+      },
+      {
+        "type": "reward",
+        "first": 991257
+      }
+    ],
+    "files": [
+      "arc/enemy/em001_01.arc",
+      "GUI/icon/mh4g_pink_rathian.tex",
+      "loc/arc/quest/q12000257.arc",
+      "loc/quest/questdata/questdata_12000257.ext",
+      "loc/quest/questlink/questlink_12000257.qdl",
+      "chs/quest/questdata/questdata_12000257_chs.gmd",
+      "cht/quest/questdata/questdata_12000257_cht.gmd",
+      "eng/quest/questdata/questdata_12000257_eng.gmd",
+      "fre/quest/questdata/questdata_12000257_fre.gmd",
+      "ger/quest/questdata/questdata_12000257_ger.gmd",
+      "ita/quest/questdata/questdata_12000257_ita.gmd",
+      "spa/quest/questdata/questdata_12000257_spa.gmd"
+    ],
+    "hooks": [
+      [
+        "0x684b4",
+        "hook",
+        "before",
+        0,
+        4,
+        "",
+        "species:257",
+        ""
+      ],
+      [
+        "0xb0a30",
+        "hook",
+        "exclusive",
+        0,
+        4,
+        "",
+        "species:257",
+        ""
+      ],
+      [
+        "0xd0ca90",
+        "hook",
+        "before",
+        0,
+        4,
+        "",
+        "species:257",
+        ""
+      ]
+    ]
+  },
+  "stygian-zinogre": {
+    "runtime": "stygian-zinogre",
+    "claims": [
+      {
+        "type": "species",
+        "first": 313
+      },
+      {
+        "type": "monster_icon",
+        "first": 12000313
+      },
+      {
+        "type": "quest",
+        "first": 12000313
+      },
+      {
+        "type": "reward",
+        "first": 791313
+      },
+      {
+        "type": "reward",
+        "first": 891313
+      },
+      {
+        "type": "reward",
+        "first": 991313
+      }
+    ],
+    "files": [
+      "arc/enemy/em057_01.arc",
+      "GUI/icon/mh4g_stygian_zinogre.tex",
+      "loc/arc/quest/q12000313.arc",
+      "loc/quest/questdata/questdata_12000313.ext",
+      "loc/quest/questlink/questlink_12000313.qdl",
+      "chs/quest/questdata/questdata_12000313_chs.gmd",
+      "cht/quest/questdata/questdata_12000313_cht.gmd",
+      "eng/quest/questdata/questdata_12000313_eng.gmd",
+      "fre/quest/questdata/questdata_12000313_fre.gmd",
+      "ger/quest/questdata/questdata_12000313_ger.gmd",
+      "ita/quest/questdata/questdata_12000313_ita.gmd",
+      "spa/quest/questdata/questdata_12000313_spa.gmd"
+    ],
+    "hooks": [
+      [
+        "0x684b4",
+        "hook",
+        "before",
+        0,
+        4,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xf03620",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xeef31c",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0x7dc2c",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xeefed0",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xef3214",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xb1d1c",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xf060c4",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xef4484",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xef6450",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xef6338",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xefa930",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xefaa6c",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0xefaab4",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ],
+      [
+        "0x70028",
+        "patch",
+        "exclusive",
+        0,
+        8,
+        "",
+        "species:313",
+        ""
+      ]
+    ]
+  },
+  "sunbreak-lunagaron": {
+    "runtime": "sunbreak-lunagaron",
+    "claims": [
+      {
+        "type": "species",
+        "first": 181
+      },
+      {
+        "type": "monster_icon",
+        "first": 12000133
+      },
+      {
+        "type": "quest",
+        "first": 12000133
+      },
+      {
+        "type": "reward",
+        "first": 791181
+      },
+      {
+        "type": "reward",
+        "first": 891181
+      },
+      {
+        "type": "reward",
+        "first": 991181
+      }
+    ],
+    "files": [
+      "arc/enemy/em181_00.arc",
+      "GUI/icon/lunagaron_mr.tex",
+      "loc/arc/quest/q12000133.arc",
+      "loc/quest/questdata/questdata_12000133.ext",
+      "loc/quest/questlink/questlink_12000133.qdl",
+      "chs/quest/questdata/questdata_12000133_chs.gmd",
+      "cht/quest/questdata/questdata_12000133_cht.gmd",
+      "eng/quest/questdata/questdata_12000133_eng.gmd",
+      "fre/quest/questdata/questdata_12000133_fre.gmd",
+      "ger/quest/questdata/questdata_12000133_ger.gmd",
+      "ita/quest/questdata/questdata_12000133_ita.gmd",
+      "spa/quest/questdata/questdata_12000133_spa.gmd"
+    ],
+    "hooks": []
+  }
+}

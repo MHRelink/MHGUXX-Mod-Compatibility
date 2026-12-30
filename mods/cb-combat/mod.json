@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "cb-combat",
+  "name": "凌光盾斧",
+  "version": "4.1",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "Windows 1.0-preview / 九模块设置 / hammerread-hooks.csv (2026-12-30)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "files": [
+    "romfs/nativeNX/arc/forge/rise_cb_attached_phial_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_contact_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_expansion_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_field_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_ground_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_guard_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_line.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_phial_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_recorded_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_scroll_audio.arc",
+    "romfs/nativeNX/arc/forge/rise_cb_wire.arc",
+    "romfs/nativeNX/arc/forge/rise_shared_wire.arc",
+    "romfs/nativeNX/arc/player/quest/w14.arc",
+    "romfs/nativeNX/arc/shell/pl/w14.arc",
+    "romfs/nativeNX/arc/weapon/w14/g00.arc",
+    "romfs/nativeNX/chS/arc/village/common_chS.arc",
+    "romfs/nativeNX/chT/arc/village/common_chT.arc",
+    "romfs/nativeNX/eng/arc/village/common_eng.arc",
+    "romfs/nativeNX/fre/arc/village/common_fre.arc",
+    "romfs/nativeNX/ger/arc/village/common_ger.arc",
+    "romfs/nativeNX/ita/arc/village/common_ita.arc",
+    "romfs/nativeNX/spa/arc/village/common_spa.arc"
+  ]
+}

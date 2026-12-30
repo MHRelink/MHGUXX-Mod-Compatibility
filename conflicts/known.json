@@ -1,0 +1,37 @@
+[
+  {
+    "key": "arc-entry|frontier-five@1.2.0|rise-hammer@0.8.9|arc/player/quest/w02.arc#player/mot/w02/w02",
+    "evidence": "极之型 ARC 差异与曙光大锤构建源码均改写同一个动作条目。静态证据。",
+    "action": "暂选其一。使用独立动作库或合并条目内部改动后再测。"
+  },
+  {
+    "key": "id|anjanath-lab@1.1.0|gu-levels@0.9.21|item:3180-3187",
+    "evidence": "蛮颚龙 8 个素材号落入秘传珠 2991–3500 目录区间。",
+    "action": "勿同开。协调新编号并考虑已有存档映射。"
+  },
+  {
+    "key": "patch|rathian-ride@1.0|stygian-zinogre@0.8.0|+0x7dc2c..+0x7dc2f",
+    "evidence": "狱狼龙独占 8 字节的开头与御龙 AROUND 相交。御龙源码有 ride_chain 检查，尚未证明当前版本失效。",
+    "action": "保守拦截。需核对两种顺序、原函数续接和实战命中。"
+  },
+  {
+    "key": "stock-table|anjanath-lab@1.1.0|gu-levels@0.9.21|item",
+    "evidence": "Windows 两种顺序均初始化失败，秘传珠要求原版道具表，实得 3188 行。",
+    "action": "勿同开。见退出警告时不要保存。仅调整顺序或编号仍不足。"
+  },
+  {
+    "key": "vtable|4200-HS-Blade@0.54.0|rise-ls@3.7|+0x174d028..+0x174d02b",
+    "evidence": "当前两份注册表同槽。双向加载的功能缺失实测来自崛起太刀 3.3，3.7 未做同场复测。",
+    "action": "暂选其一。迁移到宿主共享路由后复验。"
+  },
+  {
+    "key": "vtable|4200-HS-Blade@0.54.0|rise-ls@3.7|+0x17520b0..+0x17520b3",
+    "evidence": "第二个重合虚表槽。3.7 的独立记录仍占用，不能用加载成功代替战斗回调检查。",
+    "action": "暂选其一。两个槽都需处理。"
+  },
+  {
+    "key": "write|4002-Rise-Bow@4.0.1|rathian-ride@1.0|+0x53a0f8:r1,r2",
+    "evidence": "双向实测御龙回写弓传入的 r1、r2，未证实可见动作异常。",
+    "action": "可将御龙 [Charge] WindupSpeedMultiplier 设为 1，恢复原版冲撞前摇。"
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "three-palicos",
+  "name": "三只随从猫",
+  "version": "0.4.2",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "RM-API-20261229 / wide.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "files": [
+    "romfs/nativeNX/plugins/three_palicos.ini",
+    "romfs/nativeNX/plugins/three_palicos_licenses.txt"
+  ]
+}

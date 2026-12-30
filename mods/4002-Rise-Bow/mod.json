@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "4002-Rise-Bow",
+  "name": "崛起弓箭",
+  "version": "4.0.1",
+  "owner": "MHRelink (owner unassigned)",
+  "group": "rm-api",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "abi": [
+    17,
+    17
+  ],
+  "evidence": {
+    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "Registration metadata or shipped catalog. ID ranges are inclusive. References and aliases are excluded."
+  },
+  "claims": [
+    {
+      "type": "style",
+      "first": 4002
+    }
+  ],
+  "archives": {},
+  "notes": [
+    "Windows x64 / Android ARM64 通用原生版",
+    "Style 4002 / W10 / art slots 0"
+  ],
+  "files": [
+    "romfs/nativeNX/arc/bowrt/rise_bow_audio.arc",
+    "romfs/nativeNX/arc/bowrt/rise_bow_hd_audio.arc",
+    "romfs/nativeNX/arc/bowrt/rise_bow_switch.arc",
+    "romfs/nativeNX/arc/bowrt/rise_bw_wire.arc",
+    "romfs/nativeNX/effect/rise_bow/bglow.mod",
+    "romfs/nativeNX/effect/rise_bow/bglow.mrl",
+    "romfs/nativeNX/effect/rise_bow/bglow_HQ_NOMIP.tex",
+    "romfs/nativeNX/effect/rise_bow/dglow.mod",
+    "romfs/nativeNX/effect/rise_bow/dglow.mrl",
+    "romfs/nativeNX/effect/rise_bow/dglow_HQ_NOMIP.tex",
+    "romfs/nativeNX/effect/rise_bow/dp.pel",
+    "romfs/nativeNX/effect/rise_bow/dp0.efl",
+    "romfs/nativeNX/effect/rise_bow/hd.pel",
+    "romfs/nativeNX/effect/rise_bow/hd0.efl",
+    "romfs/nativeNX/effect/rise_bow/hd1.efl",
+    "romfs/nativeNX/effect/rise_bow/hd2.efl",
+    "romfs/nativeNX/effect/rise_bow/hd3.efl",
+    "romfs/nativeNX/effect/rise_bow/hd4.efl",
+    "romfs/nativeNX/effect/rise_bow/hd_dust_GSM_HQ_NOMIP.tex",
+    "romfs/nativeNX/effect/rise_bow/hd_fire_HQ_NOMIP.tex",
+    "romfs/nativeNX/effect/rise_bow/hd_flare_GSM_HQ_NOMIP.tex",
+    "romfs/nativeNX/effect/rise_bow/hd_wing_GSM_HQ_NOMIP.tex",
+    "romfs/nativeNX/effect/rise_bow/horbt.mod",
+    "romfs/nativeNX/effect/rise_bow/horbt.mrl",
+    "romfs/nativeNX/effect/rise_bow/io.pel",
+    "romfs/nativeNX/effect/rise_bow/io0.efl",
+    "romfs/nativeNX/effect/rise_bow/orbit_HQ_NOMIP.tex",
+    "romfs/nativeNX/effect/rise_bow/sc.pel",
+    "romfs/nativeNX/effect/rise_bow/sc0.efl",
+    "romfs/nativeNX/player/mot/rise_bow/aim_charge.lmt",
+    "romfs/nativeNX/player/mot/rise_bow/aim_upper.lmt",
+    "romfs/nativeNX/player/mot/rise_bow_dodge/dodgebolt.lmt",
+    "romfs/nativeNX/player/mot/rise_bow_dragon/dragon_piercer.lmt",
+    "romfs/nativeNX/player/mot/rise_bow_field/f_0.lmt",
+    "romfs/nativeNX/player/mot/rise_bow_field/m_0.lmt",
+    "romfs/nativeNX/player/mot/rise_bow_hd/herculean_draw.lmt",
+    "romfs/nativeNX/player/mot/rise_bow_sd/sheathe_draw.lmt"
+  ]
+}

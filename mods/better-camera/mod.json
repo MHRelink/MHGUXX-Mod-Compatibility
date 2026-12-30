@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "better-camera",
+  "name": "更好的镜头",
+  "version": "2.0.0-preview.1",
+  "owner": "MHRelink (owner unassigned)",
+  "group": "rm-api",
+  "kind": "native",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
+    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "content": "No additional ID claims verified."
+  },
+  "claims": [],
+  "archives": {},
+  "notes": [
+    "Windows x64 Relink 预览版"
+  ],
+  "files": []
+}
