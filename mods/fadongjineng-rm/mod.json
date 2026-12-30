@@ -18,7 +18,7 @@
   },
   "notes": [
     "Relink Runtime Mods port of the 发动技能显示 HUD by 原作者东; read-only controller HUD, no Forge or legacy SDK dependency.",
-    "2.1.0 displays secret-bead effect IDs 593..643 present in the active skill rows as active; the underlying effect-bit fix is provided separately by dianshu-rm.",
+    "2.1.0 displays secret-bead effect IDs 593..643 present in the active skill rows as active. The HUD does not repair effect bits or depend on a jewel provider.",
     "Windows 1.0-preview: 2.1.0 loaded in quest 404 and drew 17 rows with no errors. Lua 5.4 offline harness: 281 checks passed; rmod_check: 0 errors, 0 warnings."
   ]
 }

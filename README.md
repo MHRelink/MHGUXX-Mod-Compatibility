@@ -57,9 +57,9 @@ IDs starting with `_` or `-` are discovered automatically. Dot-prefixed director
 
 **Enable either Harudomerugu 0.6.1 or gu-levels 0.9.21.** The former adds items while the latter requires the stock table. This precaution comes from declarations. Neither gameplay nor the Anjanath overlay has been verified for this pair.
 
-**`dianshu-rm` 3.1.0（秘传珠兼容版）与 `gu-levels` 0.9.21、`anjanath-lab` 1.1.0（蛮颚龙）分别互斥。** 使用兼容版时请同时停用后两者。若要同时使用蛮颚龙和 `gu-levels`，请先停用 `dianshu-rm`，再按[道具补丁说明](docs/fixes.md)操作。
+**旧版秘传珠兼容版用户**　[退役档案](retired/dianshu-rm/retirement.json)保留了 3.1.0 的登记与[两组互斥证据](retired/dianshu-rm/exclusive.json)。旧包仍不可与蛮颚龙 1.1.0 或 gu-levels 0.9.21 同开。退役模块不再参与现行报告。见[退役流程](CONTRIBUTING.md#retirement)。
 
-**Disable both `gu-levels` 0.9.21 and `anjanath-lab` 1.1.0 when using `dianshu-rm` 3.1.0.** The [item overlay](docs/fixes.md) supports Anjanath with `gu-levels` and requires `dianshu-rm` to remain disabled.
+**Older installations**　The [archive](retired/dianshu-rm/retirement.json) preserves the [two exclusions](retired/dianshu-rm/exclusive.json). Keep dianshu-rm 3.1.0 disabled alongside Anjanath 1.1.0 or gu-levels 0.9.21. Retired modules are outside current reports. See [retirement](CONTRIBUTING.md#retirement).
 
 全库报告将[已核准的互斥组合](conflicts/exclusive.json)单列，`--json` 的 `exclusive_pairs[].findings` 保留每条记录。实际检查请用 `--installed`、`--enabled` 或 `--mods`。同开互斥模块会返回 1，调整加载顺序或加上 `--patched` 都不会解除互斥。停用时请在 Relink 中关闭模块或写入 `# off: id`，仅从列表删去普通目录的名称仍会自动启用。
 
@@ -81,8 +81,8 @@ A passing workflow does not certify arbitrary combinations. Shared addresses and
 
 ```sh
 python tools/compat.py --diagnose runtime_mods/compatibility.json
-python tools/compat.py --diagnose runtime_mods/compatibility.json --mods dianshu-rm --report diagnosis.md
-python tools/compat.py --compare-orders first.json second.json --mods gu-levels dianshu-rm --json
+python tools/compat.py --diagnose runtime_mods/compatibility.json --mods gu-levels --report diagnosis.md
+python tools/compat.py --compare-orders first.json second.json --mods anjanath-lab gu-levels --json
 python tools/register.py --snapshot runtime_mods/compatibility.json --id rise-ls --out ../rise-ls-draft
 ```
 

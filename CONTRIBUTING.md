@@ -132,3 +132,15 @@ Commit the two metadata files, regenerated report and relevant tests. Known find
 更新登记后同时运行 `python tools/compat.py --patched --report PATCHED.md`。补丁按明确的版本和资源位置匹配。修改相关版本、号段或动作时，先复测并调整生成器与测试。CI 会同时检查原包和补丁两份报告。
 
 Regenerate PATCHED.md with the command above. Recheck the local builder and regression tests whenever a supported version, ID range or animation changes. CI verifies both reports.
+
+<a id="retirement"></a>
+## 退役申请 / Retirement
+
+1. 由目标分支登记的 owner 用自己的 GitHub 账号发起 PR，说明停止交付的版本、原因与旧包影响。先开草稿取得 PR 编号。维护者可协助更新该分支。
+2. 把 mods/ID 原样移到 retired/ID，新增 retirement.json，填写 id、version、owner、pr（整数）和 reason。将目标分支 conflicts/exclusive.json 和 conflicts/known.json 中直接涉及该 ID 的记录按原顺序分别保存为 exclusive.json 与 known.json，无记录时写空数组。见[示例](retired/dianshu-rm/)。
+3. 仅从现行清单移除相关声明。检查源码、依赖、预留、补丁、旧用户警告并重建两份报告。无法单独退役的关联项先协调。退役档案只读，原模块 ID 保留，不自动重新分配。
+4. CI 核对 PR 发起人、基线归属、版本、档案和无关冲突。维护者复核旧版证据与回退方案，按 main 保护规则由另一人批准后合并。退役不表示旧版可安全混装。恢复需另行审查，不能直接删除档案。
+
+The registered owner opens a draft PR describing the reason, version and impact on old installations. Move mods/ID intact to retired/ID. Add retirement.json with id, version, owner, integer pr and reason. Preserve matching rows from the base branch in exclusive.json and known.json in original order, using empty arrays where appropriate. See the [example](retired/dianshu-rm/).
+
+Remove only affected active declarations. Review source links, dependents, reservations, overlays and player warnings. Regenerate both reports. CI verifies the PR author, base ownership, version and evidence. Review historical risks and rollback before independent approval under main protection. Archives remain read-only and IDs reserved. Restoration requires separate review. Older builds retain their original conflicts.
