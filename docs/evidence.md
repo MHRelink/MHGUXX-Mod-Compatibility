@@ -12,6 +12,9 @@
 ## 后续登记 / Additional registrations
 
 - [#2](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/2) 增加 `fadongjineng-rm` 2.1.0。作者声明只读显示技能，未申报 Hook、写入或资源占用。The author reports a read-only skill HUD with no hook, write or resource claims.
+- [#3](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/3) 增加 `dianshu-rm` 3.1.0。作者报告与 `gu-levels` 两种顺序均因道具 2991 重复而拒绝注册。与 `anjanath-lab` 的冲突依据为 3180–3187 号段重叠。两组互斥见[登记](../conflicts/exclusive.json)。归档内部差异尚未逐条列出。
+
+The author of #3 reported duplicate item 2991 in both load orders with `gu-levels`. The Anjanath restriction is based on overlapping item IDs 3180–3187. Archive member changes remain unverified. See the [pair registrations](../conflicts/exclusive.json).
 
 ## 证据来源 / Sources
 

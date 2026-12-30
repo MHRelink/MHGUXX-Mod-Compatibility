@@ -105,3 +105,32 @@ class ExclusivePairs(unittest.TestCase):
         self.assertEqual(changed_existing_pairs({"a", "b"}, [self.row], [self.row]), [])
         revised = dict(self.row, versions={"a": "2", "b": "1"})
         self.assertEqual(changed_existing_pairs({"a", "b"}, [self.row], [revised]), [("a", "b")])
+
+
+class JewelProviders(unittest.TestCase):
+    def check(self, status, *args):
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(run(["--json", *args]), status)
+        return json.loads(out.getvalue())
+
+    def test_registered_pairs_and_independent_hud(self):
+        for ident in ("dianshu-rm", "gu-levels", "anjanath-lab"):
+            self.assertEqual(self.check(0, "--mods", ident, "fadongjineng-rm")["blocks"], 0)
+        report = self.check(0, "--ci")
+        separate = {tuple(row["mods"]): row for row in report["exclusive_pairs"]}
+        for other, count in (("gu-levels", 389), ("anjanath-lab", 2)):
+            pair = sorted(("dianshu-rm", other))
+            entry = separate[tuple(pair)]
+            self.assertEqual(entry["blocks"], count)
+            for order in (pair, pair[::-1]):
+                active = self.check(1, "--mods", *order)
+                self.assertEqual(active["blocks"], count)
+                self.assertEqual(active["findings"], entry["findings"])
+
+    def test_item_overlay_does_not_allow_a_second_jewel_provider(self):
+        choices = ["gu-levels", "anjanath-lab"]
+        self.assertEqual(self.check(0, "--patched", "--mods", *choices)["blocks"], 0)
+        for flags in ([], ["--patched"]):
+            result = self.check(1, *flags, "--mods", *choices, "dianshu-rm")
+            declared = [f["mods"] for f in result["findings"] if f["rule"] == "declared"]
+            self.assertCountEqual(declared, [sorted((name, "dianshu-rm")) for name in choices])
