@@ -108,7 +108,13 @@ def scan(mods, settings=None, *, game="1.4.0", api=1, abi=17, exports=None):
             if path.endswith(".arc"):
                 common = owners[a] & owners[b]
                 for entry in common:
-                    emit("block", "arc-entry", [a, b], f"{path}#{entry}", "same changed ARC member")
+                    same = any((path, entry, other) in mods[owner].get("_identical", ())
+                               for owner, other in ((a, b), (b, a)))
+                    if same:
+                        emit("info", "arc-shared", [a, b], f"{path}#{entry}",
+                             "both deltas carry the same member from Rise Hammer")
+                    else:
+                        emit("block", "arc-entry", [a, b], f"{path}#{entry}", "same changed ARC member")
                 if not common:
                     emit("review", "arc", [a, b], path, "shared ARC, member lists may be incomplete")
             else:

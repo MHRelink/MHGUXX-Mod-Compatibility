@@ -11,7 +11,7 @@
   "evidence": {
     "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
     "resources": "Loose paths only. ARC members unverified unless listed.",
-    "content": "Registration metadata or shipped catalog. ID ranges are inclusive. References and aliases are excluded."
+    "content": "0.9.21 standalone points catalog and levels.bin. 684 core items plus 29 standalone workshop materials. The Relink overlay retains these 713 IDs."
   },
   "claims": [
     {
@@ -38,6 +38,81 @@
       "type": "item",
       "first": 16201,
       "last": 16235
+    },
+    {
+      "type": "item",
+      "first": 21315,
+      "last": 21315
+    },
+    {
+      "type": "item",
+      "first": 25423,
+      "last": 25423
+    },
+    {
+      "type": "item",
+      "first": 33353,
+      "last": 33354
+    },
+    {
+      "type": "item",
+      "first": 40677,
+      "last": 40678
+    },
+    {
+      "type": "item",
+      "first": 41371,
+      "last": 41372
+    },
+    {
+      "type": "item",
+      "first": 41510,
+      "last": 41510
+    },
+    {
+      "type": "item",
+      "first": 41512,
+      "last": 41512
+    },
+    {
+      "type": "item",
+      "first": 50033,
+      "last": 50034
+    },
+    {
+      "type": "item",
+      "first": 50043,
+      "last": 50045
+    },
+    {
+      "type": "item",
+      "first": 50052,
+      "last": 50054
+    },
+    {
+      "type": "item",
+      "first": 50067,
+      "last": 50068
+    },
+    {
+      "type": "item",
+      "first": 50090,
+      "last": 50090
+    },
+    {
+      "type": "item",
+      "first": 50093,
+      "last": 50096
+    },
+    {
+      "type": "item",
+      "first": 50101,
+      "last": 50103
+    },
+    {
+      "type": "item",
+      "first": 50105,
+      "last": 50105
     },
     {
       "type": "trait",

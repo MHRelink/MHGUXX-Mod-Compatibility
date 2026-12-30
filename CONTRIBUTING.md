@@ -70,3 +70,9 @@ Compare against a current authorized checkout and review the projection before c
 提交 mod.json、hooks.csv、更新后的 REPORT.md 和必要的测试。解决阻断后同步移除失效记录。`conflicts/known.json` 逐条绑定规则、模块 ID、版本、目标范围，必须有证据和处置办法。已知冲突在普通检查中仍然失败。PR 删除旧登记或自行增加豁免时，基线检查会要求维护者处理。复核项应附两种加载顺序、对照输入、回调或实际效果和退出结果，注明未测平台。
 
 Commit the two metadata files, regenerated report and relevant tests. Known findings are version-specific. The PR guard flags dropped IDs and new acknowledgements. Report both load orders, observed behavior, shutdown and untested platforms. Removing an acknowledgement requires the corresponding conflict to be resolved.
+
+## 补丁报告 / Overlay report
+
+更新登记后同时运行 `python tools/compat.py --patched --report PATCHED.md`。补丁按明确的版本和资源位置匹配。修改相关版本、号段或动作时，先复测并调整生成器与测试。CI 会同时检查原包和补丁两份报告。
+
+Regenerate PATCHED.md with the command above. Recheck the local builder and regression tests whenever a supported version, ID range or animation changes. CI verifies both reports.

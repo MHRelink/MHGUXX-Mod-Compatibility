@@ -29,11 +29,19 @@ jobs:
         if: always()
         run: |
           python3 tools/compat.py --ci --check-report --report "$RUNNER_TEMP/compatibility.md"
+      - name: Check the compatibility overlays and their report
+        if: always()
+        run: |
+          python3 tools/compat.py --patched --report "$RUNNER_TEMP/patched.md"
+          diff -u PATCHED.md "$RUNNER_TEMP/patched.md"
       - name: Publish findings in this run
         if: always()
         run: |
           if test -f "$RUNNER_TEMP/compatibility.md"; then
             cat "$RUNNER_TEMP/compatibility.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if test -f "$RUNNER_TEMP/patched.md"; then
+            cat "$RUNNER_TEMP/patched.md" >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Report unavailable. Check registry validation errors above.' >> "$GITHUB_STEP_SUMMARY"
           fi

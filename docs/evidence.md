@@ -19,17 +19,19 @@
 | 现行源码与清单 | 任务合集按 1.3.0 的 7 个入口登记。怪物血条使用 HUD 接口。六只怪物关联 Monster-Ports，并对照 content.json 的物种和任务。 |
 | 资源 | 只录入路径和已确认修改的内部条目。秘传珠的三份语言 ARC 已确认修改 Kitchen。未声明的 ARC 条目、裸内存改写、延迟挂载与配置分支仍需复核。 |
 
-## 重点组合 / Cases
+## 原包复现与历史证据 / Original releases
+
+修复及实测范围见[三组兼容修复](fixes.md)。当前太刀已升级到 3.8，下述 3.7 为回归对照。
 
 1. **蛮颚龙与秘传珠**。两种顺序都在初始化报原版道具表不符，实得 3188 行。另有 3180 至 3187 的目录占用冲突。调整顺序不能修复，遇到退出提示不要保存。
 2. **崛起太刀与黑伤**。Windows 1.0-preview 上太刀 3.7 与黑伤 0.54.0 两种顺序均复现。黑伤先装时太刀拒绝外部虚表，太刀先装时黑伤未安装战斗 Hook。两场均正常退出，加载摘要不能代表功能正常。
-3. **曙光大锤与极之型五武器**。w02.arc 内 player/mot/w02/w02 被双方改写，依据为 ARC 差异及构建源码，未做实机同场判断。
+3. **曙光大锤与极之型五武器**。w02.arc 内 player/mot/w02/w02 被双方改写，依据为 ARC 差异及构建源码，原包未做实机同场判断。补丁后已在 Windows 复测。
 4. **秘传珠与司银龙预留**。两种司银龙共享运行包并登记额外素材，原版表要求产生复核提示。没有该组合的初始化结论。
 
 旧记录中若干大规模混装在正常关闭窗口后出现 Windows 进程退出码 0xC0000005。尚未定位到单独模块或组合，不把这一现象转成两两互斥。没有将一次启动、某次狩猎或静态无重叠认定为所有场景兼容。
 
 ## English summary
 
-The release inventory is 28 team modules and nine modules from RM-API-MOD. Release manifests take precedence over stale installations. Monster-Ports aliases are grouped by their runtime owner. Three combinations trigger blocking rules. The item table failure was reproduced in both orders. The sword-slot conflict was reproduced in both orders with Rise 3.7 and HS 0.54.0 on Windows. Hammer data shares an ARC member. The additional stock-table warning for the shared Harudomerugu runtime is advisory only.
+The release inventory is 28 team modules and nine modules from RM-API-MOD. Release manifests take precedence over stale installations. Monster-Ports aliases are grouped by their runtime owner. Three original conflicts were investigated. Rise LS 3.8 resolves the sword slots. Two original combinations still require [local overlays](fixes.md). The item table failure was reproduced in both orders. The sword-slot conflict was reproduced in both orders with Rise 3.7 and HS 0.54.0 on Windows. Hammer data shares an ARC member. The additional stock-table warning for the shared Harudomerugu runtime is advisory only.
 
 No blanket validation of Android, multiplayer, saving, every action or all combinations is implied. The unresolved exit anomaly has no assigned culprit.

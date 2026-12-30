@@ -1,19 +1,23 @@
 """Check the catalog, an enabled.txt profile or an explicit module set."""
 
 import argparse
+import configparser
 import csv
 import json
 import re
+import struct
 import sys
+import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import solutions
 from checks import assess, scan
 from ports import attach, snapshot
 from registry import ID, ROOT, ensure, load, registry
 
 
-def markdown(mods, issues, pending):
+def markdown(mods, issues, pending, overlays=(), installed=False):
     def row(*fields):
         cols = [str(s).replace("|", "\\|").replace("\n", " ").replace("<", "&lt;") for s in fields]
         out.append("| " + " | ".join(cols) + " |")
@@ -48,6 +52,11 @@ def markdown(mods, issues, pending):
         "| 模块和版本 | 规则 | 位置或编号 | 依据 | 建议 |",
         "|---|---|---|---|---|",
     ]
+    if overlays:
+        scope = "安装声明检查 / Installed declarations" if installed else "补丁方案模拟 / Patch simulation"
+        out[2:2] = [f"**{scope}** · {', '.join(overlays)} · [说明 / Guide](docs/fixes.md)", ""]
+    else:
+        out[2:2] = ["原包检查 / Base releases · [补丁方案 / Patches](docs/fixes.md) · [补丁后报告 / Patched report](PATCHED.md)", ""]
     grouped = defaultdict(list)
     for v in issues:
         if v["level"] == "block":
@@ -114,6 +123,8 @@ def args_for(argv):
     p.add_argument(
         "--ci", action="store_true", help="full scan, only new blockers or stale records fail"
     )
+    p.add_argument("--patched", action="store_true",
+                   help="project the local overlays, or inspect their declarations with --installed")
     p.add_argument("--json", action="store_true")
     p.add_argument("--all", action="store_true", help="print review and scoped locations")
     p.add_argument("--report", type=Path, help="write a Markdown report")
@@ -123,7 +134,7 @@ def args_for(argv):
     a = p.parse_args(argv)
     if a.ci or a.check_report:
         ensure(
-            not (a.mods or a.enabled or a.options or a.installed or a.ports or a.exports)
+            not (a.patched or a.mods or a.enabled or a.options or a.installed or a.ports or a.exports)
             and (a.game, a.api, a.abi) == ("1.4.0", 1, 17),
             "CI needs the complete default scan",
         )
@@ -198,12 +209,19 @@ def run(argv=None):
     ids, folder = a.mods, a.installed
     if a.enabled or (folder and ids is None):
         ids, folder = profile(a.enabled or folder / "enabled.txt", folder)
+    enabled = ids or []
+    if a.patched and ids is not None:
+        if a.mods and folder:
+            enabled, _ = profile(folder / "enabled.txt", folder)
+            ensure(set(ids) <= set(enabled), "selected modules must be enabled")
+        ids = solutions.selected(ids)
     if ids is not None:
         ensure((ids or folder) and len(ids) == len(set(ids)), "empty selection or duplicate ID")
         ensure(set(ids) <= mods.keys(), f"unknown modules: {sorted(set(ids) - mods.keys())}")
         mods = {k: mods[k] for k in ids}
     if folder:
         check_install(folder, mods)
+    overlays = solutions.apply(mods, folder, enabled) if a.patched else []
     options = {}
     for s in a.options:
         k, field = s.split(":", 1)
@@ -220,11 +238,14 @@ def run(argv=None):
     )
     known = load(ROOT / "conflicts/known.json")
     pending = assess(issues, known, full=False)
-    report = markdown(mods, issues, pending)
+    report = markdown(mods, issues, pending, overlays, bool(folder))
     if a.report:
         ensure(a.report.suffix.lower() == ".md" and not a.report.is_symlink(), "expected .md report")
         ensure(a.report.resolve() != ROOT / "REPORT.md" or a.ci, "use --ci to write the full REPORT.md")
-        a.report.write_text(report, encoding="utf8")
+        if a.report.resolve() == ROOT / "PATCHED.md":
+            ensure(a.patched and not (a.mods or a.enabled or a.installed or a.ports or a.options or a.exports)
+                   and (a.game, a.api, a.abi) == ("1.4.0", 1, 17), "expected complete overlay projection")
+        a.report.write_bytes(report.encode())
     blocked = [v for v in issues if v["level"] == "block"]
     members = [k for k, m in mods.items() if m["group"] != "ports"]
     if a.json:
@@ -232,6 +253,8 @@ def run(argv=None):
             json.dumps(
                 {
                     "modules": members,
+                    "overlays": overlays,
+                    "installed": bool(folder),
                     "reserved": [k for k in mods if k not in members],
                     "blocks": len(blocked),
                     "new": len(pending),
@@ -242,6 +265,8 @@ def run(argv=None):
             )
         )
     else:
+        if overlays:
+            print("Installed declarations" if folder else "Patch simulation", ", ".join(overlays))
         print(
             f"{len(members)} modules | {len(blocked)} blockers ({len(pending)} new) | "
             f"{sum(i['level'] == 'review' for i in issues)} for review"
@@ -267,7 +292,7 @@ def run(argv=None):
 def main():
     try:
         return run()
-    except (ValueError, KeyError, TypeError, AttributeError, OSError, csv.Error) as e:
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, csv.Error, struct.error, zlib.error, configparser.Error, IndexError) as e:
         print(f"invalid registry or input: {e}", file=sys.stderr)
         return 2
 

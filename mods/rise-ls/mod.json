@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "rise-ls",
   "name": "崛起风格太刀",
-  "version": "3.7",
+  "version": "3.8",
   "owner": "Akumi-xu",
   "group": "team",
   "kind": "native",
@@ -13,7 +13,7 @@
     17
   ],
   "evidence": {
-    "hooks": "Windows 1.0-preview / 九模块设置 / hammerread-hooks.csv (2026-12-30)",
+    "hooks": "Windows Relink 1.0-preview GU 1.4.0 / Rise 3.8 + HS AQ054. 48 hooks + 13 patches at init, 60 + 13 during quest 229. Includes the conditional HS observer.",
     "resources": "Current release build list from resources.py / package_flow.py. Member-level coverage is partial.",
     "content": "No additional ID claims verified."
   },
