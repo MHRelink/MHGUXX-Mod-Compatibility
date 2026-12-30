@@ -53,6 +53,10 @@ IDs starting with `_` or `-` are discovered automatically. Dot-prefixed director
 
 ## 互斥组合 / Mutually exclusive pairs
 
+**司银龙 0.6.1 与 gu-levels 0.9.21 暂时二选一。** 司银龙新增道具，秘传珠要求原版道具表。此项为静态判定，未在游戏内复现，蛮颚龙补丁未验证该组合。
+
+**Enable either Harudomerugu 0.6.1 or gu-levels 0.9.21.** The former adds items while the latter requires the stock table. This precaution comes from declarations. Neither gameplay nor the Anjanath overlay has been verified for this pair.
+
 **`dianshu-rm` 3.1.0（秘传珠兼容版）与 `gu-levels` 0.9.21、`anjanath-lab` 1.1.0（蛮颚龙）分别互斥。** 使用兼容版时请同时停用后两者。若要同时使用蛮颚龙和 `gu-levels`，请先停用 `dianshu-rm`，再按[道具补丁说明](docs/fixes.md)操作。
 
 **Disable both `gu-levels` 0.9.21 and `anjanath-lab` 1.1.0 when using `dianshu-rm` 3.1.0.** The [item overlay](docs/fixes.md) supports Anjanath with `gu-levels` and requires `dianshu-rm` to remain disabled.
@@ -108,7 +112,7 @@ Use `--snapshot` with a Relink v1 F1 export to compare actual registrations agai
 ## 协作方式 / Related projects
 
 - [MHGUXX-Relink](https://github.com/MHRelink/MHGUXX-Relink) 提供宿主和运行时接口。风格路由见 [PR #77](https://github.com/MHRelink/MHGUXX-Relink/pull/77)。接入前先确认目标宿主提供了接口。
-- [MHGUXX-Monster-Ports](https://github.com/MHRelink/MHGUXX-Monster-Ports) 继续管理移植项目的物种、任务、武器和风格预留。检查器通过[派生快照](catalog/monster-ports.json)复用这些登记。同步方法见贡献说明。
+- [MHGUXX-Monster-Ports](https://github.com/MHRelink/MHGUXX-Monster-Ports) 继续管理移植项目的物种、任务、武器和风格预留。检查器通过[派生快照](catalog/monster-ports.json)复用这些登记。[联动检查](CONTRIBUTING.md#monster-ports)按运行模块合并物种、跟踪退役和任务地图，定期生成同步提案。
 - [MHGUXX-RM-Tools](https://github.com/MHRelink/MHGUXX-RM-Tools) 用于模组制作和依赖检查。本库提供 JSON 输出，本次未修改 Workbench 或游戏。
 
-Relink owns runtime APIs. Monster-Ports remains authoritative for port reservations. This repository consumes a metadata projection and exposes JSON for tooling. Workbench integration is separate.
+Relink owns runtime APIs. Monster-Ports remains authoritative for port reservations. [Cross-repository checks](CONTRIBUTING.md#monster-ports) track runtime ownership, retirement and quest maps. This repository consumes a metadata projection and exposes JSON for tooling. Workbench integration is separate.

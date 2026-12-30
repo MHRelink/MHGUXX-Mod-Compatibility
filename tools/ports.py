@@ -1,4 +1,4 @@
-"""Project only public registry fields from an authorized Monster-Ports checkout."""
+"""Project public ownership and runtime dependencies from Monster-Ports."""
 
 from pathlib import Path
 
@@ -73,6 +73,10 @@ def project(p):
             ]
         )
     return {
+        "state": p.get("state", "active"),
+        "quest_maps": {str(q["id"]): q["map"] for q in p.get("quests", []) if "map" in q},
+        # Provider paths precede generated species and quest files.
+        "map_file_count": len(p.get("paths", [])) if p.get("maps") else 0,
         "runtime": p.get("runtime_module", p["module"]),
         "claims": claims,
         "files": files,
@@ -84,7 +88,11 @@ def snapshot(checkout):
     table = {}
     for folder, file in [("ports", "port.json"), ("weapons", "weapon.json")]:
         for path in sorted((checkout / folder).glob("*/" + file)):
+            ensure(not path.parent.is_symlink() and not path.parent.parent.is_symlink(), "linked port directory")
             entry = load(path)
+            ensure(entry["state"] in {"active", "retired", "reserved"}, "invalid port state")
+            for quest in entry.get("quests", []):
+                ensure("map" in quest, "missing quest map")
             key = entry["module"]
             ensure(
                 path.parent.name == key and key not in table and ID.fullmatch(key),
@@ -95,17 +103,53 @@ def snapshot(checkout):
     return table
 
 
-def attach(mods, table):
-    """Link by module ID. Other reservations only participate in cross-repo checks."""
-    for ident, m in mods.items():
+def routes(table):
+    active = {p["runtime"] for p in table.values() if p.get("state", "active") == "active"}
+    providers, deps = {}, {}
+    for key, p in table.items():
+        if "quest_maps" in p:
+            quests = {str(c["first"]) for c in p["claims"] if c["type"] == "quest"}
+            ensure(set(p["quest_maps"]) == quests, f"{key}: incomplete quest map bindings")
+        for c in p["claims"]:
+            if c["type"] == "map":
+                n = c["first"]
+                ensure(28 <= n <= 99 and n not in providers, f"{key}: invalid or duplicate map {n}")
+                providers[n] = p["runtime"]
+    for key, p in table.items():
+        for quest, world in p.get("quest_maps", {}).items():
+            ensure(type(world) is int and 1 <= world <= 199 and world != 100, f"{key}: bad map")
+            base = world % 100
+            if base >= 28:
+                owner = providers.get(base)
+                if p.get("state", "active") != "active":
+                    ensure(owner, f"{key}: unknown map provider {base}")
+                    continue
+                ensure(owner in active, f"{key}: quest {quest} missing active map provider {base}")
+                if owner != p["runtime"]:
+                    deps.setdefault(p["runtime"], set()).add(owner)
+    return active, deps
+
+
+def attach(mods, table, *, ownership=False):
+    """Keep retired ownership for planning, excluding inactive content from play."""
+    active, deps = routes(table)
+    names = {}
+    for name in [*mods, *table]:
+        ensure(names.setdefault(name.casefold(), name) == name, f"ambiguous port ID {name}")
+    for ident, m in list(mods.items()):
         if "port" in m:
-            ensure(ident in table, f"{ident}: missing linked port")
+            ensure(ident in table and table[ident]["runtime"] == ident, f"{ident}: missing linked port")
+            if not ownership and ident not in active:
+                del mods[ident]
         elif ident in table:
             raise ValueError(f"{ident}: link the existing port before registering the same ID")
-    for key, entry in table.items():
+    for member, entry in table.items():
         ensure(
-            ID.fullmatch(key) and set(entry) == {"runtime", "claims", "files", "hooks"},
-            f"invalid port {key}",
+            ID.fullmatch(member) and set(entry) in ({"runtime", "claims", "files", "hooks"},
+                {"runtime", "claims", "files", "hooks", "state", "quest_maps", "map_file_count"})
+            and entry.get("state", "active") in {"active", "reserved", "retired"}
+            and 0 <= entry.get("map_file_count", 0) <= len(entry["files"]),
+            f"invalid port {member}",
         )
         for c in entry["claims"]:
             check_claim(c)
@@ -113,6 +157,15 @@ def attach(mods, table):
             resource(name)
         key = entry["runtime"]
         ensure(key in table and table[key]["runtime"] == key, f"unresolved runtime owner {key}")
+        state = entry.get("state", "active")
+        if not ownership and state == "reserved" and key in active:
+            raise ValueError(f"{key}: mixed active and reserved members")
+        if not ownership and state == "retired":
+            # A retired owner may still supply the map of a surviving sibling.
+            if key not in active or not any(c["type"] == "map" for c in entry["claims"]):
+                continue
+            entry = dict(entry, claims=[c for c in entry["claims"] if c["type"] == "map"],
+                         files=entry["files"][:entry.get("map_file_count", 0)], hooks=[])
         target = mods.setdefault(
             key,
             {
@@ -126,13 +179,19 @@ def attach(mods, table):
                 "archives": {},
             },
         )
+        target.setdefault("port_members", {})[member] = {
+            "state": state, "quest_maps": entry.get("quest_maps", {})
+        }
+        if key in deps:
+            target["requires"] = sorted(set(target.get("requires", [])) | deps[key])
         target["claims"].extend(entry["claims"])
         seen = {resource(name) for name in target["files"]}
         for name in entry["files"]:
             if resource(name) not in seen:
                 target["files"].append(name)
                 seen.add(resource(name))
-        target["hooks"].extend(parse_hook(h) for h in entry["hooks"])
+        if state != "retired":
+            target["hooks"].extend(parse_hook(h) for h in entry["hooks"])
 
 
 if __name__ == "__main__":
