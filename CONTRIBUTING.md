@@ -104,9 +104,22 @@ python tools/ports.py ../MHGUXX-Monster-Ports --update
 python tools/compat.py --ci --report REPORT.md
 ```
 
-第一个命令比较本地已授权工作树和快照。第二个只在有差异且需要同步时运行。检查 `catalog/monster-ports.json` 的差异后随 PR 提交。共享运行模块的物种按 runtime_module 合并。CI 不持有其他私有库的访问凭据，不会自动拉取另一个私有库。
+移植仓库负责原始登记。先合入兼容库工具，再启用移植库的联动检查。移植 PR 用同一版兼容库对比目标分支和候选登记，新增阻断会失败，既有问题留在报告。可在兼容库本地运行以下命令。省略 `--base` 时比较已审快照。
 
-Compare against a current authorized checkout and review the projection before committing an update. Cross-repository synchronization is explicit. The CI job needs no token for another private repository.
+Monster-Ports owns the declarations. Land the compatibility tools before enabling the upstream check. Each port PR compares its base and candidate against the same compatibility revision. Only new blockers fail the delta check. Omit `--base` to compare with the reviewed snapshot.
+
+```sh
+python tools/ports_diff.py ../MHGUXX-Monster-Ports --base ../ports-base
+python tools/compat.py --patched --report PATCHED.md
+```
+
+[同步工作流](.github/workflows/ports-sync.yml)每六小时检查公开 main，也可手动运行。仅有登记差异时生成快照与两份报告的补丁。配置本仓库专用 Actions secret `PORTS_SYNC_TOKEN`（仅本仓库 Contents、Pull requests 读写）后会按来源提交创建 PR，交由维护者审核。未配置时在运行页面取补丁。同步不执行移植库代码，不自动合并，不修改人工登记。合并前确认来源仍是最新登记，关闭过期提案。新版本由维护者另行核对正式清单。
+
+The [sync job](.github/workflows/ports-sync.yml) reads public main every six hours or on manual dispatch. It generates a patch for the snapshot and both reports on drift. Set the Actions secret `PORTS_SYNC_TOKEN` with Contents and Pull requests read/write on this repository only to open a PR per source revision. Without it, review the workflow artifact. No port code runs in this job. Review current upstream ownership and close superseded proposals. Releases require separate manual review. No auto-merge.
+
+`team.py list ID` 展示各成员状态和任务地图。退役编号及路径保留，运行检查排除已退役内容。眠鸟主登记退役后，仍在用的同模块成员保留地图 78 和附加路径。司银龙两形态始终一起安装和启停。跨模块自制地图按基础编号解析，缺少启用的提供者时阻断。实际安装文件和 ARC 内容仍需移植库 `check --mods` 及实测。
+
+Use `team.py list ID` for member states and quest maps. Planning retains retired IDs and paths. Runtime checks omit retired content but keep shared maps while siblings remain active. The Hypnocatrice trio shares map 78. Both Harudomerugu forms ship and toggle together. External custom maps require an enabled provider. Verify actual resources with upstream `check --mods` and in-game tests.
 
 ## PR 和复核 / Pull requests
 

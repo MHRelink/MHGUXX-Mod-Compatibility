@@ -71,7 +71,7 @@ def inventory(mods, plans, catalog, selected=None):
         if mod:
             row.update(version=mod["version"], owner=mod.get("owner", "Monster-Ports"))
             if selected:
-                for key in ("claims", "files", "archives", "motion_banks", "requires", "conflicts"):
+                for key in ("claims", "files", "archives", "motion_banks", "requires", "conflicts", "port_members"):
                     if key in mod:
                         row[key] = mod[key]
                 row["hooks"] = [dict(zip(FIELDS, h.record())) for h in mod["hooks"]]
@@ -152,7 +152,7 @@ def run(argv=None, root=ROOT):
     args = parse(argv)
     mods, plans = registry(root), read_plans(root)
     releases = len(mods)
-    attach(mods, load(root / "catalog/monster-ports.json"))
+    attach(mods, load(root / "catalog/monster-ports.json"), ownership=True)
     owners = mods.keys() | plans.keys()
     if args.command == "source":
         path = register_source(source_for(args), owners, folder=args.folder, shared=args.shared, root=root)
