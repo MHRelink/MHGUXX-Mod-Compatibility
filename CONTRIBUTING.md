@@ -21,7 +21,7 @@ The draft command never replaces an existing registration. Optional `--companion
 
 ### mod.json
 
-参考 [御龙](mods/rathian-ride/mod.json)、[大锤](mods/rise-hammer/mod.json) 和 [蛮颚龙](mods/anjanath-lab/mod.json)。
+参考 [弓箭](mods/4002-Rise-Bow/mod.json)、[大锤](mods/rise-hammer/mod.json) 和 [蛮颚龙](mods/anjanath-lab/mod.json)。
 
 | 字段 / Field | 约定 / Meaning |
 |---|---|
@@ -39,11 +39,11 @@ The draft command never replaces an existing registration. Optional `--companion
 
 ### hooks.csv
 
-以 [御龙注册表](mods/rathian-ride/hooks.csv) 为例。每行一项，保留同址不同阶段和优先级。所有地址为 GU 1.4.0 相对 main 的十六进制偏移，不能填 Windows 进程地址。
+以 [弓箭注册表](mods/4002-Rise-Bow/hooks.csv) 为例。每行一项，保留同址不同阶段和优先级。所有地址为 GU 1.4.0 相对 main 的十六进制偏移，不能填 Windows 进程地址。
 
 ```csv
 offset,kind,phase,priority,size,writes,scope,disabled_by
-0x53a0f8,hook,around,0,4,r1|r2,,Charge.WindupSpeedMultiplier=1
+0x53a0f8,hook,around,10,4,r1|r2,,
 ```
 
 - `kind` 可取 hook、insn、patch、vtable。入口和指令宽度 4，补丁与虚表填实际字节数。`phase` 使用 before、around、after、replace 或 exclusive。两个 REPLACE 冲突，独占范围与其他入口交叠也会拦截。

@@ -4,11 +4,11 @@
 
 **[兼容报告 / Report](REPORT.md) · [登记与修改 / Contributing](CONTRIBUTING.md) · [证据和限制 / Evidence](docs/evidence.md) · [自动检查 / Actions](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions)**
 
-这是 MHRelink 团队的私有兼容登记库。首批收录 29 个自制 Relink Runtime MOD 和 RM-API-MOD 的 9 个模块，按实际模块 ID 管理。项目只存登记数据、检查代码和测试，不要求玩家安装额外插件。
+这是 MHRelink 团队的公开兼容登记库。当前收录 28 个自制 Relink Runtime MOD 和 RM-API-MOD 的 9 个模块，按实际模块 ID 管理。项目只存登记数据、检查代码和测试，不要求玩家安装额外插件。
 
 **蛮颚龙 1.1.0 与秘传珠 0.9.21 请勿同开。出现原版道具表不匹配提示时，退出且不要保存。**
 
-This private team registry tracks Relink Runtime Mods by module ID. The initial catalog covers 29 in-house releases and nine RM-API modules. It contains metadata and Python tools only. No extra runtime plugin is required.
+This public team registry tracks Relink Runtime Mods by module ID. The catalog covers 28 in-house releases and nine RM-API modules. It contains metadata and Python tools only. No extra runtime plugin is required.
 
 **Do not enable Anjanath 1.1.0 and gu-levels 0.9.21 together. If the stock item table warning appears, exit without saving.**
 
@@ -18,14 +18,13 @@ This private team registry tracks Relink Runtime Mods by module ID. The initial 
 
 ```sh
 python tools/compat.py --mods rise-ls 4200-HS-Blade
-python tools/compat.py --mods rathian-ride 4002-Rise-Bow --all
-python tools/compat.py --mods rathian-ride 4002-Rise-Bow --set rathian-ride:Charge.WindupSpeedMultiplier=1
+python tools/compat.py --mods rise-hammer frontier-five --all
 python tools/compat.py --installed "D:/Relink/runtime_mods"
 python tools/compat.py --mods rise-sa rise-db cb-combat --json
 ```
 
 - `--installed` 检查指定目录的 `enabled.txt`、自动启用的未列目录和清单版本。`# off: id` 停用优先。`--enabled` 可以指定另外的顺序文件。若只有一份文本，无法发现未列模块。`--mods` 则按指定 ID 检查登记的版本。
-- `--set` 只模拟已登记的配置条件。上面御龙的设置会恢复原版冲撞前摇，未修改用户配置。
+- `--set` 只模拟已登记的配置条件。不会修改用户配置。
 - 默认比较全部登记、GU 1.4.0、API 1、Native ABI 17。可传 `--game`、`--api`、`--abi` 和 `--exports`（每行一个宿主导出）。只有已申报的接口能被检查。`--ports` 可直接读取 Monster-Ports 工作树。
 - `--all` 展开复核地址和优先级，`--json` 提供完整机器可读结果。`--report PATH.md` 输出 Markdown 摘要。
 

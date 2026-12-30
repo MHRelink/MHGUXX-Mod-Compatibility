@@ -204,7 +204,7 @@ class Rules(unittest.TestCase):
 class Catalog(unittest.TestCase):
     def test_inventory(self):
         data = registry()
-        self.assertGreaterEqual(sum(m["group"] == "team" for m in data.values()), 29)
+        self.assertGreaterEqual(sum(m["group"] == "team" for m in data.values()), 28)
         self.assertGreaterEqual(sum(m["group"] == "rm-api" for m in data.values()), 9)
         attach(data, load(ROOT / "catalog/monster-ports.json"))
         self.assertTrue(
@@ -236,13 +236,13 @@ class Catalog(unittest.TestCase):
             {v["rule"] for v in json.loads(out.getvalue())["findings"]}, {"id", "stock-table"}
         )
 
-    def test_ride_override(self):
-        args = ["--mods", "rathian-ride", "4002-Rise-Bow"]
-        with redirect_stdout(io.StringIO()):
-            self.assertEqual(run(args), 1)
-            self.assertEqual(run(args + ["--set", "rathian-ride:Charge.WindupSpeedMultiplier=1"]), 0)
-            with self.assertRaises(ValueError):
-                run(args + ["--set", "rathian-ride:typo=1"])
+    def test_conditional_override(self):
+        a = hook(writes="r1", disabled_by="Mode.Speed=1")
+        b = hook(writes="r1")
+        self.assertEqual(match(a, b), ["write"])
+        self.assertFalse(match(a, b, settings={("a", "Mode.Speed"): "1"}))
+        with self.assertRaises(ValueError):
+            match(a, b, settings={("a", "typo"): "1"})
 
     def test_disabled_profile(self):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as out:
