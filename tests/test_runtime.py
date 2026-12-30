@@ -32,6 +32,25 @@ def jewel_capture():
     return data
 
 
+def loader_rejection():
+    data = jewel_capture()
+    # A manifest conflict fails planning, before an order or GU batch exists.
+    data["modules"][0] = dict(id="dianshu-rm", version="v3.2.0", state="failed",
+                              kind="wasm", batch="none")
+    return data
+
+
+def material_capture():
+    data = jewel_capture()
+    jewel, monster = data["modules"]
+    items = [*range(2991, 3180), 16000, *range(16101, 16132), *range(16201, 16236)]
+    jewel.update(batch="registered", accepted_batches=1, batch_rc=0,
+                 content=[dict(type="item", id=n) for n in items])
+    monster.update(id="anjanath-lab", version="1.1.0", kind="native", native_abi=17,
+                   content=[dict(type="item", id=n) for n in range(3180, 3188)])
+    return data
+
+
 class RuntimeCase(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory()
@@ -58,6 +77,71 @@ class RuntimeCase(unittest.TestCase):
 
 
 class Diagnostics(RuntimeCase):
+    def test_installed_manifests_do_not_prove_runtime_yield(self):
+        self.disk("anjanath-lab", "1.1.0", "native")
+        self.disk("dianshu-rm", "3.2.0")
+        result = self.cli("--patched", "--installed", self.home, status=1)
+        self.assertNotIn("dianshu-yield", result["overlays"])
+        self.assertEqual([f["target"] for f in result["findings"] if f["level"] == "block"],
+                         ["item:3180-3187"])
+
+    def test_partial_or_conflicting_yield_evidence_cannot_clear_item_risk(self):
+        for mode in ("truncated", "rejected", "missing", "swapped", "overlap", "reserved", "host"):
+            with self.subTest(mode=mode):
+                data = material_capture()
+                jewel, monster = data["modules"]
+                if mode == "truncated":
+                    monster["notes_incomplete"] = True
+                elif mode == "rejected":
+                    jewel.update(batch="rejected", batch_rc=2)
+                elif mode == "missing":
+                    monster["content"].pop()
+                elif mode == "swapped":
+                    jewel["content"][0]["id"] = 9999  # Still 256 distinct IDs.
+                elif mode == "overlap":
+                    jewel["content"].append(dict(type="item", id=3180))
+                elif mode == "reserved":
+                    data["claims"].append(dict(owner="dianshu-rm", type="item", id=3180))
+                else:
+                    data["conflicts"].append(dict(kind="content_claim", owner="dianshu-rm",
+                                                  earlier="anjanath-lab", type="item", id=3180))
+                self.write(data)
+                result = self.cli("--diagnose", self.first, status=int(mode in {"rejected", "overlap", "host"}))
+                findings = result["findings"]
+                self.assertTrue(any(f["rule"] == "id" and f["level"] == "risk" for f in findings))
+                self.assertFalse(any(f["rule"] == "dianshu-yield" for f in findings))
+                if mode == "overlap":
+                    self.assertTrue(any(f["source"] == "snapshot" and f["level"] == "block"
+                                        and f["target"] == "item:3180" for f in findings))
+
+    def test_exclusion_survives_loader_failure_and_either_filter(self):
+        self.write(loader_rejection())
+        for selection in ([], ["--mods", "gu-levels"], ["--mods", "dianshu-rm"]):
+            with self.subTest(selection=selection):
+                preview = self.cli("--snapshot", self.first, *selection)
+                self.assertEqual(len(preview["catalog_exclusions"]), 1)
+                result = self.cli("--diagnose", self.first, *selection, status=1)
+                self.assertEqual(result["catalog_exclusions"], preview["catalog_exclusions"])
+                blocks = {f["rule"]: f for f in result["findings"] if f["level"] == "block"}
+                self.assertEqual(set(blocks), {"exclusive"} if "gu-levels" in selection
+                                 else {"exclusive", "load_failed"})
+                self.assertEqual(blocks["exclusive"]["mods"], ["dianshu-rm", "gu-levels"])
+                self.assertEqual(blocks["exclusive"]["source"], "catalog")
+                self.assertIn("dianshu-rm", blocks["exclusive"]["reason"])
+                self.assertFalse(result["overlaps"])
+                self.assertFalse(result["events"])
+
+    def test_disabled_or_unmatched_peer_does_not_create_exact_exclusion(self):
+        data = loader_rejection()
+        peer = data["modules"][0]
+        for state, version in [("disabled", "3.2.0"), ("failed", ""), ("failed", "3.2.0-rc1")]:
+            peer.update(state=state, version=version)
+            self.write(data)
+            view = self.cli("--diagnose", self.first, "--mods", "gu-levels")
+            self.assertFalse(view["catalog_exclusions"])
+            self.assertEqual("exclusive_version" in {f["rule"] for f in view["findings"]},
+                             state == "failed")
+
     def test_base_catalog_evidence_is_versioned_and_separate_from_host_events(self):
         data = jewel_capture()
         data["modules"][0] = dict(id="anjanath-lab", version="1.1.0", state="loaded",
@@ -283,6 +367,27 @@ class Drafts(RuntimeCase):
 
 
 class OrderComparison(RuntimeCase):
+    def test_loader_failure_is_a_policy_block_but_has_no_order(self):
+        a = loader_rejection()
+        b = deepcopy(a)
+        b["modules"].reverse()
+        result = self.compare(a, b, "--mods", "gu-levels", status=1)
+        self.assertEqual(result["blocks"], 2)
+        self.assertEqual(result["order_a"], ["gu-levels"])
+        self.assertFalse(result["comparable"])
+        self.assertFalse(result["reversed_pairs"])
+
+    def test_exact_item_yield_in_both_load_orders(self):
+        a = material_capture()
+        b = deepcopy(a)
+        b["modules"][0]["order"], b["modules"][1]["order"] = 1, 2
+        result = self.compare(a, b, "--mods", "dianshu-rm")
+        self.assertTrue(result["comparable"])
+        for view in (result["a"], result["b"]):
+            self.assertFalse(view["counts"]["risk"])
+            self.assertTrue(any(f["rule"] == "dianshu-yield" and f["source"] == "snapshot"
+                                and f["level"] == "change" for f in view["findings"]))
+
     def test_requested_pair_ignores_unrelated_swaps(self):
         a = jewel_capture()
         a["modules"].append(dict(id="other", state="loaded", kind="lua", version="1.0",

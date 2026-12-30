@@ -4,13 +4,13 @@
 
 **[兼容修复 / Fixes](docs/fixes.md) · [补丁后 / Patched](PATCHED.md) · [原包 / Base](REPORT.md) · [登记与修改 / Contributing](CONTRIBUTING.md) · [证据和限制 / Evidence](docs/evidence.md) · [自动检查 / Actions](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions)**
 
-这是 MHRelink 团队的公开兼容登记库。按实际模块 ID 收录自制 Relink Runtime MOD 和 RM-API 模块，数量和版本见[当前登记表](REPORT.md)。本库提供自动检查和本地兼容补丁生成工具。崛起太刀需使用 3.8，其余组合请按[修复说明](docs/fixes.md)处理；`dianshu-rm 3.2.0 + anjanath-lab 1.1.0` 由本模组内置让位，无需生成补丁。
+这是 MHRelink 团队的公开兼容登记库。按实际模块 ID 收录自制 Relink Runtime MOD 和 RM-API 模块，数量和版本见[当前登记表](REPORT.md)。本库提供自动检查和本地兼容补丁生成工具。崛起太刀需使用 3.8，其余组合请按[修复说明](docs/fixes.md)处理。`dianshu-rm 3.2.0 + anjanath-lab 1.1.0` 的内置物品让位仅经占位模块测试，真实原包双向加载待验证。
 
 **蛮颚龙 1.1.0 与秘传珠 0.9.21 未打补丁时请勿同开。补丁请用新测试角色，遇道具表错误时退出且不要保存。**
 
-This public team registry tracks Relink Runtime Mods by module ID. See the [current inventory](REPORT.md) for in-house and RM-API versions and counts. Use Rise LS 3.8 and the [local builders](docs/fixes.md) for the other combinations; `dianshu-rm 3.2.0 + anjanath-lab 1.1.0` is a built-in yield and needs no generated patch. Only metadata and tools are hosted here.
+This public team registry tracks Relink Runtime Mods by module ID. See the [current inventory](REPORT.md) for in-house and RM-API versions and counts. Use Rise LS 3.8 and the [local builders](docs/fixes.md) for the other combinations. The built-in item yield for `dianshu-rm 3.2.0 + anjanath-lab 1.1.0` has only been tested with an Anjanath stub. Both load orders with the original packages still need verification. Only metadata and tools are hosted here.
 
-**Do not combine unpatched Anjanath 1.1.0 and gu-levels 0.9.21. Use a fresh test character for the overlay. If the stock item table warning appears, exit without saving.** `dianshu-rm 3.2.0` with `anjanath-lab 1.1.0` works directly: the mod yields 3180–3187 and the other 256 items remain.
+**Do not combine unpatched Anjanath 1.1.0 and gu-levels 0.9.21. Use a fresh test character for the overlay. If the stock item table warning appears, exit without saving.**
 
 ## 查自己的组合 / Check a selection
 
@@ -38,9 +38,9 @@ IDs starting with `_` or `-` are discovered automatically. Dot-prefixed director
 
 ## 互斥组合 / Mutually exclusive pairs
 
-**`dianshu-rm` 3.2.0（秘传珠兼容版）与 `gu-levels` 0.9.21 互斥。** 两者同时启用时 `dianshu-rm` 的 `[conflicts] gu-levels = *` 会让加载器拒绝本模组，`gu-levels` 继续运行。`anjanath-lab` 1.1.0 与 `gu-levels` 仍需按[道具补丁说明](docs/fixes.md)操作。`dianshu-rm` 3.2.0 与 `anjanath-lab` 1.1.0 可以直接同开：本模组让出 3180–3187，只注册其余 256 个物品。
+**`dianshu-rm` 3.2.0（秘传珠兼容版）与 `gu-levels` 0.9.21 互斥。** 两者同时启用时 `dianshu-rm` 的 `[conflicts] gu-levels = *` 会让加载器拒绝本模组，`gu-levels` 继续运行。`anjanath-lab` 1.1.0 与 `gu-levels` 仍需按[道具补丁说明](docs/fixes.md)操作。
 
-**Do not enable both `dianshu-rm` 3.2.0 and `gu-levels` 0.9.21.** The loader rejects `dianshu-rm` when both are enabled; `gu-levels` keeps running. The [item overlay](docs/fixes.md) supports Anjanath with `gu-levels` and still requires `dianshu-rm` disabled. `dianshu-rm` 3.2.0 with `anjanath-lab` 1.1.0 works directly: the mod yields item IDs 3180–3187 and registers the other 256 items.
+**Do not enable both `dianshu-rm` 3.2.0 and `gu-levels` 0.9.21.** The loader rejects `dianshu-rm` when both are enabled; `gu-levels` keeps running. The [item overlay](docs/fixes.md) supports Anjanath with `gu-levels` and still requires `dianshu-rm` disabled.
 
 全库报告将[已核准的互斥组合](conflicts/exclusive.json)单列，`--json` 的 `exclusive_pairs[].findings` 保留每条记录。实际检查请用 `--installed`、`--enabled` 或 `--mods`。同开互斥模块会返回 1，调整加载顺序或加上 `--patched` 都不会解除互斥。停用时请在 Relink 中关闭模块或写入 `# off: id`，仅从列表删去普通目录的名称仍会自动启用。
 
@@ -63,7 +63,7 @@ A passing workflow does not certify arbitrary combinations. Shared addresses and
 ```sh
 python tools/compat.py --diagnose runtime_mods/compatibility.json
 python tools/compat.py --diagnose runtime_mods/compatibility.json --mods dianshu-rm --report diagnosis.md
-python tools/compat.py --compare-orders first.json second.json --mods gu-levels dianshu-rm --json
+python tools/compat.py --compare-orders first.json second.json --mods rise-ls 4200-HS-Blade --json
 python tools/register.py --snapshot runtime_mods/compatibility.json --id rise-ls --out ../rise-ls-draft
 ```
 

@@ -344,6 +344,15 @@ def preview(catalog, *, snapshot=None, folder=None, ids=None, pairs=None, enable
     return summarize(catalog, data, pairs, ids)
 
 
+def enabled_exclusions(rows, pairs):
+    # Relink marks an enabled module rejected during planning as failed. It
+    # participates in enablement policy but has no live hooks, claims or order.
+    for pair, row in (pairs or {}).items():
+        if all(k in rows and rows[k]["state"] in {"loaded", "failed", "installed"} for k in pair):
+            exact = all(same_field("version", rows[k]["version"], v) for k, v in row["versions"].items())
+            yield pair, row, exact
+
+
 def summarize(catalog, data, pairs=None, ids=None):
     """Find relationships across the session before filtering the displayed rows."""
     host, observed, events = data
@@ -352,9 +361,8 @@ def summarize(catalog, data, pairs=None, ids=None):
     ensure(len(selected) == len(ids), "duplicate selected ID")
     ensure(selected <= observed.keys(), "module not present in snapshot")
     rows = [compare(observed[k], catalog.get(k, {})) for k in ids]
-    present = {k: m["version"] for k, m in observed.items() if m["state"] in {"loaded", "installed"}}
-    exclusions = [row for pair, row in (pairs or {}).items() if selected.intersection(pair)
-                  and all(same_field("version", present.get(k), v) for k, v in row["versions"].items())]
+    exclusions = [row for pair, row, exact in enabled_exclusions(observed, pairs)
+                  if exact and selected.intersection(pair)]
     view = {}
     for ident, m in observed.items():
         if "effective" not in m:

@@ -135,7 +135,12 @@ class JewelProviders(unittest.TestCase):
     def test_item_overlay_does_not_allow_a_second_jewel_provider(self):
         choices = ["gu-levels", "anjanath-lab"]
         self.assertEqual(self.check(0, "--patched", "--mods", *choices)["blocks"], 0)
+        recipes = []
         for flags in ([], ["--patched"]):
             result = self.check(1, *flags, "--mods", *choices, "dianshu-rm")
             declared = [f["mods"] for f in result["findings"] if f["rule"] == "declared"]
             self.assertCountEqual(declared, [["dianshu-rm", "gu-levels"]])
+            recipes.append({f["target"] for f in result["findings"]
+                            if f["level"] == "block" and f["target"].startswith("forge_recipe:")})
+        self.assertIn("forge_recipe:3180-3181", recipes[0])
+        self.assertEqual(recipes[0], recipes[1])

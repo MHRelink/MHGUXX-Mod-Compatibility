@@ -83,14 +83,14 @@
     "gu-levels"
   ],
   "evidence": {
-    "hooks": "Declared from the module hook table and generated patch tables: 84 distinct hook rows and 339 exclusive patch rows (322 levels, 1 meal, 15 facility, 1 conditional shared-entry epilogue). The three named gameplay points and the host.frame event are not all expressible as hook_audit rows. Windows 1.0-preview pure RM validation (Forge disabled, empty Forge mods directory): 1 loaded, 0 failed; quest 404 dummy-hit smoke test passed. With anjanath-lab loaded the reduced 256-item batch also loads; no extra hook sites.",
+    "hooks": "Declared from the module hook table and generated patch tables: 84 distinct hook rows and 339 exclusive patch rows (322 levels, 1 meal, 15 facility, 1 conditional shared-entry epilogue). The three named gameplay points and the host.frame event are not all expressible as hook_audit rows. Windows 1.0-preview pure RM validation (Forge disabled, empty Forge mods directory): 1 loaded, 0 failed; quest 404 dummy-hit smoke test passed. With an anjanath-lab stub loaded, dianshu-rm registered a reduced 256-item batch. Both load orders with the original packages need verification.",
     "resources": "22 loose ROMFS paths shipped by the package. ARC member deltas are not independently enumerated in this registration update, so archives is left empty.",
-    "content": "Ships 264 own catalog item IDs (2991-3187, 16000, 16101-16131, 16201-16235), traits 328-338 and 340-643, forge recipes 2991-3084 and 3119-3187, and shop recipes 16201-16234. When anjanath-lab is loaded, the 8 overlapping item IDs 3180-3187 are yielded to Anjanath and only the other 256 items are registered; the base scan lists the full claims and the --patched projection removes the yielded ranges. The shared decoration table has 550 rows. 29 external workshop-material rows are supplied by the shared table and are not claimed here."
+    "content": "Ships 264 own catalog item IDs (2991-3187, 16000, 16101-16131, 16201-16235), traits 328-338 and 340-643, forge recipes 2991-3084 and 3119-3187, and shop recipes 16201-16234. With an Anjanath stub, 256 items remained after yielding item IDs 3180-3187. The simulation retains every forge recipe pending separate evidence. The shared decoration table has 550 rows. 29 external workshop-material rows are supplied by the shared table and are not claimed here."
   },
   "notes": [
     "Independent Relink Runtime Mods port of the Forge 秘传珠兼容版 12 · 精简 v3 catalogue; pure Runtime Mods environment only, no legacy 0-mhgu-sdk or Forge compatibility.",
     "3.2.0: gu-levels is a hard conflict declared in mod.ini; when both are enabled the loader rejects dianshu-rm and gu-levels keeps running. Enable only one jewel provider.",
-    "3.2.0: when anjanath-lab is loaded, dianshu-rm yields item IDs 3180-3187 and registers the other 256 items; no Anjanath renumbering is needed, and the 8 yielded items are unavailable in that session. The existing anjanath-lab + gu-levels item overlay is unchanged and still requires dianshu-rm disabled.",
+    "3.2.0: the expected yield to anjanath-lab covers only item IDs 3180-3187. The remaining 256 items were tested with a stub. The existing anjanath-lab + gu-levels item overlay is unchanged and still requires dianshu-rm disabled.",
     "3.1.0/3.1.1: secret-bead native tier effects, numeric Cannon King + artillery-jewel stacking and artillery safety gates; validated in pure RM isolation. Release package contains the complete source."
   ]
 }

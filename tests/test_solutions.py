@@ -24,6 +24,22 @@ def projection():
 
 
 class Solutions(unittest.TestCase):
+    def test_dianshu_projection_keeps_every_recipe_and_adjacent_items(self):
+        base = projection()
+        mods = {k: base[k] for k in ("anjanath-lab", "dianshu-rm")}
+        # A third provider overlaps the boundary, including the full yielded range.
+        mods["probe"] = dict(id="probe", version="1", kind="lua", game="1.4.0", group="team",
+                             api=1, hooks=[], files=[], archives={},
+                             claims=[dict(type="forge_recipe", first=3180, last=3187),
+                                     dict(type="item", first=3179, last=3187)])
+        self.assertEqual(apply(mods), ["dianshu-yield"])
+        blocks = {(tuple(i["mods"]), i["target"]) for i in scan(mods) if i["level"] == "block"}
+        self.assertEqual(blocks, {
+            (("anjanath-lab", "probe"), "item:3180-3187"),
+            (("dianshu-rm", "probe"), "item:3179"),
+            (("dianshu-rm", "probe"), "forge_recipe:3180-3187"),
+        })
+
     def test_sword_quest_sample(self):
         mods = projection()
         rise = mods["rise-ls"]

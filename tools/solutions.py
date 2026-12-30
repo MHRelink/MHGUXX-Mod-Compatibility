@@ -1,4 +1,4 @@
-"""Version-scoped projections for the two locally generated compatibility overlays."""
+"""Version-scoped projections for local overlays and conditional item registrations."""
 import json
 
 from hammer import build as hammer
@@ -8,6 +8,7 @@ from registry import ensure, resource
 ITEM_PAIR = {"anjanath-lab": "1.1.0", "gu-levels": "0.9.21"}
 HAMMER_PAIR = {"frontier-five": "1.2.0", "rise-hammer": "0.8.9"}
 DIANSHU_PAIR = {"anjanath-lab": "1.1.0", "dianshu-rm": "3.2.0"}
+MATERIAL_IDS = range(items.OLD, items.OLD + 8)
 
 
 def selected(ids):
@@ -68,15 +69,15 @@ def apply(mods, folder=None, enabled=(), *, allow_empty=False):
             continue
         ensure(all(mods[k]["version"] == v for k, v in pair.items()), f"unsupported overlay {pair}")
         if pair == DIANSHU_PAIR:
-            # dianshu-rm yields the eight IDs owned by Anjanath; the runtime
-            # filters its own batch and does not claim these rows.
+            # Manifest identity alone cannot prove a runtime branch ran.
+            if folder:
+                allow_empty = True
+                continue
+            # Only the item batch has evidence. Recipes have a separate ID space.
             claims = mods["dianshu-rm"]["claims"]
-            item_claim = {"type": "item", "first": 2991, "last": 3187}
-            recipe_claim = {"type": "forge_recipe", "first": 3119, "last": 3187}
-            ensure(claims.count(item_claim) == 1 and claims.count(recipe_claim) == 1,
-                   "dianshu-rm item or recipe claims changed")
-            claims[claims.index(item_claim)] = {"type": "item", "first": 2991, "last": 3179}
-            claims[claims.index(recipe_claim)] = {"type": "forge_recipe", "first": 3119, "last": 3179}
+            item_claim = {"type": "item", "first": 2991, "last": MATERIAL_IDS[-1]}
+            ensure(claims.count(item_claim) == 1, "dianshu-rm item claims changed")
+            claims[claims.index(item_claim)] = dict(item_claim, last=MATERIAL_IDS.start - 1)
             applied.append("dianshu-yield")
         elif pair == ITEM_PAIR:
             if folder:

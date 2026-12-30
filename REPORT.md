@@ -25,7 +25,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | 模块和版本 | 规则 | 位置或编号 | 依据 | 建议 |
 |---|---|---|---|---|
 | frontier-five 1.2.0 + rise-hammer 0.8.9 | arc-entry | arc/player/quest/w02.arc#player/mot/w02/w02 | 极之型 ARC 差异与曙光大锤构建源码均改写同一个动作条目。静态证据。 | 使用 tools/hammer 生成 51002 私有动作库补丁。 |
-| anjanath-lab 1.1.0 + dianshu-rm 3.2.0 | id | item:3180-3187 | 蛮颚龙 8 个素材号与 dianshu-rm 物品号段重叠；dianshu-rm 3.2.0 在检测到 anjanath-lab 时让出这 8 个 ID，只注册其余 256 个物品。 | 启用 dianshu-rm 3.2.0 与 anjanath-lab 1.1.0 时接受 3180-3187 归蛮颚龙；无需改号。不要与 gu-levels 同时启用。 |
+| anjanath-lab 1.1.0 + dianshu-rm 3.2.0 | id | item:3180-3187 | 蛮颚龙 8 个素材号与秘传珠物品号段重叠。作者仅用占位模块验证了让位，真实原包双向加载待验证。 | 用 --diagnose 核对蛮颚龙的 3180–3187 和秘传珠其余 256 个物品。保留锻造配方检查，停用 gu-levels。遇冲突退出且不要保存。 |
 | anjanath-lab 1.1.0 + gu-levels 0.9.21 | id | item:3180-3187 | 蛮颚龙 8 个素材号落入秘传珠 2991–3500 目录区间。 | 原包勿同开。使用 tools/items 修复，旧存档不自动迁移。 |
 | anjanath-lab 1.1.0 + gu-levels 0.9.21 | stock-table | item | Windows 两种顺序均初始化失败，秘传珠要求原版道具表，实得 3188 行。 | 原包见退出警告时不要保存。使用 tools/items 的共享登记补丁。 |
 

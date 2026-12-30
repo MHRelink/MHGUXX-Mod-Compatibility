@@ -16,7 +16,7 @@
   },
   {
     "key": "id|anjanath-lab@1.1.0|dianshu-rm@3.2.0|item:3180-3187",
-    "evidence": "蛮颚龙 8 个素材号与 dianshu-rm 物品号段重叠；dianshu-rm 3.2.0 在检测到 anjanath-lab 时让出这 8 个 ID，只注册其余 256 个物品。",
-    "action": "启用 dianshu-rm 3.2.0 与 anjanath-lab 1.1.0 时接受 3180-3187 归蛮颚龙；无需改号。不要与 gu-levels 同时启用。"
+    "evidence": "蛮颚龙 8 个素材号与秘传珠物品号段重叠。作者仅用占位模块验证了让位，真实原包双向加载待验证。",
+    "action": "用 --diagnose 核对蛮颚龙的 3180–3187 和秘传珠其余 256 个物品。保留锻造配方检查，停用 gu-levels。遇冲突退出且不要保存。"
   }
 ]

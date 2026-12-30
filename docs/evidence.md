@@ -13,9 +13,9 @@
 
 - [#2](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/2) 增加 `fadongjineng-rm` 2.1.0。作者声明只读显示技能，未申报 Hook、写入或资源占用。The author reports a read-only skill HUD with no hook, write or resource claims.
 - [#3](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/3) 增加 `dianshu-rm` 3.1.0。作者报告与 `gu-levels` 两种顺序均因道具 2991 重复而拒绝注册。与 `anjanath-lab` 的冲突依据为 3180–3187 号段重叠。两组互斥见[登记](../conflicts/exclusive.json)。归档内部差异尚未逐条列出。
-- 3.2.0 更新：`dianshu-rm` 与 `gu-levels` 仍互斥（`mod.ini` 的 `[conflicts] gu-levels = *`）；与 `anjanath-lab 1.1.0` 改由本模组检测到它时让出 3180–3187，只注册其余 256 个物品，`--patched` 记为 `dianshu-yield`。测试使用实现相同模组 ID/注册接口的占位模块，真实蛮颚龙原包未验证；归档内部差异尚未逐条列出。
+- [#5](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/5) 的 `dianshu-rm` 3.2.0 在清单中声明与 `gu-levels` 互斥，作者用 `gu-levels` 0.9.17 占位模块验证加载器拦截。另一次 `anjanath-lab` 占位测试中，秘传珠让出物品号 3180–3187，仅注册其余 256 个物品。真实蛮颚龙 1.1.0 原包双向加载尚待验证。`dianshu-yield` 仅模拟物品让位，锻造配方仍完整检查。
 
-The author of #3 reported duplicate item 2991 in both load orders with `gu-levels`. For 3.2.0 the `gu-levels` pair remains exclusive; `dianshu-rm` yields item IDs 3180–3187 to `anjanath-lab 1.1.0` at runtime and registers the other 256 items. The projection is named `dianshu-yield`; the evidence uses a placeholder module rather than the real Anjanath package. Archive member changes remain unverified. See the [pair registrations](../conflicts/exclusive.json).
+The author of #3 reported duplicate item 2991 in both load orders with `gu-levels`. For [#5](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/5), the 3.2.0 loader exclusion was tested with a `gu-levels` 0.9.17 stub. A separate Anjanath stub test left 256 items registered by `dianshu-rm`. Both load orders with the original Anjanath 1.1.0 package remain unverified. The `dianshu-yield` projection retains all forge recipes. Archive member changes remain unverified. See the [pair registrations](../conflicts/exclusive.json).
 
 ## 证据来源 / Sources
 
@@ -31,7 +31,7 @@ The author of #3 reported duplicate item 2991 in both load orders with `gu-level
 
 修复及实测范围见[兼容修复](fixes.md)。当前太刀已升级到 3.8，下述 3.7 为回归对照。
 
-1. **蛮颚龙与秘传珠**。两种顺序都在初始化报原版道具表不符，实得 3188 行。另有 3180 至 3187 的目录占用冲突。调整顺序不能修复，遇到退出提示不要保存。
+1. **蛮颚龙 1.1.0 与秘传珠 `gu-levels` 0.9.21**。两种顺序都在初始化报原版道具表不符，实得 3188 行。另有 3180 至 3187 的目录占用冲突。调整顺序不能修复，遇到退出提示不要保存。
 2. **崛起太刀与黑伤**。Windows 1.0-preview 上太刀 3.7 与黑伤 0.54.0 两种顺序均复现。黑伤先装时太刀拒绝外部虚表，太刀先装时黑伤未安装战斗 Hook。两场均正常退出，加载摘要不能代表功能正常。
 3. **曙光大锤与极之型五武器**。w02.arc 内 player/mot/w02/w02 被双方改写，依据为 ARC 差异及构建源码，原包未做实机同场判断。补丁后已在 Windows 复测。
 4. **秘传珠与司银龙预留**。两种司银龙共享运行包并登记额外素材，原版表要求产生复核提示。没有该组合的初始化结论。

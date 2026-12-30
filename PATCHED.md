@@ -18,7 +18,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 
 | 模块和版本 | 同开阻断数 | 规则和数量 | 依据 | 建议 |
 |---|---:|---|---|---|
-| dianshu-rm 3.2.0 + gu-levels 0.9.21 | 385 | declared × 1, file × 5, id × 39, patch × 340 | 两版秘传珠共用道具表、资源和补丁位置。dianshu-rm 3.2.0 在 mod.ini 声明 [conflicts] gu-levels = *；两者同时启用时加载器拒绝 dianshu-rm，gu-levels 继续运行。 | 两版秘传珠二选一。Enable only one jewel provider, regardless of load order. |
+| dianshu-rm 3.2.0 + gu-levels 0.9.21 | 388 | declared × 1, file × 5, id × 42, patch × 340 | 两版秘传珠共用道具表、资源和补丁位置。dianshu-rm 3.2.0 在 mod.ini 声明 [conflicts] gu-levels = *；两者同时启用时加载器拒绝 dianshu-rm，gu-levels 继续运行。 | 两版秘传珠二选一。Enable only one jewel provider, regardless of load order. |
 
 ## 需要处理 / Blockers
 

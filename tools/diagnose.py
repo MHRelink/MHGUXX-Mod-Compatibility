@@ -3,8 +3,9 @@
 from collections import Counter
 
 from checks import assess, scan
-from observed import summarize
-from registry import same_field
+from observed import enabled_exclusions, groups, summarize
+from registry import check_claim, same_field
+from solutions import DIANSHU_PAIR, MATERIAL_IDS
 
 
 LEVELS = {"block": "阻断", "risk": "高风险", "review": "需复核", "change": "登记差异"}
@@ -30,20 +31,51 @@ def location(event):
     return where
 
 
-def catalog_findings(catalog, pairs, known, host, active, emit):
+def exclusion_findings(rows, pairs, emit):
+    for pair, row, matched in enabled_exclusions(rows, pairs):
+        if not matched:
+            emit("review", "catalog", "exclusive_version", pair, "互斥版本待核",
+                 "登记的互斥组合与本次版本不同或版本未知。", "核对两个提供方的版本与声明。")
+            continue
+        failed = [k for k in pair if rows[k]["state"] == "failed"]
+        reason = row["evidence"]
+        if failed:
+            reason = (f"已启用登记的互斥组合，{'、'.join(failed)} 加载失败。"
+                      "快照未提供失败原因，请在 F1 核对。")
+        emit("block", "catalog", "exclusive", pair, "禁止同开", reason, row["action"])
+
+
+def observed_yield(issue, exact, active, events):
+    """Confirm only this session's item split, never recipes or future loads."""
+    if (issue["rule"] != "id" or set(issue["mods"]) != DIANSHU_PAIR.keys()
+            or issue["target"] != f"item:{MATERIAL_IDS.start}-{MATERIAL_IDS[-1]}"
+            or any(exact[k]["version"] != v for k, v in DIANSHU_PAIR.items())):
+        return False
+    for k in DIANSHU_PAIR:
+        row = active[k]
+        if row["batch"] != "registered" or row["notes_incomplete"]:
+            return False
+    if any(e["kind"] == "content_claim" and e["type"] == "item" and e["id"] in MATERIAL_IDS
+           and (e["owner"] in DIANSHU_PAIR or e.get("earlier") in DIANSHU_PAIR) for e in events):
+        return False
+    jewel = active["dianshu-rm"]
+    if any(("item", n) in jewel["reservations"] for n in MATERIAL_IDS):
+        return False
+    kept = {n for kind, n in jewel["claims"] if kind == "item"}
+    materials = {n for kind, n in active["anjanath-lab"]["claims"] if kind == "item"}
+    if materials != set(MATERIAL_IDS) or len(kept) != 256 or kept & materials:
+        return False
+    # An unrelated ID can replace a missing item without changing the count.
+    expected = groups(check_claim(c) for c in exact["dianshu-rm"]["claims"] if c["type"] == "item")
+    return groups(("item", n, n) for n in kept | materials) == expected
+
+
+def catalog_findings(catalog, pairs, known, host, active, events, emit):
     # Never apply a different release's declarations. Installed overlays may
-    # keep the same version, so a static base-release match remains a warning.
+    # keep the same version. Only direct evidence can resolve a static warning.
     exact = {k: catalog[k] for k, m in active.items()
              if k in catalog and catalog[k]["group"] != "ports"
              and all(same_field(field, m[field], catalog[k][field]) for field in ("version", "kind"))}
-    for pair, row in pairs.items():
-        if not set(pair) <= active.keys():
-            continue
-        if all(same_field("version", active[k]["version"], v) for k, v in row["versions"].items()):
-            emit("block", "catalog", "exclusive", pair, "禁止同开", row["evidence"], row["action"])
-        else:
-            emit("review", "catalog", "exclusive_version", pair, "互斥版本待核",
-                 "登记的互斥组合与本次版本不同。", "核对两个提供方的版本与声明。")
     found = scan(exact, game=host["game"], api=host["api"], abi=host["native_abi"])
     assess(found, known, full=False)
     for i in found:
@@ -51,6 +83,11 @@ def catalog_findings(catalog, pairs, known, host, active, emit):
             continue
         rule, target = i["rule"], i["target"]
         if rule == "requires" and target in active:
+            continue
+        if observed_yield(i, exact, active, events):
+            emit("change", "snapshot", "dianshu-yield", i["mods"], target,
+                 "本次蛮颚龙登记了 8 个素材编号，秘传珠登记了其余 256 个物品。",
+                 "仅确认本次物品分配。锻造配方和另一加载顺序需分别核对。")
             continue
         emit("block" if rule == "declared" else "risk", "catalog", rule, i["mods"], target,
              i.get("evidence", "命中原包登记规则，尚未核对补丁或运行条件。"),
@@ -106,7 +143,7 @@ def counter_findings(active, emit):
 
 
 def diagnose(catalog, pairs, known, data, ids=None):
-    host, rows, _ = data
+    host, rows, events = data
     result = summarize(catalog, data, pairs, ids)
     active = {k: m for k, m in rows.items() if m["state"] == "loaded"}
     selected = set(rows if ids is None else ids)
@@ -117,7 +154,8 @@ def diagnose(catalog, pairs, known, data, ids=None):
             findings.append(dict(level=level, source=source, rule=rule, mods=sorted(set(actors)),
                                  target=target, reason=reason, action=action))
 
-    catalog_findings(catalog, pairs, known, host, active, emit)
+    exclusion_findings(rows, pairs, emit)
+    catalog_findings(catalog, pairs, known, host, active, events, emit)
     counter_findings(active, emit)
     for m in result["modules"]:
         module_findings(m, emit)

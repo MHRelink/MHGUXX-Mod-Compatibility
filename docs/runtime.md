@@ -41,6 +41,8 @@ For diagnostics and comparisons, use `--json` for machine-readable details, `--a
 
 - `runtime` 是宿主返回的结果和事件，`stats` 是可选计数，`snapshot` 由本次可见条目推导，`catalog` 来自登记规则。同一故障可以产生多条证据。原包规则无法单凭版本号确定本机是否应用了补丁。
 - `state=loaded` 表示模块已加载。内容提交另看 `batch`、`accepted_batches`、`batch_rc`。后续批次失败时，先前成功批次仍可能生效。`notes_incomplete` 表示记录不完整。
+- `state=failed` 表示本次已启用但未能加载。互斥检查保留失败方，禁用方不参与。登记版本相符时互斥仍阻断，版本未知或不符时提示复核。失败模块没有顺序，具体原因需查 F1。
+- `dianshu-rm` 3.2.0 与 `anjanath-lab` 1.1.0 双方批次均成功、记录完整，且蛮颚龙持有 `3180–3187`、秘传珠持有其余 256 个指定物品时，诊断可将静态物品风险标为本次 `dianshu-yield`。相关预留冲突或拒绝事件仍需处理。锻造配方继续按静态登记核对。
 - `claims` 对照 GU 已接受的风格、道具、任务、地图、物种和武器图标。原始快照顶层的 SDK 预留在诊断结果中单列为 `reservations`。例如某模块预留道具 2991 后批次被拒绝，报告仍会保留预留依据，草稿不会据此新增道具归属。逻辑动作库及其风格归属见 `bank_styles`。
 - `--mods` 过滤展示范围，保留相关模块的冲突、互斥和重叠。两份报告都要保留原始模块列表。传入两个或更多 ID 时检查所选集合内部的顺序反转，传入一个 ID 时检查它与其他模块的顺序反转。
 - `--diagnose --installed` 会核对本次所有已加载模块，从而检查筛选范围外的资源占用方。若磁盘上的模块已经更新，去掉 `--installed` 或重新导出。Use a matching installation for the entire session when adding resource checks.
@@ -48,6 +50,8 @@ For diagnostics and comparisons, use `--json` for machine-readable details, `--a
 - 两次都在启动前设置 `MHGU_RM_HOOK_STATS=1` 才能比较回调异常计数。未开启时仍可比较注册和冲突事件。仅一侧观察到某条记录不能证明另一侧已删除它。
 
 Runtime events, sampled overlaps and static policies have distinct sources. A loaded module can still have rejected batches. Earlier accepted content survives a later rejection. The reader keeps SDK reservations separate from accepted GU IDs. Compare actual load order, never array order or session-local handles. Selecting one ID keeps related counterparts. Multiple selected IDs narrow the reversal check to that set. Different inputs or absent reversals set `comparable` to false. Enable optional hook statistics before both launches to compare anomalous counters. A difference alone cannot establish causality.
+
+Failed modules were enabled at startup and still participate in exclusion checks. Disabled modules do not. An exact match blocks the pair, while unknown or mismatched versions require review. Check F1 for the cause of a load failure. For `dianshu-rm` 3.2.0 and Anjanath 1.1.0, `dianshu-yield` records the observed 256/8 item split only when both accepted batches are complete, the IDs match and no conflicting reservation or rejection is present. Forge recipes remain subject to static checks.
 
 ## 生成待审草稿 / Stage a candidate
 
