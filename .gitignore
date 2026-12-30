@@ -22,3 +22,11 @@ __pycache__/
 .DS_Store
 compatibility.json
 compatibility.json.tmp
+target/
+node_modules/
+!sources/**/mod.ini
+!shared/**/mod.ini
+!sources/**/CMakeLists.txt
+!shared/**/CMakeLists.txt
+!sources/**/requirements.txt
+!shared/**/requirements.txt

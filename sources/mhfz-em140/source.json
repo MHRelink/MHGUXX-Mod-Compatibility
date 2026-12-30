@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "mhfz-em140",
+  "entry": "ports/mhfz-em140/main.c",
+  "build": "BUILD.md",
+  "repo": "MHRelink/MHGUXX-Monster-Ports",
+  "ref": "main",
+  "visibility": "public"
+}

@@ -20,8 +20,16 @@ jobs:
           persist-credentials: false
       - name: Exercise detection rules
         run: python3 -m unittest discover -s tests -v
+      - name: Check team sources, reservations and affected modules
+        if: always()
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          args=()
+          if test -n "$BASE"; then args+=(--base "$BASE"); fi
+          python3 tools/team.py check "${args[@]}"
       - name: Compare registrations with the PR base
-        if: github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: python3 tools/guard.py "$BASE"

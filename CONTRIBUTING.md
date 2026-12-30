@@ -1,10 +1,16 @@
 # 登记与修改 / Contributing
 
+## 开发和共同维护 / Team development
+
+新项目先读[团队指南](docs/team.md)，预留开发中需要的内容。任何有写权限的成员都可用自己的分支修改本仓库已获授权的代码。保留作者署名，在 PR 中写明影响、实测和未测范围。正式版本的兼容登记按下文维护。
+
+Start with the [team guide](docs/team.md) and reserve planned work. Contributors with write access can edit any authorized in-tree project on their own branches. Preserve credits and document impact, tests and gaps in the PR. Follow the release registration steps below when shipping.
+
 ## 新增模块 / New modules
 
 一个 Runtime ID 对应一个 `mods/<id>/` 目录。只跟踪每项功能的当前正式交付版本。在有权限的本地工作树里读取已展开的清单。请勿提交游戏文件、资源正文、存档、原始日志、二进制、密钥或私人路径。
 
-Use one directory per runtime ID. Work from authorized local manifests. Commit only the registration metadata. Keep game files, saves, raw logs, binaries and private paths out of Git.
+Use one directory per runtime ID. Work from authorized local manifests. Keep `mods/` metadata-only. Place approved code in `sources/` or `shared/`. Keep game files, saves, raw logs, binaries and private paths out of Git.
 
 ```sh
 python tools/register.py "D:/Relink/runtime_mods/example" --group team --owner your-login
