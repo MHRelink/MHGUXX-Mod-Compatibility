@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "rise-sharpness",
+  "entry": "relink/01_plugins/sharpness_hud/runtime/sharp.c",
+  "build": "relink/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

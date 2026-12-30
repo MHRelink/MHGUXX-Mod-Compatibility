@@ -12,10 +12,10 @@
 ## 后续登记 / Additional registrations
 
 - [#2](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/2) 增加 `fadongjineng-rm` 2.1.0。作者声明只读显示技能，未申报 Hook、写入或资源占用。The author reports a read-only skill HUD with no hook, write or resource claims.
-- [#3](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/3) 增加 `dianshu-rm` 3.1.0。作者报告与 `gu-levels` 两种顺序均因道具 2991 重复而拒绝注册。与 `anjanath-lab` 的冲突依据为 3180–3187 号段重叠。两组互斥记录已随本次撤回移除；归档内部差异尚未逐条列出。
+- [#3](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/3) 增加 `dianshu-rm` 3.1.0。作者报告与 `gu-levels` 两种顺序均因道具 2991 重复而拒绝注册。与 `anjanath-lab` 的冲突依据为 3180–3187 号段重叠。两组互斥记录已转入[旧版档案](../retired/dianshu-rm/exclusive.json)；归档内部差异尚未逐条列出。
 - 本次撤回 `dianshu-rm` 3.1.0 的登记：项目已回退到 Forge 精简 v3 开发线，暂停该 Runtime Mods 交付。`mods/dianshu-rm` 及对应的两组互斥记录一并撤下；此前 PR #3 和已发布包仅作为历史记录保留。
 
-The author of #3 reported duplicate item 2991 in both load orders with `gu-levels`. The Anjanath restriction is based on overlapping item IDs 3180–3187. The two exclusion records were removed by this retirement. Archive member changes remain unverified.
+The author of #3 reported duplicate item 2991 in both load orders with `gu-levels`. The Anjanath restriction is based on overlapping item IDs 3180–3187. Both exclusions remain in the [archive](../retired/dianshu-rm/exclusive.json). Archive member changes remain unverified.
 
 This change retires the `dianshu-rm` 3.1.0 registration. The project has returned to the Forge compact-v3 development line and paused this Runtime Mods delivery. Its metadata and two exclusion records are removed; PR #3 and previously published packages remain historical records only.
 

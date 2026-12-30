@@ -2,13 +2,23 @@
 
 原包检查 / Base releases · [补丁方案 / Patches](docs/fixes.md) · [补丁后报告 / Patched report](PATCHED.md)
 
-自制 28 · RM-API 10 · 合计 38 个 Runtime MOD。共 995 条入口和补丁记录，379 条资源路径。
+自制 30 · RM-API 10 · 合计 40 个 Runtime MOD。共 995 条入口和补丁记录，533 条资源路径。
 
-**2 组需要处理，共 3 条阻断规则命中，其中 0 条未登记。** 另有 660 条复核提示、4 条分范围共享记录。
+**2 组需要处理，共 3 条阻断规则命中，其中 0 条未登记。** 另有 659 条复核提示、4 条分范围共享记录。
 
 阻断项包含保守拦截，并非每项都在当前版本复现了故障。未报冲突的组合也可能未经实测。
 
 Blockers include reserved ranges. Review-only overlaps and missing observations do not establish compatibility.
+
+## 另有 1 组互斥，禁止同开 / Mutually exclusive pairs
+
+下列组合单独统计，未计入上方数字。补丁不会解除互斥。实际同开仍会阻断。详见 `--json` 的 `exclusive_pairs`。
+
+These pairs are counted separately. Do not enable both modules, even with overlays.
+
+| 模块和版本 | 同开阻断数 | 规则和数量 | 依据 | 建议 |
+|---|---:|---|---|---|
+| gu-levels 0.9.21 + mhfz-em140 0.6.1 | 2 | declared × 1, stock-table × 1 | 秘传珠要求原版道具表，司银龙登记 23140–23145。静态阻断，未实机复现。Stock table required vs. extra items, static only. | 先二选一。现有蛮颚龙补丁未验证司银龙。Enable one until tested. |
 
 ## 需要处理 / Blockers
 
@@ -54,7 +64,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | azure-rathalos 0.4.0 + pink-rathian 0.4.0 | scoped | 2 | +0x684b4, +0xd0ca90 |
 | azure-rathalos 0.4.0 + stygian-zinogre 0.8.0 | scoped | 1 | +0x684b4 |
 | better-camera 2.0.0-preview.1 + yukumo-hall 0.9.6 | hook | 2 | +0x1c33c, +0x1c358 |
-| bow-spread 1.0.0 + free-transmog 2.0 | hook | 2 | +0x887810, +0x88784c |
+| bow-spread 1.0.0 + free-transmog 2.1 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + guild-medal 1.2.1 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
@@ -71,19 +81,18 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | cb-combat 4.1 + rise-mobile-medicine 2.2 | hook | 5 | +0x2a5ce4, +0x2e9720, +0x2f0c9c |
 | cb-combat 4.1 + rise-sa 2.7.0 | arc | 7 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
 | cb-combat 4.1 + rise-sa 2.7.0 | hook | 24 | +0x169548, +0x175ff4, +0x178b00 |
-| free-transmog 2.0 + gu-levels 0.9.21 | hook | 1 | +0x713db8 |
-| free-transmog 2.0 + guild-medal 1.2.1 | hook | 2 | +0x887810, +0x88784c |
-| free-transmog 2.0 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
-| free-transmog 2.0 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
-| free-transmog 2.0 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
-| free-transmog 2.0 + three-palicos 0.4.2 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + gu-levels 0.9.21 | hook | 1 | +0x713db8 |
+| free-transmog 2.1 + guild-medal 1.2.1 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + three-palicos 0.4.2 | hook | 2 | +0x887810, +0x88784c |
 | frontier-five 1.2.0 + gu-levels 0.9.21 | hook | 2 | +0x2f0670, +0x97ddc |
 | frontier-five 1.2.0 + rise-db 2.2.0 | hook | 1 | +0x3078b8 |
 | frontier-five 1.2.0 + rise-hammer 0.8.9 | hook | 1 | +0x3078b8 |
 | frontier-five 1.2.0 + rise-ls 3.8 | hook | 1 | +0x3078b8 |
 | frontier-five 1.2.0 + rise-sa 2.7.0 | hook | 1 | +0x3078b8 |
 | frontier-five 1.2.0 + yukumo-hall 0.9.6 | hook | 1 | +0x3da8fc |
-| gu-levels 0.9.21 + mhfz-em140 reserved | stock-table | 1 | item |
 | gu-levels 0.9.21 + rise-db 2.2.0 | hook | 3 | +0x16b15c, +0x2ee508, +0x2f4ee0 |
 | gu-levels 0.9.21 + rise-hammer 0.8.9 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
 | gu-levels 0.9.21 + rise-hammer 0.8.9 | hook | 3 | +0x16b15c, +0x2ee508, +0x2f4ee0 |
@@ -141,9 +150,11 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | team | [azure-rathalos](mods/azure-rathalos/mod.json) | 4G 苍火龙 | 0.4.0 | native | 4 | 12 |
 | team | [bow-spread](mods/bow-spread/mod.json) | MHGU 弓散射角度 | 1.0.0 | native | 3 | 1 |
 | team | [cb-combat](mods/cb-combat/mod.json) | 凌光盾斧 | 4.1 | native | 79 | 23 |
-| team | [free-transmog](mods/free-transmog/mod.json) | 自由幻化 | 2.0 | native | 36 | 84 |
+| team | [free-transmog](mods/free-transmog/mod.json) | 自由幻化 | 2.1 | native | 36 | 84 |
 | team | [guild-medal](mods/guild-medal/mod.json) | 公会奖章 · 救世的猎人 | 1.2.1 | native | 3 | 1 |
 | team | [hunt-collections](mods/hunt-collections/mod.json) | 怪猎任务合集 | 1.3.0 | native | 7 | 0 |
+| team | [hypnoc-forest](mods/hypnoc-forest/mod.json) | 眠鸟三种 | 0.3.0 | wasm | 0 | 130 |
+| team | [mhfz-em140](mods/mhfz-em140/mod.json) | 司银龙（标准型与辿异种） | 0.6.1 | wasm | 0 | 24 |
 | team | [molten-tigrex](mods/molten-tigrex/mod.json) | 4G 大轰龙 | 0.4.0 | native | 0 | 12 |
 | team | [monster-corpses](mods/monster-corpses/mod.json) | 怪物尸体保留 | 0.4.0 | native | 2 | 0 |
 | team | [monster-hide](mods/monster-hide/mod.json) | 怪物显隐 | 0.3 | native | 2 | 1 |

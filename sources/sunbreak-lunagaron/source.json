@@ -4,6 +4,6 @@
   "entry": "ports/sunbreak-lunagaron/luna.c",
   "build": "BUILD.md",
   "repo": "MHRelink/MHGUXX-Monster-Ports",
-  "ref": "main",
+  "ref": "8866a482ff7caa4cdd646ec5e7719e86bfcc15b9",
   "visibility": "public"
 }

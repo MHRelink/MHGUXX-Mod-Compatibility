@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "mhfz-em140",
+  "name": "司银龙（标准型与辿异种）",
+  "version": "0.6.1",
+  "owner": "a3905579045-alt",
+  "group": "team",
+  "kind": "wasm",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "No address hooks declared in port.json. Static review of main.c, no live capture.",
+    "resources": "Projected from Monster-Ports declarations. ARC contents unverified.",
+    "content": "Monster-Ports 8866a48 build.py and main.c, rm_register_monsters_v2. Standard and Zenith forms ship together as one MOD. Maps 3 and 16."
+  },
+  "claims": [],
+  "archives": {},
+  "port": "mhfz-em140",
+  "files": [],
+  "conflicts": [
+    "gu-levels"
+  ]
+}

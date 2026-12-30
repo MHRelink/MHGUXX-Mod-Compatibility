@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "free-transmog",
   "name": "自由幻化",
-  "version": "2.0",
+  "version": "2.1",
   "owner": "Akumi-xu",
   "group": "team",
   "kind": "native",
@@ -13,8 +13,8 @@
     17
   ],
   "evidence": {
-    "hooks": "RM-API-20261229 / own.csv (Windows GU 1.4.0)",
-    "resources": "Loose paths only. ARC members unverified unless listed.",
+    "hooks": "Windows GU 1.4.0, Free Transmog 2.1 with Hunter Wardrobe, 2026-12-30. The observed 36 registrations match hooks.csv.",
+    "resources": "The 84 optional model ARC paths in the 2.1 build inputs match this inventory. Individual members are unverified.",
     "content": "No additional ID claims verified."
   },
   "claims": [],

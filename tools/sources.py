@@ -17,7 +17,9 @@ CODE = {".rs", ".c", ".h", ".cpp", ".hpp", ".cc", ".cxx", ".hxx", ".inc", ".s", 
 TEXT = CODE | {".md", ".toml", ".json", ".csv", ".tsv", ".cmake", ".sh", ".ps1",
                ".yml", ".yaml", ".def", ".ld", ".in", ".xml", ".csproj", ".props", ".targets"}
 NAMES = {"Cargo.lock", "CMakeLists.txt", "Makefile", "LICENSE", "NOTICE", "mod.ini",
-         "requirements.txt", "go.mod", "go.sum"}
+         "requirements.txt", "go.mod", "go.sum", "exported.txt", "exports.map", "THIRD_PARTY_NOTICES.txt",
+         "说明.txt", "曙光双刀-使用说明.txt", "通用包说明.txt", "combat.ini", "monster_hide.ini",
+         "monster_teleport.ini", "three_palicos.ini", "bow_spread.ini", "quest_slowmo.ini"}
 SKIP_DIRS = {"node_modules", "target", "__pycache__", "runtime_mods", "romfs", "nativenx"}
 BASE = {"schema", "id", "entry", "build"}
 LINK = {"repo", "ref", "visibility"}
@@ -33,7 +35,7 @@ def plain(path):
 def relative(name):
     ensure(clean(name) and not re.search(r'[\\:*?"<>|]', name), f"invalid path: {name}")
     for part in name.split("/"):
-        ensure(part and not part.startswith(".") and part == part.rstrip(" .")
+        ensure(part and (not part.startswith(".") or part == ".cargo") and part == part.rstrip(" .")
                and not re.fullmatch(r"(?i:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", part),
                f"invalid path component: {part!r}")
     return name
@@ -52,6 +54,8 @@ def tree(folder, *, registered):
             if registered and path == folder / "source.json":
                 continue
             name = relative(path.relative_to(folder).as_posix())
+            if parent.name == ".cargo":
+                ensure(path.name == "config.toml" and path.is_file(), "only .cargo/config.toml is supported")
             key = path.name.casefold()
             ensure(key not in seen and key != "source.json", f"reserved or ambiguous file: {name}")
             seen.add(key)
@@ -59,6 +63,7 @@ def tree(folder, *, registered):
                 ensure(key not in SKIP_DIRS, f"exclude generated or game directory: {name}")
                 visit(path)
                 continue
+            ensure(path.name != ".cargo", "expected .cargo directory")
             ensure(path.is_file() and (path.suffix.lower() in TEXT or path.name in NAMES),
                    f"unsupported source file: {name}")
             data = path.read_bytes()

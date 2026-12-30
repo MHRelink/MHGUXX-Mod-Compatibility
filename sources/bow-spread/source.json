@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "bow-spread",
+  "entry": "relink/01_plugins/bow_spread/src/lib.rs",
+  "build": "relink/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

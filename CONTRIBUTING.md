@@ -104,9 +104,22 @@ python tools/ports.py ../MHGUXX-Monster-Ports --update
 python tools/compat.py --ci --report REPORT.md
 ```
 
-第一个命令比较本地已授权工作树和快照。第二个只在有差异且需要同步时运行。检查 `catalog/monster-ports.json` 的差异后随 PR 提交。共享运行模块的物种按 runtime_module 合并。CI 不持有其他私有库的访问凭据，不会自动拉取另一个私有库。
+移植仓库负责原始登记。先合入兼容库工具，再启用移植库的联动检查。移植 PR 用同一版兼容库对比目标分支和候选登记，新增阻断会失败，既有问题留在报告。可在兼容库本地运行以下命令。省略 `--base` 时比较已审快照。
 
-Compare against a current authorized checkout and review the projection before committing an update. Cross-repository synchronization is explicit. The CI job needs no token for another private repository.
+Monster-Ports owns the declarations. Land the compatibility tools before enabling the upstream check. Each port PR compares its base and candidate against the same compatibility revision. Only new blockers fail the delta check. Omit `--base` to compare with the reviewed snapshot.
+
+```sh
+python tools/ports_diff.py ../MHGUXX-Monster-Ports --base ../ports-base
+python tools/compat.py --patched --report PATCHED.md
+```
+
+[同步工作流](.github/workflows/ports-sync.yml)每六小时检查公开 main，也可手动运行。仅有登记差异时生成快照与两份报告的补丁。配置本仓库专用 Actions secret `PORTS_SYNC_TOKEN`（仅本仓库 Contents、Pull requests 读写）后会按来源提交创建 PR，交由维护者审核。未配置时在运行页面取补丁。同步不执行移植库代码，不自动合并，不修改人工登记。合并前确认来源仍是最新登记，关闭过期提案。新版本由维护者另行核对正式清单。
+
+The [sync job](.github/workflows/ports-sync.yml) reads public main every six hours or on manual dispatch. It generates a patch for the snapshot and both reports on drift. Set the Actions secret `PORTS_SYNC_TOKEN` with Contents and Pull requests read/write on this repository only to open a PR per source revision. Without it, review the workflow artifact. No port code runs in this job. Review current upstream ownership and close superseded proposals. Releases require separate manual review. No auto-merge.
+
+`team.py list ID` 展示各成员状态和任务地图。退役编号及路径保留，运行检查排除已退役内容。眠鸟主登记退役后，仍在用的同模块成员保留地图 78 和附加路径。司银龙两形态始终一起安装和启停。跨模块自制地图按基础编号解析，缺少启用的提供者时阻断。实际安装文件和 ARC 内容仍需移植库 `check --mods` 及实测。
+
+Use `team.py list ID` for member states and quest maps. Planning retains retired IDs and paths. Runtime checks omit retired content but keep shared maps while siblings remain active. The Hypnocatrice trio shares map 78. Both Harudomerugu forms ship and toggle together. External custom maps require an enabled provider. Verify actual resources with upstream `check --mods` and in-game tests.
 
 ## PR 和复核 / Pull requests
 
@@ -119,3 +132,15 @@ Commit the two metadata files, regenerated report and relevant tests. Known find
 更新登记后同时运行 `python tools/compat.py --patched --report PATCHED.md`。补丁按明确的版本和资源位置匹配。修改相关版本、号段或动作时，先复测并调整生成器与测试。CI 会同时检查原包和补丁两份报告。
 
 Regenerate PATCHED.md with the command above. Recheck the local builder and regression tests whenever a supported version, ID range or animation changes. CI verifies both reports.
+
+<a id="retirement"></a>
+## 退役申请 / Retirement
+
+1. 由目标分支登记的 owner 用自己的 GitHub 账号发起 PR，说明停止交付的版本、原因与旧包影响。先开草稿取得 PR 编号。维护者可协助更新该分支。
+2. 把 mods/ID 原样移到 retired/ID，新增 retirement.json，填写 id、version、owner、pr（整数）和 reason。将目标分支 conflicts/exclusive.json 和 conflicts/known.json 中直接涉及该 ID 的记录按原顺序分别保存为 exclusive.json 与 known.json，无记录时写空数组。见[示例](retired/dianshu-rm/)。
+3. 仅从现行清单移除相关声明。检查源码、依赖、预留、补丁、旧用户警告并重建两份报告。无法单独退役的关联项先协调。退役档案只读，原模块 ID 保留，不自动重新分配。
+4. CI 核对 PR 发起人、基线归属、版本、档案和无关冲突。维护者复核旧版证据与回退方案，按 main 保护规则由另一人批准后合并。退役不表示旧版可安全混装。恢复需另行审查，不能直接删除档案。
+
+The registered owner opens a draft PR describing the reason, version and impact on old installations. Move mods/ID intact to retired/ID. Add retirement.json with id, version, owner, integer pr and reason. Preserve matching rows from the base branch in exclusive.json and known.json in original order, using empty arrays where appropriate. See the [example](retired/dianshu-rm/).
+
+Remove only affected active declarations. Review source links, dependents, reservations, overlays and player warnings. Regenerate both reports. CI verifies the PR author, base ownership, version and evidence. Review historical risks and rollback before independent approval under main protection. Archives remain read-only and IDs reserved. Restoration requires separate review. Older builds retain their original conflicts.

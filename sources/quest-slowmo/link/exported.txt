@@ -1,0 +1,14 @@
+{
+    global:
+        init;
+        fini;
+        forge_onLoad;
+        gu_native_mod_switch_v1;
+        gu_native_mod_settings_v1;
+        forge_onUpdate;
+        forge_onImGuiInit;
+        forge_onImGuiRender;
+        forge_onImGuiFreeRender;
+
+    local: *;
+};

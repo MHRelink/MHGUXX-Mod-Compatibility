@@ -1,0 +1,86 @@
+name: Sync Monster-Ports
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ports-sync.yml'
+      - 'tools/ports.py'
+      - 'tools/ports_diff.py'
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: monster-ports-sync-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'MHRelink/MHGUXX-Mod-Compatibility' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: compat
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: MHRelink/MHGUXX-Monster-Ports
+          ref: main
+          path: ports
+          persist-credentials: false
+          sparse-checkout: |
+            ports
+            weapons
+      - name: Compare public metadata and regenerate both reports
+        id: project
+        working-directory: compat
+        run: |
+          source_sha=$(git -C ../ports rev-parse HEAD)
+          echo "source=$source_sha" >> "$GITHUB_OUTPUT"
+          echo "Monster-Ports revision $source_sha" >> "$GITHUB_STEP_SUMMARY"
+          python3 -B tools/ports_diff.py ../ports
+          python3 -B tools/ports.py ../ports --update
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]] && git diff --quiet -- catalog/monster-ports.json; then exit 0; fi
+          python3 -B tools/team.py check
+          python3 -B tools/compat.py --ci --report REPORT.md
+          python3 -B tools/compat.py --patched --report PATCHED.md
+          git diff --stat >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            echo "Read-only sync preview, no PR or artifact."
+            git diff --stat
+            exit 0
+          fi
+          git diff -- catalog/monster-ports.json REPORT.md PATCHED.md > ../ports-sync.patch
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && steps.project.outputs.changed == 'true'
+        with:
+          name: ports-sync
+          path: ports-sync.patch
+          retention-days: 7
+      - name: Propose a metadata-only update for human review
+        if: github.event_name != 'pull_request' && steps.project.outputs.changed == 'true'
+        working-directory: compat
+        env:
+          GH_TOKEN: ${{ secrets.PORTS_SYNC_TOKEN }}
+          SOURCE: ${{ steps.project.outputs.source }}
+        run: |
+          if test -z "$GH_TOKEN"; then
+            echo 'No PORTS_SYNC_TOKEN. Review the ports-sync patch in this run.' >> "$GITHUB_STEP_SUMMARY"
+            echo '::warning::No sync token, patch only'
+            exit 0
+          fi
+          branch="sync/monster-ports-$SOURCE"
+          existing=$(gh pr list --base main --head "$branch" --state all --json url --jq '.[0].url // empty')
+          if test -n "$existing"; then
+            echo "Already proposed: $existing" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- catalog/monster-ports.json REPORT.md PATCHED.md
+          git commit -m "Sync Monster-Ports metadata from $SOURCE"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/$branch"
+          gh pr create --base main --head "$branch" --title "同步移植登记 / Sync Monster-Ports ${SOURCE:0:8}" \
+            --body "仅更新派生登记与报告，请复核后合并。Metadata and reports only. Review ownership, dependencies and findings. Source: https://github.com/MHRelink/MHGUXX-Monster-Ports/commit/$SOURCE" >> "$GITHUB_STEP_SUMMARY"

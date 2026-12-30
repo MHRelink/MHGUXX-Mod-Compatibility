@@ -116,6 +116,18 @@ class TeamWorkflow(unittest.TestCase):
         (self.root / "sources/future/extra.rs").touch()
         self.invoke("check", code=2)
 
+    def test_project_build_inputs(self):
+        config = self.code / ".cargo"
+        config.mkdir()
+        (config / "config.toml").write_text("[build]", encoding="utf8")
+        (self.code / "exported.txt").write_text("entry", encoding="utf8")
+        self.invoke("source", "live", *self.local)
+        self.invoke("check")
+        for name in ["credentials.toml", "settings.json"]:
+            (self.root / "sources/live/.cargo" / name).touch()
+            self.invoke("check", code=2)
+            (self.root / "sources/live/.cargo" / name).unlink()
+
     def test_no_accidental_import(self):
         self.invoke("source", "live", *self.local[:-2], code=2)
         self.invoke("source", "live", *self.local, "--permission", r"见 C:\Users\author\grant.md", code=2)

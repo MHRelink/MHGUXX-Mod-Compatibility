@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "cb-combat",
+  "entry": "recomp/01_plugins/rise_charge_blade/style.c",
+  "build": "recomp/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

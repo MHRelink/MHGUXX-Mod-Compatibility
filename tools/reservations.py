@@ -82,7 +82,7 @@ def read_plans(root=ROOT):
     return plans
 
 
-def check_plans(plans, root=ROOT):
+def check_plans(plans, root=ROOT, *, ports=None):
     """Check each increment against every other owner, retaining all released data."""
     ensure(isinstance(plans, dict), "expected reservations keyed by module ID")
     proposed = {}
@@ -94,8 +94,9 @@ def check_plans(plans, root=ROOT):
         return []
 
     catalog = registry(Path(root))
-    ports = load(Path(root) / "catalog" / "monster-ports.json")
-    attach(catalog, ports)
+    if ports is None:
+        ports = load(Path(root) / "catalog" / "monster-ports.json")
+    attach(catalog, ports, ownership=True)
     names = {}
     for ident in [*catalog, *ports, *proposed]:
         ensure(names.setdefault(ident.casefold(), ident) == ident, f"ambiguous module ID {ident}")

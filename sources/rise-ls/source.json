@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "rise-ls",
+  "entry": "relink/01_plugins/mhw_ls_rebuild/runtime/entry.c",
+  "build": "relink/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

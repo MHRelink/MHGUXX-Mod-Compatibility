@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "monster-teleport",
+  "entry": "relink/01_plugins/monster_teleport/src/lib.rs",
+  "build": "relink/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "guild-medal",
+  "entry": "relink/01_plugins/guild_medal/medal.c",
+  "build": "relink/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}
