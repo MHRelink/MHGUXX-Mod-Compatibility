@@ -1,16 +1,29 @@
-# MHGUXX Mod Compatibility · MOD 兼容登记
+# MHGUXX Mod Compatibility · 团队开发与兼容登记
 
 [![Compatibility](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions/workflows/compatibility.yml/badge.svg)](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions/workflows/compatibility.yml)
 
 **[三组修复 / Fixes](docs/fixes.md) · [补丁后 / Patched](PATCHED.md) · [原包 / Base](REPORT.md) · [登记与修改 / Contributing](CONTRIBUTING.md) · [证据和限制 / Evidence](docs/evidence.md) · [自动检查 / Actions](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions)**
 
-这是 MHRelink 团队的公开兼容登记库。按实际模块 ID 收录自制 Relink Runtime MOD 和 RM-API 模块，数量和版本见[当前登记表](REPORT.md)。本库提供自动检查和本地兼容补丁生成工具。崛起太刀需使用 3.8，另两组请按[修复说明](docs/fixes.md)生成补丁。
+这是 MHRelink 团队共同开发 Relink Runtime MOD 和检查兼容性的公开仓库。团队成员可以预留编号、共享经授权的源码、修改其他成员的项目并提交 PR。玩家请按正式版本查看[登记表](REPORT.md)。崛起太刀需使用 3.8，另两组请按[修复说明](docs/fixes.md)生成补丁。
 
 **蛮颚龙 1.1.0 与秘传珠 0.9.21 未打补丁时请勿同开。补丁请用新测试角色，遇道具表错误时退出且不要保存。**
 
-This public team registry tracks Relink Runtime Mods by module ID. See the [current inventory](REPORT.md) for in-house and RM-API versions and counts. Use Rise LS 3.8 and the [local builders](docs/fixes.md) for the other two combinations. Only metadata and tools are hosted here.
+This public repository supports team development, reservations, authorized source sharing and cross-author PRs. See the [release inventory](REPORT.md) for in-house and RM-API versions. Use Rise LS 3.8 and the [local builders](docs/fixes.md) for the other two combinations.
 
 **Do not combine unpatched Anjanath 1.1.0 and gu-levels 0.9.21. Use a fresh test character for the overlay. If the stock item table warning appears, exit without saving.**
+
+## 团队开发 / Team development
+
+| 我要做什么 / Task | 入口 / Start here |
+|---|---|
+| 查已有项目、源码和构建方法 / Find code and build guides | [源码目录 / Sources](sources/) · `python tools/team.py list anjanath-lab` |
+| 开工前查重、申请编号、Hook 和资源位置 / Check and reserve IDs, hooks and paths | [预留 / Reservations](reservations/) · [操作示例 / Examples](docs/team.md#reserve) |
+| 上传授权源码或关联外部仓库 / Add code or a repository link | [源码登记 / Register sources](docs/team.md#source) · [公共代码 / Shared libraries](shared/) |
+| 共同修复、复核和交付 / Collaborate and release | [团队流程 / Workflow](docs/team.md#review) · [AI 协作说明 / Agent guide](AGENTS.md) |
+
+在仓库根目录运行 `python tools/team.py list` 查看所有项目，`python tools/team.py check` 检查预留和源码登记。开发预留在合入 `main` 后对团队生效。正式兼容报告只统计已交付的版本。私有源码留在原仓库，访问权限由原仓库管理。
+
+From the repository root run `python tools/team.py list` to browse projects or `python tools/team.py check` to check proposals and source records. Reservations take effect on merge to `main`. Player reports use released versions only. Private projects retain their own access controls.
 
 ## 查自己的组合 / Check a selection
 
@@ -93,7 +106,7 @@ Use `--snapshot` with a Relink v1 F1 export to compare actual registrations agai
 ## 协作方式 / Related projects
 
 - [MHGUXX-Relink](https://github.com/MHRelink/MHGUXX-Relink) 提供宿主和运行时接口。风格路由见 [PR #77](https://github.com/MHRelink/MHGUXX-Relink/pull/77)。接入前先确认目标宿主提供了接口。
-- [MHGUXX-Monster-Ports](https://github.com/MHRelink/MHGUXX-Monster-Ports) 继续管理物种、任务、武器和风格的预留。检查器通过[派生快照](catalog/monster-ports.json)复用这些登记。同步方法见贡献说明。
+- [MHGUXX-Monster-Ports](https://github.com/MHRelink/MHGUXX-Monster-Ports) 继续管理移植项目的物种、任务、武器和风格预留。检查器通过[派生快照](catalog/monster-ports.json)复用这些登记。同步方法见贡献说明。
 - [MHGUXX-RM-Tools](https://github.com/MHRelink/MHGUXX-RM-Tools) 用于模组制作和依赖检查。本库提供 JSON 输出，本次未修改 Workbench 或游戏。
 
 Relink owns runtime APIs. Monster-Ports remains authoritative for port reservations. This repository consumes a metadata projection and exposes JSON for tooling. Workbench integration is separate.

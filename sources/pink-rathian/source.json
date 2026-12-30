@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pink-rathian",
+  "entry": "ports/pink-rathian/native.c",
+  "build": "BUILD.md",
+  "repo": "MHRelink/MHGUXX-Monster-Ports",
+  "ref": "main",
+  "visibility": "public"
+}

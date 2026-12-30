@@ -115,6 +115,13 @@ def clean(value):
     return isinstance(value, str) and value.strip() and not any(ord(c) < 32 for c in value)
 
 
+def public_text(value):
+    """Catch common local paths and key material in team submissions, including free text."""
+    ensure("\0" not in value and "PRIVATE KEY-----" not in value and not re.search(
+        r"(?i)(?<![a-z0-9_])[a-z]:[\\/]|\bfile://|(?<!\w)/(?:home|Users|root)/", value
+    ), "remove binary data, keys or local paths before sharing")
+
+
 def resource(name):
     ensure(clean(name), "empty resource")
     path = name.strip().replace("\\", "/").casefold()

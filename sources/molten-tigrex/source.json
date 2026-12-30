@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "molten-tigrex",
+  "entry": "ports/molten-tigrex/native.c",
+  "build": "BUILD.md",
+  "repo": "MHRelink/MHGUXX-Monster-Ports",
+  "ref": "main",
+  "visibility": "public"
+}
