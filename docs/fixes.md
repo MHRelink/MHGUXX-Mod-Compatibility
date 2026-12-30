@@ -10,6 +10,10 @@
 
 **道具补丁请用新测试角色。** 未改原存档，不能区分旧存档中同号的珠子和素材。保留原包、完整存档及附加数据，不要来回切换。遇见注册失败或退出提示时请勿保存。大锤 0.8.9 重启后可能恢复默认关闭，请在道具箱重新选择曙光。
 
+**`dianshu-rm` 3.1.0 需保持停用。** 道具补丁仅用于上表指定的 `gu-levels` 与蛮颚龙版本。它无法解除 `dianshu-rm` 与其中任意一方的互斥。
+
+Keep `dianshu-rm` 3.1.0 disabled when using the item overlay. The overlay covers only the listed versions of Anjanath and `gu-levels`. Both remain individually incompatible with `dianshu-rm`.
+
 ## 如何复核 / Reproduce
 
 ```sh

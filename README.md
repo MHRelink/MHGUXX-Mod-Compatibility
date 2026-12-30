@@ -4,11 +4,11 @@
 
 **[三组修复 / Fixes](docs/fixes.md) · [补丁后 / Patched](PATCHED.md) · [原包 / Base](REPORT.md) · [登记与修改 / Contributing](CONTRIBUTING.md) · [证据和限制 / Evidence](docs/evidence.md) · [自动检查 / Actions](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions)**
 
-这是 MHRelink 团队的公开兼容登记库。当前收录 28 个自制 Relink Runtime MOD 和 RM-API-MOD 的 9 个模块，按实际模块 ID 管理。本库提供自动检查和本地兼容补丁生成工具。崛起太刀需使用 3.8，另两组请按[修复说明](docs/fixes.md)生成补丁。
+这是 MHRelink 团队的公开兼容登记库。按实际模块 ID 收录自制 Relink Runtime MOD 和 RM-API 模块，数量和版本见[当前登记表](REPORT.md)。本库提供自动检查和本地兼容补丁生成工具。崛起太刀需使用 3.8，另两组请按[修复说明](docs/fixes.md)生成补丁。
 
 **蛮颚龙 1.1.0 与秘传珠 0.9.21 未打补丁时请勿同开。补丁请用新测试角色，遇道具表错误时退出且不要保存。**
 
-This public team registry tracks Relink Runtime Mods by module ID. The catalog covers 28 in-house releases and nine RM-API modules. Use Rise LS 3.8 and the [local builders](docs/fixes.md) for the other two combinations. Only metadata and tools are hosted here.
+This public team registry tracks Relink Runtime Mods by module ID. See the [current inventory](REPORT.md) for in-house and RM-API versions and counts. Use Rise LS 3.8 and the [local builders](docs/fixes.md) for the other two combinations. Only metadata and tools are hosted here.
 
 **Do not combine unpatched Anjanath 1.1.0 and gu-levels 0.9.21. Use a fresh test character for the overlay. If the stock item table warning appears, exit without saving.**
 
@@ -32,6 +32,20 @@ python tools/compat.py --mods rise-sa rise-db cb-combat --json
 
 `--installed` checks actual manifests, including unlisted drop-ins, and honors disabled entries. With a standalone `--enabled` file only listed IDs can be evaluated. `--mods` uses catalog versions. Settings simulate documented conditions without editing your files. Provide a host export list with `--exports` to check declared symbols.
 
+Relink 自动发现以 `_`、`-` 开头的模块。以 `.` 开头的目录及 `shared` 需在启用文件里列出。指定短横线开头的 ID 可写 `--mods=-example --mods qtan`。清单省略 `kind` 或 `api` 时分别使用 `lua` 和 `1`。未知的已启用 ID 会让普通检查返回 2。
+
+IDs starting with `_` or `-` are discovered automatically. Dot-prefixed directories and `shared` need explicit entries. Use `--mods=-example --mods qtan` for a leading dash. Omitted fields default to Lua and API 1. Unknown enabled IDs fail the regular check with exit 2.
+
+## 互斥组合 / Mutually exclusive pairs
+
+**`dianshu-rm` 3.1.0（秘传珠兼容版）与 `gu-levels` 0.9.21、`anjanath-lab` 1.1.0（蛮颚龙）分别互斥。** 使用兼容版时请同时停用后两者。若要同时使用蛮颚龙和 `gu-levels`，请先停用 `dianshu-rm`，再按[道具补丁说明](docs/fixes.md)操作。
+
+**Disable both `gu-levels` 0.9.21 and `anjanath-lab` 1.1.0 when using `dianshu-rm` 3.1.0.** The [item overlay](docs/fixes.md) supports Anjanath with `gu-levels` and requires `dianshu-rm` to remain disabled.
+
+全库报告将[已核准的互斥组合](conflicts/exclusive.json)单列，`--json` 的 `exclusive_pairs[].findings` 保留每条记录。实际检查请用 `--installed`、`--enabled` 或 `--mods`。同开互斥模块会返回 1，调整加载顺序或加上 `--patched` 都不会解除互斥。停用时请在 Relink 中关闭模块或写入 `# off: id`，仅从列表删去普通目录的名称仍会自动启用。
+
+Catalog reports list approved exclusions separately and retain all details in `exclusive_pairs[].findings`. Check the active combination with `--installed`, `--enabled` or `--mods`. Selecting both modules returns 1 even with overlays or reversed load order. Disable one in Relink or use `# off: id`. Removing a normal directory name from the order file still allows automatic discovery.
+
 | 退出码 / Exit | 普通检查 / Normal | 团队 CI / CI mode |
 |---|---|---|
 | 0 | 未命中阻断项，仍须看复核项 / No registered blocker | 无新增阻断，已知项仍展示 / No new blockers |
@@ -41,6 +55,23 @@ python tools/compat.py --mods rise-sa rise-db cb-combat --json
 **CI 通过不代表所有 MOD 可以同时启用。** 同地址、同 ARC 未必相互覆盖，静态检查也无法看见所有运行时写入。请结合版本、实际启用配置与[验证记录](docs/evidence.md)判断。
 
 A passing workflow does not certify arbitrary combinations. Shared addresses and archives need review. The registry cannot see undeclared runtime behavior. Always check the evidence for the exact versions involved.
+
+## 对照本机版本 / Preview local changes
+
+当安装的版本与登记库不一致时，可以先查看差异。使用提供导出功能的 Relink，在 F1 → 模组 → 运行时模组选择 **导出模组兼容性报告**。复现问题后再导出一次，能看到本次运行中已发生的诊断事件。报告存放在当前运行时模组目录下的 `compatibility.json`。没有该菜单时仍能用最后一条命令核对本地清单和相对文件名。
+
+```sh
+python tools/compat.py --snapshot runtime_mods/compatibility.json --all
+python tools/compat.py --snapshot runtime_mods/compatibility.json --mods rise-db --json
+python tools/compat.py --snapshot runtime_mods/compatibility.json --installed runtime_mods
+python tools/compat.py --diff-installed runtime_mods
+```
+
+- `--snapshot` 读取 v1 报告。`added` 列出登记外的条目，`not_seen` 表示本次未观察到。延迟注册、配置、加载失败都会影响结果。`events` 来自本次运行，`overlaps` 是对所选模块的可见条目做的静态比较。同址共享和主动截断都可能符合设计。
+- 搭配 `--installed` 可补充已加载模块的 `romfs` 文件名。ID、版本、类型、游戏或 API 不一致时停止比较，避免混用两次安装。`--diff-installed` 单独使用时按 `enabled.txt` 选择模块，只比较清单和文件名。两种预览都可用 `--mods` 指定模块。
+- 预览只输出到终端，退出码 0 表示完成预览，2 表示输入有误。它不判断兼容性，也不会生成补丁、更新登记或上传数据。原有 `--installed` 版本检查、`--patched` 和 CI 行为保持不变。
+
+Use `--snapshot` with a Relink v1 F1 export to compare actual registrations against the catalog. An optional matching `--installed` directory adds relative resource names. Use `--diff-installed` alone for an offline manifest and file comparison. Both previews write only to stdout. Exit 0 means the preview completed, with no compatibility verdict. Treat missing rows as unobserved. Runtime events and possible overlaps are listed separately. Keep captures private and submit only [reviewed metadata](CONTRIBUTING.md).
 
 ## 协作方式 / Related projects
 

@@ -1,19 +1,16 @@
 """Create a metadata draft for a new module from an unpacked Relink directory."""
 
 import argparse
-from configparser import ConfigParser
 from pathlib import Path
 
-from registry import ID, ROOT, ensure, import_trace, save, validate_data, write_hooks
+from registry import MODULE_ID, ROOT, ensure, import_trace, read_manifest, save, validate_data, write_hooks
 
 
 def draft(folder, group, owner, trace=None, extra=None):
-    cfg = ConfigParser(interpolation=None, inline_comment_prefixes=("#", ";"))
-    cfg.optionxform = str
-    cfg.read_string((folder / "mod.ini").read_text("utf-8-sig"))
+    cfg = read_manifest(folder / "mod.ini")
     section = cfg["mod"]
     ident = section["id"]
-    ensure(ID.fullmatch(ident) and ident == folder.name, "folder must match mod.ini ID")
+    ensure(MODULE_ID.fullmatch(ident) and ident == folder.name, "folder must match mod.ini ID")
     hooks = import_trace(trace, ident) if trace else []
     paths = set()
     for d in [folder] + list(extra or []):
@@ -47,9 +44,10 @@ def draft(folder, group, owner, trace=None, extra=None):
             section.getint("native_abi_min"),
             section.getint("native_abi_max", fallback=None),
         ]
-    for field in ("requires", "conflicts"):
-        if field in cfg:
-            meta[field] = list(cfg[field])
+    for section_name, field in (("dependencies", "requires"), ("requires", "requires"),
+                                ("conflicts", "conflicts")):
+        if section_name in cfg:
+            meta.setdefault(field, []).extend(cfg[section_name])
     validate_data(meta)
     return meta, hooks
 

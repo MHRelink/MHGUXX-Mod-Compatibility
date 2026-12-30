@@ -12,12 +12,12 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import solutions
-from checks import assess, scan
+from checks import assess, classify, exclusive_pairs, scan
 from ports import attach, snapshot
-from registry import ID, ROOT, ensure, load, registry
+from registry import MODULE_ID, ROOT, ensure, load, read_manifest, registry
 
 
-def markdown(mods, issues, pending, overlays=(), installed=False):
+def markdown(mods, issues, pending, overlays=(), installed=False, exclusive=()):
     def row(*fields):
         cols = [str(s).replace("|", "\\|").replace("\n", " ").replace("<", "&lt;") for s in fields]
         out.append("| " + " | ".join(cols) + " |")
@@ -47,16 +47,34 @@ def markdown(mods, issues, pending, overlays=(), installed=False):
         "",
         "Blockers include reserved ranges. Review-only overlaps and missing observations do not establish compatibility.",
         "",
-        "## 需要处理 / Blockers",
-        "",
-        "| 模块和版本 | 规则 | 位置或编号 | 依据 | 建议 |",
-        "|---|---|---|---|---|",
     ]
     if overlays:
         scope = "安装声明检查 / Installed declarations" if installed else "补丁方案模拟 / Patch simulation"
         out[2:2] = [f"**{scope}** · {', '.join(overlays)} · [说明 / Guide](docs/fixes.md)", ""]
     else:
         out[2:2] = ["原包检查 / Base releases · [补丁方案 / Patches](docs/fixes.md) · [补丁后报告 / Patched report](PATCHED.md)", ""]
+    if exclusive:
+        out += [
+            f"## 另有 {len(exclusive)} 组互斥，禁止同开 / Mutually exclusive pairs",
+            "",
+            "下列组合单独统计，未计入上方数字。补丁不会解除互斥。实际同开仍会阻断。"
+            "详见 `--json` 的 `exclusive_pairs`。",
+            "",
+            "These pairs are counted separately. Do not enable both modules, even with overlays.",
+            "",
+            "| 模块和版本 | 同开阻断数 | 规则和数量 | 依据 | 建议 |",
+            "|---|---:|---|---|---|",
+        ]
+        for entry in exclusive:
+            counts = ", ".join(f"{rule} × {n}" for rule, n in entry["blockers_by_rule"].items())
+            row(label(entry["mods"]), entry["blocks"], counts, entry["evidence"], entry["action"])
+        out.append("")
+    out += [
+        "## 需要处理 / Blockers",
+        "",
+        "| 模块和版本 | 规则 | 位置或编号 | 依据 | 建议 |",
+        "|---|---|---|---|---|",
+    ]
     grouped = defaultdict(list)
     for v in issues:
         if v["level"] == "block":
@@ -107,11 +125,14 @@ def markdown(mods, issues, pending, overlays=(), installed=False):
 def args_for(argv):
     p = argparse.ArgumentParser(description=__doc__)
     group = p.add_mutually_exclusive_group()
-    group.add_argument("--mods", nargs="+", metavar="ID")
+    group.add_argument("--mods", nargs="+", action="extend", metavar="ID")
     group.add_argument("--enabled", type=Path, help="Relink enabled.txt with sibling module discovery")
     p.add_argument(
         "--installed", type=Path, help="compare selected versions with runtime_mods/*/mod.ini"
     )
+    p.add_argument("--snapshot", type=Path, help="preview a Relink F1 compatibility.json capture")
+    p.add_argument("--diff-installed", type=Path, metavar="DIR",
+                   help="preview local manifest and resource changes without a capture")
     p.add_argument("--ports", type=Path, help="use a local Monster-Ports checkout instead of snapshot")
     p.add_argument("--game", default="1.4.0")
     p.add_argument("--api", type=int, default=1)
@@ -132,6 +153,11 @@ def args_for(argv):
         "--check-report", action="store_true", help="require committed REPORT.md to be current"
     )
     a = p.parse_args(argv)
+    if a.snapshot or a.diff_installed:
+        ensure(not (a.diff_installed and (a.snapshot or a.installed)), "choose one preview source")
+        ensure(not (a.ci or a.check_report or a.patched or a.report or a.enabled or a.options
+                    or a.ports or a.exports) and (a.game, a.api, a.abi) == ("1.4.0", 1, 17),
+               "preview accepts only --mods, --json, --all and a matching --installed with --snapshot")
     if a.ci or a.check_report:
         ensure(
             not (a.patched or a.mods or a.enabled or a.options or a.installed or a.ports or a.exports)
@@ -150,14 +176,16 @@ def lines(path):
 def profile(path, installed=None):
     # Relink: this is an opt-out/order file, not an allowlist.
     folder = installed or path.parent
-    discovered = {
+    available = {
         d.name
         for d in folder.iterdir()
-        if d.is_dir() and ID.fullmatch(d.name) and d.name != "shared" and (d / "mod.ini").is_file()
+        if d.is_dir() and MODULE_ID.fullmatch(d.name) and (d / "mod.ini").is_file()
     }
+    # Only automatic discovery skips dot-prefixed names and the shared directory.
+    discovered = {k for k in available if not k.startswith(".") and k != "shared"}
     if installed:
-        ensure(discovered, f"no installed manifests found under {folder}")
-    ensure(path.is_file() or discovered, f"missing enabled file and module directories: {path}")
+        ensure(available, f"no installed manifests found under {folder}")
+    ensure(path.is_file() or available, f"missing enabled file and module directories: {path}")
     listed, off = [], set()
     if path.exists():
         for line in path.read_text("utf-8-sig").splitlines():
@@ -166,17 +194,17 @@ def profile(path, installed=None):
             name = re.split(r"(?:^|\s)[#;]", line.removeprefix("# off: ").strip(), maxsplit=1)[
                 0
             ].strip()
-            if not name or not ID.fullmatch(name) or discovered and name not in discovered:
+            if not MODULE_ID.fullmatch(name) or available and name not in available:
                 continue
             if disabled:
                 off.add(name)
             elif name not in listed:
                 listed.append(name)
-    if not discovered:
+    if not available:
         print("Only an order file was found. Unlisted mods cannot be detected.", file=sys.stderr)
     return [
         k for k in listed + sorted(discovered - set(listed)) if k not in off
-    ], folder if discovered else None
+    ], folder if available else None
 
 
 def check_install(folder, selected):
@@ -184,19 +212,10 @@ def check_install(folder, selected):
     for k, m in selected.items():
         if m["group"] == "ports":
             continue
-        ini = folder / k / "mod.ini"
-        pairs = {}
-        active = False
-        for line in lines(ini):
-            if line.startswith("["):
-                active = line.lower() == "[mod]"
-            elif active and "=" in line:
-                key, val = map(str.strip, line.split("=", 1))
-                val = re.split(r"\s;", val, maxsplit=1)[0].strip()
-                ensure(key not in pairs, f"duplicate {key} in {k}/mod.ini")
-                pairs[key] = val
+        pairs = read_manifest(folder / k / "mod.ini")["mod"]
         for key in ("id", "version", "kind", "game", "api"):
-            if pairs.get(key) != str(m[key]):
+            value = pairs.getint(key) if key == "api" else pairs.get(key)
+            if value != m[key]:
                 mismatches.append(f"{k}: {key} {pairs.get(key)!r} differs from {m[key]!r}")
     ensure(not mismatches, "profile differs from catalog. " + " / ".join(mismatches))
 
@@ -204,8 +223,26 @@ def check_install(folder, selected):
 def run(argv=None):
     a = args_for(argv)
     mods = registry()
+    pairs = exclusive_pairs(mods, load(ROOT / "conflicts/exclusive.json"))
     port_data = snapshot(a.ports) if a.ports else load(ROOT / "catalog/monster-ports.json")
     attach(mods, port_data)
+    if a.snapshot or a.diff_installed:
+        from observed import preview, regular, show
+
+        ids = a.mods
+        if a.diff_installed and ids is None:
+            regular(a.diff_installed)
+            order = a.diff_installed / "enabled.txt"
+            if order.exists() or order.is_symlink():
+                regular(order)
+            ids, _ = profile(order, a.diff_installed)
+        result = preview(mods, snapshot=a.snapshot, folder=a.installed or a.diff_installed, ids=ids)
+        present = {m["id"]: m.get("version") for m in result["modules"]
+                   if m["state"] in {"installed", "loaded"}}
+        result["catalog_exclusions"] = [row for row in pairs.values()
+                                        if row["versions"].items() <= present.items()]
+        show(result, a.json, a.all)
+        return 0  # completed preview, not a verdict
     ids, folder = a.mods, a.installed
     if a.enabled or (folder and ids is None):
         ids, folder = profile(a.enabled or folder / "enabled.txt", folder)
@@ -221,7 +258,10 @@ def run(argv=None):
         mods = {k: mods[k] for k in ids}
     if folder:
         check_install(folder, mods)
-    overlays = solutions.apply(mods, folder, enabled) if a.patched else []
+    # Even with no applicable overlay, an explicitly selected exclusive pair
+    # must produce a conflict diagnosis rather than an unsupported-patch error.
+    active_pair = ids is not None and any(a_id in mods and b_id in mods for a_id, b_id in pairs)
+    overlays = solutions.apply(mods, folder, enabled, allow_empty=active_pair) if a.patched else []
     options = {}
     for s in a.options:
         k, field = s.split(":", 1)
@@ -236,9 +276,13 @@ def run(argv=None):
         abi=a.abi,
         exports=set(lines(a.exports)) if a.exports else None,
     )
+    issues, exclusive = classify(issues, pairs, catalog=ids is None)
     known = load(ROOT / "conflicts/known.json")
     pending = assess(issues, known, full=False)
-    report = markdown(mods, issues, pending, overlays, bool(folder))
+    if active_pair:
+        # Already documented in the catalog. The exit status still uses every blocker.
+        pending = [i for i in pending if tuple(i["mods"]) not in pairs]
+    report = markdown(mods, issues, pending, overlays, bool(folder), exclusive)
     if a.report:
         ensure(a.report.suffix.lower() == ".md" and not a.report.is_symlink(), "expected .md report")
         ensure(a.report.resolve() != ROOT / "REPORT.md" or a.ci, "use --ci to write the full REPORT.md")
@@ -253,6 +297,8 @@ def run(argv=None):
             json.dumps(
                 {
                     "modules": members,
+                    "scope": "catalog" if ids is None else "selection",
+                    "exclusive_pairs": exclusive,
                     "overlays": overlays,
                     "installed": bool(folder),
                     "reserved": [k for k in mods if k not in members],
@@ -271,11 +317,19 @@ def run(argv=None):
             f"{len(members)} modules | {len(blocked)} blockers ({len(pending)} new) | "
             f"{sum(i['level'] == 'review' for i in issues)} for review"
         )
+        for entry in exclusive:
+            print("MUTUALLY EXCLUSIVE", " + ".join(entry["mods"]),
+                  f"| {entry['blocks']} blockers counted separately |", entry["action"])
+            if a.all:
+                for finding in entry["findings"]:
+                    print("   ", finding["level"].upper(), finding["key"], finding["reason"])
         for v in issues if a.all else blocked:
             print(v["level"].upper(), v["key"], v["reason"])
             if v.get("action"):
                 print("   ", v["action"])
-        if not blocked:
+        if not blocked and exclusive:
+            print("No other registered blocker. Never enable both members of an exclusive pair.")
+        elif not blocked:
             print("No registered blocker. This is not proof of compatibility.")
         if a.ci:
             print("CI compares exact versioned blockers. Known conflicts remain visible.")

@@ -1,9 +1,67 @@
 """Pure pairwise conflict rules. A shared address alone is not a proven failure."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import combinations
 
-from registry import check_claim, ensure, resource
+from registry import check_claim, clean, ensure, resource
+
+
+def exclusive_pairs(mods, rows):
+    """Validate reviewed catalog boundaries, independently of the selected profile."""
+    ensure(isinstance(rows, list), "expected a list of exclusive pairs")
+    pairs = {}
+    for row in rows:
+        ensure(isinstance(row, dict) and set(row) == {"versions", "evidence", "action"}
+               and clean(row["evidence"]) and clean(row["action"]),
+               "each exclusive pair needs exact versions, evidence and an action")
+        versions = row["versions"]
+        ensure(isinstance(versions, dict) and len(versions) == 2, "expected two distinct modules")
+        pair = tuple(sorted(versions))
+        ensure(pair not in pairs, f"duplicate exclusive pair: {pair}")
+        for k, version in versions.items():
+            ensure(k in mods and mods[k]["group"] != "ports"
+                   and mods[k]["version"] == version, f"unknown or stale exclusive pair: {k}@{version}")
+        a, b = pair
+        ensure(b in mods[a].get("conflicts", []) or a in mods[b].get("conflicts", []),
+               f"missing conflicts declaration for {pair}")
+        pairs[pair] = row
+
+    # No module may pull both alternatives in through required dependencies.
+    if pairs:
+        for owner in mods:
+            required, queue = set(), [owner]
+            while queue:
+                k = queue.pop()
+                if k in required or k not in mods:
+                    continue
+                required.add(k)
+                queue.extend(mods[k].get("requires", []))
+            for a, b in pairs:
+                ensure(not {a, b} <= required, f"{owner} requires mutually exclusive modules {a}, {b}")
+    return pairs
+
+
+def classify(findings, pairs, *, catalog):
+    """Split only direct pair findings in catalog mode. Keep active profiles strict."""
+    ordinary, grouped = [], defaultdict(list)
+    for finding in findings:
+        key = tuple(finding["mods"])
+        if key in pairs:
+            if finding["rule"] == "declared":
+                finding = dict(finding, evidence=pairs[key]["evidence"], action=pairs[key]["action"])
+            if catalog:
+                grouped[key].append(finding)
+                continue
+        ordinary.append(finding)
+    separate = []
+    if catalog:
+        for key, row in sorted(pairs.items()):
+            details = grouped[key]
+            counts = Counter(i["rule"] for i in details if i["level"] == "block")
+            ensure(counts["declared"] == 1, f"missing declared blocker for {key}")
+            separate.append(dict(row, mods=list(key), blocks=sum(counts.values()),
+                                 blockers_by_rule=dict(sorted(counts.items())), findings=details))
+    return ordinary, separate
 
 
 def disjoint(a, b):

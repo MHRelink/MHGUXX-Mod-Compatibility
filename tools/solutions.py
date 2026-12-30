@@ -59,7 +59,7 @@ def check_hammer(folder):
                f"unmatched Rise Hammer resource {name}")
 
 
-def apply(mods, folder=None, enabled=()):
+def apply(mods, folder=None, enabled=(), *, allow_empty=False):
     """Change the active declarations before scanning. Never discard a finding."""
     applied = []
     for pair in (ITEM_PAIR, HAMMER_PAIR):
@@ -89,5 +89,5 @@ def apply(mods, folder=None, enabled=()):
             frontier["archives"][path].append(resource(hammer.PRIVATE))
             frontier["_identical"] = {(resource(path), entry, "rise-hammer")}
             applied.append("hammer")
-    ensure(applied, "no supported overlay pair selected")
+    ensure(applied or allow_empty, "no supported overlay pair selected")
     return applied

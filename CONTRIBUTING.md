@@ -9,6 +9,7 @@ Use one directory per runtime ID. Work from authorized local manifests. Commit o
 ```sh
 python tools/register.py "D:/Relink/runtime_mods/example" --group team --owner your-login
 python tools/compat.py --ci --report REPORT.md
+python tools/compat.py --patched --report PATCHED.md
 python -m unittest discover -s tests
 python tools/compat.py --ci --check-report
 ```
@@ -16,6 +17,20 @@ python tools/compat.py --ci --check-report
 `register.py` 只创建新目录，不覆盖已有登记。可加 `--companion DIR`（含 romfs 的配套目录，可重复）和 `--trace PATH.csv`（GU hook_audit 实采表）。草稿自动读取模块 ID、版本、类型、游戏、API、ABI、已知依赖和冲突 ID 以及资源相对路径。请人工核对声明中的版本约束和变体，补齐运行期行为和证据。更新时直接编辑对应文件并重新生成报告。
 
 The draft command never replaces an existing registration. Optional `--companion` and `--trace` add overlay paths and hook_audit rows. Verify the release, dependency semantics and dynamic behavior before submitting. Update existing files in place.
+
+清单、安装检查和预览共用 Relink 默认值。未写 `kind` 时按 Lua 处理，未写 `api` 时按 1 处理。草稿从 `[dependencies]` 提取必需模块 ID，从 `[conflicts]` 提取互斥 ID。逐项核对版本范围再提交。
+
+Drafts, installed checks and previews use the same defaults of Lua and API 1. Drafts import required IDs from `[dependencies]` and incompatible IDs from `[conflicts]`. Check version constraints before submitting.
+
+## 用本机报告复核差异 / Reviewing an F1 capture
+
+先按 [本机版本对照](README.md#对照本机版本--preview-local-changes) 运行 `--snapshot ... --mods <id> --all`。报告包含本机模组列表，包括未启用的模块。请将原始报告和预览输出留在本机。
+
+1. 先核对版本、加载顺序和批次状态。之前成功的批次可能仍然有效。`notes_incomplete` 表示记录不完整。`host_only` 中的预留缺少对应的登记命名空间。
+2. 仅将 `main` 相对偏移与登记表对照。`other_sites` 统计其他地址。`scopes` 反映显式 SDK 过滤器，`manual_review` 保留旧登记中的写入目标、作用范围和条件供人工核实。多次注册同一入口时分别计数。
+3. 复查 `not_seen`、虚表、直接写入、ARC 内成员及未导出的内容类型。根据源码或目标版本的实测证据修改登记，再运行原有检查。只做预览时无需改变任何登记。
+
+Check load order, accepted batches and incomplete notes before editing. The preview compares main-relative sites, explicit SDK filters, supported content IDs and logical motion banks. Review write targets, conditional hooks, ownership and unobserved entries against the actual release. A host reservation alone cannot prove successful game registration. Do not commit captures or preview output.
 
 ## 两个文件 / Two files
 
@@ -52,6 +67,15 @@ offset,kind,phase,priority,size,writes,scope,disabled_by
 - `hook_audit` 的原始 CSV 中，patch 行 priority 列实际是长度。导入器转换为 size，并检查 guest 地址基址。未装载、被抑制的模块可能没有登记，需另采单独正常加载时的表。
 
 Use hexadecimal GU main-relative offsets. Preserve phase, priority and patch width. Annotate proven writes and filter scopes only. An address alone is insufficient evidence. Capture successful registration separately if load order can suppress a module.
+
+## 互斥登记 / Registering mutually exclusive pairs
+
+1. 至少一方的 `mod.json` 需在 `conflicts` 中指明另一方。仅添加声明仍会触发普通阻断。
+2. 对确实不能同开的两个版本，在 [exclusive.json](conflicts/exclusive.json) 中增加一条记录。`versions` 必须精确列出双方 ID 和版本，`evidence` 写复现依据或明确的静态重叠，`action` 写用户应如何选择。每对只列一次，升级后须重新复核。不可用该表处理只需调整顺序或已有共存补丁的组合。
+3. 全库扫描将这一对的明细单列。各自与其他模块的冲突、单个模块的错误、强制依赖同时引入互斥双方的情况仍会阻断。PR 检查会拦截将两个已有登记改为互斥的操作，交由维护者复核。不得将冲突逐条追加到 `known.json` 来绕过检查。
+4. 生成两份报告，分别检查单开、两种同开顺序和 `# off:` 停用。预览中的 `catalog_exclusions` 来自登记表，独立于宿主实际观测的 `events`。
+
+Declare the other ID in at least one module's `conflicts`. A declaration alone still blocks CI. For a reviewed pair that must never run together, add one entry to `conflicts/exclusive.json` with both exact IDs and versions in `versions`, supporting `evidence` and an actionable `action`. Reassess each update. The PR guard flags exclusions between existing registrations. Single-module failures, other pairs and dependency chains requiring both alternatives remain blocking. Regenerate both reports and test each module alone, both orders together and disabled entries. Preview warnings in `catalog_exclusions` are separate from observed host events.
 
 ## Monster-Ports
 
