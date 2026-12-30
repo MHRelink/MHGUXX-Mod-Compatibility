@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "hunt-collections",
+  "entry": "menu/collections.c",
+  "build": "BUILD.md",
+  "repo": "MHRelink/MHGUXX-Monster-Ports",
+  "ref": "main",
+  "visibility": "public"
+}

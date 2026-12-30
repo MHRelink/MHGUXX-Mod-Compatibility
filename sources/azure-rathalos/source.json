@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "azure-rathalos",
+  "entry": "ports/azure-rathalos/native.c",
+  "build": "BUILD.md",
+  "repo": "MHRelink/MHGUXX-Monster-Ports",
+  "ref": "main",
+  "visibility": "public"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "hypnoc-forest",
+  "entry": "ports/hypnoc-forest/main.c",
+  "build": "BUILD.md",
+  "repo": "MHRelink/MHGUXX-Monster-Ports",
+  "ref": "main",
+  "visibility": "public"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "anjanath-lab",
+  "entry": "ports/anjanath-lab/native/anjanath.c",
+  "build": "BUILD.md",
+  "repo": "MHRelink/MHGUXX-Monster-Ports",
+  "ref": "main",
+  "visibility": "public"
+}

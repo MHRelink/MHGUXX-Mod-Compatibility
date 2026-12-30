@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "stygian-zinogre",
+  "entry": "ports/stygian-zinogre/native.c",
+  "build": "BUILD.md",
+  "repo": "MHRelink/MHGUXX-Monster-Ports",
+  "ref": "main",
+  "visibility": "public"
+}
