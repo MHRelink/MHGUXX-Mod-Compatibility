@@ -1,0 +1,114 @@
+"""Extend the DB-only equipment-box copy. Never change the Hammer/SA templates."""
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+
+def emit(run):
+    from native_style import part, replace
+
+    def load(file):
+        return (run/file).read_text('utf8')
+
+    def store(file, data):
+        (run/file).write_text(data, encoding='utf8', newline='\n')
+
+    options = replace(load('db_options.h'), 'static bool choices(void){',
+                      '#include "db_talents.inc"\nstatic bool choices(void){')
+    options = replace(options, '    if(selected!=slot){',
+                      '    db_load_talents();\n    if(selected!=slot){')
+    store('db_options.h', options)
+    start = replace(load('hm_menu_start.h'), 'BOOK_SETUP,BOOK_PICKER',
+                    'BOOK_SETUP,BOOK_SKILL_LIST,BOOK_PICKER')
+    store('hm_menu_start.h', start)
+
+    s = load('db_style.h')
+    for src,dst in [
+        ('BOOK_ICON, BOOK_END','BOOK_ICON, BOOK_SKILLS, BOOK_END'),
+        ('#include "hm_native_arts.h"','#include "hm_native_arts.h"\n#include "db_talent_menu.inc"'),
+        ('    if(view==BOOK_PICKER)return pick_row==BOOK_ZLX?3:2;', '''    if(view==BOOK_SKILL_LIST)return DB_SKILLS_PER_PAGE;
+    if(view==BOOK_PICKER&&pick_row>=BOOK_END)return db_max_level(pick_row-BOOK_END)+1;
+    if(view==BOOK_PICKER)return pick_row==BOOK_ZLX?3:2;'''),
+        ('    if(view==BOOK_PICKER)return pick_row;', '''    if(view==BOOK_PICKER)return pick_row;
+    if(view==BOOK_SKILL_LIST)return BOOK_END+db_talent_page*DB_SKILLS_PER_PAGE+row;'''),
+        ('    if(option==BOOK_SPLIT)return prefs.split[selected]&1;', '''    if(option>=BOOK_END)return db_level(option-BOOK_END);
+    if(option==BOOK_SPLIT)return prefs.split[selected]&1;'''),
+        ('    if(option>=BOOK_END||option==BOOK_SETTINGS||choice>=', '''    if(option>=BOOK_END)
+        return !db_skill_block(option,choice)&&selected_style()&&begin_box_change()&&db_save_talent(option-BOOK_END,choice);
+    if(option>=BOOK_SKILLS||option==BOOK_SETTINGS||choice>='''),
+        ('static const char *book_label(unsigned option){', '''static const char *book_label(unsigned option){
+    if(option>=BOOK_END)return db_skill_name(option-BOOK_END);
+    if(option==BOOK_SKILLS)return RISE_TEXT("双刀技能","Dual Blades Skills");'''),
+        ('    if(option==BOOK_SETTINGS)return 0;', '''    if(option>=BOOK_END)return db_skill_value(option-BOOK_END,choice);
+    if(option==BOOK_SKILLS)return db_skill_count();
+    if(option==BOOK_SETTINGS)return 0;'''),
+        ('    if(option<5)return help[option][choice][english()];', r'''    if(option>=BOOK_END)return db_skill_help(option-BOOK_END,choice);
+    if(option==BOOK_SKILLS)return RISE_TEXT("常驻合气 Lv2、翔虫使 Lv3。\n两书共用，最多另选三项。",
+        "Redirection 2 and Wirebug Whisperer 3.\nPick up to 3 more for both scrolls.");
+    if(option<5)return help[option][choice][english()];'''),
+        ('两书共用的肩键和显示设置。','两书共用的技能、肩键和显示设置。'),
+        (r'Controls and display options apply\nto both scrolls.',r'Skills, controls and display options\napply to both scrolls.'),
+        ('return option<BOOK_END&&option!=BOOK_SETTINGS;',
+         'return (option<BOOK_SKILLS&&option!=BOOK_SETTINGS)||(option>=BOOK_END&&option<BOOK_END+DB_TALENTS);')
+    ]:
+        s=replace(s,src,dst)
+    store('db_style.h',s)
+
+    # The standard Hammer equipment box omits the nested talent page. Reuse
+    # the original four-view navigation and the existing native six widgets.
+    menu=(HERE.parent/'rise_common/menu.inc').read_text('utf-8-sig')
+    body=part(load('hm_menu_draw.h'),'static Word describe(', 'static void show_book_menu(')
+    body+=part(menu,'static void show_book_menu(', 'static void close_book_menu(')
+    body+=part(menu,'static void update_book_menu(', 'static Word open_menu(')
+    for src,dst in [
+        ('if(option>=BOOK_END)return result;', 'if(option>=BOOK_END+DB_TALENTS)return result;'),
+        ('    book_view=view;', '''    book_view=view;
+    forge_log(1,"[db] style view=%u book=%u row=%u option=%u skills_page=%u",view,edit_book,row,pick_row,db_talent_page);'''),
+        ('"蓝书替换技"', '"苍书替换技"'), ('"红书替换技"', '"朱书替换技"'),
+        ('X 斩斧设置','X 双刀设置'),
+        ('''        title=talent_title(settings(menu_weapon->kind));
+        prompt=RISE_TEXT("A 选择  B 返回","A Select   B Back");''', '''        title=db_skill_title();
+        prompt=RISE_TEXT("L/R 翻页  A 选择  B 返回","L/R Page   A Select   B Back");'''),
+        ('option==BOOK_SKILLS?talent_title(settings(menu_weapon->kind)):book_label(option)',
+         'book_label(option)'),
+        ('            if(view==BOOK_SETUP||view==BOOK_SKILL_LIST)marked=current!=0;',
+         '''            if(view==BOOK_SKILL_LIST)text=db_skill_row(option-BOOK_END,current);
+            if(view==BOOK_SETUP||view==BOOK_SKILL_LIST)marked=current!=0;'''),
+        ('if(pick_row>=BOOK_END)show_book_menu(box,BOOK_SKILL_LIST,pick_row-BOOK_END);',
+         'if(pick_row>=BOOK_END)show_book_menu(box,BOOK_SKILL_LIST,(pick_row-BOOK_END)%DB_SKILLS_PER_PAGE);'),
+        ('    }else if(book_view==BOOK_PAGE&&(pressed&(PAD_L|PAD_R))){', '''    }else if(book_view==BOOK_SKILL_LIST&&(pressed&(PAD_L|PAD_R))){
+        db_talent_page^=1;
+        show_book_menu(box,BOOK_SKILL_LIST,row%DB_SKILLS_PER_PAGE);
+        call(0x54f260,0,0,0,0);
+    }else if(book_view==BOOK_PAGE&&(pressed&(PAD_L|PAD_R))){'''),
+        ('            if(option==BOOK_SKILLS){','''            if(option==BOOK_SKILLS){
+                db_talent_page=0;'''),
+        ('            bool ok=book_set(pick_row,row);', '''            const char *reason=db_skill_block(pick_row,row);
+            if(reason){
+                call(0x54f260,0,3,0,0);
+                set_text(FIELD(Word,box,8),3,2,reason);
+                return;
+            }
+            bool ok=book_set(pick_row,row);''')
+    ]:
+        body=replace(body,src,dst)
+    body=body.replace('book_skill_full(', 'db_skill_full(').replace('SA_FULL', 'DB_SKILL_FULL')
+    if any(k in body for k in ('menu_weapon','SA_', 'sa_', 'talent_title(')):
+        raise ValueError('Review shared skill UI changes before building DB')
+    store('hm_menu_draw.h',body)
+
+
+def runtime(s):
+    from native_style import replace
+    s=replace(s, 'strcmp(file,"rise_hammer_b.bin"))return 0;',
+        '''strcmp(file,"rise_hammer_b.bin") &&
+       strcmp(file,"rise_db_skills_a.bin") && strcmp(file,"rise_db_skills_b.bin"))return 0;''')
+    # An occupied health HUD site or w11 HP slot must not cancel the rest
+    # of the weapon. All previously required registrations still fail closed.
+    s=replace(s,'uint32_t next=bind_arm(b,d);if(!next)failed=1;',
+              'uint32_t next=bind_arm(b,d);if(!next && b!=host->game_base(host)+0x645868u)failed=1;')
+    return replace(s,'}else {failed=1;host->log(host,3,host->last_error(host));}',
+        '''}else {
+            if(LD32(a)!=host->game_base(host)+0x174f2b4u+0x4f0u)failed=1;
+            host->log(host,3,host->last_error(host));
+        }''')

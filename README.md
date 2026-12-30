@@ -14,6 +14,8 @@ This public repository supports team development, reservations, authorized sourc
 
 ## 团队开发 / Team development
 
+**[团队源码目录和构建说明 / Team sources and build guides](sources/README.md)** · [开发前预留 / Plan a reservation](docs/team.md#reserve)
+
 | 我要做什么 / Task | 入口 / Start here |
 |---|---|
 | 查已有项目、源码和构建方法 / Find code and build guides | [源码目录 / Sources](sources/) · `python tools/team.py list anjanath-lab` |

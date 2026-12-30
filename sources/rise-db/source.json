@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "rise-db",
+  "entry": "relink/01_plugins/rise_dual_blades/dual.c",
+  "build": "relink/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

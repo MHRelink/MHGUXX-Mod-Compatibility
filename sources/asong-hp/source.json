@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "asong-hp",
+  "entry": "hp.c",
+  "build": "BUILD.md",
+  "authors": [
+    "Akumi-xu",
+    "Asongguo",
+    "Jeffi",
+    "The Skyline Project"
+  ],
+  "permission": "MIT upstream, see LICENSE and BUILD.md. Relink adaptation authorized by Akumi-xu for publication and team edits."
+}

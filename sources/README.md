@@ -4,24 +4,69 @@
 
 Choose an [authorized import or external pointer](../docs/team.md#source). Keep one working source for each runtime ID. Use `python tools/team.py list` for all locations or `python tools/team.py list ID` for the build guide, registration and plan.
 
-## Monster-Ports
+## Akumi-xu · 当前正式版 / Current releases
 
-以下项目由 [Monster-Ports](https://github.com/MHRelink/MHGUXX-Monster-Ports) 维护。源码修改请向原仓库提 PR。链接跟随开发主线，交付版本见[正式登记](../REPORT.md)。[双端构建说明](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/main/BUILD.md)列出了所需本地输入及已知限制。
+**21 个项目在本仓库共同维护，7 个移植项目由 Monster-Ports 团队维护。** 选择模块 ID 浏览项目，点击源码名称查看实现。团队成员从本仓库最新主分支创建工作分支，直接修改 `sources/<id>/` 下的代码，提交 PR 并由另一名成员批准。个人仓库保留历史和发布入口，正式交付时再同步。这里的源码修改不会自动改变个人仓库或已发布的安装包。
 
-These links follow the development branch. Send code changes to the upstream repository. See the [release inventory](../REPORT.md) for shipped versions and the [build guide](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/main/BUILD.md) for required local inputs and limitations.
+**21 projects are maintained here and 7 in Monster-Ports.** Select an ID to browse the project or a source name to open its implementation. For in-tree code, branch from this repository’s current main, edit `sources/<id>/` and open a PR for independent approval. Personal repositories retain their history and releases. Sync them at release time. Edits here do not automatically update those repositories or published packages.
+
+### 团队可直接修改 / Edit here
+
+使用各模块的构建说明准备 SDK、工具链和私有输入。导入记录指向初次收录的版本，日常修改请以本仓库为准。
+
+Follow the project guides for SDKs, toolchains and local inputs. Import links record the initial snapshot. Use the files here for ongoing development.
+
+| 模块 / ID | 版本 / Version | 源码 / Code | 构建 / Build | 来源 / Origin |
+|---|---|---|---|---|
+| [`asong-hp`](asong-hp/) | [1.0.0](../mods/asong-hp/mod.json) | [怪物血条](asong-hp/hp.c) | [说明 / Guide](asong-hp/BUILD.md) | MIT |
+| [`bow-spread`](bow-spread/) | [1.0.0](../mods/bow-spread/mod.json) | [MHGU 弓散射角度](bow-spread/relink/01_plugins/bow_spread/src/lib.rs) | [说明 / Guide](bow-spread/relink/BUILD.md) | [d7eb1be](https://github.com/Akumi-xu/MHGU-Bow-Spread/tree/d7eb1beb4de3cb31ddad935f8296f64b69924768) |
+| [`cb-combat`](cb-combat/) | [4.1](../mods/cb-combat/mod.json) | [凌光盾斧](cb-combat/recomp/01_plugins/rise_charge_blade/style.c) | [说明 / Guide](cb-combat/recomp/BUILD.md) | [47005c5](https://github.com/Akumi-xu/MHGU-Rise-Style-Charge-Blade/tree/47005c5b996348ab4bd6d99159d5e1b4cd4ff038) |
+| [`free-transmog`](free-transmog/) | [2.1](../mods/free-transmog/mod.json) | [自由幻化](free-transmog/relink/01_plugins/free_transmog/src/lib.rs) | [说明 / Guide](free-transmog/relink/BUILD.md) | [808ac8a](https://github.com/Akumi-xu/MHGU-Free-Transmog/tree/808ac8a631c3a3cfe60a14ece600aa852487cfb2) |
+| [`guild-medal`](guild-medal/) | [1.2.1](../mods/guild-medal/mod.json) | [公会奖章 · 救世的猎人](guild-medal/relink/01_plugins/guild_medal/medal.c) | [说明 / Guide](guild-medal/relink/BUILD.md) | [d1d75cd](https://github.com/Akumi-xu/MHGU-Saviors-Guild-Crystal/tree/d1d75cd552e6d3ef012a0234bca21883ab40886a) |
+| [`monster-corpses`](monster-corpses/) | [0.4.0](../mods/monster-corpses/mod.json) | [怪物尸体保留](monster-corpses/relink/01_plugins/monster_corpses/src/lib.rs) | [说明 / Guide](monster-corpses/relink/BUILD.md) | [865dba4](https://github.com/Akumi-xu/MHGU-Monster-Corpses/tree/865dba471e95af164de730858439f38d5b5b18c9) |
+| [`monster-hide`](monster-hide/) | [0.3](../mods/monster-hide/mod.json) | [怪物显隐](monster-hide/relink/01_plugins/monster_hide/src/lib.rs) | [说明 / Guide](monster-hide/relink/BUILD.md) | [ad4b45c](https://github.com/Akumi-xu/MHGU-Monster-Hide/tree/ad4b45cd804d38bbf5b60364ef453585e5bbb4ab) |
+| [`monster-teleport`](monster-teleport/) | [0.3](../mods/monster-teleport/mod.json) | [大怪区域传送](monster-teleport/relink/01_plugins/monster_teleport/src/lib.rs) | [说明 / Guide](monster-teleport/relink/BUILD.md) | [6be139f](https://github.com/Akumi-xu/MHGU-Monster-Teleport/tree/6be139fe585f7562a8e895eddbedb5126c4ec7c6) |
+| [`native-menu`](native-menu/) | [0.5.4](../mods/native-menu/mod.json) | [原版菜单 MOD 开关](native-menu/relink/01_plugins/native_mod_menu/src/menu.c) | [说明 / Guide](native-menu/relink/BUILD.md) | [a332958](https://github.com/Akumi-xu/MHGU-Native-Mod-Menu/tree/a332958b05c666e2542a3cf16a6279f72a16cc0f) |
+| [`no-area-move`](no-area-move/) | [0.1.0](../mods/no-area-move/mod.json) | [无边缘传送](no-area-move/relink/01_plugins/no_area_move/src/lib.rs) | [说明 / Guide](no-area-move/relink/BUILD.md) | [9ed7988](https://github.com/Akumi-xu/MHGU-No-Area-Move/tree/9ed7988e10ceaf892aa81d6c246dcfc023bf33d0) |
+| [`palico-no-aggro`](palico-no-aggro/) | [0.2](../mods/palico-no-aggro/mod.json) | [随从猫无仇恨](palico-no-aggro/relink/01_plugins/palico_no_aggro/src/lib.rs) | [说明 / Guide](palico-no-aggro/relink/BUILD.md) | [91cd8e0](https://github.com/Akumi-xu/MHGU-Palico-No-Aggro/tree/91cd8e0659168ee7f8a42e46bf1feabc74840471) |
+| [`progressive-sharpen`](progressive-sharpen/) | [0.4](../mods/progressive-sharpen/mod.json) | [逐次磨刀与翻滚取消](progressive-sharpen/relink/01_plugins/progressive_sharpen/src/lib.rs) | [说明 / Guide](progressive-sharpen/relink/BUILD.md) | [c656e4f](https://github.com/Akumi-xu/MHGU-Progressive-Sharpen/tree/c656e4f21c64df9ce8a955c6e84f6a203c5591f0) |
+| [`quest-batch-clear`](quest-batch-clear/) | [1.1.0](../mods/quest-batch-clear/mod.json) | [任务柜台批量完成](quest-batch-clear/relink/01_plugins/quest_batch_clear/counter.c) | [说明 / Guide](quest-batch-clear/relink/BUILD.md) | [4135c16](https://github.com/Akumi-xu/MHGU-Quest-Batch-Clear/tree/4135c16e324af9aa74a10bbd48875ddad6396291) |
+| [`quest-slowmo`](quest-slowmo/) | [0.1.6](../mods/quest-slowmo/mod.json) | [任务完成慢镜头](quest-slowmo/relink/01_plugins/_shared/runtime_batch/runtime.c) | [说明 / Guide](quest-slowmo/relink/BUILD.md) | [7f32e77](https://github.com/Akumi-xu/MHGU-Quest-Slowmo/tree/7f32e776299a7c532729d76b64de9d5e60d2b729) |
+| [`rise-db`](rise-db/) | [2.2.0](../mods/rise-db/mod.json) | [曙光双刀](rise-db/relink/01_plugins/rise_dual_blades/dual.c) | [说明 / Guide](rise-db/relink/BUILD.md) | [29b8f8f](https://github.com/Akumi-xu/MHGU-Sunbreak-Dual-Blades/tree/29b8f8f136da9bc4d7114788ce02494332ac1b18) |
+| [`rise-hammer`](rise-hammer/) | [0.8.9](../mods/rise-hammer/mod.json) | [曙光大锤](rise-hammer/01_plugins/rise_hammer/hammer.c) | [说明 / Guide](rise-hammer/README.md) | [019fd88](https://github.com/Akumi-xu/MHGU-Rise-Style-Hammer/tree/019fd88498563800f9e79ebf65f639f9d5bfb0ae) |
+| [`rise-ls`](rise-ls/) | [3.8](../mods/rise-ls/mod.json) | [崛起风格太刀](rise-ls/relink/01_plugins/mhw_ls_rebuild/runtime/entry.c) | [说明 / Guide](rise-ls/relink/BUILD.md) | [e95adb7](https://github.com/Akumi-xu/MHRS-Style-Long-Sword-for-MHGU-Recomp/tree/e95adb797d74d6c00d4d899425a090850b02c9c4) |
+| [`rise-mobile-medicine`](rise-mobile-medicine/) | [2.2](../mods/rise-mobile-medicine/mod.json) | [崛起移动用药](rise-mobile-medicine/relink/01_plugins/rise_mobile_medicine/mobile_medicine.c) | [说明 / Guide](rise-mobile-medicine/relink/BUILD.md) | [8f73f6e](https://github.com/Akumi-xu/MHGU-Rise-Mobile-Medicine/tree/8f73f6e1e1a166dcc90b452f9ac7c9196591cab9) |
+| [`rise-sa`](rise-sa/) | [2.7.0](../mods/rise-sa/mod.json) | [崛起风格斩斧](rise-sa/relink/01_plugins/rise_switch_axe/runtime/entry.c) | [说明 / Guide](rise-sa/relink/BUILD.md) | [ea9de69](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/tree/ea9de69cb5bca64fd67b85e3d062fb2b9f0af221) |
+| [`rise-sharpness`](rise-sharpness/) | [1.1.2](../mods/rise-sharpness/mod.json) | [崛起原生斩味条](rise-sharpness/relink/01_plugins/sharpness_hud/runtime/sharp.c) | [说明 / Guide](rise-sharpness/relink/BUILD.md) | [037df17](https://github.com/Akumi-xu/MHGU-Rise-Sharpness-HUD/tree/037df173d96ce110f9db862b5cd50fd0b4182e14) |
+| [`three-palicos`](three-palicos/) | [0.4.2](../mods/three-palicos/mod.json) | [三只随从猫](three-palicos/relink/01_plugins/three_palicos/src/lib.rs) | [说明 / Guide](three-palicos/relink/BUILD.md) | [baf7fd6](https://github.com/Akumi-xu/MHGU-Three-Palicos/tree/baf7fd638e8a77e74f232d8df54a2bd682a9a309) |
+
+### Monster-Ports · 原仓库维护 / Maintained upstream
+
+| 模块 / ID | 版本 / Version | 源码 / Code | 构建 / Build | 来源 / Origin |
+|---|---|---|---|---|
+| [`anjanath-lab`](anjanath-lab/) | [1.1.0](../mods/anjanath-lab/mod.json) | [冰原蛮颚龙](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/ports/anjanath-lab/native/anjanath.c) | [说明 / Guide](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/BUILD.md) | [8866a48](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9) |
+| [`azure-rathalos`](azure-rathalos/) | [0.4.0](../mods/azure-rathalos/mod.json) | [4G 苍火龙](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/ports/azure-rathalos/native.c) | [说明 / Guide](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/BUILD.md) | [8866a48](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9) |
+| [`hunt-collections`](hunt-collections/) | [1.3.0](../mods/hunt-collections/mod.json) | [怪猎任务合集](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/menu/collections.c) | [说明 / Guide](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/BUILD.md) | [8866a48](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9) |
+| [`molten-tigrex`](molten-tigrex/) | [0.4.0](../mods/molten-tigrex/mod.json) | [4G 大轰龙](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/ports/molten-tigrex/native.c) | [说明 / Guide](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/BUILD.md) | [8866a48](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9) |
+| [`pink-rathian`](pink-rathian/) | [0.4.0](../mods/pink-rathian/mod.json) | [4G 樱火龙](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/ports/pink-rathian/native.c) | [说明 / Guide](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/BUILD.md) | [8866a48](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9) |
+| [`stygian-zinogre`](stygian-zinogre/) | [0.8.0](../mods/stygian-zinogre/mod.json) | [狱狼龙](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/ports/stygian-zinogre/native.c) | [说明 / Guide](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/BUILD.md) | [8866a48](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9) |
+| [`sunbreak-lunagaron`](sunbreak-lunagaron/) | [0.7.0](../mods/sunbreak-lunagaron/mod.json) | [曙光冰狼龙](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/ports/sunbreak-lunagaron/luna.c) | [说明 / Guide](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9/BUILD.md) | [8866a48](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/8866a482ff7caa4cdd646ec5e7719e86bfcc15b9) |
+
+### 版本说明 / Version notes
+
+- `asong-hp` 的 [Relink 源码](asong-hp/) 在本仓库维护，保留上游 MIT 许可。`quest-slowmo` 通过运行适配层连接项目目录中的 [0.1.6 逻辑](quest-slowmo/src/lib.rs)。
+- `rise-hammer` 收录 0.8.9 已公开的武器逻辑和构建说明。该提交不包含完整的 Relink 原生桥接。0.9 开发代码未纳入。
+- `free-transmog` 2.1 的 36 项登记和 84 个可选模型路径与先前清单一致，已据 Windows 混装记录更新证据。尚未逐条核实 ARC 内部成员。
+
+The [asong-hp source](asong-hp/) is maintained here with upstream MIT notices. Quest Slow Motion uses [its 0.1.6 gameplay code](quest-slowmo/src/lib.rs) and a Relink adapter. The published 0.8.9 Hammer source covers weapon logic and build notes. Its complete native Relink adapter is unavailable in that revision. Development version 0.9 is excluded. Free Transmog 2.1 retains all 36 registrations and 84 optional model paths in the prior record. Windows mixed-mod evidence was updated. ARC members remain unverified.
+
+## Monster-Ports · 独立预留 / Additional reservations
+
+以下是 [Monster-Ports](https://github.com/MHRelink/MHGUXX-Monster-Ports) 的其他运行模块。每组形态共用一个源码入口，保留独立的物种和任务预留。此表跟随原仓库开发主线。
+
+Additional runtime groups from Monster-Ports follow upstream development. Each group shares a source entry while retaining individual species and quest reservations.
 
 | 模块 / Module | 源码 / Source |
 |---|---|
-| [anjanath-lab](anjanath-lab/source.json) | [蛮颚龙 / Anjanath](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/ports/anjanath-lab) |
-| [azure-rathalos](azure-rathalos/source.json) | [苍火龙 / Azure Rathalos](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/ports/azure-rathalos) |
-| [molten-tigrex](molten-tigrex/source.json) | [大轰龙 / Molten Tigrex](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/ports/molten-tigrex) |
-| [pink-rathian](pink-rathian/source.json) | [樱火龙 / Pink Rathian](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/ports/pink-rathian) |
-| [stygian-zinogre](stygian-zinogre/source.json) | [狱狼龙 / Stygian Zinogre](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/ports/stygian-zinogre) |
-| [sunbreak-lunagaron](sunbreak-lunagaron/source.json) | [冰狼龙 / Lunagaron](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/ports/sunbreak-lunagaron) |
-| [hunt-collections](hunt-collections/source.json) | [怪猎任务合集 / Hunt Collections](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/menu) |
 | [hypnoc-forest](hypnoc-forest/source.json) | [眠鸟三种 / Hypnocatrice trio](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/ports/hypnoc-forest) |
 | [mhfz-em140](mhfz-em140/source.json) | [司银龙与辿异种 / Harudomerugu and Zenith](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/ports/mhfz-em140) |
-
-眠鸟三种与司银龙两种形态各自共用一个运行模块。此处按运行模块关联源码，物种与任务仍分别预留。
-
-Each group of forms uses one runtime module. Sources follow that module, while species and quests retain their own reservations.

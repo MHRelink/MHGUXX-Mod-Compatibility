@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "monster-corpses",
+  "entry": "relink/01_plugins/monster_corpses/src/lib.rs",
+  "build": "relink/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

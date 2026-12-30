@@ -1,0 +1,136 @@
+曙光双刀 · v2.2-Recomp
+MHGU 1.4.0 · Relink Runtime Mod
+
+功能
+
+在装备箱为双刀选用「曙光风格」。每个角色分别保存设置，默认使用 GU。启用后以公会双刀为基础，暂停本人的狩技和 SP。任务内可以疾替，切换风格请先回村。选回公会或其他 GU 风格后，原来的狩技与 SP 恢复。
+
+朱书　鬼人空舞 / 鬼人化 / 回旋斩连段 / 螺旋斩 / 胧翔
+苍书　鬼人突进连斩 / 鬼人化【兽】 / 滑步斩连段 / 铁虫斩丝 / 铁虫砥丝
+两书均可把 ZL + X 改成虫云纵。默认从朱书出发。已选「曙光风格」时，在该行按 A 或 X 打开替换技。L / R 翻书，A 选择并确认，B 返回。按 X 进入「双刀设置」，可切换肩键、按键提示和书页图标，或打开「双刀技能」。
+
+双刀技能
+
+GU 防具、护石和装饰品发动的技能不占双刀技能槽。体术减少翻滚、鬼人回避、手动先驱和翔虫受身等固定耗耐，跑者减少鬼人化持续耗耐。回避距离 UP 延长地面回避。飞燕强化空中刀身攻击，包括鬼人空舞起跳后和螺旋斩的空中命中。
+
+合气 Lv2、翔虫使 Lv3 和三只翔虫常驻。另有两页可选技能，L / R 翻页，A 选等级并保存，B 取消。每个角色最多同时开启三项，朱书与苍书共用。首次使用或从旧版升级时八项均关闭。已满三项时，先把一项改为「关闭」即可换技能。
+
+• 鬼人激化　鬼人化及鬼人化【兽】时会心率增加 20 个百分点，实际消耗的斩味翻倍。
+• 强化持续　鬼人强化时，鬼人槽自然耗尽所需时间变为 1.3 / 1.6 / 2 倍。招式消耗照旧。
+• 连击　连续命中后短时提高攻击和属性。第一击后各加 5，第五击后攻击加 10 / 12 / 15，属性加 6 / 8 / 12。停止命中 3 秒后重算。
+• 巧击　持刀精准回避来袭，接下来 30 秒攻击加 10 / 15 / 30。
+• 刃鳞打磨　持刀精准回避时有 50% / 75% / 100% 概率回复 20 点斩味。巧击与刃鳞打磨可一起触发。合气自动后撤、胧翔反击和翔虫受身不触发这两项。
+• 风绕　消耗翔虫发动铁虫丝技加快回虫，命中 20、40 次进一步加速。15 秒没有命中会退回初档，收刀解除。
+• 狂化　苍书将体力与可回复部分合为红血。Lv1 每秒消耗 3 点，Lv2 每秒 2 点。受击改为加速消耗，仍会硬直。治疗量为平时的 75%，红血耗尽会力尽。切回朱书解除消耗，约一半剩余体力转为绿血，其余可自然回复。注意合气成功也会切书。
+• 奋斗　有红血时提高会心率与属性。红血达到最大体力的 60% 时效果更强，Lv3 在此期间不消耗耐力。
+
+操作与表现
+
+• 默认跟随 GU 肩键。下文以 R 为武器键。肩键分离时，R 冲刺或收刀，ZR 鬼人化。收刀状态下，默认用武器键 + X + A 直接鬼人化，分离时用 ZR。
+• 持刀 X 连斩，A 突进，方向配合连段转向。普通 X 三段挥砍声提高约 3 dB。鬼人化、乱舞、空舞、虫技与命中音量维持原值。R 开关鬼人化。鬼人化时 X + A 乱舞，命中攒满鬼人槽后解除可进入强化态，再按 X + A 逐段使出鬼人连斩。B 回避。
+• 近看鬼人化、连续命中或螺旋斩时，重叠的光效会适当减亮。保留双手各自的电光、红色轮廓和虫丝余光。
+• 翻滚、鬼人回避、先驱和空中回避按各自动作时机减轻属性异常和爆破粉尘。鬼人化、鬼人化【兽】和鬼人强化的滑步每次减得较少。普通翻滚或先驱接触浅水时可以更快灭火。裂伤时收刀停步，按 B 蹲下。蹲行也有效，起身会重置当前层的进度。
+• X + A 要有一拍同时按住。先松开一个键再点另一个键，优先接第一个有效的单键。搓背落地后预按 X 或 X + A，接招前仍可推杆调整方向，最多转 60°。
+• 初试地面连段可用 X → X → X。第二刀后推左或右再按 X，朱书回旋，苍书滑步。开鬼人后可用 X → X → X → X + A。鬼人强化态用 X + A → X → X 也能打完三段。
+• 鬼人化时，空舞命中并确定起跳后，即使还在命中停顿中，也可以点 X 预约空中追击。起跳后可用摇杆转向，短推后松开可以减少横向漂移。虫云纵升空时也可改变方向。按 X 空中攻击，鬼人化时可在空舞上升途中预按 A。保持摇杆回中会向刚命中的怪物靠拢，主动转向会取消辅助。
+• 回旋乱舞再次打中大型怪物后，距离合适时可沿体表连续斩击。滑行时间随起点到终点的距离变化。长路线中镜头会逐渐抬高拉远，靠墙时收回。怪物急转、甩尾、地形或受击都可能令斩击提前结束。
+• 空中回旋乱舞·天贴背后，完整起手有 4 次攻击，之后每整圈有 6 次。每刀都要实际碰到怪物才有伤害。追加刀不另耗斩味或积攒鬼人槽。搓背、收尾和落地斩中，约 34% 的耗斩攻击保留 GU 的斩味判定。实际消耗取决于命中、肉质和配装。铁虫砥丝每次最多回复 15 点。
+• 鬼人化时，鬼人突进连斩按发动时的方向冲出。自由出招时可直接反向。疾替后直接接这招最多转 90°，铁虫斩丝命中后直接接最多转 60°。可以在连段中提前推杆，冲出去后方向固定。
+• 装备螺旋斩并留一只翔虫。空舞起跳或搓背末段，推向目标并按 ZL + X。起手时仍可转向，飞出去后方向固定。搓背末段不接招会自然落地。
+• 持刀 ZL + X、ZL + A 使用当前书的虫技。ZL + X + A 疾替，随后方向 + B 先驱。螺旋斩需要命中柔软部位。铁虫斩丝插中后继续攻击同一目标。铁虫砥丝生效期间，成功回避来袭可再回复斩味。
+• 曙光风格的朱、苍两书都常驻三只翔虫、翔虫使 Lv3 和合气 Lv2，无需选装。疾替起手 F0–16 接住可回避的魔物攻击，会立即换书并自动后撤，不额外消耗耐力。有翔虫正在恢复时，对冷却缺口比例最大的一格返还半格，最多回满该格。普通疾替和手动先驱不返虫。
+• 胧翔成功反击和虫云纵每次腾空都有提示音。螺旋斩可听到钻入和最后一击，铁虫斩丝可听到扎入、追击与引爆。连续追击时，短时间内的重叠声音会合并。铁虫砥丝回避成功时刀上闪光，实际回复斩味才会响起磨利提示音。
+• 持刀和收刀都可短推、松杆急停、反推转身。自由移动时方向加 B 朝输入方向回避，攻击后可侧闪或后撤。回避后继续推杆可接跑，方向和输入时机决定转身或直接续跑。移动收刀快结束时可预按 B 翻滚。
+• 按键提示随前招变化。灰色表示暂不可用，金色表示可预输入，白色表示当前可用。持刀空闲约 5 秒后提示隐藏，再出招或按住 ZL 会重新显示。开启提示时，虫槽左侧分别显示两枚苦无的剩余时间和追击次数。看到「斩丝将断」时靠近怪物，距离过远会提前引爆。虫槽右侧显示铁虫砥丝剩余时间。
+• 收刀 ZL + X / A 疾翔，ZL + ZR 瞄准疾翔。空中可接 A 悬停、方向 + B 回避、X 拔刀。悬停后单按 A 解除。翔虫全部冷却时，ZL + A 会保持悬停。受击后可受身时按 ZL + B。常驻三虫，按翔虫使 Lv3 恢复。
+• 部分受击和起身动作快结束时，按下并保持出招或回避键，可在恢复控制时接招。受击前的按键会清除。普通持刀时在硬直末段先按住 B 再补 X，耐力够就翻滚，不够时仍可接有效的 X。松开其中一键或改变方向不会取消另一键。翔虫受身只保护起手，后续新攻击仍会打中。受身不会触发铁虫砥丝磨刀。特殊受击、交互和复杂地形沿用 GU 处理。
+• 逐段采用曙光动作值与属性、异常倍率，由 GU 处理装备、肉质与伤害。双刀技能仅在曙光风格生效，保留原有配装、鬼人槽及命中特效。另有翔虫槽、书页、按键提示、关键镜头与震动。镜头受地形约束，震动需设备和游戏支持。
+• 拔收刀、鬼人化与解除、鬼人化【兽】的二段爆发、疾替、先驱和翔虫恢复都有声音提示。滑步斩、虫云纵、螺旋斩按实际经过的动作帧发声。疾翔、悬停与解除悬停后的下落声跟随动作起停。通用移动扫动、收势强调、随机垫步和环境音沿用 GU。
+• 乌鸦of撕裂者、波凯连指手套等贴腕外观随手腕固定，鬼人化时不会整副翻转。蟹纹双剑只固定左钳，普通刀刃保留反握和转刀。握持修正不改变攻击判定。
+• 鬼人化与鬼人化【兽】时，红光沿可见的防具和武器轮廓起伏。解除后若进入鬼人强化，左右腕分别闪电光。新宿主按像素绘制轮廓，旧宿主按顶点绘制，复杂场景会简化较暗的轮廓。
+• 带三维场景贴图接口的 Relink 可显示鬼人红电、虫丝、先驱尾迹、螺旋斩气流、铁虫砥丝碎光和起落地扬尘。翔虫恢复前飞回手腕，就绪时闪光。疾替和铁虫斩丝的追加命中带短暂折射。光照、折射、挂点和粒子轨迹按 GU 调整，怪物与地形会遮挡效果。水面等环境特效沿用 GU。
+• 游戏内写作「铁虫砥丝」。Relink 的纯文字设置面板里，同一招标为「铁虫磨刀 / Ironshine Silk」。
+
+安装方法
+
+1. 使用支持 Runtime Mods、按平台选择原生库、原生 ABI 17 与差分 ARC 合并的 Relink。Windows x64 和 Android ARM64 共用此包。合气、技能菜单和八项技能已用 Windows x64 的 60 帧单人隔离环境做定向测试，使用模拟按键。Android ARM64 已构建，未在掌机复测。联机与实体手柄未验证。
+2. 关闭游戏。将 ZIP 解压至当前 Relink 数据根目录，合并同名目录。应能直接看到 mods/RiseDualBlades/romfs 和 runtime_mods/rise-db/mod.ini。两端均保留包内两个原生库与 effects.rgba，升级时同时覆盖资源和运行库。
+3. 在 Relink 中同时启用资源 RiseDualBlades 和运行时 rise-db，再启动游戏。请勿同时启用替换同一双刀动作库、命中形状表或公会双刀控制的其他 MOD。
+   从旧版 Windows Relink 升级时，先检查 Runtime Mods 列表。新版会自动启用未列出的模块。要保持某个模块停用，可在面板取消勾选，或在对应的 enabled.txt 中给它单独写一行「# off: 模块ID」。保留原有启用顺序。
+4. 装备双刀，在装备箱的风格列表选「曙光风格」并确认。想保留安装、恢复原版玩法时，回村选回 GU 风格即可。
+5. 卸载前选回 GU 风格，退出游戏，停用并移走上述两个 MOD 目录。无需改动角色存档。可保留双书设置 rise_db_a.bin、rise_db_b.bin 和技能设置 rise_db_skills_a.bin、rise_db_skills_b.bin 供重装使用。
+
+在 Relink 日志中搜索 [db] 可区分以下情形。
+• Berserk disabled 表示本机体力或血条入口不可用。狂化会暂停，原选择仍保留。可关闭狂化以空出技能名额。检查其他改动双刀体力或血条的 MOD。
+• EFX scene active 表示已提交三维贴图特效。螺旋斩在兼容宿主上按需使用中心深度采样，较早的 ABI 17 宿主自动沿用原绘制路径。深度柔化和边缘过滤取决于宿主、抗锯齿模式及当前画面。
+• EFX GU fallback 仅表示切换到 GU 虫丝兼容显示。旧版 ABI 17 宿主可能缺少场景接口，也请检查 effects.rgba 是否与本包配套。招式和音效仍可用。
+• GU fallback: w11 resource mismatch 表示双刀未接管，仍使用 GU 动作及狩技。检查两项是否同时启用、当前 Relink 是否合并差分 ARC，以及其他 MOD 是否也覆盖 w11.arc。
+
+
+Sunbreak Dual Blades · v2.2-Recomp
+MHGU 1.4.0 · Relink Runtime Mod
+
+Features
+
+Choose Sunbreak Style for Dual Blades at the equipment box. Each character keeps separate settings and starts with GU controls. Sunbreak Style uses the Guild slot and suspends your Hunter Arts and SP. Swap scrolls during a quest. Return to town to change styles. Choosing Guild or another GU style restores your Arts and SP.
+
+Red    Demon Flight / Demon Mode / Roundslash Combo / Spiral Slash / Shrouded Vault
+Blue   Demon Flurry Rush / Feral Demon Mode / Slide Slash Combo / Piercing Bind / Ironshine Silk
+Either scroll can equip Tower Vault on ZL + X. Hunts start on Red. With Sunbreak Style selected, press A or X on its row to edit Switch Skills. L / R changes scrolls, A selects and confirms, and B goes back. Press X for Dual Blades Setup, then choose Dual Blades Skills. Shoulder controls, button hints and the scroll icon are also in Setup.
+
+Dual Blades Skills
+
+Skills activated by GU armor, charms and decorations use no Dual Blades skill slots. Constitution reduces fixed costs for rolls, Demon Dodges, manual Swap Evades and Wirefall. Marathon Runner reduces continuous Demon Mode drain. Evade Extender lengthens ground dodges. Airborne boosts aerial blade hits, including those after Demon Flight takes off and during Spiral Slash.
+
+Redirection Lv2, Wirebug Whisperer Lv3 and three Wirebugs are always active. Press L / R to browse two pages of optional skills. Choose a level with A or cancel with B. Each hunter can enable up to three skills across both scrolls. All eight start off, including after upgrading. To replace a skill when all three slots are full, set one to Off first.
+
+• Hellion Mode grants 20 percentage points of affinity in Demon Mode or Feral Demon Mode and doubles the sharpness you actually spend.
+• Power Prolonger extends the natural duration of Archdemon Mode to 1.3 / 1.6 / 2 times normal. Move costs stay the same.
+• Burst grants +5 attack and element after one hit. After five hits, the bonuses become +10 / 12 / 15 attack and +6 / 8 / 12 element. They reset after three seconds without a hit.
+• Adrenaline Rush grants +10 / 15 / 30 attack for 30 seconds after a timed dodge with blades drawn.
+• Bladescale Hone grants a 50% / 75% / 100% chance to regain 20 sharpness on a timed dodge with blades drawn. Both dodge skills can trigger together. Automatic Redirection, Shrouded Vault counters and Wirefall do not trigger them.
+• Wind Mantle speeds up Wirebug recovery after spending Wirebugs on a Silkbind. Hit 20 and 40 times to build speed. After 15 seconds without a hit the bonus returns to its first tier. Sheathing ends it.
+• Berserk turns current and recoverable health red on Blue. Lv1 drains 3 HP per second and Lv2 drains 2. Getting hit accelerates the drain and can still stagger you. Healing works at 75%. You faint if the red bar runs out. Swapping to Red stops the drain and returns about half of the remaining bar to green. The rest can recover naturally. A successful Redirection also swaps scrolls.
+• Strife boosts affinity and element while you have red health. At 60% of max HP in red or more, bonuses increase and Lv3 stops stamina consumption.
+
+Controls and effects
+
+• Shoulder buttons follow GU by default. R below means the weapon button. With split controls, R sprints or sheathes and ZR toggles Demon Mode. From sheathed, use the weapon button + X + A by default or ZR with split controls.
+• Draw your blades, chain X attacks and use A to advance. The three regular X slashes are about 3 dB louder. Demon Mode, Blade Dance, Demon Flight, Silkbinds and hit sounds keep their previous levels. Add a direction during combos to turn. R toggles Demon Mode. X + A performs Blade Dance in Demon Mode. Fill the Demon Gauge by landing attacks, exit Demon Mode for Archdemon Mode and press X + A in succession for Demon Flurry. B evades.
+• Overlapping glows ease off in close views of Demon Mode, successive hits and Spiral Slash. The two wrist arcs keep their own timing, with the red outline and silk afterglow intact.
+• Rolls, Demon Dashes, Swap Evades and midair evades reduce blights and Blastblight at the appropriate motion frame. Demon, Feral Demon and Archdemon dashes reduce less per step. A ground roll or Swap Evade in shallow water can put out the fire sooner. To stop Bleeding, sheathe, stand still and press B to crouch. Crouch walking also works. Standing resets progress on the current segment.
+• For X + A, hold both buttons together for at least one tick. Separate taps use the first valid attack. After a ride, buffer X or X + A on landing and steer up to 60° as the next attack starts.
+• Try X → X → X. Hold left or right for the third X to use Roundslash on Red or Slide Slash on Blue. In Demon Mode, try X → X → X → X + A. In Archdemon Mode, X + A → X → X also completes the three-part flurry.
+• In Demon Mode, once a hit confirms the launch, you can tap X during the remaining hitstop to queue the aerial attack. Steer after takeoff. Release the stick after a quick turn to reduce drift. You can also steer during Tower Vault. Press X to attack in the air or buffer A during Demon Flight in Demon Mode. A neutral stick guides you toward the monster you struck. Steering cancels that assist.
+• A second hit on a large monster within reach can carry you along its body for repeated cuts. Travel time depends on the distance between the start and end points. On long rides the camera rises and pulls back gradually, moving in again near walls. Abrupt turns, tail swings, terrain and incoming attacks can end the ride early.
+• Once attached, Heavenly Blade Dance attacks four times during a full opening and six times per full turn. Each cut must connect. The extra cuts consume no additional sharpness and give no extra Demon Gauge. About 34% of eligible strikes, including the finisher and landing cuts, use GU's sharpness check. Actual wear depends on hits, hitzones and equipment. Ironshine Silk restores up to 15 points per trigger.
+• In Demon Mode, aim Demon Flurry Rush before it starts. You can reverse direction from free movement. When chained directly from Switch Skill Swap, it turns up to 90°. After Piercing Bind connects, it turns up to 60°. The rush holds its heading once it starts.
+• Equip Spiral Slash and keep a Wirebug ready. Aim and press ZL + X after launching or during the last cuts of the ride. You can adjust your aim during startup. The direction locks on launch. Leave the buttons released to land normally.
+• With blades drawn, use ZL + X or ZL + A for the active Silkbinds. ZL + X + A swaps scrolls. Follow with a direction + B for Swap Evade. Spiral Slash drills into soft hitzones. Keep striking the marked monster after Piercing Bind. Evade through attacks while Ironshine Silk is active to recover more sharpness.
+• Both Sunbreak scrolls include three Wirebugs, Wirebug Whisperer Lv 3 and Redirection Lv 2. These take no optional skill slots. Catch an evadable monster attack on frames 0–16 of a swap to change scrolls immediately and evade backward at no extra stamina cost. This restores half a gauge to the Wirebug with the largest fraction still missing, capped at full. Ordinary swaps and manual Swap Evades give no refund.
+• Listen for a successful Shrouded Vault counter and each Tower Vault lift. Spiral Slash cues mark the drill and final hit. Piercing Bind cues mark the stab, follow-up hits and detonation. Rapid hits share a sound when they overlap. A successful Ironshine Silk evade lights up the blades. The sharpening chime plays only when sharpness increases.
+• Tap the stick to reposition, release to stop or reverse to pivot, with blades drawn or sheathed. During free movement, press B with a direction to evade that way. After attacks you can evade sideways or back. Keep steering after an evade to run. Direction and timing determine whether you turn first. You can buffer B near the end of a moving sheathe.
+• Hints change with your last move. Gray means unavailable, gold means you can buffer the input and white means it is available now. Hints hide after about five idle seconds with blades drawn. Attack or hold ZL to bring them back. When hints are on, the bars left of the Wirebugs track time and follow-up hits for up to two kunai. Close in on “Bind at risk” to avoid an early detonation. Ironshine Silk time appears on the right.
+• With blades sheathed, use ZL + X / A for Wiredash or ZL + ZR to aim. In midair, press A to hang, a direction + B to evade or X to draw. Press A alone to let go. ZL + A keeps you hanging when all Wirebugs are recharging. Press ZL + B during a valid knockback for Wirefall. All three Wirebugs recharge with Wirebug Whisperer Lv3.
+• Near the end of common hit reactions and get-ups, press and hold an attack or evade to act as soon as control returns. Getting hit clears earlier inputs. With blades drawn in normal mode, hold B and add X near the end. You roll if you have enough stamina and attack with X if you do not. Releasing one button or steering keeps the other press valid within its own window. Wirefall protects its opening only. A new attack can hit afterward. Wirefall does not trigger Ironshine Silk sharpening. GU handles special reactions, interactions and complex terrain.
+• Individual hits use Sunbreak motion values and element and status multipliers. GU handles equipment, hitzones, damage, hit effects and the Demon Gauge. Your build stays intact. The extra skills only apply to Sunbreak Style. The mod adds Wirebug gauges, scrolls, hints, camera cues and vibration. Terrain limits camera movement. Rumble depends on device and game support.
+• Listen for drawing and sheathing, entering and leaving Demon Mode, the second burst of Feral Demon Mode, Switch Skill Swap, Swap Evade and Wirebug recovery. Slide Slash Combo, Tower Vault and Spiral Slash play cues as the hunter reaches each move frame. Wiredash, midair hangs and drops have separate sound windows. GU handles common movement swishes, recovery accents, random steps and environmental sounds.
+• Claws and mittens stay aligned with the wrists in Demon Mode. On the crab pair, only the left pincer stays fixed. Ordinary blades retain the reverse grip and spins. Hit detection is unchanged.
+• Demon Mode and Feral Demon Mode add a pulsing red rim to visible gear. Archdemon Mode uses separate electric flashes on each wrist. The rim is shaded per pixel where supported and per vertex on older scene hosts. Darker edges may be simplified in busy scenes.
+• Relink builds with textured 3D scene support show red lightning, silk, Swap Evade trails, Spiral Slash airflow, Ironshine Silk sparks and takeoff and landing dust. Wirebugs fly back to the wrist and flash when ready. Switch Skill Swap and Piercing Bind follow-up hits briefly distort the air. Lighting, refraction, attachment points and particle paths are adapted to GU. Monsters and terrain can obscure the effects. GU handles water and other environmental effects.
+• In Chinese, Ironshine Silk appears as 铁虫砥丝 in the game and 铁虫磨刀 / Ironshine Silk in the plain text Relink settings panel.
+
+Installation
+
+1. Use Relink with Runtime Mods, platform-specific library selection, native ABI 17 and partial ARC merging. This package supports Windows x64 and Android ARM64. Redirection, the equipment box and all eight optional skills had targeted single-player tests on Windows x64 at 60 FPS with simulated input. Android ARM64 was compiled without a new device test. Multiplayer and physical controllers were not tested.
+2. Close the game. Extract the ZIP into your current Relink data root, merging folders. You should see mods/RiseDualBlades/romfs and runtime_mods/rise-db/mod.ini directly below the root. Keep both native libraries and effects.rgba on either platform. Update the resources and runtime together.
+3. Enable both RiseDualBlades resources and the rise-db runtime in Relink, then start the game. Avoid other mods that replace the same Dual Blades motion bank, hit shapes or Guild Dual Blades controls.
+   When upgrading an older Windows host, check the Runtime Mods list first. Newer builds enable unlisted folders automatically. To keep an existing mod disabled, uncheck it in the panel or add a separate “# off: mod-id” line to the relevant enabled.txt. Keep your current load order.
+4. Equip Dual Blades, select Sunbreak Style in the equipment box style list and confirm. To keep the mod installed and use GU moves again, choose a GU style in town.
+5. To uninstall, switch back to a GU style, quit the game, disable both mods and remove their two folders. Your hunter save needs no edits. Keep rise_db_a.bin and rise_db_b.bin for your scrolls, plus rise_db_skills_a.bin and rise_db_skills_b.bin for optional skills.
+
+Search for [db] in the Relink log to distinguish these cases.
+• Berserk disabled means the local health or HUD entry was unavailable. Berserk is suspended and the saved level is preserved. Choose Off to free the slot. Check for other mods that change Dual Blades health or the health bar.
+• EFX scene active means Relink accepted the 3D effects. Spiral Slash uses center depth sampling where supported. Older ABI 17 hosts automatically keep their previous rendering path. Depth fade and edge filtering depend on host support, anti-aliasing and the current scene.
+• EFX GU fallback means the mod is using GU silk rendering. Some ABI 17 builds lack the scene API. Also check that effects.rgba came from this package. Moves and sounds still work.
+• GU fallback: w11 resource mismatch means GU moves and Hunter Arts remain active. Check that both components are enabled, that your Relink merges partial ARCs, and that no other mod overrides w11.arc.

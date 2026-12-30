@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "no-area-move",
+  "entry": "relink/01_plugins/no_area_move/src/lib.rs",
+  "build": "relink/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

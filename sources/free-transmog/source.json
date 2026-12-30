@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "free-transmog",
+  "entry": "relink/01_plugins/free_transmog/src/lib.rs",
+  "build": "relink/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

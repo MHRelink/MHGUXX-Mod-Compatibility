@@ -1,0 +1,15 @@
+[package]
+name = "free_transmog"
+version = "2.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[workspace]
+
+[dependencies]
+log = "0.4"
+mhgu-forge = "1.5.0"

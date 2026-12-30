@@ -69,7 +69,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | azure-rathalos 0.4.0 + pink-rathian 0.4.0 | scoped | 2 | +0x684b4, +0xd0ca90 |
 | azure-rathalos 0.4.0 + stygian-zinogre 0.8.0 | scoped | 1 | +0x684b4 |
 | better-camera 2.0.0-preview.1 + yukumo-hall 0.9.6 | hook | 2 | +0x1c33c, +0x1c358 |
-| bow-spread 1.0.0 + free-transmog 2.0 | hook | 2 | +0x887810, +0x88784c |
+| bow-spread 1.0.0 + free-transmog 2.1 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + guild-medal 1.2.1 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
@@ -88,7 +88,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | cb-combat 4.1 + rise-mobile-medicine 2.2 | hook | 5 | +0x2a5ce4, +0x2e9720, +0x2f0c9c |
 | cb-combat 4.1 + rise-sa 2.7.0 | arc | 7 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
 | cb-combat 4.1 + rise-sa 2.7.0 | hook | 24 | +0x169548, +0x175ff4, +0x178b00 |
-| dianshu-rm 3.1.0 + free-transmog 2.0 | hook | 1 | +0x713db8 |
+| dianshu-rm 3.1.0 + free-transmog 2.1 | hook | 1 | +0x713db8 |
 | dianshu-rm 3.1.0 + frontier-five 1.2.0 | hook | 2 | +0x2f0670, +0x97ddc |
 | dianshu-rm 3.1.0 + rise-db 2.2.0 | hook | 3 | +0x16b15c, +0x2ee508, +0x2f4ee0 |
 | dianshu-rm 3.1.0 + rise-hammer 0.8.9 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
@@ -98,12 +98,12 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | dianshu-rm 3.1.0 + rise-mobile-medicine 2.2 | hook | 1 | +0x2fafc4 |
 | dianshu-rm 3.1.0 + rise-sa 2.7.0 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
 | dianshu-rm 3.1.0 + rise-sa 2.7.0 | hook | 3 | +0x178b00, +0x2ee508, +0x2f4ee0 |
-| free-transmog 2.0 + gu-levels 0.9.21 | hook | 1 | +0x713db8 |
-| free-transmog 2.0 + guild-medal 1.2.1 | hook | 2 | +0x887810, +0x88784c |
-| free-transmog 2.0 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
-| free-transmog 2.0 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
-| free-transmog 2.0 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
-| free-transmog 2.0 + three-palicos 0.4.2 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + gu-levels 0.9.21 | hook | 1 | +0x713db8 |
+| free-transmog 2.1 + guild-medal 1.2.1 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + three-palicos 0.4.2 | hook | 2 | +0x887810, +0x88784c |
 | frontier-five 1.2.0 + gu-levels 0.9.21 | hook | 2 | +0x2f0670, +0x97ddc |
 | frontier-five 1.2.0 + rise-db 2.2.0 | hook | 1 | +0x3078b8 |
 | frontier-five 1.2.0 + rise-hammer 0.8.9 | hook | 1 | +0x3078b8 |
@@ -168,7 +168,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | team | [azure-rathalos](mods/azure-rathalos/mod.json) | 4G 苍火龙 | 0.4.0 | native | 4 | 12 |
 | team | [bow-spread](mods/bow-spread/mod.json) | MHGU 弓散射角度 | 1.0.0 | native | 3 | 1 |
 | team | [cb-combat](mods/cb-combat/mod.json) | 凌光盾斧 | 4.1 | native | 79 | 23 |
-| team | [free-transmog](mods/free-transmog/mod.json) | 自由幻化 | 2.0 | native | 36 | 84 |
+| team | [free-transmog](mods/free-transmog/mod.json) | 自由幻化 | 2.1 | native | 36 | 84 |
 | team | [guild-medal](mods/guild-medal/mod.json) | 公会奖章 · 救世的猎人 | 1.2.1 | native | 3 | 1 |
 | team | [hunt-collections](mods/hunt-collections/mod.json) | 怪猎任务合集 | 1.3.0 | native | 7 | 0 |
 | team | [hypnoc-forest](mods/hypnoc-forest/mod.json) | 眠鸟三种 | 0.3.0 | wasm | 0 | 130 |

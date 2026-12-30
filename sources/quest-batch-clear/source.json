@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "quest-batch-clear",
+  "entry": "relink/01_plugins/quest_batch_clear/counter.c",
+  "build": "relink/BUILD.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

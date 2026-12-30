@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "rise-hammer",
+  "entry": "01_plugins/rise_hammer/hammer.c",
+  "build": "README.md",
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}
