@@ -3,7 +3,8 @@
   "id": "native-menu",
   "entry": "relink/01_plugins/native_mod_menu/src/menu.c",
   "build": "relink/BUILD.md",
-  "repo": "Akumi-xu/MHGU-Native-Mod-Menu",
-  "ref": "a332958b05c666e2542a3cf16a6279f72a16cc0f",
-  "visibility": "public"
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
 }

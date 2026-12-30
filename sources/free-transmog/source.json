@@ -3,7 +3,8 @@
   "id": "free-transmog",
   "entry": "relink/01_plugins/free_transmog/src/lib.rs",
   "build": "relink/BUILD.md",
-  "repo": "Akumi-xu/MHGU-Free-Transmog",
-  "ref": "808ac8a631c3a3cfe60a14ece600aa852487cfb2",
-  "visibility": "public"
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
 }

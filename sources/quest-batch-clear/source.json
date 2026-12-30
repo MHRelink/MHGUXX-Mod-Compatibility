@@ -3,7 +3,8 @@
   "id": "quest-batch-clear",
   "entry": "relink/01_plugins/quest_batch_clear/counter.c",
   "build": "relink/BUILD.md",
-  "repo": "Akumi-xu/MHGU-Quest-Batch-Clear",
-  "ref": "4135c16e324af9aa74a10bbd48875ddad6396291",
-  "visibility": "public"
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
 }

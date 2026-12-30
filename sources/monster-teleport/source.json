@@ -3,7 +3,8 @@
   "id": "monster-teleport",
   "entry": "relink/01_plugins/monster_teleport/src/lib.rs",
   "build": "relink/BUILD.md",
-  "repo": "Akumi-xu/MHGU-Monster-Teleport",
-  "ref": "6be139fe585f7562a8e895eddbedb5126c4ec7c6",
-  "visibility": "public"
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
 }

@@ -30,3 +30,14 @@ node_modules/
 !shared/**/CMakeLists.txt
 !sources/**/requirements.txt
 !shared/**/requirements.txt
+!sources/**/exported.txt
+!sources/**/THIRD_PARTY_NOTICES.txt
+!sources/**/说明.txt
+!sources/**/曙光双刀-使用说明.txt
+!sources/**/通用包说明.txt
+!sources/**/combat.ini
+!sources/**/monster_hide.ini
+!sources/**/monster_teleport.ini
+!sources/**/three_palicos.ini
+!sources/**/bow_spread.ini
+!sources/**/quest_slowmo.ini

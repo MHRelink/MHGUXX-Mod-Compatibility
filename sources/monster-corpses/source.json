@@ -3,7 +3,8 @@
   "id": "monster-corpses",
   "entry": "relink/01_plugins/monster_corpses/src/lib.rs",
   "build": "relink/BUILD.md",
-  "repo": "Akumi-xu/MHGU-Monster-Corpses",
-  "ref": "865dba471e95af164de730858439f38d5b5b18c9",
-  "visibility": "public"
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
 }

@@ -3,7 +3,8 @@
   "id": "palico-no-aggro",
   "entry": "relink/01_plugins/palico_no_aggro/src/lib.rs",
   "build": "relink/BUILD.md",
-  "repo": "Akumi-xu/MHGU-Palico-No-Aggro",
-  "ref": "91cd8e0659168ee7f8a42e46bf1feabc74840471",
-  "visibility": "public"
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
 }

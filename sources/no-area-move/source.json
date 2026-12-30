@@ -3,7 +3,8 @@
   "id": "no-area-move",
   "entry": "relink/01_plugins/no_area_move/src/lib.rs",
   "build": "relink/BUILD.md",
-  "repo": "Akumi-xu/MHGU-No-Area-Move",
-  "ref": "9ed7988e10ceaf892aa81d6c246dcfc023bf33d0",
-  "visibility": "public"
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
 }

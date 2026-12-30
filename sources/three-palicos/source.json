@@ -3,7 +3,8 @@
   "id": "three-palicos",
   "entry": "relink/01_plugins/three_palicos/src/lib.rs",
   "build": "relink/BUILD.md",
-  "repo": "Akumi-xu/MHGU-Three-Palicos",
-  "ref": "baf7fd638e8a77e74f232d8df54a2bd682a9a309",
-  "visibility": "public"
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
 }

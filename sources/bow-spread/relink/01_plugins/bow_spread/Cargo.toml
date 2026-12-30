@@ -1,0 +1,13 @@
+[package]
+name = "bow_spread"
+version = "1.0.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+bench = false
+
+[dependencies]
+mhgu-forge = "=1.5.0"

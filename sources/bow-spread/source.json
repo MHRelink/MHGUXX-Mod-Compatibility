@@ -3,7 +3,8 @@
   "id": "bow-spread",
   "entry": "relink/01_plugins/bow_spread/src/lib.rs",
   "build": "relink/BUILD.md",
-  "repo": "Akumi-xu/MHGU-Bow-Spread",
-  "ref": "d7eb1beb4de3cb31ddad935f8296f64b69924768",
-  "visibility": "public"
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
 }

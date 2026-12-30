@@ -3,7 +3,8 @@
   "id": "rise-db",
   "entry": "relink/01_plugins/rise_dual_blades/dual.c",
   "build": "relink/BUILD.md",
-  "repo": "Akumi-xu/MHGU-Sunbreak-Dual-Blades",
-  "ref": "29b8f8f136da9bc4d7114788ce02494332ac1b18",
-  "visibility": "public"
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
 }

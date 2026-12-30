@@ -14,7 +14,7 @@ This public repository supports team development, reservations, authorized sourc
 
 ## 团队开发 / Team development
 
-**[按 MOD 查正式版源码和构建说明 / Browse release sources and build guides](sources/README.md)** · [开发前预留 / Plan a reservation](docs/team.md#reserve)
+**[团队源码目录和构建说明 / Team sources and build guides](sources/README.md)** · [开发前预留 / Plan a reservation](docs/team.md#reserve)
 
 | 我要做什么 / Task | 入口 / Start here |
 |---|---|
