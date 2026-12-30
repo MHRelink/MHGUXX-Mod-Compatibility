@@ -32,6 +32,19 @@ Drafts, installed checks and previews use the same defaults of Lua and API 1. Dr
 
 Check load order, accepted batches and incomplete notes before editing. The preview compares main-relative sites, explicit SDK filters, supported content IDs and logical motion banks. Review write targets, conditional hooks, ownership and unobserved entries against the actual release. A host reservation alone cannot prove successful game registration. Do not commit captures or preview output.
 
+## F1 报告草稿 / Draft from a capture
+
+从已加载模块生成独立草稿。已登记模块沿用原负责人和分组，新模块请明确提供两者。另选 `--installed` 可加入与快照身份匹配的相对资源文件名。
+
+```sh
+python tools/register.py --snapshot compatibility.json --id rise-ls --out ../ls-review
+python tools/register.py --snapshot compatibility.json --id example --group team --owner your-login --out ../example-review
+```
+
+检查 `review.json`、`mods/<id>/mod.json` 和 `mods/<id>/hooks.csv`。保留的旧条目未必适用于本次版本。优先复核版本变化、未见条目、手工写入与过滤范围、失败批次、预留编号和资源归属。再按常规登记流程更新两个元数据文件及两份报告。请勿提交原始快照或本地复核记录。
+
+Use a new output directory. Existing owners and groups are preserved. New modules require both flags. An optional matching `--installed` root adds relative resource names. Review the proposed files alongside `review.json`, especially version drift, unobserved hooks, manual annotations and partial batches. Submit only reviewed metadata and regenerated reports. Keep captures and local review files private. [详细说明 / Details](docs/runtime.md)
+
 ## 两个文件 / Two files
 
 ### mod.json

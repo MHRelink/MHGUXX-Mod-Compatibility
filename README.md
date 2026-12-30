@@ -56,6 +56,23 @@ Catalog reports list approved exclusions separately and retain all details in `e
 
 A passing workflow does not certify arbitrary combinations. Shared addresses and archives need review. The registry cannot see undeclared runtime behavior. Always check the evidence for the exact versions involved.
 
+## 运行时诊断 / Runtime diagnostics
+
+使用支持 [Relink 报告 v1](https://github.com/MHRelink/MHGUXX-Relink/pull/80) 的版本，在 F1 → 模组 → 运行时模组导出 `compatibility.json`。进入任务并触发要检查的动作后再导出。每次导出会替换上一份文件。下面的命令在本仓库根目录运行，示例路径请换成本机的报告位置。
+
+```sh
+python tools/compat.py --diagnose runtime_mods/compatibility.json
+python tools/compat.py --diagnose runtime_mods/compatibility.json --mods dianshu-rm --report diagnosis.md
+python tools/compat.py --compare-orders first.json second.json --mods gu-levels dianshu-rm --json
+python tools/register.py --snapshot runtime_mods/compatibility.json --id rise-ls --out ../rise-ls-draft
+```
+
+- `--diagnose` 同时查看宿主事件、加载和内容批次、登记规则及互斥组合。筛选单个模块时保留关联方。SDK 预留与 GU 已接受内容分别统计。
+- `--compare-orders` 用两次启动的真实加载顺序、注册记录和冲突事件做对照。报告中没有顺序的失败模块仍会显示。请在改变顺序前另存第一份报告。
+- 上述两个检查命令遇到明确阻断时返回 1，输入或输出错误返回 2，其他情况返回 0。高风险、待复核和登记差异仍需处理。草稿只写入指定的新目录，不会更新正式登记。
+
+Export a local v1 capture from F1 after reproducing the issue. Save the first file before restarting in the opposite order. `--diagnose` combines runtime evidence and catalog rules. `--compare-orders` compares both sessions. Both exit 1 on a blocker, 2 on invalid input or output errors, and 0 otherwise. Review remaining risks even on exit 0. Drafts go into a new directory for manual review. [说明与示例 / Guide and examples](docs/runtime.md)
+
 ## 对照本机版本 / Preview local changes
 
 当安装的版本与登记库不一致时，可以先查看差异。使用提供导出功能的 Relink，在 F1 → 模组 → 运行时模组选择 **导出模组兼容性报告**。复现问题后再导出一次，能看到本次运行中已发生的诊断事件。报告存放在当前运行时模组目录下的 `compatibility.json`。没有该菜单时仍能用最后一条命令核对本地清单和相对文件名。
@@ -67,7 +84,7 @@ python tools/compat.py --snapshot runtime_mods/compatibility.json --installed ru
 python tools/compat.py --diff-installed runtime_mods
 ```
 
-- `--snapshot` 读取 v1 报告。`added` 列出登记外的条目，`not_seen` 表示本次未观察到。延迟注册、配置、加载失败都会影响结果。`events` 来自本次运行，`overlaps` 是对所选模块的可见条目做的静态比较。同址共享和主动截断都可能符合设计。
+- `--snapshot` 读取 v1 报告。`added` 列出登记外的条目，`not_seen` 表示本次未观察到。延迟注册、配置、加载失败都会影响结果。`events` 来自本次运行，`overlaps` 比较涉及所选模块的可见条目。`reservations` 单列 SDK 预留，`claims` 仅对照 GU 可记录的已接受编号。同址共享和主动截断都可能符合设计。
 - 搭配 `--installed` 可补充已加载模块的 `romfs` 文件名。ID、版本、类型、游戏或 API 不一致时停止比较，避免混用两次安装。`--diff-installed` 单独使用时按 `enabled.txt` 选择模块，只比较清单和文件名。两种预览都可用 `--mods` 指定模块。
 - 预览只输出到终端，退出码 0 表示完成预览，2 表示输入有误。它不判断兼容性，也不会生成补丁、更新登记或上传数据。原有 `--installed` 版本检查、`--patched` 和 CI 行为保持不变。
 

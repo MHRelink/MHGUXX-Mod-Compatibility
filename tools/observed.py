@@ -12,7 +12,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from checks import scan
-from registry import MODULE_ID, VERSION, check_claim, ensure, load, parse_hook, read_manifest, resource
+from registry import (MODULE_ID, VERSION, check_claim, ensure, load, module_version, parse_hook,
+                      read_manifest, resource, same_field)
 
 HOST_KINDS = {
     "style_id": "style", "model_id": "model", "monster": "species",
@@ -40,7 +41,7 @@ def regular(path):
     return info
 
 
-def installed(folder, ident):
+def installed(folder, ident, *, include_files=True):
     # Only an explicitly supplied local directory is eligible. Match an exact
     # child name before reading its manifest. No resource path comes from JSON.
     path = folder / ident
@@ -50,11 +51,14 @@ def installed(folder, ident):
     ini = path / "mod.ini"
     ensure(stat.S_ISREG(regular(ini).st_mode), "invalid mod.ini")
     m = read_manifest(ini)["mod"]
-    ensure(m["id"] == ident and VERSION.fullmatch(m["version"]), f"invalid manifest for {ident}")
+    ensure(m["id"] == ident and VERSION.fullmatch(module_version(m["version"])),
+           f"invalid manifest for {ident}")
     row = {"id": ident, "version": m["version"], "kind": m["kind"],
            "game": m["game"], "api": m.getint("api")}
     ensure(row["kind"] in {"native", "wasm", "lua"}, "bad installed mod kind")
     ensure(VERSION.fullmatch(row["game"]) and row["api"] > 0, "bad installed game/API")
+    if not include_files:
+        return row
     files = []
 
     def fail(error):
@@ -94,6 +98,7 @@ def numeric_claim(row):
 def content(row, source):
     entries = set()
     banks = set()
+    row["bank_styles"] = set()
     for item in source:
         name, value = numeric_claim(item)
         if name == "motion_bank":
@@ -101,6 +106,7 @@ def content(row, source):
             ensure(re.fullmatch(r"player/mot/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*", item["path"])
                    and len(item["path"]) < 64, "invalid logical motion bank")
             banks.add(item["path"])
+            row["bank_styles"].add((value, item["path"]))
         else:
             ensure(name in GU_KINDS, "unknown GU registration")
             check_claim({"type": name, "first": value})
@@ -136,12 +142,12 @@ def read_snapshot(path):
         if state != "loaded":
             ensure("order" not in m and batch == "none" and "content" not in m, "inactive registration")
             continue
-        ensure(VERSION.fullmatch(m["version"]) and m["kind"] in {"native", "lua", "wasm"},
+        ensure(VERSION.fullmatch(module_version(m["version"])) and m["kind"] in {"native", "lua", "wasm"},
                "invalid loaded module")
         ensure(type(m["hooks_disabled"]) is bool, "bad hook status")
         row.update(order=integer(m["order"], 1), hooks_disabled=m["hooks_disabled"],
                    game=host["game"], api=host["api"], hooks=[], other_sites=0,
-                   host_only=set(), observed=[], effective=[])
+                   host_only=set(), reservations=set(), observed=[], effective=[])
         if "native_abi" in m:
             row["native_abi"] = integer(m["native_abi"], 1)
         orders.append(row["order"])
@@ -161,10 +167,11 @@ def read_snapshot(path):
     for c in array(data, "claims"):
         row = active[c["owner"]]
         kind, value = numeric_claim(c)
+        # A reservation survives independently of GU accepting a content submission.
+        row["reservations"].add((kind, value))
         if kind in HOST_KINDS:
             name = HOST_KINDS[kind]
             check_claim({"type": name, "first": value})
-            row["claims"].add((name, value))
         else:
             # The SDK's generic reservations do not all correspond to catalog namespaces.
             row["host_only"].add((kind, value))
@@ -198,7 +205,8 @@ def read_snapshot(path):
                 ensure(by["owner"] in active, "unknown last blocker")
                 counts["last"] = {"owner": by["owner"], "handle": integer(by["handle"], 1)}
             if any(counts[k] for k in ("missed", "errors", "skip", "no_next")):
-                row["observed"].append(dict(loc, handle=handle, **counts))
+                row["observed"].append(dict(loc, handle=handle, phase=h.phase, priority=h.priority,
+                                            scope=h.scope, **counts))
     conflicts = []
     for c in array(data, "conflicts"):
         name = c["kind"]
@@ -266,9 +274,9 @@ def compare(row, old):
     info = {k: row[k] for k in ("id", "kind", "version", "state", "order", "batch", "accepted_batches",
                                 "batch_rc", "notes_incomplete", "hooks_disabled", "native_abi",
                                 "other_sites", "observed") if k in row}
-    info["catalog_version"] = old.get("version")
+    info["catalog_version"] = None if old.get("group") == "ports" else old.get("version")
     info["changes"] = {k: [old[k], row[k]] for k in ("version", "kind", "game", "api")
-                       if k in old and k in row and old[k] != row[k]}
+                       if k in old and k in row and not same_field(k, old[k], row[k])}
     if "files" in row:
         info["files"] = delta(map(resource, old.get("files", [])), map(resource, row["files"]))
     if "hooks" not in row:
@@ -284,38 +292,71 @@ def compare(row, old):
     info["scopes"] = delta((key(h) + (h.scope,) for h in prior if h.scope),
                            (key(h) + (h.scope,) for h in row["hooks"] if h.scope))
     info["manual_review"] = [h.record() for h in prior if h.writes or h.disabled_by or h.scope]
-    catalog = groups(check_claim(c) for c in old.get("claims", []))
+    catalog = groups(check_claim(c) for c in old.get("claims", []) if c["type"] in GU_KINDS)
+    info["untracked_kinds"] = sorted({c["type"] for c in old.get("claims", [])} - GU_KINDS)
     actual = groups((name, value, value) for name, value in row["claims"])
+    info["accepted_content"] = len(row["claims"])
     info["claims"] = {"added": subtract(actual, catalog), "not_seen": subtract(catalog, actual)}
+    info["reservations"] = sorted(row["reservations"])
+    info["bank_styles"] = sorted(row["bank_styles"])
     info["host_only"] = sorted(row["host_only"])
     info["motion_banks"] = delta((resource(v).removesuffix(".lmt") for v in old.get("motion_banks", [])),
                                  map(resource, row["banks"]))
     return info
 
 
-def preview(catalog, *, snapshot=None, folder=None, ids=None):
-    host, observed, events = read_snapshot(snapshot) if snapshot else (None, {}, [])
-    if ids is None:
-        ids = list(observed)
-    ensure(len(set(ids)) == len(ids), "duplicate selected ID")
-    if snapshot:
-        ensure(set(ids) <= observed.keys(), "module not present in snapshot")
+def check_disk(row, disk):
+    ensure(all(same_field(k, disk[k], row[k]) for k in ("id", "version", "kind", "game", "api")),
+           f"{row['id']}: disk does not match capture, omit --installed or export again")
+
+
+def capture(path, folder=None, ids=None):
+    host, observed, events = read_snapshot(path)
     if folder:
         regular(folder)
-        for ident in ids:
-            if snapshot and observed[ident]["state"] != "loaded":
+        for ident, row in observed.items():
+            if row["state"] != "loaded" or (ids is not None and ident not in ids):
                 continue
             disk = installed(folder, ident)
-            if snapshot:
-                ensure(all(disk[k] == observed[ident][k] for k in ("id", "version", "kind", "game", "api")),
-                       f"{ident}: disk does not match capture, omit --installed or export again")
-                observed[ident]["files"] = disk["files"]
-            else:
-                observed[ident] = dict(disk, state="installed")
-    rows, view = [], {}
-    for ident in ids:
-        m = observed[ident]
-        rows.append(compare(m, catalog.get(ident, {})))
+            check_disk(row, disk)
+            row["files"] = disk["files"]
+    return host, observed, events
+
+
+def preview(catalog, *, snapshot=None, folder=None, ids=None, pairs=None, enabled=None):
+    if snapshot:
+        data = capture(snapshot, folder, ids)
+    else:
+        regular(folder)
+        enabled = list(ids or []) if enabled is None else enabled
+        # Read the manifests of active counterparts, even for a single-module view.
+        chosen = enabled if ids is None else ids
+        required, active = set(chosen), set(enabled)
+        for pair in pairs or {}:
+            if set(chosen).intersection(pair) and set(pair) <= active:
+                required.update(pair)
+        observed = {}
+        for ident in dict.fromkeys([*chosen, *sorted(required)]):
+            row = installed(folder, ident, include_files=ident in chosen)
+            observed[ident] = dict(row, state="installed" if ident in active else "disabled")
+        data = None, observed, []
+        ids = chosen
+    return summarize(catalog, data, pairs, ids)
+
+
+def summarize(catalog, data, pairs=None, ids=None):
+    """Find relationships across the session before filtering the displayed rows."""
+    host, observed, events = data
+    ids = list(observed) if ids is None else ids
+    selected = set(ids)
+    ensure(len(selected) == len(ids), "duplicate selected ID")
+    ensure(selected <= observed.keys(), "module not present in snapshot")
+    rows = [compare(observed[k], catalog.get(k, {})) for k in ids]
+    present = {k: m["version"] for k, m in observed.items() if m["state"] in {"loaded", "installed"}}
+    exclusions = [row for pair, row in (pairs or {}).items() if selected.intersection(pair)
+                  and all(same_field("version", present.get(k), v) for k, v in row["versions"].items())]
+    view = {}
+    for ident, m in observed.items():
         if "effective" not in m:
             continue
         # Compare only what was present. Do not apply another release's settings,
@@ -328,10 +369,11 @@ def preview(catalog, *, snapshot=None, folder=None, ids=None):
     shared = scan(view, game=host["game"], api=host["api"], abi=host["native_abi"]) if view else []
     # Policies for catalog ownership (e.g. exclusive patches) are conservative.
     # Never turn them into a claim that a real runtime conflict was observed.
-    overlaps = [{"rule": i["rule"], "mods": i["mods"], "target": i["target"]} for i in shared]
+    overlaps = [{"rule": i["rule"], "mods": i["mods"], "target": i["target"]} for i in shared
+                if selected.intersection(i["mods"])]
     return {"notice": REVIEW, "host": host, "modules": sorted(rows, key=lambda r: r.get("order", 2**31)),
-            "events": [e for e in events if {e.get("owner"), e.get("earlier")}.intersection(ids)],
-            "overlaps": overlaps}
+            "events": [e for e in events if {e.get("owner"), e.get("earlier")}.intersection(selected)],
+            "overlaps": overlaps, "catalog_exclusions": exclusions}
 
 
 def show(result, as_json, details):
@@ -365,7 +407,7 @@ def show(result, as_json, details):
                         for value in values:
                             print("   ", status, value)
         if details:
-            for k in ("manual_review", "host_only", "observed"):
+            for k in ("manual_review", "reservations", "host_only", "untracked_kinds", "bank_styles", "observed"):
                 for value in row.get(k, []):
                     print("  ", k, value)
     if not host:

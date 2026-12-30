@@ -37,6 +37,14 @@ The author of #3 reported duplicate item 2991 in both load orders with `gu-level
 
 旧记录中若干大规模混装在正常关闭窗口后出现 Windows 进程退出码 0xC0000005。尚未定位到单独模块或组合，不把这一现象转成两两互斥。没有将一次启动、某次狩猎或静态无重叠认定为所有场景兼容。
 
+## 运行时报告联测 / Runtime report integration
+
+2026-12-30 在 Windows x64 用 [Relink #80 的 v1 导出器](https://github.com/MHRelink/MHGUXX-Relink/blob/199b128fdb4708c745d921a9bbe163cc867b4b0e/runtime/runtime_mod_report.inc) 和模拟宿主状态生成 9 份本地报告。覆盖计数开关、版本前缀、注册拒绝、此前成功的批次、加载失败、等待注册、适配器不可用、反转顺序和停用。兼容库能区分已接受内容与 SDK 预留，单模块筛选保留关联互斥。正反两次对照和 3 份草稿检查通过。原始报告及宿主代码未入库。
+
+可运行 `python -m unittest discover -s tests -p test_runtime.py` 复核[合成场景](../tests/test_runtime.py)。例如预留道具 2991 后批次被拒绝，预留仍可查，但不产生已接受的道具归属。这些是工具间的格式和判定测试，未验证游戏内 F1 操作、真实 MOD 效果或 Android 设备。
+
+The Windows checks used the v1 C exporter with simulated host state. Nine local captures, both comparison directions and three candidate drafts were checked. The repeatable Python fixtures exercise the same distinctions without shipping captures or upstream code. In-game export, gameplay effects and Android hardware remain untested.
+
 ## English summary
 
 The initial inventory covered 28 team modules and nine modules from RM-API-MOD. See the [current report](../REPORT.md) for later registrations. Release manifests take precedence over stale installations. Monster-Ports aliases are grouped by their runtime owner. Three original conflicts were investigated. Rise LS 3.8 resolves the sword slots. Two original combinations still require [local overlays](fixes.md). The item table failure was reproduced in both orders. The sword-slot conflict was reproduced in both orders with Rise 3.7 and HS 0.54.0 on Windows. Hammer data shares an ARC member. The additional stock-table warning for the shared Harudomerugu runtime is advisory only.

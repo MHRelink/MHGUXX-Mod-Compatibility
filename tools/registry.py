@@ -59,6 +59,17 @@ def ensure(test, why):
         raise ValueError(why)
 
 
+def module_version(value):
+    """Relink accepts a single v/V prefix. Keep all digits and suffixes significant."""
+    if isinstance(value, str) and value.startswith(("v", "V")) and VERSION.fullmatch(value[1:]):
+        return value[1:]
+    return value
+
+
+def same_field(key, a, b):
+    return module_version(a) == module_version(b) if key == "version" else a == b
+
+
 def read_manifest(path):
     """Read the same case-sensitive Relink metadata for draft, check and preview."""
     cfg = configparser.ConfigParser(
@@ -255,7 +266,8 @@ def validate_data(meta):
     )
     ensure(type(meta["schema"]) is int and meta["schema"] == 1, "unknown schema")
     ensure(all(clean(meta[k]) for k in ("id", "name", "owner", "version", "game")), "empty field")
-    ensure(MODULE_ID.fullmatch(meta["id"]) and VERSION.fullmatch(meta["version"]), "invalid ID/version")
+    ensure(MODULE_ID.fullmatch(meta["id"]) and VERSION.fullmatch(module_version(meta["version"])),
+           "invalid ID/version")
     ensure(meta["kind"] in {"native", "wasm", "lua"} and meta["group"] in GROUPS, "kind/group")
     ensure(type(meta["api"]) is int and meta["api"] > 0 and VERSION.fullmatch(meta["game"]), "game/API")
     ev = meta["evidence"]

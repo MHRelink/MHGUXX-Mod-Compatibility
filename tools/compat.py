@@ -14,7 +14,7 @@ from pathlib import Path
 import solutions
 from checks import assess, classify, exclusive_pairs, scan
 from ports import attach, snapshot
-from registry import MODULE_ID, ROOT, ensure, load, read_manifest, registry
+from registry import MODULE_ID, ROOT, ensure, load, read_manifest, registry, same_field
 
 
 def markdown(mods, issues, pending, overlays=(), installed=False, exclusive=()):
@@ -131,6 +131,9 @@ def args_for(argv):
         "--installed", type=Path, help="compare selected versions with runtime_mods/*/mod.ini"
     )
     p.add_argument("--snapshot", type=Path, help="preview a Relink F1 compatibility.json capture")
+    p.add_argument("--diagnose", type=Path, metavar="CAPTURE", help="diagnose a local Relink v1 report")
+    p.add_argument("--compare-orders", nargs=2, type=Path, metavar=("A", "B"),
+                   help="compare two Relink exports, including actual order and rejected batches")
     p.add_argument("--diff-installed", type=Path, metavar="DIR",
                    help="preview local manifest and resource changes without a capture")
     p.add_argument("--ports", type=Path, help="use a local Monster-Ports checkout instead of snapshot")
@@ -153,6 +156,12 @@ def args_for(argv):
         "--check-report", action="store_true", help="require committed REPORT.md to be current"
     )
     a = p.parse_args(argv)
+    if a.diagnose or a.compare_orders:
+        ensure(not (a.compare_orders and (a.diagnose or a.installed)),
+               "compare two standalone captures without --diagnose or --installed")
+        ensure(not (a.snapshot or a.diff_installed or a.ci or a.check_report or a.patched or a.enabled
+                    or a.options or a.ports or a.exports) and (a.game, a.api, a.abi) == ("1.4.0", 1, 17),
+               "diagnostics accept --mods, --installed, --all, --json and --report")
     if a.snapshot or a.diff_installed:
         ensure(not (a.diff_installed and (a.snapshot or a.installed)), "choose one preview source")
         ensure(not (a.ci or a.check_report or a.patched or a.report or a.enabled or a.options
@@ -215,7 +224,7 @@ def check_install(folder, selected):
         pairs = read_manifest(folder / k / "mod.ini")["mod"]
         for key in ("id", "version", "kind", "game", "api"):
             value = pairs.getint(key) if key == "api" else pairs.get(key)
-            if value != m[key]:
+            if not same_field(key, value, m[key]):
                 mismatches.append(f"{k}: {key} {pairs.get(key)!r} differs from {m[key]!r}")
     ensure(not mismatches, "profile differs from catalog. " + " / ".join(mismatches))
 
@@ -226,21 +235,34 @@ def run(argv=None):
     pairs = exclusive_pairs(mods, load(ROOT / "conflicts/exclusive.json"))
     port_data = snapshot(a.ports) if a.ports else load(ROOT / "catalog/monster-ports.json")
     attach(mods, port_data)
+    if a.diagnose or a.compare_orders:
+        from diagnose import diagnose
+        from observed import capture
+        from runtime_report import output
+
+        known = load(ROOT / "conflicts/known.json")
+        if a.compare_orders:
+            from order_diff import compare_orders
+
+            first, second = map(capture, a.compare_orders)
+            result = compare_orders(mods, pairs, known, first, second, a.mods)
+        else:
+            # A resource collision can be owned by an unselected counterpart.
+            data = capture(a.diagnose, a.installed)
+            result = diagnose(mods, pairs, known, data, a.mods)
+        return output(result, a)
     if a.snapshot or a.diff_installed:
         from observed import preview, regular, show
 
-        ids = a.mods
-        if a.diff_installed and ids is None:
+        enabled = None
+        if a.diff_installed:
             regular(a.diff_installed)
             order = a.diff_installed / "enabled.txt"
             if order.exists() or order.is_symlink():
                 regular(order)
-            ids, _ = profile(order, a.diff_installed)
-        result = preview(mods, snapshot=a.snapshot, folder=a.installed or a.diff_installed, ids=ids)
-        present = {m["id"]: m.get("version") for m in result["modules"]
-                   if m["state"] in {"installed", "loaded"}}
-        result["catalog_exclusions"] = [row for row in pairs.values()
-                                        if row["versions"].items() <= present.items()]
+            enabled, _ = profile(order, a.diff_installed)
+        result = preview(mods, snapshot=a.snapshot, folder=a.installed or a.diff_installed,
+                         ids=a.mods, pairs=pairs, enabled=enabled)
         show(result, a.json, a.all)
         return 0  # completed preview, not a verdict
     ids, folder = a.mods, a.installed

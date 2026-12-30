@@ -20,3 +20,5 @@ __pycache__/
 *.mp4
 *.txt
 .DS_Store
+compatibility.json
+compatibility.json.tmp
