@@ -4,11 +4,11 @@
 
 **[三组修复 / Fixes](docs/fixes.md) · [补丁后 / Patched](PATCHED.md) · [原包 / Base](REPORT.md) · [登记与修改 / Contributing](CONTRIBUTING.md) · [证据和限制 / Evidence](docs/evidence.md) · [自动检查 / Actions](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions)**
 
-这是 MHRelink 团队的公开兼容登记库。当前收录 28 个自制 Relink Runtime MOD 和 RM-API-MOD 的 9 个模块，按实际模块 ID 管理。本库提供自动检查和本地兼容补丁生成工具。崛起太刀需使用 3.8，另两组请按[修复说明](docs/fixes.md)生成补丁。
+这是 MHRelink 团队的公开兼容登记库。按实际模块 ID 收录自制 Relink Runtime MOD 和 RM-API 模块，数量和版本见[当前登记表](REPORT.md)。本库提供自动检查和本地兼容补丁生成工具。崛起太刀需使用 3.8，另两组请按[修复说明](docs/fixes.md)生成补丁。
 
 **蛮颚龙 1.1.0 与秘传珠 0.9.21 未打补丁时请勿同开。补丁请用新测试角色，遇道具表错误时退出且不要保存。**
 
-This public team registry tracks Relink Runtime Mods by module ID. The catalog covers 28 in-house releases and nine RM-API modules. Use Rise LS 3.8 and the [local builders](docs/fixes.md) for the other two combinations. Only metadata and tools are hosted here.
+This public team registry tracks Relink Runtime Mods by module ID. See the [current inventory](REPORT.md) for in-house and RM-API versions and counts. Use Rise LS 3.8 and the [local builders](docs/fixes.md) for the other two combinations. Only metadata and tools are hosted here.
 
 **Do not combine unpatched Anjanath 1.1.0 and gu-levels 0.9.21. Use a fresh test character for the overlay. If the stock item table warning appears, exit without saving.**
 
@@ -31,6 +31,16 @@ python tools/compat.py --mods rise-sa rise-db cb-combat --json
 - `--all` 展开复核地址和优先级，`--json` 提供完整机器可读结果。`--report PATH.md` 输出 Markdown 摘要。
 
 `--installed` checks actual manifests, including unlisted drop-ins, and honors disabled entries. With a standalone `--enabled` file only listed IDs can be evaluated. `--mods` uses catalog versions. Settings simulate documented conditions without editing your files. Provide a host export list with `--exports` to check declared symbols.
+
+Relink 自动发现以 `_`、`-` 开头的模块。以 `.` 开头的目录及 `shared` 需在启用文件里列出。指定短横线开头的 ID 可写 `--mods=-example --mods qtan`。清单省略 `kind` 或 `api` 时分别使用 `lua` 和 `1`。未知的已启用 ID 会让普通检查返回 2。
+
+IDs starting with `_` or `-` are discovered automatically. Dot-prefixed directories and `shared` need explicit entries. Use `--mods=-example --mods qtan` for a leading dash. Omitted fields default to Lua and API 1. Unknown enabled IDs fail the regular check with exit 2.
+
+## 互斥组合 / Mutually exclusive pairs
+
+全库报告将[已核准的互斥组合](conflicts/exclusive.json)单列，`--json` 的 `exclusive_pairs[].findings` 保留每条记录。实际检查请用 `--installed`、`--enabled` 或 `--mods`。同开互斥模块会返回 1，调整加载顺序或加上 `--patched` 都不会解除互斥。停用时请在 Relink 中关闭模块或写入 `# off: id`，仅从列表删去普通目录的名称仍会自动启用。
+
+Catalog reports list approved exclusions separately and retain all details in `exclusive_pairs[].findings`. Check the active combination with `--installed`, `--enabled` or `--mods`. Selecting both modules returns 1 even with overlays or reversed load order. Disable one in Relink or use `# off: id`. Removing a normal directory name from the order file still allows automatic discovery.
 
 | 退出码 / Exit | 普通检查 / Normal | 团队 CI / CI mode |
 |---|---|---|

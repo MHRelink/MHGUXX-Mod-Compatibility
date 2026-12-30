@@ -4,10 +4,14 @@
 
 ## 登记范围 / Scope
 
-- 正式交付清单与普通、太刀专用入口去重，共 28 个自制 Runtime ID，包含停用的曙光大锤 0.8.9。崛起太刀按 3.7、崛起斩斧按 2.7.0 登记，资源路径对照现行构建脚本。显示版本以 mod.ini 为准。
+- 正式交付清单与普通、太刀专用入口去重，共 28 个自制 Runtime ID，包含停用的曙光大锤 0.8.9。崛起太刀按 3.8、崛起斩斧按 2.7.0 登记，资源路径对照现行构建脚本。显示版本以 mod.ini 为准。
 - RM-API-MOD 的 9 项按内部 ID 识别。崛起大剑的目录名为 4.06，清单为 4.6.0。黑伤 AQ054 清单为 0.54.0。未从文件夹名推断版本或作者。各模块负责人可在 PR 认领。
 - Monster-Ports 的六条自制物种记录链接到已有模块，另五条预留归入眠鸟、司银龙两个共享运行模块。只作为跨库对照，不算成五个新 MOD。地图、三组报酬号、任务和物种派生路径与[登记工具](https://github.com/MHRelink/MHGUXX-Monster-Ports/blob/main/tools/registry.py)一致。
 - 未将测试探针、旧 Forge 合作版、同 ID 早期接口样例、单独配套资源、非本团队装机项或已转交的作品列为新的交付。曙光大锤 0.9、狩猎笛 rise-hh 和操虫棍 rise-ig 为在研候选，待正式交付再更新。
+
+## 后续登记 / Additional registrations
+
+- [#2](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/2) 增加 `fadongjineng-rm` 2.1.0。作者声明只读显示技能，未申报 Hook、写入或资源占用。The author reports a read-only skill HUD with no hook, write or resource claims.
 
 ## 证据来源 / Sources
 
@@ -32,6 +36,6 @@
 
 ## English summary
 
-The release inventory is 28 team modules and nine modules from RM-API-MOD. Release manifests take precedence over stale installations. Monster-Ports aliases are grouped by their runtime owner. Three original conflicts were investigated. Rise LS 3.8 resolves the sword slots. Two original combinations still require [local overlays](fixes.md). The item table failure was reproduced in both orders. The sword-slot conflict was reproduced in both orders with Rise 3.7 and HS 0.54.0 on Windows. Hammer data shares an ARC member. The additional stock-table warning for the shared Harudomerugu runtime is advisory only.
+The initial inventory covered 28 team modules and nine modules from RM-API-MOD. See the [current report](../REPORT.md) for later registrations. Release manifests take precedence over stale installations. Monster-Ports aliases are grouped by their runtime owner. Three original conflicts were investigated. Rise LS 3.8 resolves the sword slots. Two original combinations still require [local overlays](fixes.md). The item table failure was reproduced in both orders. The sword-slot conflict was reproduced in both orders with Rise 3.7 and HS 0.54.0 on Windows. Hammer data shares an ARC member. The additional stock-table warning for the shared Harudomerugu runtime is advisory only.
 
 No blanket validation of Android, multiplayer, saving, every action or all combinations is implied. The unresolved exit anomaly has no assigned culprit.

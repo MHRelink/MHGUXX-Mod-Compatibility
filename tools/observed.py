@@ -339,6 +339,8 @@ def show(result, as_json, details):
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return
     print(result["notice"])
+    for row in result.get("catalog_exclusions", []):
+        print("Catalog warning: mutually exclusive", " + ".join(row["versions"]), row["action"])
     if host := result["host"]:
         print(f"{host['platform']}  {host['launcher']}  GU {host['game']}  API {host['api']}  ABI {host['native_abi']}")
     for row in result["modules"]:
