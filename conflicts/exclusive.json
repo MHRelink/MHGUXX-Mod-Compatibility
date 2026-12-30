@@ -14,5 +14,13 @@
     },
     "evidence": "两版秘传珠共用道具表、资源和补丁位置。PR #3 作者报告两种顺序均因道具 2991 重复而拒绝登记。",
     "action": "两版秘传珠二选一。Enable only one jewel provider, regardless of load order."
+  },
+  {
+    "versions": {
+      "gu-levels": "0.9.21",
+      "mhfz-em140": "0.6.1"
+    },
+    "evidence": "秘传珠要求原版道具表，司银龙登记 23140–23145。静态阻断，未实机复现。Stock table required vs. extra items, static only.",
+    "action": "先二选一。现有蛮颚龙补丁未验证司银龙。Enable one until tested."
   }
 ]

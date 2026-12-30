@@ -2,7 +2,7 @@
 
 **补丁方案模拟 / Patch simulation** · items, hammer · [说明 / Guide](docs/fixes.md)
 
-自制 28 · RM-API 11 · 合计 39 个 Runtime MOD。共 1418 条入口和补丁记录，401 条资源路径。
+自制 30 · RM-API 11 · 合计 41 个 Runtime MOD。共 1418 条入口和补丁记录，555 条资源路径。
 
 **0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 711 条复核提示、5 条分范围共享记录。
 
@@ -10,7 +10,7 @@
 
 Blockers include reserved ranges. Review-only overlaps and missing observations do not establish compatibility.
 
-## 另有 2 组互斥，禁止同开 / Mutually exclusive pairs
+## 另有 3 组互斥，禁止同开 / Mutually exclusive pairs
 
 下列组合单独统计，未计入上方数字。补丁不会解除互斥。实际同开仍会阻断。详见 `--json` 的 `exclusive_pairs`。
 
@@ -20,6 +20,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 |---|---:|---|---|---|
 | anjanath-lab 1.1.0 + dianshu-rm 3.1.0 | 1 | declared × 1 | 蛮颚龙素材与兼容版秘传珠均占用道具 3180–3187。静态登记重叠，现有道具补丁未验证此组合。 | 两者只启用一个。Enable only one. The gu-levels overlay does not cover this pair. |
 | dianshu-rm 3.1.0 + gu-levels 0.9.21 | 388 | declared × 1, file × 5, id × 42, patch × 340 | 两版秘传珠共用道具表、资源和补丁位置。PR #3 作者报告两种顺序均因道具 2991 重复而拒绝登记。 | 两版秘传珠二选一。Enable only one jewel provider, regardless of load order. |
+| gu-levels 0.9.21 + mhfz-em140 0.6.1 | 1 | declared × 1 | 秘传珠要求原版道具表，司银龙登记 23140–23145。静态阻断，未实机复现。Stock table required vs. extra items, static only. | 先二选一。现有蛮颚龙补丁未验证司银龙。Enable one until tested. |
 
 ## 需要处理 / Blockers
 
@@ -169,6 +170,8 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | team | [free-transmog](mods/free-transmog/mod.json) | 自由幻化 | 2.0 | native | 36 | 84 |
 | team | [guild-medal](mods/guild-medal/mod.json) | 公会奖章 · 救世的猎人 | 1.2.1 | native | 3 | 1 |
 | team | [hunt-collections](mods/hunt-collections/mod.json) | 怪猎任务合集 | 1.3.0 | native | 7 | 0 |
+| team | [hypnoc-forest](mods/hypnoc-forest/mod.json) | 眠鸟三种 | 0.3.0 | wasm | 0 | 130 |
+| team | [mhfz-em140](mods/mhfz-em140/mod.json) | 司银龙（标准型与辿异种） | 0.6.1 | wasm | 0 | 24 |
 | team | [molten-tigrex](mods/molten-tigrex/mod.json) | 4G 大轰龙 | 0.4.0 | native | 0 | 12 |
 | team | [monster-corpses](mods/monster-corpses/mod.json) | 怪物尸体保留 | 0.4.0 | native | 2 | 0 |
 | team | [monster-hide](mods/monster-hide/mod.json) | 怪物显隐 | 0.3 | native | 2 | 1 |

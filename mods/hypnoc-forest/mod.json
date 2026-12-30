@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "hypnoc-forest",
+  "name": "眠鸟三种",
+  "version": "0.3.0",
+  "owner": "a3905579045-alt",
+  "group": "team",
+  "kind": "wasm",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "No address hooks declared in port.json. Static review of main.c, no live capture.",
+    "resources": "Projected from Monster-Ports declarations. ARC contents unverified.",
+    "content": "Monster-Ports 8866a48 build.py and main.c, rm_register_monsters_v2. Three independent hunts share this runtime and map 78."
+  },
+  "claims": [],
+  "archives": {},
+  "port": "hypnoc-forest",
+  "files": []
+}

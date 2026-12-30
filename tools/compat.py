@@ -232,9 +232,15 @@ def check_install(folder, selected):
 def run(argv=None):
     a = args_for(argv)
     mods = registry()
-    pairs = exclusive_pairs(mods, load(ROOT / "conflicts/exclusive.json"))
     port_data = snapshot(a.ports) if a.ports else load(ROOT / "catalog/monster-ports.json")
     attach(mods, port_data)
+    if (a.ci or a.check_report) and any(e.get("state") == "retired" for e in port_data.values()):
+        from ports_diff import retired_conflicts
+        conflicts = retired_conflicts(port_data)
+        ensure(not conflicts, f"retired ownership collision: {sorted(conflicts)}")
+    retired = {p["runtime"] for p in port_data.values() if p.get("state") == "retired"} - mods.keys()
+    pairs = exclusive_pairs(mods, [r for r in load(ROOT / "conflicts/exclusive.json")
+                                   if not retired.intersection(r["versions"])])
     if a.diagnose or a.compare_orders:
         from diagnose import diagnose
         from observed import capture
@@ -278,6 +284,10 @@ def run(argv=None):
         ensure((ids or folder) and len(ids) == len(set(ids)), "empty selection or duplicate ID")
         ensure(set(ids) <= mods.keys(), f"unknown modules: {sorted(set(ids) - mods.keys())}")
         mods = {k: mods[k] for k in ids}
+        # Never interpret a planning record as an installed runtime.
+        ensure(not any(m["group"] == "ports" and all(
+            p["state"] == "reserved" for p in m.get("port_members", {}).values()
+        ) for m in mods.values()), "unreleased port reservation selected")
     if folder:
         check_install(folder, mods)
     # Even with no applicable overlay, an explicitly selected exclusive pair
