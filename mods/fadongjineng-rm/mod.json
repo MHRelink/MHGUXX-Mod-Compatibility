@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "fadongjineng-rm",
+  "name": "发动技能显示 · RM",
+  "owner": "loki427",
+  "group": "rm-api",
+  "kind": "lua",
+  "version": "2.1.0",
+  "api": 1,
+  "game": "1.4.0",
+  "claims": [],
+  "files": [],
+  "archives": {},
+  "evidence": {
+    "hooks": "None. Read-only Lua controller HUD; no rm.hook, patch, or guest-memory write APIs.",
+    "resources": "No ROMFS or archive resources. Lua files are main.lua and lib/skills.lua.",
+    "content": "No item, quest, species or equipment ID claims. Reads the live skill rows and bitmap only."
+  },
+  "notes": [
+    "Relink Runtime Mods port of the 发动技能显示 HUD by 原作者东; read-only controller HUD, no Forge or legacy SDK dependency.",
+    "2.1.0 displays secret-bead effect IDs 593..643 present in the active skill rows as active; the underlying effect-bit fix is provided separately by dianshu-rm.",
+    "Windows 1.0-preview: 2.1.0 loaded in quest 404 and drew 17 rows with no errors. Lua 5.4 offline harness: 281 checks passed; rmod_check: 0 errors, 0 warnings."
+  ]
+}

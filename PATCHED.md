@@ -2,7 +2,7 @@
 
 **补丁方案模拟 / Patch simulation** · items, hammer · [说明 / Guide](docs/fixes.md)
 
-自制 28 · RM-API 9 · 合计 37 个 Runtime MOD。共 995 条入口和补丁记录，379 条资源路径。
+自制 28 · RM-API 10 · 合计 38 个 Runtime MOD。共 995 条入口和补丁记录，379 条资源路径。
 
 **0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 659 条复核提示、5 条分范围共享记录。
 
@@ -128,6 +128,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | rm-api | [4100-Rise-GS](mods/4100-Rise-GS/mod.json) | 崛起大剑 | 4.6.0 | wasm | 55 | 52 |
 | rm-api | [4200-HS-Blade](mods/4200-HS-Blade/mod.json) | 黑伤·炽刃 | 0.54.0 | wasm | 40 | 6 |
 | rm-api | [better-camera](mods/better-camera/mod.json) | 更好的镜头 | 2.0.0-preview.1 | native | 3 | 0 |
+| rm-api | [fadongjineng-rm](mods/fadongjineng-rm/mod.json) | 发动技能显示 · RM | 2.1.0 | lua | 0 | 0 |
 | rm-api | [frontier-five](mods/frontier-five/mod.json) | 极之型五武器 | 1.2.0 | wasm | 8 | 7 |
 | rm-api | [gu-levels](mods/gu-levels/mod.json) | 秘传珠 12 点数制（允许免素材） | 0.9.21 | wasm | 423 | 23 |
 | rm-api | [hunter-wardrobe](mods/hunter-wardrobe/mod.json) | 猎人衣橱 | 3.1.0 | native | 0 | 0 |
