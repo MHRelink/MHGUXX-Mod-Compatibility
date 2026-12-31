@@ -2,9 +2,9 @@
 
 原包检查 / Base releases · [补丁方案 / Patches](docs/fixes.md) · [补丁后报告 / Patched report](PATCHED.md)
 
-自制 30 · RM-API 10 · 合计 40 个 Runtime MOD。共 1048 条入口和补丁记录，552 条资源路径。
+自制 30 · RM-API 10 · 合计 40 个 Runtime MOD。共 1052 条入口和补丁记录，552 条资源路径。
 
-**1 组需要处理，共 2 条阻断规则命中，其中 0 条未登记。** 另有 664 条复核提示、4 条分范围共享记录。
+**1 组需要处理，共 2 条阻断规则命中，其中 0 条未登记。** 另有 665 条复核提示、4 条分范围共享记录。
 
 阻断项包含保守拦截，并非每项都在当前版本复现了故障。未报冲突的组合也可能未经实测。
 
@@ -33,7 +33,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 
 | 模块 | 规则 | 数量 | 前三个位置 |
 |---|---|---:|---|
-| 4002-Rise-Bow 4.0.1 + 4100-Rise-GS 4.6.0 | hook | 34 | +0x169548, +0x268818, +0x26934 |
+| 4002-Rise-Bow 4.0.1 + 4100-Rise-GS 4.18.0 | hook | 34 | +0x169548, +0x268818, +0x26934 |
 | 4002-Rise-Bow 4.0.1 + 4200-HS-Blade 0.54.0 | hook | 13 | +0x268818, +0x27c6a0, +0x27c6d4 |
 | 4002-Rise-Bow 4.0.1 + cb-combat 4.1 | hook | 21 | +0x169548, +0x28015c, +0x2a2720 |
 | 4002-Rise-Bow 4.0.1 + frontier-five 2.0.0 | hook | 4 | +0x268818, +0x28bbc, +0x28cf8 |
@@ -43,15 +43,16 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | 4002-Rise-Bow 4.0.1 + rise-ls 3.8 | hook | 21 | +0x169548, +0x268818, +0x28015c |
 | 4002-Rise-Bow 4.0.1 + rise-mobile-medicine 2.2 | hook | 4 | +0x2a5ce4, +0x2e9720, +0x955c84 |
 | 4002-Rise-Bow 4.0.1 + rise-sa 2.7.0 | hook | 17 | +0x169548, +0x2878a0, +0x2a2720 |
-| 4100-Rise-GS 4.6.0 + 4200-HS-Blade 0.54.0 | hook | 17 | +0x170968, +0x175ff4, +0x178b00 |
-| 4100-Rise-GS 4.6.0 + cb-combat 4.1 | hook | 24 | +0x169548, +0x175ff4, +0x178b00 |
-| 4100-Rise-GS 4.6.0 + frontier-five 2.0.0 | hook | 3 | +0x178b00, +0x268818, +0x308b3c |
-| 4100-Rise-GS 4.6.0 + gu-levels 0.9.21 | hook | 4 | +0x170968, +0x178b00, +0x2f4ee0 |
-| 4100-Rise-GS 4.6.0 + rise-db 2.2.0 | hook | 13 | +0x169548, +0x2878a0, +0x2a2720 |
-| 4100-Rise-GS 4.6.0 + rise-hammer 0.8.9 | hook | 12 | +0x2878a0, +0x2a2720, +0x2e846c |
-| 4100-Rise-GS 4.6.0 + rise-ls 3.8 | hook | 24 | +0x169548, +0x170968, +0x268818 |
-| 4100-Rise-GS 4.6.0 + rise-mobile-medicine 2.2 | hook | 5 | +0x2a5ce4, +0x2e9720, +0x2f0c9c |
-| 4100-Rise-GS 4.6.0 + rise-sa 2.7.0 | hook | 19 | +0x169548, +0x175ff4, +0x178b00 |
+| 4100-Rise-GS 4.18.0 + 4200-HS-Blade 0.54.0 | hook | 17 | +0x170968, +0x175ff4, +0x178b00 |
+| 4100-Rise-GS 4.18.0 + cb-combat 4.1 | hook | 24 | +0x169548, +0x175ff4, +0x178b00 |
+| 4100-Rise-GS 4.18.0 + frontier-five 2.0.0 | hook | 3 | +0x178b00, +0x268818, +0x308b3c |
+| 4100-Rise-GS 4.18.0 + gu-levels 0.9.21 | hook | 4 | +0x170968, +0x178b00, +0x2f4ee0 |
+| 4100-Rise-GS 4.18.0 + native-menu 0.5.4 | hook | 1 | +0x66f0a8 |
+| 4100-Rise-GS 4.18.0 + rise-db 2.2.0 | hook | 13 | +0x169548, +0x2878a0, +0x2a2720 |
+| 4100-Rise-GS 4.18.0 + rise-hammer 0.8.9 | hook | 12 | +0x2878a0, +0x2a2720, +0x2e846c |
+| 4100-Rise-GS 4.18.0 + rise-ls 3.8 | hook | 24 | +0x169548, +0x170968, +0x268818 |
+| 4100-Rise-GS 4.18.0 + rise-mobile-medicine 2.2 | hook | 5 | +0x2a5ce4, +0x2e9720, +0x2f0c9c |
+| 4100-Rise-GS 4.18.0 + rise-sa 2.7.0 | hook | 19 | +0x169548, +0x175ff4, +0x178b00 |
 | 4200-HS-Blade 0.54.0 + cb-combat 4.1 | hook | 15 | +0x175ff4, +0x178b00, +0x21a90 |
 | 4200-HS-Blade 0.54.0 + frontier-five 2.0.0 | hook | 5 | +0x178b00, +0x268818, +0x2f0670 |
 | 4200-HS-Blade 0.54.0 + gu-levels 0.9.21 | hook | 7 | +0x170968, +0x178b00, +0x2ee508 |
@@ -133,7 +134,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | 来源 | 模块 | 名称 | 版本 | 后端 | Hook / 补丁 | 资源 |
 |---|---|---|---|---|---:|---:|
 | rm-api | [4002-Rise-Bow](mods/4002-Rise-Bow/mod.json) | 崛起弓箭 | 4.0.1 | native | 69 | 37 |
-| rm-api | [4100-Rise-GS](mods/4100-Rise-GS/mod.json) | 崛起大剑 | 4.6.0 | wasm | 55 | 52 |
+| rm-api | [4100-Rise-GS](mods/4100-Rise-GS/mod.json) | 崛起大剑 | 4.18.0 | wasm | 59 | 52 |
 | rm-api | [4200-HS-Blade](mods/4200-HS-Blade/mod.json) | 黑伤·炽刃 | 0.54.0 | wasm | 40 | 6 |
 | rm-api | [better-camera](mods/better-camera/mod.json) | 更好的镜头 | 2.0.0-preview.1 | native | 3 | 0 |
 | rm-api | [fadongjineng-rm](mods/fadongjineng-rm/mod.json) | 发动技能显示 · RM | 2.1.0 | lua | 0 | 0 |
