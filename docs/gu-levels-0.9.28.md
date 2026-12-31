@@ -45,6 +45,8 @@ python3 tools/compat.py --patched --installed path/to/runtime_mods --mods gu-lev
 
 ## 验证范围
 
+登记依据为[作者在 #13 中报告的三份 0.9.28 最终交付包](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/13)。以下为作者的验证记录。重建包中的安装说明已更新，整包 SHA-256 可能不同。核对运行文件时使用 `runtime_digest`，该摘要不包括安装说明。
+
 Linux 下使用真实 Relink/WAMR 宿主和三份最终 ZIP，游戏内存、存档和平台接口由测试环境模拟。三个 WASM 均通过 `wasm-validate`。单包共 131,352 项检查，失败 0 项。
 
 | 独立包 | 单包检查 | 素材先登记 | 珠子先登记 | 换号后可制作的配方数 |

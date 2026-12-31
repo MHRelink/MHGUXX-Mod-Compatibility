@@ -1,4 +1,4 @@
-"""Build the standalone 0.9.28 candidate from one of three pinned 0.9.27 WASM ZIPs.
+"""Build the standalone 0.9.28 release from one of three pinned 0.9.27 WASM ZIPs.
 
 Only compound jewels move. Preserve the Relink shared item table contract, the
 separate 3331..3500 secret range, and the original ZIP root and license layout.
@@ -303,7 +303,7 @@ def relocate(original, recipes):
     files[WASM] = update_wasm(original, files)
     for path in (PREFIX + "mod.ini", "安装与使用.txt"):
         files[path] = replace_once(files[path], b"0.9.27", b"0.9.28", path)
-    note = ("兼容测试候选｜八颗复合珠从 3180–3187 移至 3501–3508，旧号留给蛮颚龙素材。\n"
+    note = ("gu-levels 0.9.28｜八颗复合珠从 3180–3187 移至 3501–3508，旧号留给蛮颚龙素材。\n"
             "旧存档中的珠子不会自动换号。请先完整备份模组与存档，在隔离环境用新角色测试。"
             "不要混用旧档，回退时一并恢复原版模组和对应存档。\n\n")
     heading, body = files["安装与使用.txt"].split(b"\n\n", 1)
