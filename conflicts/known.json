@@ -1,10 +1,5 @@
 [
   {
-    "key": "arc-entry|frontier-five@1.2.0|rise-hammer@0.8.9|arc/player/quest/w02.arc#player/mot/w02/w02",
-    "evidence": "极之型 ARC 差异与曙光大锤构建源码均改写同一个动作条目。静态证据。",
-    "action": "使用 tools/hammer 生成 51002 私有动作库补丁。"
-  },
-  {
     "key": "id|anjanath-lab@1.1.0|gu-levels@0.9.21|item:3180-3187",
     "evidence": "蛮颚龙 8 个素材号落入秘传珠 2991–3500 目录区间。",
     "action": "原包勿同开。使用 tools/items 修复，旧存档不自动迁移。"
