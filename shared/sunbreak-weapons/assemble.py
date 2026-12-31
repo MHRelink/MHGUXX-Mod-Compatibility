@@ -15,6 +15,7 @@ IDS = ("rise-ig", "rise-hh", "rise-hammer")
 
 
 def inputs():
+    yield HERE / "trio_owner.h", "01_plugins/rise_common/trio_owner.h"
     for folder, names in json.loads((HERE / "inputs.json").read_text("utf8")).items():
         if not folder.startswith("sources/"):
             raise ValueError(folder)
@@ -33,7 +34,7 @@ def assemble(destination):
         raise ValueError("Choose a new location outside the repository")
     files = {}
     for source, name in inputs():
-        if source.resolve(strict=True) != source or not source.is_relative_to(ROOT / "sources"):
+        if source.resolve(strict=True) != source or not (source.is_relative_to(ROOT / "sources") or source == HERE / "trio_owner.h"):
             raise ValueError(source)
         output = destination / relative(name)
         if output.suffix not in (".c", ".h", ".inc", ".py", ".ps1") and output.name != "mod.ini":
