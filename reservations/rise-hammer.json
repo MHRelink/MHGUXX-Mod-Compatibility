@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "rise-hammer",
   "owner": "Akumi-xu",
-  "purpose": "W02 0.9 开发增量。四处参数与七语菜单见 rise-ig。已登记的 W02 动作与 frontier-five 1.2.0 冲突。Development delta over 0.8.9. Shared writes under rise-ig. See shared/sunbreak-weapons/REVIEW.md.",
+  "purpose": "W02 0.9 开发增量。四处参数与七语菜单见 rise-ig。已登记的 W02 动作与 frontier-five 1.2.0 冲突。与 4100-Rise-GS 4.18.0 的 Windows 双向联测见 docs/hammer-09-gs-418.md。Development delta over 0.8.9. Shared writes under rise-ig. See shared/sunbreak-weapons/REVIEW.md.",
   "hooks": [
     {
       "offset": "0x21a90",
