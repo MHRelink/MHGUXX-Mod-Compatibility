@@ -24,6 +24,12 @@ python -B shared/sunbreak-weapons/review.py --json
 
 The plans request each shared target once under `rise-ig`. Transfer live shared targets before retiring that plan or promoting any module. The separate review replaces only these three plans in memory with complete source footprints and runs the unmodified team checker. Exit 1 signals blockers and 2 invalid input. Use `--json` for detailed reviews. No new global content IDs were identified. Private bank selectors are local. Preserve each module's preferences. Offsets are relative to MHGU 1.4.0 main.
 
+## 边境 2.0.1 复核 / Frontier 2.0.1
+
+`frontier-five` 2.0.1 将狩猎笛动作移到 `player/mot/fz19_horn`。与曙光笛开发版共用 W12 容器，已无公共动作成员重叠。未指定 `--stage` 的完整复核仍有三份曙光源码彼此的 21 对菜单和 13 对参数阻断。以下 2.0.0 结果保留原基线和测试范围。
+
+The Frontier 2.0.1 horn uses a private motion bank. W12 still needs archive merging. Unstaged review retains 34 blockers between the three Sunbreak development sources. The 2.0.0 results below refer to their original baseline.
+
 ## 隔离候选复核 / Staged builds
 
 在兼容库根目录运行 `python shared/sunbreak-weapons/review.py --stage <隔离数据根目录> --json`。以 08f204a 为基线，省略目录仍阻断 35 对。七种语言逐一解压比对，同语言相同成员的 21 对记为 info。只有三份清单、双端库及 Hook 表全部匹配已测摘要时，下表五处的 13 对才转为 review。四处按当前角色和装备判定，一处核对装备箱、菜单、控件与武器类型。仍需验证游戏内功能。边境 2.0.0 与笛的 W12 保留阻断，退出码为 1。此模式不改变团队通用检查。

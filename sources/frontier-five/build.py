@@ -8,12 +8,12 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 if not __debug__:
     sys.exit("请关闭 Python 的 -O 或 PYTHONOPTIMIZE，所有复编校验都必须运行。")
 sys.dont_write_bytecode = True
-from tools import audit, controllers, inputs, retained, source_check
+from tools import audit, controllers, inputs, linked, retained, source_check
 from tools.controllers import ROOT, require, tool
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 NAME = "frontier-five"
-TITLE = "边境极之型（保留八来源武器）"
+TITLE = "边境极之型（11 风格）"
 PLAYER = f"{TITLE}_单WASM_{VERSION}"
 SOURCE = f"{TITLE}_源码_{VERSION}"
 SDK = ROOT / "tools/relink"
@@ -49,7 +49,8 @@ def check_zip(path, table, extras=()):
 def source_files():
     items = {
         k: ROOT / k
-        for k in ["mod.ini", "main.c", "build.py", "sources.json", "footprint.json", "hooks.csv", "README.md", "REBUILD.md", "验证记录.md"]
+        for k in ["mod.ini", "main.c", "build.py", "source.json", "sources.json", "footprint.json",
+                  "hooks.csv", "README.md", "REBUILD.md", "验证记录.md"]
     }
     for directory in ["trio", "guest", "tools", "tests", "docs"]:
         for name, p in files(ROOT / directory).items():
@@ -85,8 +86,8 @@ def toolchain(folder):
     print(subprocess.check_output([tool("clang"), "--version"], text=True).splitlines()[0], flush=True)
 
 
-def compile_mod(work, mod):
-    bridge = controllers.build(work / "plugins", work)
+def compile_mod(work, mod, segments=None):
+    bridge = controllers.build(work / "plugins", work, segments=segments)
     retained.emit(work, mod)
     shutil.copyfile(ROOT / "mod.ini", mod / "mod.ini")
     objects = []
@@ -125,7 +126,10 @@ def compile_mod(work, mod):
         cwd=work,
         check=True,
     )
-    comparison = source_check.check(work / "plugins", work / "controllers.json", mod / "mod.wasm", bridge)
+    if segments is None:
+        comparison = source_check.check(work / "plugins", work / "controllers.json", mod / "mod.wasm", bridge)
+    else:
+        comparison = linked.check(segments, work, mod / "mod.wasm", bridge)
     return audit.inventory(mod), comparison
 
 
@@ -133,7 +137,8 @@ def official(name, *args):
     subprocess.run([sys.executable, "-B", "-X", "utf8", SDK / ("rmod_" + name + ".py"), *args], check=True)
 
 
-def build(packs, out, llvm=None, package=True):
+def build(packs, out, llvm=None, package=True, *, from_release=None):
+    require((packs is None) != (from_release is None), "Choose one source of controllers")
     toolchain(llvm)
     require(__debug__, "请关闭 Python 优化选项")
     out = out.resolve()
@@ -147,12 +152,19 @@ def build(packs, out, llvm=None, package=True):
         mod = result / "runtime_mods" / NAME
         release = result / DIST
         guides = release / "原包说明"
-        inputs.stage(packs.resolve(strict=True), work, mod, guides)
-        report, comparison = compile_mod(work, mod)
+        segments = None
+        if from_release is None:
+            inputs.stage(packs.resolve(strict=True), work, mod, guides)
+        else:
+            segments = linked.stage(from_release, mod)
+        report, comparison = compile_mod(work, mod, segments)
         official("check", mod)
         audit_dir = result / "audit"
         audit_dir.mkdir()
-        source_check.write_reports(work / "plugins", comparison, audit_dir)
+        if segments is None:
+            source_check.write_reports(work / "plugins", comparison, audit_dir)
+        else:
+            linked.write_reports(segments, comparison, audit_dir)
         (audit_dir / "inventory.json").write_bytes(
             (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode()
         )
@@ -160,6 +172,7 @@ def build(packs, out, llvm=None, package=True):
             shutil.copyfile(work / name, audit_dir / name)
         print("WASM SHA256", report["files"]["mod.wasm"], flush=True)
         if package:
+            release.mkdir(parents=True, exist_ok=True)
             player = release / (PLAYER + ".zip")
             rmod = release / (PLAYER + ".rmod")
             table = files(mod)
@@ -191,11 +204,13 @@ def build(packs, out, llvm=None, package=True):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--packs", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--packs", type=Path, help="含指定 Newtype 原包的目录")
+    source.add_argument("--from-release", type=Path, help="指定的 2.0.0 单 WASM 玩家 ZIP")
     parser.add_argument(
         "--out", type=Path, default=ROOT / "output" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     )
     parser.add_argument("--llvm-bin", type=Path)
     parser.add_argument("--check-only", action="store_true", help="编译并校验展开目录，跳过打包")
     args = parser.parse_args()
-    build(args.packs, args.out, args.llvm_bin, not args.check_only)
+    build(args.packs, args.out, args.llvm_bin, not args.check_only, from_release=args.from_release)
