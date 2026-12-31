@@ -1,0 +1,37 @@
+﻿对照ID,版本,对方入口数,对方资源数,同址复核数,ARC复核数,本组合阻断数,位置
+4002-Rise-Bow,4.0.1,69,37,4,0,0,"+0x268818, +0x28bbc, +0x28cf8, +0x308b3c"
+4100-Rise-GS,4.6.0,55,52,3,0,0,"+0x178b00, +0x268818, +0x308b3c"
+4200-HS-Blade,0.54.0,40,6,5,0,0,"+0x178b00, +0x268818, +0x2f0670, +0x308b3c, +0x64571c"
+anjanath-lab,1.1.0,0,12,0,0,0,
+asong-hp,1.0.0,0,0,0,0,0,
+azure-rathalos,0.4.0,4,12,0,0,0,
+better-camera,2.0.0-preview.1,3,0,0,0,0,
+bow-spread,1.0.0,3,1,0,0,0,
+cb-combat,4.1,79,23,3,0,0,"+0x178b00, +0x2f0670, +0x308b3c"
+free-transmog,2.0,36,84,0,0,0,
+gu-levels,0.9.21,423,23,3,0,0,"+0x178b00, +0x2f0670, +0xe1fe4"
+guild-medal,1.2.1,3,1,0,0,0,
+hunt-collections,1.3.0,7,0,0,0,0,
+hunter-wardrobe,3.1.0,0,0,0,0,0,
+molten-tigrex,0.4.0,0,12,0,0,0,
+monster-corpses,0.4.0,2,0,0,0,0,
+monster-hide,0.3,2,1,0,0,0,
+monster-teleport,0.3,0,1,0,0,0,
+native-menu,0.5.4,3,0,0,0,0,
+no-area-move,0.1.0,3,0,0,0,0,
+palico-no-aggro,0.2,4,0,0,0,0,
+pink-rathian,0.4.0,3,12,0,0,0,
+progressive-sharpen,0.4,3,0,0,0,0,
+qtan,1.0.14,2,0,0,0,0,
+quest-batch-clear,1.1.0,2,0,0,0,0,
+quest-slowmo,0.1.6,8,1,0,0,0,
+rise-db,2.2.0,35,3,0,0,0,
+rise-hammer,0.8.9,25,10,0,1,0,arc/player/quest/w02.arc
+rise-ls,3.8,73,27,2,0,0,"+0x268818, +0x308b3c"
+rise-mobile-medicine,2.2,16,0,0,0,0,
+rise-sa,2.7.0,39,19,2,0,0,"+0x178b00, +0x308b3c"
+rise-sharpness,1.1.2,1,9,0,0,0,
+stygian-zinogre,0.8.0,15,12,0,0,0,
+sunbreak-lunagaron,0.7.0,0,12,0,0,0,
+three-palicos,0.4.2,15,2,0,0,0,
+yukumo-hall,0.9.6,14,0,0,0,0,
