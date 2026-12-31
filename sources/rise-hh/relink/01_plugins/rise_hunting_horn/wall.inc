@@ -1,0 +1,384 @@
+/* Real GU vine contact, W12 only. Native 1/8 acquires the face,
+   1/30 supplies collision and the crest test. Neither the hanging
+   target nor the last known surface normal is a contact. */
+static struct WallState {
+    Word actor,bank,row,setup,anim;
+    const struct WallPhase *phase;
+    unsigned area,cell,source,entry,next_sound;
+    uint8_t variant[HH_SE_COUNT];
+    float prior,x,z,dx,dz,blocked;
+    bool kick;
+} wall;
+static Word let_go;
+static bool off_face;
+static void reset_wall(void){
+    crest.actor=0;
+    wall.actor=wall.row=let_go=0;wall.phase=0;off_face=false;
+}
+static bool wall_action(Word a,unsigned state){
+    return H(a,0x2506)==1&&H(a,0x250a)==state;
+}
+static bool vine_surface(Word a){
+    if(!a||a!=owner||!(U(a,0x2770)&0x40)||drawn(a)||B(a,0x31e0)||
+       (int16_t)H(a,0x13d6)<=0||!B(a,0x1054)||B(a,0x1054)>=32)return false;
+    float nx=F(a,0x2e90),ny=F(a,0x2e94),nz=F(a,0x2e98);
+    float norm=nx*nx+nz*nz;
+    return norm>.90f&&norm<1.1f&&ny>-.25f&&ny<.25f;
+}
+static bool wall_native(void){
+    /* W12 +318 dispatches the attached branch to +2d0ab8(a,0,1).
+       Keep GU's own +260 bit and +2a8384 ledge decision. */
+    return U(base+VT,0x260)==base+0x2a302c&&U(base,0x2cc700)==0xea0010ec&&
+           morph_weapon_entry(0x2a8384,0xe92d4070,0xed2d8b04)&&
+           morph_weapon_entry(0x2d0ab8,0xe92d48f0,0xe1a04000);
+}
+static bool wall_local(Word a){
+    return a&&a==wall.actor&&a==owner&&!active&&!action_locked(a)&&
+           wall.area==B(a,0x1054)&&wall.bank==bank&&bank&&wall.anim==U(a,0xf18)&&
+           !drawn(a)&&!B(a,0x31e0);
+}
+/* Contact can survive a change of animation player. Retire the old
+   hold, then require a new press or new contact before joining again. */
+static void wall_handoff(Word a){
+    if(a&&a==wall.actor&&U(a,0xf18)!=wall.anim){
+        wall.actor=0;wall.kick=false;let_go=a;
+    }
+}
+static bool wall_bound(Word a){
+    if(!wall_local(a)||!wall_action(a,30)||!wall.phase||!wall.row||
+       H(a,0x4b4)!=0x500+wall.cell||B(a,5)!=1)return false;
+    unsigned clip=clip_for[wall.phase->mid];
+    return clip_ready(a,clip)&&pace_ptr(slots[clip])==wall.row&&pace_ptr(wall.cell)==wall.row;
+}
+static bool wall_charging(Word a){
+    return wall_bound(a)&&wall.phase->cost&&vine_surface(a);
+}
+/* GU +2e7d34 supplies the surface at +2e7d58 to +284. +2e8330
+   appends at most ten 48-byte entries. Use only a climbable face with
+   the current normal. A floor material or a prior wall cannot stand in. */
+static unsigned wall_texture(Word a){
+    unsigned n=U(a,0x2bf4),best=0;
+    if(!n||n>10||!vine_surface(a))return 0;
+    float align=.96f;
+    for(unsigned i=0;i<n;i++){
+        Word contact=a+0x2c00+48*i;
+        if(!(B(contact,8)&8))continue;
+        float x=F(contact,32),y=F(contact,36),z=F(contact,40);
+        float d=x*x+y*y+z*z;
+        if(!(d>.95f&&d<1.05f))continue;
+        float dot=x*F(a,0x2e90)+y*F(a,0x2e94)+z*F(a,0x2e98);
+        if(dot>align){align=dot;best=B(contact,0);}
+    }
+    return best<ARRAY_SIZE(wall_material)?best:0;
+}
+static void wall_footfall(Word a,unsigned mid,float f){
+    while(wall.next_sound<ARRAY_SIZE(wall_contact_keys)){
+        const uint16_t *key=wall_contact_keys[wall.next_sound];
+        if(key[0]!=mid||key[1]>f)break;
+        ++wall.next_sound;
+        unsigned mat=wall_texture(a);
+        unsigned first=wall_material[mat][0],count=wall_material[mat][1];
+        if(!count||first+count>HH_SE_COUNT)continue;
+        unsigned request=first+wall.variant[first];
+        if(sound(a,request)){
+            wall.variant[first]=request+1<first+count?request+1-first:0;
+            TRACE("[hh] wall contact=%u mid=%u key=%u request=%u",mat,mid,key[1],request);
+        }
+    }
+}
+static Word wall_buttons(void){
+    Word p=pad();
+    if(!p||blocked())return 0;
+    Word bits=U(p,0x1d0)|U(p,0x1e0);
+    return bits&0x100?0:bits;
+}
+static const struct WallPhase *wall_phase(unsigned id){
+    for(unsigned i=0;i<ARRAY_SIZE(wall_phases);++i)
+        if(wall_phases[i].node==id)return wall_phases+i;
+    return 0;
+}
+static bool wall_bind(Word a,unsigned next,unsigned start,unsigned mix){
+    const struct WallPhase *phase=wall_phase(next);
+    if(!phase||!wall_local(a)||!wall_action(a,30)||!vine_surface(a))return false;
+    unsigned clip=clip_for[phase->mid];
+    if(!clip_ready(a,clip)||start+1>=lengths[clip])return false;
+    unsigned cell=pace_cell(a,phase->mid);
+    if(!cell)return false;
+    Word row=pace_ptr(cell);
+    PlayMotion play=(PlayMotion)(uintptr_t)(base+0x2a1d8c);
+    play(a,0,5000+cell,mix?0x81:0,mix>2?mix-2.f:0.f,(float)start,1.f);
+    wall.phase=phase;wall.cell=cell;wall.row=row;
+    wall.next_sound=0;
+    while(wall.next_sound<ARRAY_SIZE(wall_contact_keys)){
+        const uint16_t *key=wall_contact_keys[wall.next_sound];
+        if(key[0]>phase->mid||(key[0]==phase->mid&&key[1]>start))break;
+        ++wall.next_sound;
+    }
+    wall.prior=start;wall.kick=false;
+    if(!wall_bound(a))return false;
+    F(a,0x14b0)=F(a,0x14b4)=F(a,0x50c)=1.f;
+    prevent_recovery(a,phase->cost!=0);
+    TRACE("[hh] wall node=%u mot=%u entry=%u cell=%u cost=%u stamina=%u",
+          next,phase->mid,start,cell,phase->cost,(unsigned)F(a,0x13e0));
+    return true;
+}
+/* PlayerFsm2ConditionStick.evaluate +0x676d894. 16/17 intentionally
+   intersect 51/52. The order of the W12 edges decides those overlaps.
+   Work in degrees * 65536 to keep both ends of each interval inclusive. */
+static bool wall_stick(unsigned cmd,uint16_t rel){
+    unsigned angle=rel*360u;
+    switch(cmd){
+    case 16:return angle>=180u*65536u&&angle<=320u*65536u;
+    case 17:return angle>=40u*65536u&&angle<=180u*65536u;
+    case 26:return angle>=180u*65536u;
+    case 50:return angle>=330u*65536u||angle<=30u*65536u;
+    case 51:return angle>=260u*65536u&&angle<=330u*65536u;
+    case 52:return angle>=30u*65536u&&angle<=80u*65536u;
+    case 53:return angle>=180u*65536u&&angle<=260u*65536u;
+    case 54:return angle>=80u*65536u&&angle<=180u*65536u;
+    default:return false;
+    }
+}
+static float inward(Word a,unsigned yaw){
+    return F(a,0x2e90)*hm_hud_sine(yaw)+F(a,0x2e98)*hm_hud_sine(yaw+16384);
+}
+static bool wall_join(Word a,unsigned src){
+    if(!vine_surface(a)||blocked()||!wall_native()||!bank||
+       !(F(a,0x13e0)>0.f)||(active&&!bound(a)))return false;
+    unsigned g=H(a,0x2506),n=H(a,0x250a);
+    uint16_t rel=intent(a,false)-H(a,0xfec);
+    unsigned first=src==1844||src==1851?128:
+                   wall_stick(50,rel)?382:wall_stick(26,rel)?384:385;
+    if(!clip_ready(a,clip_for[wall_phase(first)->mid]))return false;
+    Word old=H(a,0x4b4),pool=bank,area=B(a,0x1054),anim=U(a,0xf18);
+    if(!wall_action(a,8)&&!wall_action(a,30)){
+        raw_select(a,1,8,12);
+        if(a!=owner||bank!=pool||B(a,0x1054)!=area||action_locked(a))return true;
+        if(anim!=U(a,0xf18)){let_go=a;return true;}
+        if(!wall_action(a,8)&&!wall_action(a,30))
+            return g!=H(a,0x2506)||n!=H(a,0x250a);
+        if(active){
+            clear(a);
+            F(a,0x1010)=F(a,0x1014)=F(a,0x1018)=0.f;
+        }
+    }
+    wall.actor=a;wall.bank=pool;wall.area=area;wall.anim=anim;wall.entry=first;wall.source=src;
+    wall.setup=old;wall.row=0;wall.phase=0;wall.kick=false;
+    wall.dx=wall.dz=wall.blocked=0.f;
+    let_go=0;
+    TRACE("[hh] wall join=%u start=%u gu=%u/%u height=%d",src,first,g,n,(int)F(a,0x44));
+    return true;
+}
+static bool wall_intercept(Word a,unsigned src,float f,Word keys){
+    if(!(U(a,0x2770)&0x40)){off_face=true;return false;}
+    if(B(a,0x2505)!=2||!vine_surface(a)||!(F(a,0x44)>F(a,0x10f0)+1.f)||
+       !pad_state.read||((keys|pad_state.held|pad_state.edge)&0x100)||!pad()||field.pending)return false;
+    if((src>=2271&&src<=2272)||(src>=2753&&src<=2760)||src==2814||src==2815){
+        if(!off_face)return false;
+        src=src<=2272?386:src<=2756?392:src<=2760?390:439;
+    }
+    bool wire=false,fall=false;
+    for(unsigned i=0;i<ARRAY_SIZE(wall_wire);i++)if(src==wall_wire[i])wire=true;
+    for(unsigned i=0;i<ARRAY_SIZE(wall_fall);i++)if(src==wall_fall[i])fall=true;
+    if(!wire&&!fall)return false;
+    bool move=H(a,0x1410)>=50;
+    float dot=inward(a,move?intent(a,false):H(a,0xfec));
+    if((wire&&move&&dot>.1f)||(!wire&&dot>-.5f&&!(src==443&&f>=30.f)))return false;
+    return wall_join(a,src);
+}
+static void wall_watch(Word a){
+    if(crest.actor)crest_tick(a);
+    wall_handoff(a);
+    if(wall.actor&&(!wall_local(a)||(!wall_action(a,8)&&!wall_action(a,30))))wall.actor=0;
+    if(active||(!wall.actor&&!let_go&&!(U(a,0x2770)&0x40)))return;
+    Word keys=wall_buttons();
+    if(!(keys&R))let_go=0;
+    if(!vine_surface(a)){
+        /* The native receiver may keep the old clip through the
+           first 1/8 while re-establishing the contact bit. */
+        if(wall.actor==a&&wall.setup&&wall_action(a,8)&&!wall.phase&&
+           wall.setup==H(a,0x4b4)&&!(U(a,0x2770)&0x40)){
+            wall.setup=0;
+            return;
+        }
+        wall.actor=0;let_go=0;return;
+    }
+    if(!wall.actor){
+        if(let_go==a||!(keys&R)||H(a,0x1410)<50||keys&(ZL|ZR|X|A|ROLL|Y))return;
+        bool dash=H(a,0x2506)==2&&H(a,0x250a)==2;
+        if(!dash&&!wall_action(a,8)&&!wall_action(a,30))return;
+        if(dash&&inward(a,intent(a,false))>.1f)return;
+        unsigned src=dash&&pace_current(a)==2028?1828:1844;
+        if(!wall_join(a,src))return;
+    }
+    if(wall_local(a)&&wall_action(a,8)&&H(a,0x4b4)==36)raw_select(a,1,30,0);
+}
+static void wall_drop(Word a){
+    bool own=wall_local(a)&&wall_action(a,30);
+    wall.actor=0;let_go=a;
+    if(!own)return;
+    release_recovery(a);
+    raw_select(a,1,9,0);
+}
+static float wall_sample(const short *curve,unsigned base_idx,unsigned last,float f){
+    if(!(f>=0.f))return 0.f;
+    if(f>=last)return .1f*curve[base_idx+last];
+    unsigned i=(unsigned)f;
+    curve+=base_idx+i;
+    return .1f*(curve[0]+(f-i)*(curve[1]-curve[0]));
+}
+static bool wall_move(Word a,float f){
+    unsigned end=lengths[clip_for[wall.phase->mid]]-1,base_idx=wall.phase->root;
+    float last=wall.prior,dt=delta(a);
+    if(!dt)return true;
+    if(!(f>=0.f&&f<=end+6.f&&last>=0.f&&last<=end+6.f))return false;
+    bool wrap=f<last;
+    if(wrap&&(!wall.phase->loop||last<end-6.f||f>6.f))return false;
+    if(f-last+(wrap?end:0)>12.f)return false;
+    float x=F(a,0x40),z=F(a,0x48);
+    float want=wall.dx*wall.dx+wall.dz*wall.dz;
+    if(want>1.f&&(x-wall.x)*wall.dx+(z-wall.z)*wall.dz<want*.15f)wall.blocked+=dt;
+    else wall.blocked=0.f;
+    if(wall.blocked>=5.f)return false;
+    float along=wall_sample(wall_x,base_idx,end,f)-wall_sample(wall_x,base_idx,end,last);
+    float rise=wall_sample(wall_y,base_idx,end,f)-wall_sample(wall_y,base_idx,end,last);
+    if(wrap){
+        along+=wall_sample(wall_x,base_idx,end,end);
+        rise+=wall_sample(wall_y,base_idx,end,end);
+    }
+    wall.x=x;wall.z=z;wall.prior=f;
+    wall.dx=-F(a,0x2e98)*along;wall.dz=F(a,0x2e90)*along;
+    F(a,0x40)=x+wall.dx;F(a,0x48)=z+wall.dz;F(a,0x44)+=rise;
+    wall_footfall(a,wall.phase->mid,f);
+    return true;
+}
+static void wall_kick(Word a,unsigned request){
+    bool neutral=H(a,0x1410)<50;
+    unsigned id=request==418?437:request==419?(neutral?2754:2753):(neutral?2759:2757);
+    if(!clip_ready(a,move(id)->clip)){wall_drop(a);return;}
+    uint16_t home=H(a,0xfec);
+    uint16_t yaw=home+(request==418?32768:request==419?40960:24576);
+    release_recovery(a);
+    wall.actor=0;off_face=false;let_go=a;
+    if(!start_field(a,id,10,false,true,yaw)){
+        if(a==owner&&!action_locked(a)&&wall_action(a,30)){
+            raw_select(a,1,9,0);
+        }
+        return;
+    }
+    pad_state.spent=true;
+    if(id==437)impulse(a,yaw,0,0,0,0);
+    else motion_impulse(a);
+    TRACE("[hh] wall kick=%u yaw=%u neutral=%u",id,yaw,neutral);
+}
+static void wall_plant(Word a,float f,float dt){
+    unsigned cut=move(437)->end;
+    float start=F(a,0x500);
+    if(!(dt>0&&start>=0&&start<=cut&&f>=start)){
+        finish(a,4,1);return;
+    }
+    if(!(U(a,0x2770)&0x40))off_face=true;
+    unsigned last=ARRAY_SIZE(recoil_z)-1;
+    float dz=(wall_sample(recoil_z,0,last,f)-wall_sample(recoil_z,0,last,start))/dt;
+    float dy=(wall_sample(recoil_y,0,last,f)-wall_sample(recoil_y,0,last,start))/dt;
+    if(f<cut){
+        unsigned yaw=H(a,0xfec);
+        F(a,0x1010)=hm_hud_sine(yaw)*dz;
+        F(a,0x1018)=hm_hud_sine(yaw+16384)*dz;
+        F(a,0x1014)=dy;return;
+    }
+    /* 438 selects 439 on a neutral lever. Both 437 and the regular
+       386 start use MOT34. Carry the live clip across the switch. */
+    float age=air.age;
+    if(H(a,0x1410)<50){
+        if(!field_move(a,2814,0,10,false))return;
+    }else{
+        node=2271;
+        TRACE("[hh] wall continue=%u f100=%u",node,(unsigned)(f*100));
+    }
+    motion_impulse(a);air.age=age;
+}
+static bool wall_press(Word a,Word buttons){
+    Word p=pad();
+    const struct WallPhase *phase=wall.phase;
+    return p&&buttons&&phase&&phase->kick&&(U(p,0x1e0)&ROLL)&&
+           !(buttons&(ZL|ZR|X|A|Y))&&F(a,0x500)+phase->pre>=phase->begin;
+}
+static bool wall_reserve(Word a,Word g,Word n,Word p){
+    /* 1/42 can be proposed before GU's attached-action callback.
+       Only hold an actual B press for a currently open W12 gate. */
+    if(g!=1||n!=42||p||a!=wall.actor||!wall_bound(a)||!vine_surface(a)||
+       !(F(a,0x13e0)>0.f)||!wall_native()||!wall_press(a,wall_buttons()))return false;
+    wall.kick=true;
+    return true;
+}
+static unsigned wall_successor(Word a,unsigned n,uint16_t rel){
+    if(n==424)return wall_stick(51,rel)?423:387;
+    if(n==427)return wall_stick(52,rel)?428:389;
+    if(n!=440)return n;
+    /* 440 compares the incoming direction with the contacted face.
+       75..90 is the direct ascent. A glancing approach goes diagonal. */
+    uint16_t yaw=H(a,0xfec)+rel;
+    if(inward(a,yaw)<=-.96592583f)return 388;
+    return wall_stick(26,rel)?423:428;
+}
+static bool wall_advance(Word a,Word b,Word c,Word d,Word *out){
+    wall_handoff(a);
+    if(wall.actor!=a||!wall_action(a,30))return false;
+    if(!wall_local(a)||!vine_surface(a)||!wall_native()){wall.actor=0;return false;}
+    if(!wall.phase){
+        *out=call(0x2cbfcc,a,b,c,d);
+        if(!wall_local(a)||!wall_action(a,30)||!vine_surface(a)||B(a,5)!=1||
+           !wall_bind(a,wall.entry,0,6)){
+            let_go=a;wall.actor=0;
+        }
+        return true;
+    }
+    if(!wall_bound(a)){wall.actor=0;let_go=a;return false;}
+    call(0x2a302c,a,0x20000000,0,0);
+    wall_handoff(a);
+    if(!wall_bound(a))return false;
+    typedef Word (__attribute__((pcs("aapcs-vfp"))) *Top)(Word,Word,Word,float,float);
+    if(((Top)(uintptr_t)(base+0x2a8384))(a,0,0,180.f,60.f)==1){
+        TRACE("[hh] wall crest=%u",wall.phase->node);
+        if(wall_bound(a))start_crest(a);
+        wall.actor=0;let_go=a;return false;
+    }
+    wall_handoff(a);
+    if(!wall_bound(a)||!vine_surface(a)){wall.actor=0;return false;}
+    *out=0;
+    float f=F(a,0x500);
+    const struct WallPhase *p=wall.phase;
+    unsigned end=p->cut?p->cut:lengths[clip_for[p->mid]]-1;
+    if(!delta(a))return true;
+    Word keys=wall_buttons();
+    if(!keys||!(F(a,0x13e0)>0.f)){wall_drop(a);return true;}
+    if(wall_press(a,keys))wall.kick=true;
+    if(wall.kick&&f>=p->begin){wall_kick(a,p->kick);return true;}
+    if((!(keys&R)||H(a,0x1410)<50)&&!wall.kick){wall_drop(a);return true;}
+    if(!wall_move(a,f)){wall_drop(a);return true;}
+    if(!wall_bound(a))return true;
+    if(p->cost){
+        /* +2a5ce4 applies the timestep and GU continuous-cost skills.
+           This call site is not the ground dash LR. */
+        typedef void (__attribute__((pcs("aapcs-vfp"))) *Cost)(Word,float);
+        ((Cost)(uintptr_t)(base+0x2a5ce4))(a,-.2f*p->cost);
+        if(!wall_bound(a))return true;
+        if(!(F(a,0x13e0)>0.f)){wall_drop(a);return true;}
+    }
+    uint16_t rel=intent(a,false)-H(a,0xfec);
+    if(!p->loop&&f>=end){
+        if(!wall_bind(a,wall_successor(a,p->to,rel),p->entry,p->blend))wall_drop(a);
+        return true;
+    }
+    if(wall.kick)return true;
+    for(unsigned j=p->first;j<p->first+p->count;j++){
+        const struct WallTurn *t=wall_turns+j;
+        if(f<t->begin)continue;
+        if(wall_stick(t->cmd,rel)){
+            if(!wall_bind(a,t->to,t->entry,t->blend))wall_drop(a);
+            break;
+        }
+    }
+    return true;
+}
