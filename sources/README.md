@@ -40,6 +40,18 @@ Follow the project guides for SDKs, toolchains and local inputs. Import links re
 | [`rise-sharpness`](rise-sharpness/) | [1.1.2](../mods/rise-sharpness/mod.json) | [崛起原生斩味条](rise-sharpness/relink/01_plugins/sharpness_hud/runtime/sharp.c) | [说明 / Guide](rise-sharpness/relink/BUILD.md) | [037df17](https://github.com/Akumi-xu/MHGU-Rise-Sharpness-HUD/tree/037df173d96ce110f9db862b5cd50fd0b4182e14) |
 | [`three-palicos`](three-palicos/) | [0.4.2](../mods/three-palicos/mod.json) | [三只随从猫](three-palicos/relink/01_plugins/three_palicos/src/lib.rs) | [说明 / Guide](three-palicos/relink/BUILD.md) | [baf7fd6](https://github.com/Akumi-xu/MHGU-Three-Palicos/tree/baf7fd638e8a77e74f232d8df54a2bd682a9a309) |
 
+### 曙光武器开发源码 / Sunbreak development sources
+
+下表列出当前 Relink 开发入口。正式登记见上表。三项仍有[共写阻断](../shared/sunbreak-weapons/REVIEW.md)，请先[准备源码](../shared/sunbreak-weapons/BUILD.md)。
+
+These Relink development snapshots have [overlapping writes](../shared/sunbreak-weapons/REVIEW.md). See [source setup](../shared/sunbreak-weapons/BUILD.md) before building.
+
+| 模块 / ID | 开发版本 / Development | 入口 / Entry | 构建 / Build |
+|---|---|---|---|
+| [rise-hammer](../reservations/rise-hammer.json) | 0.9-Relink | [曙光大锤](rise-hammer/relink/01_plugins/rise_hammer/runtime/entry.c) | [Guide](rise-hammer/relink/BUILD.md) |
+| [rise-hh](../reservations/rise-hh.json) | 0.1-Relink | [曙光狩猎笛](rise-hh/relink/01_plugins/rise_hunting_horn/horn.c) | [Guide](rise-hh/relink/BUILD.md) |
+| [rise-ig](../reservations/rise-ig.json) | 0.1-Relink | [曙光操虫棍](rise-ig/relink/01_plugins/rise_insect_glaive/glaive.c) | [Guide](rise-ig/relink/BUILD.md) |
+
 ### Monster-Ports · 原仓库维护 / Maintained upstream
 
 | 模块 / ID | 版本 / Version | 源码 / Code | 构建 / Build | 来源 / Origin |
@@ -55,10 +67,10 @@ Follow the project guides for SDKs, toolchains and local inputs. Import links re
 ### 版本说明 / Version notes
 
 - `asong-hp` 的 [Relink 源码](asong-hp/) 在本仓库维护，保留上游 MIT 许可。`quest-slowmo` 通过运行适配层连接项目目录中的 [0.1.6 逻辑](quest-slowmo/src/lib.rs)。
-- `rise-hammer` 收录 0.8.9 已公开的武器逻辑和构建说明。该提交不包含完整的 Relink 原生桥接。0.9 开发代码未纳入。
+- `rise-hammer` 收录 0.8.9 已公开的武器逻辑和构建说明。该提交不包含完整的 Relink 原生桥接。0.9 的 [Relink 原生桥接](rise-hammer/relink/01_plugins/rise_hammer/runtime/runtime.c) 单独存放在开发目录。
 - `free-transmog` 2.1 的 36 项登记和 84 个可选模型路径与先前清单一致，已据 Windows 混装记录更新证据。尚未逐条核实 ARC 内部成员。
 
-The [asong-hp source](asong-hp/) is maintained here with upstream MIT notices. Quest Slow Motion uses [its 0.1.6 gameplay code](quest-slowmo/src/lib.rs) and a Relink adapter. The published 0.8.9 Hammer source covers weapon logic and build notes. Its complete native Relink adapter is unavailable in that revision. Development version 0.9 is excluded. Free Transmog 2.1 retains all 36 registrations and 84 optional model paths in the prior record. Windows mixed-mod evidence was updated. ARC members remain unverified.
+The [asong-hp source](asong-hp/) is maintained here with upstream MIT notices. Quest Slow Motion uses [its 0.1.6 gameplay code](quest-slowmo/src/lib.rs) and a Relink adapter. The published 0.8.9 Hammer source covers weapon logic and build notes. Its complete native Relink adapter is unavailable in that revision. The [0.9 native adapter](rise-hammer/relink/01_plugins/rise_hammer/runtime/runtime.c) is in the development tree. Free Transmog 2.1 retains all 36 registrations and 84 optional model paths in the prior record. Windows mixed-mod evidence was updated. ARC members remain unverified.
 
 ## Monster-Ports · 独立预留 / Additional reservations
 
