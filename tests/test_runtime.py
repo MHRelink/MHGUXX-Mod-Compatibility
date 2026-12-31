@@ -25,7 +25,7 @@ def jewel_capture():
         dict(id="dianshu-rm", version="v3.1.0", state="loaded", order=2, kind="wasm",
              hooks_disabled=False, batch="rejected", accepted_batches=0, batch_rc=2,
              notes_incomplete=False, content=[]),
-        dict(id="gu-levels", version="0.9.21", state="loaded", order=1, kind="wasm",
+        dict(id="gu-levels", version="0.9.28", state="loaded", order=1, kind="wasm",
              hooks_disabled=False, batch="registered", accepted_batches=1, batch_rc=0,
              notes_incomplete=False, content=[{"type": "item", "id": 2991}]),
     ])
@@ -66,9 +66,7 @@ class Diagnostics(RuntimeCase):
         result = self.cli("--diagnose", self.first)
         self.assertFalse(result["events"])
         base = {i["rule"]: i for i in result["findings"] if i["source"] == "catalog"}
-        self.assertEqual(base["stock-table"]["level"], "risk")
-        self.assertEqual(base["id"]["target"], "item:3180-3187")
-        self.assertIn("保存", base["stock-table"]["action"])
+        self.assertTrue({"stock-table", "id", "declared"}.isdisjoint(base))
         data["modules"][0]["version"] = "1.1.1"
         self.write(data)
         result = self.cli("--diagnose", self.first)
@@ -93,22 +91,22 @@ class Diagnostics(RuntimeCase):
     def test_prefix_equivalence_is_narrow(self):
         data = jewel_capture()
         data["modules"] = [
-            dict(id="gu-levels", version="v0.9.21", state="loaded", order=2, kind="wasm",
+            dict(id="gu-levels", version="v0.9.28", state="loaded", order=2, kind="wasm",
                  hooks_disabled=False, batch="rejected", accepted_batches=0, batch_rc=2,
                  notes_incomplete=False, content=[]),
             dict(id="anjanath-lab", version="1.1.0", state="loaded", order=1, kind="native",
                  native_abi=17, hooks_disabled=False, batch="none"),
         ]
         mod = data["modules"][0]
-        self.disk("gu-levels", "V0.9.21")
+        self.disk("gu-levels", "V0.9.28")
         self.disk("anjanath-lab", "1.1.0", kind="native")
         self.write(data)
         catalog = registry()
         check_install(self.home, {m["id"]: catalog[m["id"]] for m in data["modules"]})
         result = self.cli("--snapshot", self.first, "--installed", self.home)
         self.assertEqual([m["changes"] for m in result["modules"]], [{}, {}])
-        self.assertEqual(result["modules"][1]["version"], "v0.9.21")
-        for version in ("0.9", "v0.9.21-rc1", "0.9.21+build"):
+        self.assertEqual(result["modules"][1]["version"], "v0.9.28")
+        for version in ("0.9", "v0.9.28-rc1", "0.9.28+build"):
             mod["version"] = version
             self.write(data)
             self.assertEqual(self.cli("--snapshot", self.first)["catalog_exclusions"], [])
@@ -139,7 +137,7 @@ class Diagnostics(RuntimeCase):
 
     def test_filter_does_not_invent_a_catalog_exclusion_after_withdrawal(self):
         self.write(jewel_capture())
-        self.disk("gu-levels", "0.9.21")
+        self.disk("gu-levels", "0.9.28")
         for flag, value, status in [("--snapshot", self.first, 0), ("--diff-installed", self.home, 0)]:
             view = self.cli(flag, value, "--mods", "gu-levels", status=status)
             self.assertEqual([m["id"] for m in view["modules"]], ["gu-levels"])
@@ -272,7 +270,7 @@ class Drafts(RuntimeCase):
     def test_existing_rejected_provider_keeps_its_own_metadata(self):
         data = jewel_capture()
         data["modules"] = [data["modules"][1]]
-        data["modules"][0].update(version="v0.9.21", order=1, batch="rejected", accepted_batches=0,
+        data["modules"][0].update(version="v0.9.28", order=1, batch="rejected", accepted_batches=0,
                                   batch_rc=2, content=[])
         data["claims"] = [dict(owner="gu-levels", type="item", id=9200)]
         self.write(data)

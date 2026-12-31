@@ -274,12 +274,9 @@ def run(argv=None):
     ids, folder = a.mods, a.installed
     if a.enabled or (folder and ids is None):
         ids, folder = profile(a.enabled or folder / "enabled.txt", folder)
-    enabled = ids or []
-    if a.patched and ids is not None:
-        if a.mods and folder:
-            enabled, _ = profile(folder / "enabled.txt", folder)
-            ensure(set(ids) <= set(enabled), "selected modules must be enabled")
-        ids = solutions.selected(ids)
+    if a.patched and a.mods and folder:
+        enabled, _ = profile(folder / "enabled.txt", folder)
+        ensure(set(ids) <= set(enabled), "selected modules must be enabled")
     if ids is not None:
         ensure((ids or folder) and len(ids) == len(set(ids)), "empty selection or duplicate ID")
         ensure(set(ids) <= mods.keys(), f"unknown modules: {sorted(set(ids) - mods.keys())}")
@@ -293,7 +290,7 @@ def run(argv=None):
     # Even with no applicable overlay, an explicitly selected exclusive pair
     # must produce a conflict diagnosis rather than an unsupported-patch error.
     active_pair = ids is not None and any(a_id in mods and b_id in mods for a_id, b_id in pairs)
-    overlays = solutions.apply(mods, folder, enabled, allow_empty=active_pair) if a.patched else []
+    overlays = solutions.apply(mods, folder, allow_empty=active_pair) if a.patched else []
     options = {}
     for s in a.options:
         k, field = s.split(":", 1)

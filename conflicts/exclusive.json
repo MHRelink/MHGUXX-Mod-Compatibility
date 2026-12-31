@@ -1,10 +1,1 @@
-[
-  {
-    "versions": {
-      "gu-levels": "0.9.21",
-      "mhfz-em140": "0.6.1"
-    },
-    "evidence": "秘传珠要求原版道具表，司银龙登记 23140–23145。静态阻断，未实机复现。Stock table required vs. extra items, static only.",
-    "action": "先二选一。现有蛮颚龙补丁未验证司银龙。Enable one until tested."
-  }
-]
+[]
