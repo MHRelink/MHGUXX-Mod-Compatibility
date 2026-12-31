@@ -1,0 +1,33 @@
+# 曙光狩猎笛 / Sunbreak Hunting Horn · v0.1-Relink
+
+`rise-hh` · `0.1.0` · MHGU 1.4.0 · Relink ABI 17 · Windows x64 `horn.dll` · Android ARM64 `librise_hh.so`
+
+[入口 / Entry](01_plugins/rise_hunting_horn/horn.c) · [宿主 / Host](01_plugins/rise_hunting_horn/native.c) · [mod.ini](01_plugins/rise_hunting_horn/mod.ini) · [hooks.csv](hooks.csv) · [资源 / Assets](footprint.json) · [预留 / Plan](../../../reservations/rise-hh.json)
+
+## 开发快照 / Development snapshot
+
+先按[共用构建说明](../../../shared/sunbreak-weapons/BUILD.md)准备隔离工作区，并阅读[共写与冲突](../../../shared/sunbreak-weapons/REVIEW.md)。下列命令在具备本地输入的完整工作区根目录执行。
+
+公会 W12，`RiseHuntingHorn`。注册 26 个函数和 10 个四字节虚表补丁。虚表基址 `+0x174fb80`。`+0x178030` 和 `+0x17885c` 的优先级为 −1。`w12.arc` 改动动作、判定和原生声音请求。`w12_m0.arc` 与 `resident.arc` 仅读。私有特效表 `effect/pel/rise_hh/voice` 从 `0x4c00` 起。保留 `rise_hh_a.bin` 和 `rise_hh_b.bin`。
+
+双端库和配套差分位于 `mix01/runtime_mods/rise-hh` 与 `mix01/mods/RiseHuntingHorn`。末行是宿主模拟。公会训练 30221 复测连续 X、R 演奏、旋律刷新与到期，分开记录物理和音波。此前 Windows 60 FPS 隔离测试有 293/434 个持武接法、30/30 个跑动接法、36 个物理和 16 个音波接触。最后的登台、贴墙交接只做了受控回放。公开构建脚本直接写出墙面音效选择器名，沿用原值。
+
+Android ARM64 仅编译。未测联机及三个最终快照的同场组合。
+
+```powershell
+$hh = '01_plugins/rise_hunting_horn'
+$r = .\00_env\work.ps1 -New hhReview
+python -B "$hh/source.py" "$r"
+if ($LASTEXITCODE) { throw 'W12 source' }
+python -B "$hh/build.py" "$r" --assets --android --trim mix01
+if ($LASTEXITCODE) { throw 'W12 build' }
+python -B "$hh/checks.py" "$r" --pace
+```
+
+Follow the [shared setup](../../../shared/sunbreak-weapons/BUILD.md) and [conflict notes](../../../shared/sunbreak-weapons/REVIEW.md) before running these commands from the root of a fully provisioned, isolated workspace.
+
+Guild W12 registers 26 functions and ten four-byte vtable patches at base `+0x174fb80`. The two weight hooks use priority −1. The quest ARC changes motion, hit size and the native sound request bank. The color and melody tables in the other two archives are read-only. Keep both preference files. The public build script uses the original wall sound selector name directly.
+
+Use `mix01/runtime_mods/rise-hh` and `mix01/mods/RiseHuntingHorn`. The last command is a host simulation. In Guild training 30221 check repeated X, R recitals, song refresh and expiry. Earlier isolated Windows 60 FPS tests recorded 293/434 drawn and 30/30 running links, 36 physical contacts and 16 shockwave contacts. The final ledge and wall changes have controlled replay coverage only.
+
+Android ARM64 is build-only. Multiplayer and the combined final snapshots remain untested.

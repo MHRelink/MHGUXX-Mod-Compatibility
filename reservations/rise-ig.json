@@ -1,0 +1,290 @@
+{
+  "schema": 1,
+  "id": "rise-ig",
+  "owner": "Akumi-xu",
+  "purpose": "W13 0.1.0 开发预留。代三线登记 5 个参数目标与 7 个菜单成员，棍笛锤共写待解决。Development. Shared targets reserved once for the trio. See shared/sunbreak-weapons/REVIEW.md before use.",
+  "hooks": [
+    {
+      "offset": "0x21a90",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x22350",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0xe79c8",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0xe7a6c",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x16b15c",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x28015c",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4,
+      "writes": "s0"
+    },
+    {
+      "offset": "0x2878a0",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x2a2720",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4,
+      "writes": "r1"
+    },
+    {
+      "offset": "0x2a5ce4",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4,
+      "writes": "s0"
+    },
+    {
+      "offset": "0x2ee508",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x2f0c9c",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4,
+      "writes": "r1"
+    },
+    {
+      "offset": "0x2f147c",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x2f4ee0",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x3078b8",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x482924",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x548b7c",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x5490fc",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x62fb78",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x633450",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x6394b8",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4,
+      "writes": "r2"
+    },
+    {
+      "offset": "0x954a68",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x955c84",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x956aa0",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0xab1bec",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x17504e4",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x1750514",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x1750748",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x1750768",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x175076c",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x1750770",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x175078c",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x17507b8",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x1750a00",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x1750b98",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    }
+  ],
+  "files": [
+    "romfs/nativeNX/arc/forge/rise_ig_fx.arc",
+    "romfs/nativeNX/arc/forge/rise_ig_se.arc",
+    "romfs/nativeNX/arc/player/quest/w13.arc",
+    "romfs/nativeNX/chS/arc/village/common_chS.arc",
+    "romfs/nativeNX/chT/arc/village/common_chT.arc",
+    "romfs/nativeNX/eng/arc/village/common_eng.arc",
+    "romfs/nativeNX/fre/arc/village/common_fre.arc",
+    "romfs/nativeNX/ger/arc/village/common_ger.arc",
+    "romfs/nativeNX/ita/arc/village/common_ita.arc",
+    "romfs/nativeNX/spa/arc/village/common_spa.arc"
+  ],
+  "archives": {
+    "romfs/nativeNX/arc/player/quest/w13.arc": [
+      "player/hit/pl_we13_hitsize",
+      "player/mot/w13/w13"
+    ],
+    "romfs/nativeNX/chS/arc/village/common_chS.arc": [
+      "eng/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/chT/arc/village/common_chT.arc": [
+      "eng/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/eng/arc/village/common_eng.arc": [
+      "eng/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/fre/arc/village/common_fre.arc": [
+      "fre/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/ger/arc/village/common_ger.arc": [
+      "ger/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/ita/arc/village/common_ita.arc": [
+      "ita/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/spa/arc/village/common_spa.arc": [
+      "spa/GUI/04_lobby/home/item_box/menu_style"
+    ]
+  }
+}

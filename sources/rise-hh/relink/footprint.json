@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "rise-hh",
+  "name": "Sunbreak Hunting Horn",
+  "owner": "Akumi-xu",
+  "group": "team",
+  "kind": "native",
+  "version": "0.1.0",
+  "api": 1,
+  "game": "1.4.0",
+  "claims": [],
+  "files": [
+    "romfs/nativeNX/arc/forge/rise_hh_fx.arc",
+    "romfs/nativeNX/arc/forge/rise_hh_se.arc",
+    "romfs/nativeNX/arc/player/quest/w12.arc",
+    "romfs/nativeNX/chS/arc/village/common_chS.arc",
+    "romfs/nativeNX/chT/arc/village/common_chT.arc",
+    "romfs/nativeNX/eng/arc/village/common_eng.arc",
+    "romfs/nativeNX/fre/arc/village/common_fre.arc",
+    "romfs/nativeNX/ger/arc/village/common_ger.arc",
+    "romfs/nativeNX/ita/arc/village/common_ita.arc",
+    "romfs/nativeNX/spa/arc/village/common_spa.arc"
+  ],
+  "archives": {
+    "romfs/nativeNX/arc/player/quest/w12.arc": [
+      "player/hit/pl_we12_hitsize",
+      "player/mot/w12/w12",
+      "sound/call/pl/pl_wp12"
+    ],
+    "romfs/nativeNX/chS/arc/village/common_chS.arc": [
+      "eng/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/chT/arc/village/common_chT.arc": [
+      "eng/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/eng/arc/village/common_eng.arc": [
+      "eng/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/fre/arc/village/common_fre.arc": [
+      "fre/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/ger/arc/village/common_ger.arc": [
+      "ger/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/ita/arc/village/common_ita.arc": [
+      "ita/GUI/04_lobby/home/item_box/menu_style"
+    ],
+    "romfs/nativeNX/spa/arc/village/common_spa.arc": [
+      "spa/GUI/04_lobby/home/item_box/menu_style"
+    ]
+  },
+  "evidence": {
+    "hooks": "Development snapshot. Windows mixed registrations cross-checked against the native argument policy and vtable targets. Conditional argument edits only. See BUILD.md for limits.",
+    "resources": "Ten companion paths. Changed quest and localized menu members based on GU 1.4.0 comparisons and build sources. Private sound and effect archives declared by path.",
+    "content": "Existing Guild weapon and equipment IDs. Private bank selectors do not allocate global IDs. No new global content IDs found."
+  },
+  "abi": [
+    17,
+    17
+  ]
+}

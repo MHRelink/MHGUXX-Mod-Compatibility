@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "rise-hammer",
+  "owner": "Akumi-xu",
+  "purpose": "W02 0.9 开发增量。四处参数与七语菜单见 rise-ig。已登记的 W02 动作与 frontier-five 1.2.0 冲突。Development delta over 0.8.9. Shared writes under rise-ig. See shared/sunbreak-weapons/REVIEW.md.",
+  "hooks": [
+    {
+      "offset": "0x21a90",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x22350",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x169548",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x955c84",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x956aa0",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x174b1d0",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    }
+  ],
+  "files": [
+    "romfs/nativeNX/arc/player/quest/w02.arc"
+  ],
+  "archives": {
+    "romfs/nativeNX/arc/player/quest/w02.arc": [
+      "player/hit/pl_we02_hitsize"
+    ]
+  }
+}

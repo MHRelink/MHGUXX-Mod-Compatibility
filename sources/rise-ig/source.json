@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "rise-ig",
+  "entry": "relink/01_plugins/rise_insect_glaive/glaive.c",
+  "build": "relink/BUILD.md",
+  "uses": [
+    "sunbreak-weapons"
+  ],
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}

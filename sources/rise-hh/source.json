@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "rise-hh",
+  "entry": "relink/01_plugins/rise_hunting_horn/horn.c",
+  "build": "relink/BUILD.md",
+  "uses": [
+    "sunbreak-weapons"
+  ],
+  "authors": [
+    "Akumi-xu"
+  ],
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+}
