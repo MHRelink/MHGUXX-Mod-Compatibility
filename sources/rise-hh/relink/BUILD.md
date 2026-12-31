@@ -31,3 +31,9 @@ Guild W12 registers 26 functions and ten four-byte vtable patches at base `+0x17
 Use `mix01/runtime_mods/rise-hh` and `mix01/mods/RiseHuntingHorn`. The last command is a host simulation. In Guild training 30221 check repeated X, R recitals, song refresh and expiry. Earlier isolated Windows 60 FPS tests recorded 293/434 drawn and 30/30 running links, 36 physical contacts and 16 shockwave contacts. The final ledge and wall changes have controlled replay coverage only.
 
 Android ARM64 is build-only. Multiplayer and the combined final snapshots remain untested.
+
+## 离线回放 / Offline replay
+
+准备好上述构建输入后，`build.compile_guest(d, replay=True)` 用 [replay.c](01_plugins/rise_hunting_horn/replay.c) 编译 `hh_replay.elf`，供本地测试驱动调用。正常构建仍以 `horn.c` 为入口。请勿把回放文件放进安装包。
+
+With the build inputs ready, `build.compile_guest(d, replay=True)` compiles the offline harness for a local test driver. The runtime build uses `horn.c` and excludes the replay ELF.
