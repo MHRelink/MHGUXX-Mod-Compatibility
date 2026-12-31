@@ -11,6 +11,7 @@ ARC = Path('romfs/nativeNX/arc/player/quest/w02.arc')
 W02 = r'player\mot\w02\w02'
 HIT = r'player\hit\pl_we02_hitsize'
 PRIVATE = r'player\mot\hm_fz12'
+INTEGRATED = r'player\mot\fz19_hammer'
 
 
 def check(ok, message):
@@ -86,7 +87,7 @@ class Motions:
 
 
 class Archive:
-    def __init__(self, path, patched=False):
+    def __init__(self, path, patched=False, *, integrated=False):
         self.raw = path.read_bytes()
         magic, version, count = struct.unpack_from('<4sHH', self.raw)
         check((magic, version) == (b'ARC\0', 17), f'Unexpected W02 archive version in {path}')
@@ -95,13 +96,20 @@ class Archive:
         for index in range(count):
             raw_name, kind, size, flags, offset = struct.unpack_from('<64s4I', self.raw, 12+80*index)
             name = raw_name.split(b'\0')[0].decode('ascii').replace('/', '\\')
+            if integrated:
+                name = name.casefold()
+                check(all(part not in ('', '.', '..') for part in name.split('\\')), 'Invalid W02 path')
             check(offset >= 12+80*count and offset+size <= len(self.raw) and
                   (name, kind) not in self.entries, f'Invalid {name}')
             self.entries[name, kind] = flags, self.raw[offset:offset+size]
-            if name in (W02, HIT, PRIVATE):
+            if name in (W02, HIT, PRIVATE, INTEGRATED):
                 check(name not in self.by_name and (patched or name != PRIVATE), f'Conflicting {name}')
                 self.by_name[name] = (name, kind)
-        check(set(self.by_name) == ({W02, HIT, PRIVATE} if patched else {W02, HIT}), f'Missing W02 data in {path}')
+        if integrated:
+            check(set(self.by_name) == {INTEGRATED} and self.by_name[INTEGRATED][1] == 0x76820d81,
+                  f'Expected private LMT only, no shared W02 motion or hit shapes in {path}')
+        else:
+            check(set(self.by_name) == ({W02, HIT, PRIVATE} if patched else {W02, HIT}), f'Missing W02 data in {path}')
 
     def get(self, key):
         flags, payload = self.entries[self.by_name[key]]
@@ -179,6 +187,44 @@ def data_section(wasm):
             return offset, offset+length
         offset += length
     raise ValueError('No WASM data section')
+
+
+def verify_integrated(source):
+    """Inspect Frontier 2.0.0 without copying a Rise asset or rewriting its WASM."""
+    # The legacy CLI runs standalone. Only the registry calls this verifier.
+    from registry import read_manifest, same_field
+
+    mod = read_manifest(source/'mod.ini')['mod']
+    expected = {'id': 'frontier-five', 'version': '2.0.0', 'game': '1.4.0',
+                'kind': 'wasm', 'wasm': 'mod.wasm'}
+    check(all(same_field(k, mod.get(k), v) for k, v in expected.items()) and mod.getint('api') == 1,
+          'Expected frontier-five 2.0.0 with mod.wasm for GU 1.4.0 and API 1')
+    wasm = (source/'mod.wasm').read_bytes()
+    a, b = data_section(wasm)
+    marker = b'{"icons":'
+    check(wasm.count(marker, a, b) == 1, 'Expected one embedded style batch')
+    start = wasm.index(marker, a, b)
+    styles = json.loads(wasm[start:wasm.index(b'\0', start, b)])['styles']
+    found = [s for s in styles if s['id'] == 51002]
+    check(len(found) == 1 and found[0]['weapon'] == 2 and
+          found[0].get('motion_banks') == [INTEGRATED], 'Unexpected Frontier 51002 private motion route')
+    moves = found[0]['moves']
+    check(len(moves) == len({m['id'] for m in moves}) == 30, 'Expected 30 distinct hammer moves')
+    bank = Motions(Archive(source/ARC, integrated=True).get(INTEGRATED))
+    check(len(bank.slots) == 256 and sum(map(bool, bank.slots)) == 69 and not any(bank.slots[128:]),
+          'Expected 69 private motions in the first half of W02')
+    offsets = [v for v in bank.slots if v]
+    check(len(set(offsets)) == 69 and
+          all(8 + 4*len(bank.slots) <= v <= len(bank.data)-64 for v in offsets),
+          'Invalid private W02 clip headers')
+    for slot, ptr in enumerate(bank.slots):
+        if ptr:
+            bank.clip(slot)
+    for move in moves:
+        slot = move['motion'] - 8000
+        check(0 <= slot < 128 and bank.slots[slot] and
+              0 <= move.get('start', 0) < move['end'] < u32(bank.data, bank.slots[slot]+8),
+              f'Invalid private motion for move {move["id"]}')
 
 
 def route(wasm, private):
