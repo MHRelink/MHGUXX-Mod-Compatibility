@@ -41,3 +41,6 @@ node_modules/
 !sources/**/three_palicos.ini
 !sources/**/bow_spread.ini
 !sources/**/quest_slowmo.ini
+
+# Local release packages, checksums and the standalone hunter handbook
+/artifacts/gu-levels-*/

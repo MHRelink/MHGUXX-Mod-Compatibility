@@ -6,11 +6,11 @@
 
 这是 MHRelink 团队共同开发 Relink Runtime MOD 和检查兼容性的公开仓库。团队成员可以预留编号、共享经授权的源码、修改其他成员的项目并提交 PR。玩家请按正式版本查看[登记表](REPORT.md)。崛起太刀请用 3.8。`frontier-five` 2.0.0 已内置独立大锤动作库，无需再生成锤补丁。蛮颚龙与秘传珠组合仍需[道具补丁](docs/fixes.md)。
 
-**蛮颚龙 1.1.0 与秘传珠 0.9.21 未打补丁时请勿同开。补丁请用新测试角色，遇道具表错误时退出且不要保存。**
+**蛮颚龙 1.1.0 与秘传珠 0.9.28 未打补丁时请勿同开。补丁请用新测试角色，遇道具表错误时退出且不要保存。**
 
 This public repository supports team development, reservations, authorized source sharing and cross-author PRs. See the [release inventory](REPORT.md) for in-house and RM-API versions. Use Rise LS 3.8. Frontier 2.0.0 already isolates its hammer motions. See the [item overlay](docs/fixes.md) for Anjanath and gu-levels.
 
-**Do not combine unpatched Anjanath 1.1.0 and gu-levels 0.9.21. Use a fresh test character for the overlay. If the stock item table warning appears, exit without saving.**
+**Do not combine unpatched Anjanath 1.1.0 and gu-levels 0.9.28. Use a fresh test character for the overlay. If the stock item table warning appears, exit without saving.**
 
 ## 团队开发 / Team development
 
@@ -53,13 +53,13 @@ IDs starting with `_` or `-` are discovered automatically. Dot-prefixed director
 
 ## 互斥组合 / Mutually exclusive pairs
 
-**司银龙 0.6.1 与 gu-levels 0.9.21 暂时二选一。** 司银龙新增道具，秘传珠要求原版道具表。此项为静态判定，未在游戏内复现，蛮颚龙补丁未验证该组合。
+**司银龙 0.6.1 与 gu-levels 0.9.28 暂时二选一。** 司银龙新增道具，秘传珠要求原版道具表。此项为静态判定，未在游戏内复现，蛮颚龙补丁未验证该组合。
 
-**Enable either Harudomerugu 0.6.1 or gu-levels 0.9.21.** The former adds items while the latter requires the stock table. This precaution comes from declarations. Neither gameplay nor the Anjanath overlay has been verified for this pair.
+**Enable either Harudomerugu 0.6.1 or gu-levels 0.9.28.** The former adds items while the latter requires the stock table. This precaution comes from declarations. Neither gameplay nor the Anjanath overlay has been verified for this pair.
 
-**旧版秘传珠兼容版用户**　[退役档案](retired/dianshu-rm/retirement.json)保留了 3.1.0 的登记与[两组互斥证据](retired/dianshu-rm/exclusive.json)。旧包仍不可与蛮颚龙 1.1.0 或 gu-levels 0.9.21 同开。退役模块不再参与现行报告。见[退役流程](CONTRIBUTING.md#retirement)。
+**旧版秘传珠兼容版用户**　[退役档案](retired/dianshu-rm/retirement.json)保留了 3.1.0 的登记与[两组互斥证据](retired/dianshu-rm/exclusive.json)。旧包仍不可与蛮颚龙 1.1.0 或 gu-levels 0.9.28 同开。退役模块不再参与现行报告。见[退役流程](CONTRIBUTING.md#retirement)。
 
-**Older installations**　The [archive](retired/dianshu-rm/retirement.json) preserves the [two exclusions](retired/dianshu-rm/exclusive.json). Keep dianshu-rm 3.1.0 disabled alongside Anjanath 1.1.0 or gu-levels 0.9.21. Retired modules are outside current reports. See [retirement](CONTRIBUTING.md#retirement).
+**Older installations**　The [archive](retired/dianshu-rm/retirement.json) preserves the [two exclusions](retired/dianshu-rm/exclusive.json). Keep dianshu-rm 3.1.0 disabled alongside Anjanath 1.1.0 or gu-levels 0.9.28. Retired modules are outside current reports. See [retirement](CONTRIBUTING.md#retirement).
 
 全库报告将[已核准的互斥组合](conflicts/exclusive.json)单列，`--json` 的 `exclusive_pairs[].findings` 保留每条记录。实际检查请用 `--installed`、`--enabled` 或 `--mods`。同开互斥模块会返回 1，调整加载顺序或加上 `--patched` 都不会解除互斥。停用时请在 Relink 中关闭模块或写入 `# off: id`，仅从列表删去普通目录的名称仍会自动启用。
 

@@ -1,190 +1,383 @@
-#!/usr/bin/env python3
-import argparse, csv, io, json, struct, zipfile, zlib, hashlib
+"""Build the standalone 0.9.28 candidate from one of three pinned 0.9.27 WASM ZIPs.
+
+Only compound jewels move. Preserve the Relink shared item table contract, the
+separate 3331..3500 secret range, and the original ZIP root and license layout.
+"""
+import argparse
+import csv
+import hashlib
+import io
+import json
 from pathlib import Path
-OLD=range(3180,3188); NEW0=3501
-INPUT_SHA256={
- 'MHGU1.4-WASM-秘传珠兼容12-点数制-允许免素材.zip':'7d788456344a89c1f700d44cbda73f5c0609e8b3f8fbd44ed388a03c82c0316b',
- 'MHGU1.4-WASM-秘传珠兼容12-点数制-限制免素材.zip':'36d7099131dc23400952a5c4c2236c8b3be7d90b87d032a79374cf7801c9ae64',
- 'MHGU1.4-WASM-秘传珠兼容12-等级制-允许免素材.zip':'42deed1a0c4f68958a4142f61c57595d1a58e3846203ac958c0b8172e5d050a5',
+import struct
+import zipfile
+import zlib
+
+PREFIX = "runtime_mods/gu-levels/"
+NX = PREFIX + "romfs/nativeNX/"
+ITEMS = PREFIX + "secret.json"
+CATALOG = PREFIX + "gu_levels_rm.json"
+LEVELS = PREFIX + "levels.bin"
+RECIPES = PREFIX + "recipes.bin"
+WASM = PREFIX + "points.wasm"
+REGISTRY = "对照清单/模组注册表.csv"
+SMITH = "对照清单/工房与珠子.csv"
+DIRECTORY = "对照清单/RM跨模组目录.csv"
+DECO = NX + "table/decoData.deco"
+RESIDENT = NX + "loc/arc/resident.arc"
+BLACKSMITH = NX + "arc/facility/blacksmith.arc"
+MOVE = dict(zip(range(3180, 3188), range(3501, 3509)))
+POINT_RECIPES = {3180, 3181, 3183, 3184, 3186, 3187}
+LEVEL_RECIPES = {3181, 3184, 3187}
+INPUT_SHA256 = {
+    "MHGU1.4-WASM-秘传珠兼容12-点数制-允许免素材.zip":
+        "7d788456344a89c1f700d44cbda73f5c0609e8b3f8fbd44ed388a03c82c0316b",
+    "MHGU1.4-WASM-秘传珠兼容12-点数制-限制免素材.zip":
+        "36d7099131dc23400952a5c4c2236c8b3be7d90b87d032a79374cf7801c9ae64",
+    "MHGU1.4-WASM-秘传珠兼容12-等级制-允许免素材.zip":
+        "42deed1a0c4f68958a4142f61c57595d1a58e3846203ac958c0b8172e5d050a5",
 }
-FMT_LEVEL='<B3xIBBBxH9BxIIBx8H2x'
-FMT_RECIPE='<HHI8H'; FMT_SMITHY='<HHHBHBHBHB'
 
-def reloc(v): return NEW0+v-3180 if v in OLD else v
+# Hash the uncompressed runtime contents, independent of the local zlib encoder.
+RUNTIME_DIGESTS = {
+    "MHGU1.4-WASM-秘传珠兼容12-点数制-允许免素材.zip":
+        "5325dc798b0e72c55f4b7ba273b21c84e02909b17e8678323107b3ab681168e3",
+    "MHGU1.4-WASM-秘传珠兼容12-点数制-限制免素材.zip":
+        "7ac7945aee0278d113beaf976078e752c6608bbeb9f4f1f5f83d401efc74e430",
+    "MHGU1.4-WASM-秘传珠兼容12-等级制-允许免素材.zip":
+        "64ebcb99454897c7094a9cdfd349fb0dcb4961278519c68d9e85ee7733273918",
+}
 
-def walk(x):
- if isinstance(x,dict):
-  for k,v in list(x.items()):
-   if k in {'id','item_id','content_id','sort_id','target'}:
-    if isinstance(v,int): x[k]=reloc(v)
-    elif isinstance(v,str):
-     for o in OLD:
-      if v==f'gu-levels:item_{o}': x[k]=f'gu-levels:item_{reloc(o)}'
-      elif v==f'gu-levels:recipe_{o}': x[k]=f'gu-levels:recipe_{reloc(o)}'
-   else: walk(v)
- elif isinstance(x,list):
-  for v in x: walk(v)
- return x
 
-def arc_members(data):
- count,=struct.unpack_from('<H',data,6); out={}
- for i in range(count):
-  name,kind,size,flags,off=struct.unpack_from('<64sIIII',data,12+80*i)
-  out[(name.rstrip(b'\0'),kind)]=(flags,data[off:off+size])
- return out
+def require(condition, error):
+    if not condition:
+        raise ValueError(error)
 
-def arc_repack(entries):
- out=bytearray(b'ARC\0\x11\0'+struct.pack('<H',len(entries))+b'\0\0\0\0'); payload=bytearray()
- for (name,kind),(flags,comp) in entries.items():
-  out.extend(struct.pack('<64sIIII',name,kind,len(comp),flags,0x8000+len(payload))); payload.extend(comp)
- return bytes(out.ljust(0x8000,b'\0')+payload)
 
-def patch_arc_table(data,key,patch):
- e=arc_members(data); flags,comp=e[key]; raw=bytearray(zlib.decompress(comp)); patch(raw); e[key]=(0x40000000|len(raw),zlib.compress(raw)); return arc_repack(e)
+def compact(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
 
-def patch_levels(data):
- b=bytearray(data); assert b[:4]==b'FRM2' and struct.unpack_from('<H',b,4)[0]==713
- p=6; end=len(b)-4; seen=[]
- for i in range(713):
-  old=struct.unpack_from('<I',b,p+4)[0]; new=reloc(old)
-  if new!=old:
-   struct.pack_into('<I',b,p+4,new); struct.pack_into('<H',b,p+12,reloc(struct.unpack_from('<H',b,p+12)[0])); seen.append((old,new))
-  p+=52
-  for _ in range(4): p=b.index(0,p)+1
- assert p==end and len(seen)==8
- struct.pack_into('<I',b,end,zlib.crc32(b[:end])); return bytes(b)
 
-def patch_recipes(data):
- b=bytearray(data); n=(len(b)-8)//24
- for i in range(n):
-  p=8+24*i; row=list(struct.unpack_from(FMT_RECIPE,b,p))
-  for j,v in enumerate(row):
-   if isinstance(v,int) and v in OLD: row[j]=reloc(v)
-  struct.pack_into(FMT_RECIPE,b,p,*row)
- return bytes(b)
+def read_csv(data):
+    return list(csv.reader(io.StringIO(data.decode("utf-8-sig"), newline="")))
 
-def patch_deco(data):
- b=bytearray(data)
- rows=[]
- for i in range(7513): rows.append(bytes(b[8+5*i:13+5*i]))
- for o in OLD:
-  rows[reloc(o)-2638]=rows[o-2638]; rows[o-2638]=b'\0'*5
- return data[:8]+b''.join(rows)
 
-def patch_smithy(data):
- def f(raw):
-  n=(len(raw)-8)//16
-  for i in range(n):
-   p=8+16*i; row=list(struct.unpack_from(FMT_SMITHY,raw,p))
-   if row[0] in OLD: row[0]=reloc(row[0])
-   struct.pack_into(FMT_SMITHY,raw,p,*row)
- return patch_arc_table(data,(b'table\\decoCreate',0x2229d051),f)
+def write_csv(rows):
+    stream = io.StringIO(newline="")
+    csv.writer(stream).writerows(rows)
+    return stream.getvalue().encode("utf-8-sig")
 
-def patch_localized(data,lang):
- def f(raw):
-  table=f'{lang}\\table\\itemData_{lang}'.encode(); start=40+len('itemData')+1
-  assert raw[start-8:start-8+8] if False else True
-  strings=raw[start:].decode().split('\0')
-  for o in OLD:
-   no=reloc(o); strings[2*no:2*no+2]=strings[2*o:2*o+2]; strings[2*o:2*o+2]=['dummy','dummy']
-  body='\0'.join(strings).encode(); raw[32:36]=struct.pack('<I',len(body)); raw[start:]=body; del raw[start+len(body):]
- fkey=(f'{lang}\\table\\itemData_{lang}'.encode(),0x242bb29a)
- return patch_arc_table(data,fkey,f)
 
-def sleb(v):
- v=v if v<2**31 else v-2**32; out=[]
- while True:
-  b=v&127; v >>=7; done=(v==0 and not b&64) or (v==-1 and b&64)
-  if not done:b|=128
-  out.append(b)
-  if done:return bytes(out)
+def check_ids(actual, expected, name):
+    require(sorted(actual) == sorted(expected), f"{name}: unexpected IDs {actual}")
 
-def sleb_fixed5(v):
- v=v if v<2**31 else v-2**32; out=[]
- for _ in range(4): out.append((v&127)|128); v >>= 7
- out.append(v&127); return bytes(out)
 
-def _leb(buf,p,signed=False):
- v=0; sh=0
- while True:
-  x=buf[p];p+=1;v|=(x&127)<<sh
-  if not x&128:
-   if signed and sh<32 and x&64:v|=-1<<(sh+7)
-   return v,p
-  sh+=7
+def update_lists(files, recipes):
+    def change(path, column, expected, group=None):
+        rows = read_csv(files[path])
+        found = []
+        for row in rows[1:]:
+            if group and row[1] != group:
+                continue
+            old = int(row[column])
+            if old not in MOVE:
+                continue
+            found.append(old)
+            new = str(MOVE[old])
+            row[column] = new
+            if path == REGISTRY:
+                require(int(row[4]) == old, "Unexpected legacy alias")
+                row[4] = new
+            elif path == DIRECTORY:
+                require(row[3] == f"gu-levels:{group}_{old}" and int(row[5]) == old, path)
+                row[3] = f"gu-levels:{group}_{new}"
+                row[5] = new
+        check_ids(found, expected, path)
+        files[path] = write_csv(rows)
 
-def patch_wasm(data, files, original_files):
- b=bytearray(data); p=8
- while p<len(b):
-  sid=b[p];p+=1; n,p=_leb(b,p); e=p+n
-  if sid==11:
-   count,p=_leb(b,p)
-   for _ in range(count):
-    flag,p=_leb(b,p)
-    if flag==0:
-     assert b[p]==0x41; p+=1; _,p=_leb(b,p,True); assert b[p]==0x0b; p+=1
-    elif flag==2:
-     _,p=_leb(b,p); assert b[p]==0x41; p+=1; _,p=_leb(b,p,True); assert b[p]==0x0b; p+=1
-    else: raise ValueError(flag)
-    ln,p=_leb(b,p); start=p; endseg=p+ln; seg=bytearray(b[start:endseg])
-    for old in OLD:
-     ob=struct.pack('<H',old); nb=struct.pack('<H',reloc(old)); i=0
-     while True:
-      i=seg.find(ob,i)
-      if i<0: break
-      seg[i:i+2]=nb; i+=2
-    b[start:endseg]=seg; p=endseg
-  p=e
- # range check immediate and two unique ARM constants
- pat=bytes.fromhex('41d1686a41ffff037141fe03490d0041002100200141c4b17f6a41ffff037141ea004b0d010b')
- pos=b.find(pat); assert pos>=0
- # 510 is encoded as 0xFE 0x03 at the second i32.const. 518 is 0x86 0x04.
- q=pos+10; assert b[q:q+2]==bytes.fromhex('fe03'); b[q:q+2]=bytes.fromhex('8604')
- i=b.find(bytes.fromhex('ca530013')); assert i>=0; b[i:i+4]=bytes.fromhex('d2530013')
- # 3500 -> 3508, encoded ARM immediate word
- i=b.find(bytes.fromhex('ac1d00e3')); assert i>=0; b[i:i+4]=bytes.fromhex('b41d00e3')
- for name in ('gu_levels_rm.json','recipes.bin','secret.json'):
-  oldc=zlib.crc32(original_files[name]); newc=zlib.crc32(files[name])
-  oldpat=b'\x41'+sleb_fixed5(oldc); newpat=b'\x41'+sleb_fixed5(newc); i=b.find(oldpat)
-  assert i>=0, (name,hex(oldc))
-  assert len(oldpat)==len(newpat)
-  b[i:i+len(oldpat)]=newpat
- return bytes(b)
+    change(REGISTRY, 0, MOVE)
+    change(SMITH, 1, recipes)
+    change(DIRECTORY, 2, MOVE, "item")
+    change(DIRECTORY, 2, recipes, "recipe")
 
-def transform(src,out):
- expected=INPUT_SHA256.get(src.name)
- if expected:
-  actual=hashlib.sha256(src.read_bytes()).hexdigest(); assert actual==expected, (src.name,actual)
- with zipfile.ZipFile(src) as z: files={n.removeprefix('runtime_mods/gu-levels/'):z.read(n) for n in z.namelist()}
- original_files=dict(files)
- for name in list(files):
-  if name in ('secret.json','gu_levels_rm.json'):
-   obj=json.loads(files[name]); walk(obj); files[name]=json.dumps(obj,ensure_ascii=False,separators=(',',':')).encode()
-  elif name=='levels.bin': files[name]=patch_levels(files[name])
-  elif name=='recipes.bin': files[name]=patch_recipes(files[name])
-  elif name=='romfs/nativeNX/table/decoData.deco': files[name]=patch_deco(files[name])
-  elif name=='romfs/nativeNX/arc/facility/blacksmith.arc': files[name]=patch_smithy(files[name])
-  elif name.startswith('romfs/nativeNX/chS/arc/resident_chS.arc'): files[name]=patch_localized(files[name],'chS')
-  elif name.startswith('romfs/nativeNX/chT/arc/resident_chT.arc'): files[name]=patch_localized(files[name],'chT')
-  elif name.endswith('.csv'):
-   text=files[name].decode('utf-8-sig'); rows=list(csv.reader(io.StringIO(text))); outio=io.StringIO(); w=csv.writer(outio,lineterminator='\n')
-   for row in rows:
-    for j,v in enumerate(row):
-     for o in OLD:
-      v=v.replace(f'gu-levels:item_{o}',f'gu-levels:item_{reloc(o)}')
-      v=v.replace(f'gu-levels:recipe_{o}',f'gu-levels:recipe_{reloc(o)}')
-     if v.isdigit() and int(v) in OLD: v=str(reloc(int(v)))
-     row[j]=v
-    w.writerow(row)
-   files[name]=outio.getvalue().encode()
- files['points.wasm']=patch_wasm(files['points.wasm'],files,original_files)
- # update manifest/readme version markers, preserve all other assets
- for name in ('mod.ini','安装与使用.txt'):
-  if name in files: files[name]=files[name].replace(b'0.9.27',b'0.9.28').replace('0.9.27'.encode('utf8'),b'0.9.28')
- out.parent.mkdir(parents=True,exist_ok=True)
- with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-  for n,d in sorted(files.items()): z.writestr('runtime_mods/gu-levels/'+n,d)
- print(out,hashlib.sha256(out.read_bytes()).hexdigest())
 
-if __name__=='__main__':
- ap=argparse.ArgumentParser();ap.add_argument('src',type=Path);ap.add_argument('out',type=Path);a=ap.parse_args();transform(a.src,a.out)
+def update_json(files, recipes):
+    batch = json.loads(files[ITEMS])
+    found = []
+    for row in batch["items"]:
+        old = row["id"]
+        if old in MOVE:
+            require(row["sort_id"] == old + 1, "Unexpected item sort key")
+            row.update(id=MOVE[old], sort_id=MOVE[old] + 1)
+            found.append(old)
+    check_ids(found, MOVE, ITEMS)
+    require(len({r["id"] for r in batch["items"]}) == 684, "Duplicate inventory ID")
+    files[ITEMS] = compact(batch)
+
+    catalog = json.loads(files[CATALOG])
+    for kind, ids in (("item", MOVE), ("recipe", recipes)):
+        found = []
+        for row in catalog[kind + "s"]:
+            old = row["content_id"]
+            if old not in MOVE:
+                continue
+            found.append(old)
+            require(row["kind"] == kind and row["id"] == f"gu-levels:{kind}_{old}", kind)
+            row.update(content_id=MOVE[old], id=f"gu-levels:{kind}_{MOVE[old]}")
+            if kind == "item":
+                require(row["item_id"] == old and row["smithy"] == (old in recipes), kind)
+                row["item_id"] = MOVE[old]
+            else:
+                require(row["target"] == f"gu-levels:item_{old}", kind)
+                row["target"] = f"gu-levels:item_{MOVE[old]}"
+        check_ids(found, ids, kind)
+    # One compact object per line. The WASM indexes byte slices, including UTF-8.
+    groups = [compact(key) + b":[\n" + b",\n".join(map(compact, rows)) + b"\n]"
+              for key, rows in catalog.items()]
+    files[CATALOG] = b"{" + b",".join(groups) + b"}"
+
+
+def update_levels(data):
+    require(data[:6] == struct.pack("<4sH", b"FRM2", 713)
+            and zlib.crc32(data[:-4]) == int.from_bytes(data[-4:], "little"), "Bad FRM2")
+    buf = bytearray(data)
+    pos, found = 6, []
+    for _ in range(713):
+        old, = struct.unpack_from("<I", data, pos + 4)
+        if old in MOVE:
+            found.append(old)
+            require(struct.unpack_from("<H", data, pos + 12)[0] == old + 1, "Bad sort ID")
+            struct.pack_into("<I", buf, pos + 4, MOVE[old])
+            struct.pack_into("<H", buf, pos + 12, MOVE[old] + 1)
+        pos += 52
+        for _ in range(4):
+            pos = data.index(0, pos) + 1
+    require(pos == len(data) - 4, "FRM2 row boundary")
+    check_ids(found, MOVE, LEVELS)
+    struct.pack_into("<I", buf, pos, zlib.crc32(buf[:pos]))
+    return bytes(buf)
+
+
+def update_recipes(data, expected, *, smithy=False):
+    # recipes.bin is headerless. decoCreate has eight header bytes and 16-byte rows.
+    start, fmt = (8, "<HHHBHBHBHB") if smithy else (0, "<HHI8H")
+    stride = struct.calcsize(fmt)
+    if smithy:
+        require(struct.unpack_from("<I", data, 4)[0] * stride + start == len(data), "decoCreate size")
+    buf, found = bytearray(data), []
+    for i, row in enumerate(struct.iter_unpack(fmt, data[start:])):
+        if not smithy:
+            require(row[1] == 242 + i, "Unexpected forge index")
+        old = row[0]
+        if old in MOVE:
+            found.append(old)
+            struct.pack_into("<H", buf, start + stride * i, MOVE[old])
+    check_ids(found, expected, "decoCreate" if smithy else RECIPES)
+    return bytes(buf)
+
+
+def update_decorations(data):
+    require(len(data) == 8 + 7513 * 5, "Wrong decoration table")
+    buf = bytearray(data)
+    for old, new in MOVE.items():
+        src, dst = (8 + (i - 2638) * 5 for i in (old, new))
+        require(data[dst:dst + 5] == bytes(5) and data[src] != 0, "Occupied or missing decoration")
+        buf[dst:dst + 5] = data[src:src + 5]
+        buf[src:src + 5] = bytes(5)
+    return bytes(buf)
+
+
+def update_language(data):
+    # The destination slots are empty in these two pinned GMDs. Swap complete
+    # name/description pairs, retaining every other byte and the original length.
+    require(data[40:49] == b"itemData\0" and struct.unpack_from("<I", data, 32)[0] == len(data) - 49,
+            "Wrong item GMD")
+    text = data[49:].split(b"\0")
+    for old, new in MOVE.items():
+        i, j = old * 2, new * 2
+        require(text[j:j + 2] == [b"dummy", b"dummy"], "Occupied localization")
+        text[i:i + 2], text[j:j + 2] = text[j:j + 2], text[i:i + 2]
+    return data[:49] + b"\0".join(text)
+
+
+def update_arc(data, name, kind, edit):
+    """Preserve the archive header, ordering and other compressed payloads."""
+    magic, version, count, reserved = struct.unpack_from("<4sHHI", data)
+    require((magic, version, reserved) == (b"ARC\0", 17, 0), "Wrong ARC format")
+    out = bytearray(data[:32768])
+    end, changed = len(out), 0
+    for i in range(count):
+        offset = 12 + i * 80
+        key, tag, size, flags, pos = struct.unpack_from("<64s4I", data, offset)
+        require(pos == end and pos + size <= len(data), "Unexpected ARC offsets")
+        end = pos + size
+        packed = data[pos:end]
+        if (key.rstrip(b"\0"), tag) == (name.encode(), kind):
+            raw = zlib.decompress(packed)
+            value = edit(raw)
+            require(flags == 0x40000000 | len(raw) and len(value) == len(raw), "ARC member size")
+            packed = zlib.compress(value, 9)
+            changed += 1
+        struct.pack_into("<III", out, offset + 68, len(packed), flags, len(out))
+        out.extend(packed)
+    require(end == len(data) and changed == 1, f"Expected one ARC member {name}")
+    return bytes(out)
+
+
+def registry_table(files):
+    rows = read_csv(files[REGISTRY])[1:]
+    require(len(rows) == 698, "Expected 684 items and 14 legacy aliases")
+    return b"".join(struct.pack("<HHB", int(r[0]), int(r[4]), 3 if r[5] else 0) for r in rows)
+
+
+def catalog_index(files):
+    data = files[CATALOG]
+    groups = json.loads(data)
+    require(list(groups) == ["items", "recipes", "traits"], "RM group order")
+    index = bytearray()
+    pos = 0
+    for rows in groups.values():
+        for row in rows:
+            blob = compact(row)
+            start = data.index(blob, pos)
+            pos = start + len(blob)
+            index.extend(struct.pack("<IHH", start, len(blob), row["content_id"]))
+    return bytes(index)
+
+
+def crc_instruction(data):
+    """i32.const with the original compiler's five-byte signed LEB encoding."""
+    crc, = struct.unpack("<i", struct.pack("<I", zlib.crc32(data)))
+    return bytes([0x41, *((crc >> shift & 127) | 128 for shift in (0, 7, 14, 21)),
+                  (crc >> 28) & 127])
+
+
+def replace_once(data, before, after, label):
+    require(before and len(before) == len(after) and data.count(before) == 1,
+            f"Expected one fixed-size match for {label}")
+    return data.replace(before, after, 1)
+
+
+def update_wasm(original, files):
+    # Reconstruct whole tables. Arbitrary u16 matches also occur in unrelated
+    # managed patch records, and changing them prevents the module from mounting.
+    data = original[WASM]
+    for table in (registry_table, catalog_index):
+        data = replace_once(data, table(original), table(files), table.__name__)
+
+    # shop.h accepts id - 2991 < 518. Leave all secret-only 3331..3500
+    # comparisons intact, including the separate material waiver rule.
+    order = bytes.fromhex("41d1686a41ffff037141fe03490d0041002100200141c4b17f6a41ffff037141ea004b0d010b")
+    data = replace_once(data, order, order[:10] + b"\x86\x04" + order[12:], "order")
+    for site, before, after in (
+        ("0x195258", "ca530013", "d2530013"),                  # 970 -> 978
+        ("0x63233c", "ac1d00e3010054e1", "b41d00e3010054e1"),  # 3500 -> 3508
+    ):
+        data = replace_once(data, bytes.fromhex(before), bytes.fromhex(after), site)
+    for path in (CATALOG, RECIPES, ITEMS):
+        require(len(original[path]) == len(files[path]), f"Unexpected size change in {path}")
+        data = replace_once(data, crc_instruction(original[path]), crc_instruction(files[path]), path)
+    return data
+
+
+def relocate(original, recipes):
+    files = original.copy()
+    update_json(files, recipes)
+    update_lists(files, recipes)
+    files[LEVELS] = update_levels(files[LEVELS])
+    files[RECIPES] = update_recipes(files[RECIPES], recipes)
+    files[DECO] = update_decorations(files[DECO])
+
+    def mirror(data):
+        require(data == original[DECO], "Loose and archived decorations differ")
+        return files[DECO]
+
+    files[RESIDENT] = update_arc(files[RESIDENT], r"table\decoData", 0x0A7DB17E, mirror)
+    files[BLACKSMITH] = update_arc(files[BLACKSMITH], r"table\decoCreate", 0x2229D051,
+                                  lambda raw: update_recipes(raw, recipes, smithy=True))
+    for lang in ("chS", "chT"):
+        path = NX + f"{lang}/arc/resident_{lang}.arc"
+        files[path] = update_arc(files[path], rf"{lang}\table\itemData_{lang}", 0x242BB29A,
+                                 update_language)
+    files[WASM] = update_wasm(original, files)
+    for path in (PREFIX + "mod.ini", "安装与使用.txt"):
+        files[path] = replace_once(files[path], b"0.9.27", b"0.9.28", path)
+    note = ("兼容测试候选｜八颗复合珠从 3180–3187 移至 3501–3508，旧号留给蛮颚龙素材。\n"
+            "旧存档中的珠子不会自动换号。请先完整备份模组与存档，在隔离环境用新角色测试。"
+            "不要混用旧档，回退时一并恢复原版模组和对应存档。\n\n")
+    heading, body = files["安装与使用.txt"].split(b"\n\n", 1)
+    files["安装与使用.txt"] = heading + b"\n\n" + note.encode() + body
+    return files
+
+
+def runtime_digest(files):
+    """Fingerprint the gameplay files. Hash unpacked members so zlib versions can vary."""
+    digest = hashlib.sha256()
+
+    def add(value):
+        digest.update(struct.pack("<I", len(value)))
+        digest.update(value)
+
+    for path in sorted(files):
+        if path not in (WASM, LEVELS, RECIPES, CATALOG, ITEMS) and not path.startswith(NX):
+            continue
+        add(path.encode())
+        data = files[path]
+        if not path.endswith(".arc"):
+            add(data)
+            continue
+        require(len(data) >= 32768 and data[:6] == b"ARC\0\x11\0", f"Wrong archive: {path}")
+        count, = struct.unpack_from("<H", data, 6)
+        require(0 < count <= (32768 - 12) // 80, f"Wrong member count: {path}")
+        pos = 32768
+        for i in range(count):
+            key, tag, size, flags, offset = struct.unpack_from("<64s4I", data, 12 + 80 * i)
+            length = flags ^ 0x40000000
+            require(pos == offset and pos + size <= len(data) and length <= 16 * 1024 * 1024,
+                    f"Bad ARC bounds: {path}")
+            stream = zlib.decompressobj()
+            try:
+                raw = stream.decompress(data[pos:pos + size], length + 1)
+            except zlib.error as exc:
+                raise ValueError(f"Corrupt ARC: {path}") from exc
+            require(stream.eof and not stream.unused_data and len(raw) == length, f"Bad ARC: {path}")
+            add(key + struct.pack("<I", tag))
+            add(raw)
+            pos += size
+        require(pos == len(data), f"Unexpected trailing data: {path}")
+    return digest.hexdigest()
+
+
+def transform(src, out):
+    expected = INPUT_SHA256.get(src.name)
+    require(expected, f"Unknown input ZIP: {src.name}")
+    raw = src.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == expected, f"Unexpected SHA-256: {src.name}")
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        original = {name: archive.read(name) for name in archive.namelist()}
+        require(len(original) == len(archive.namelist()) == 41, "Unexpected ZIP layout")
+    recipes = LEVEL_RECIPES if "等级制" in src.name else POINT_RECIPES
+    files = relocate(original, recipes)
+    require(runtime_digest(files) == RUNTIME_DIGESTS[src.name], "Unexpected 0.9.28 runtime contents")
+    result = io.BytesIO()
+    with zipfile.ZipFile(result, "w") as archive:
+        for name, content in files.items():
+            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("xb") as target:
+        target.write(result.getbuffer())
+    return hashlib.sha256(result.getbuffer()).hexdigest()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("src", type=Path, help="Unmodified 0.9.27 ZIP")
+    parser.add_argument("out", type=Path, help="New 0.9.28 ZIP (must not exist)")
+    args = parser.parse_args()
+    try:
+        print(transform(args.src, args.out), args.out)
+    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+        parser.error(str(exc))

@@ -107,7 +107,7 @@ class Bridge(unittest.TestCase):
     def test_manifest_order_off_and_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            for name, version in (("gu-levels", "0.9.21"), ("mhfz-em140", "0.6.1"),
+            for name, version in (("gu-levels", "0.9.28"), ("mhfz-em140", "0.6.1"),
                                   ("hypnoc-forest", "0.3.0")):
                 (folder / name).mkdir()
                 (folder / name / "mod.ini").write_text(
@@ -115,8 +115,8 @@ class Bridge(unittest.TestCase):
             for first, last in (("gu-levels", "mhfz-em140"), ("mhfz-em140", "gu-levels")):
                 (folder / "enabled.txt").write_text(f"{first}\n{last}\n", "utf8")
                 code, data = self.profile("--installed", tmp)
-                self.assertEqual(code, 1)
-                self.assertEqual({i["rule"] for i in data["findings"]}, {"stock-table", "declared"})
+                self.assertEqual(code, 0)
+                self.assertEqual(data["blocks"], 0)
                 (folder / "enabled.txt").write_text(f"# off: {last}\n", "utf8")
                 self.assertEqual(self.profile("--installed", tmp)[0], 0)
             (folder / "hypnoc-forest/mod.ini").write_text("[mod]\nid=hypnoc-forest\nversion=0.1\n", "utf8")

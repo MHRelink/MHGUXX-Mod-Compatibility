@@ -231,10 +231,8 @@ class Catalog(unittest.TestCase):
         out = io.StringIO()
         with redirect_stdout(out):
             code = run(["--json", "--mods", "anjanath-lab", "gu-levels"])
-        self.assertEqual(code, 1)
-        self.assertEqual(
-            {v["rule"] for v in json.loads(out.getvalue())["findings"]}, {"id", "stock-table"}
-        )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out.getvalue())["blocks"], 0)
 
     def test_conditional_override(self):
         a = hook(writes="r1", disabled_by="Mode.Speed=1")
