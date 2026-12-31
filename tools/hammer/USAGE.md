@@ -1,10 +1,10 @@
 # 曙光大锤与极之型五武器兼容工具 / Hammer compatibility builder
 
-## 2.0.0 已内置 / Already integrated
+## 2.0.1 已内置 / Already integrated
 
-`frontier-five` 2.0.0 已将极之型大锤的 30 招引向 `player\mot\fz19_hammer`。它在 W02 里保留 69 个独立动作，避开公共 LMT 和 hitsize。不要把旧补丁覆盖到 2.0.0 上。下文仅供保留 1.2.0 原包的用户使用。
+`frontier-five` 2.0.1 已将极之型大锤的 30 招引向 `player\mot\fz19_hammer`。它在 W02 里保留 69 个独立动作，避开公共 LMT 和 hitsize。不要把旧补丁覆盖到 2.0.1 上。下文仅供保留 1.2.0 原包的用户使用。
 
-Frontier 2.0.0 ships its own bank for all 30 hammer moves. Keep its W02 file intact. Use the following read-only command from the repository root to check an installation with both modules enabled. The builder below is for 1.2.0 only.
+Frontier 2.0.1 ships its own bank for all 30 hammer moves. Keep its W02 file intact. Use the following read-only command from the repository root to check an installation with both modules enabled. The builder below is for 1.2.0 only.
 
 ```sh
 python tools/compat.py --patched --installed path/to/runtime_mods

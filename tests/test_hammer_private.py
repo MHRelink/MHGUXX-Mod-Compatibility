@@ -23,7 +23,7 @@ def varint(value):
     return out + bytes([value])
 
 
-def example(folder, *, extra=(), count=69, ref=8000, last=42, bad=False, version="2.0.0"):
+def example(folder, *, extra=(), count=69, ref=8000, last=42, bad=False, version="2.0.1"):
     (folder / "mod.ini").write_text(
         f"[mod]\nid = frontier-five\nversion = {version}\ngame = 1.4.0\nkind = wasm\napi = 1\nwasm = mod.wasm\n")
     batch = {"icons": [], "styles": [{"weapon": 2, "id": 51002, "motion_banks": [hammer.INTEGRATED],
@@ -57,7 +57,7 @@ class HammerPrivate(unittest.TestCase):
             rise = root / "rise-hammer"
             frontier.mkdir()
             rise.mkdir()
-            example(frontier, version="v2.0.0 ; current")
+            example(frontier, version="v2.0.1 ; current")
             (rise / "mod.ini").write_text(
                 "[mod]\nid=rise-hammer\nversion=0.8.9\nkind=native\ngame=1.4.0\napi=1\n")
             ids = [frontier.name, rise.name]

@@ -1,4 +1,4 @@
-"""Keep development footprints separate from the installed 19-style release."""
+"""Keep the installed frontier-five release aligned with the retained 11-style footprint."""
 from collections import Counter
 from copy import deepcopy
 from pathlib import Path
@@ -11,7 +11,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 from checks import scan
 from ports import attach
 from registry import load, read_hooks, read_manifest, registry, resource, validate_data
-from reservations import read_plans
 
 
 def footprint(folder):
@@ -24,6 +23,14 @@ def footprint(folder):
 class RetainedVariant(unittest.TestCase):
     def setUp(self):
         self.mod = footprint(SOURCE)
+
+    def test_registered_release_matches_sources(self):
+        release = ROOT / "mods/frontier-five"
+        self.assertEqual(load(SOURCE / "footprint.json"), load(release / "mod.json"))
+        self.assertEqual((SOURCE / "hooks.csv").read_bytes(), (release / "hooks.csv").read_bytes())
+        manifest = read_manifest(SOURCE / "mod.ini")
+        self.assertEqual(manifest["load_order"]["after"], "gu-levels")
+        self.assertEqual(set(manifest["conflicts"]), set(self.mod["conflicts"]))
 
     def test_content(self):
         meta = read_manifest(SOURCE / "mod.ini")["mod"]
@@ -61,10 +68,7 @@ class RetainedVariant(unittest.TestCase):
 
     def test_private_motion_banks(self):
         release = registry()["frontier-five"]
-        plan = read_plans()["frontier-five"]
-        planned = set(map(resource, plan["motion_banks"]))
-        self.assertEqual(planned, {"player/mot/fz19_horn"})
-        self.assertEqual({resource(k) for v in plan["archives"].values() for k in v}, planned)
+        self.assertFalse((ROOT / "reservations/frontier-five.json").exists())
         arcs = {resource(k): set(map(resource, v)) for k, v in self.mod["archives"].items()}
         for w, name in (("w02", "hammer"), ("w12", "horn")):
             path = f"arc/player/quest/{w}.arc"
@@ -72,8 +76,8 @@ class RetainedVariant(unittest.TestCase):
             self.assertIn(bank, arcs[path])
             self.assertIn(bank, set(map(resource, self.mod["motion_banks"])))
             self.assertNotIn(f"player/mot/{w}/{w}", arcs[path])
-        # The released W12 overlap must stay visible until the replacement ships.
-        self.assertIn("player/mot/w12/w12", set(map(resource, release["archives"][
+        # The active release uses the private W12 bank and no longer declares the public bank.
+        self.assertNotIn("player/mot/w12/w12", set(map(resource, release["archives"][
             "romfs/nativeNX/arc/player/quest/w12.arc"])))
 
     def test_against_releases_ports_and_full_development_footprints(self):
