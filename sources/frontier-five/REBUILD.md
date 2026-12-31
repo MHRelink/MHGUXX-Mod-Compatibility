@@ -1,18 +1,25 @@
-# 复编说明
+# 本地复编 / Local build
 
-在本目录执行构建。源码只接受 `sources.json` 中列出的 Newtype 输入，构建会生成 `frontier-five` 的单 WASM 模组。速爆斧和霸玉的原始压缩包不会被读取。
+在仓库外复制本目录，保留目录结构。使用 Python 3.10+，LLVM 的 clang、ld.lld、llvm-nm、llvm-objcopy、wasm-ld，以及 Linux 的 7z 或 7zz。Windows 可用系统 tar 和 `--llvm-bin` 指定的 LLVM 工具目录。保持 Python 断言开启。
+
+1. 在副本的 `assets/` 放入原 2.0.0 复编工程的 `w02.arc`、`w02-private.arc`、`w03.arc`、`w12.arc`。摘要见 [tools/retained.py](tools/retained.py)。
+2. 在独立的 `packs/` 放入 [tools/inputs.py](tools/inputs.py) 指定的 Newtype 7z 原包。构建会核对整包和 [21 个输入](sources.json) 的长度、摘要。仅有相同文件名的旧控制器不能替代。无需爆速斧或霸玉包。
+3. 在源码副本下执行以下命令。用实际目录替换相对路径。输出目录必须不存在。仅编译可加 `--check-only`。Windows 和 Android 使用同一个 WASM，需支持 RUG1 与独立动作库的 Relink GU 1.4.0 宿主。
 
 ```sh
-python3 -B build.py --packs /path/to/input --out /path/to/new-output
+python3 -B build.py --packs ../packs --out ../build
+python3 -B tests/check_assets.py ../build
+python3 -B tests/check_sources.py ../build --packs ../packs
+node tests/check_runtime.js ../build
+python3 -B tests/check_registry.py ../build ../MHGUXX-Mod-Compatibility
 ```
 
-需要 LLVM 的 `clang`、`ld.lld`、`llvm-nm`、`llvm-objcopy`、`wasm-ld`，以及 Linux 下可用的 `7z` 或 `7zz`。输出目录必须不存在。`--check-only` 可跳过最终打包。
+独立检查可在仓库内的本目录运行。第一行只需指定的 W12 输入及相邻的曙光笛登记。第二行需要 Unicorn 2 和 LLVM。运行时测试需要 Node.js。
 
-构建后的静态检查应确认以下范围。
+```sh
+python3 -B tests/check_horn.py ../../../../inputs/w12.arc
+python3 -B tests/check_hit.py
+python3 -B tests/test_media.py
+```
 
-- 8 个来源控制器，36 个内部请求，36 个唯一入口
-- 3 个保留的工程风格
-- 仅有武器类型 16 和 17 及其装备表
-- 没有 `hagyoku`、`accel_axe`、`xr_ax` 或霸玉资源路径
-
-本裁剪版没有为不存在的冲突增加兼容层。与其他模块的组合仍应使用 `MHGUXX-Mod-Compatibility` 的登记扫描复核。
+Copy this folder outside the checkout. Supply the four original archives under `assets/` and the pinned Newtype pack under `../packs/`. The build checks all input digests and requires a new output directory. Use the same WASM on Windows and Android hosts supporting Relink GU 1.4.0, RUG1 and private motion banks. Keep assets, binaries and test logs outside the public source tree.

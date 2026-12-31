@@ -78,7 +78,7 @@ def read(path):
         else []
     )
     plugins = set(re.findall(r"loaded ([\w-]+)\.nro at ", text))
-    bound = "16 source controllers bound, 71 requests at 53 sites" in text
+    bound = "8 source controllers bound, 36 requests at 36 sites" in text
     return Samples(actions, events, meshes, freed, banks, keys, plugins, bound)
 
 

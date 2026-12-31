@@ -61,13 +61,15 @@ static bool entry(unsigned off, unsigned a, unsigned b) {
 
 static bool own_motion(unsigned p,unsigned id) {
     unsigned motion=H(p+1204), bank=motion>>8;
-    if((slots[id]>>8)!=2)return motion==0x500u+(slots[id]&255u);
+    unsigned weapon=slots[id]>>8;
+    if(weapon==3)return motion==0x500u+(slots[id]&255u);
     if(bank<8 || bank>=16 || (motion&255u)!=(slots[id]&255u))return false;
     unsigned r=W(p+3844+bank*4);
-    static const char path[]=HAMMER_BANK;
-    char name[sizeof path];
-    if(!r || rm_guest_read_bytes(r+8,name,sizeof name))return false;
-    for(unsigned i=0;i<sizeof name;i++)if(name[i]!=path[i])return false;
+    const char *path=weapon==2 ? HAMMER_BANK : HORN_BANK;
+    unsigned size=weapon==2 ? sizeof HAMMER_BANK : sizeof HORN_BANK;
+    char name[sizeof HAMMER_BANK > sizeof HORN_BANK ? sizeof HAMMER_BANK : sizeof HORN_BANK];
+    if(!r || rm_guest_read_bytes(r+8,name,size))return false;
+    for(unsigned i=0;i<size;i++)if(name[i]!=path[i])return false;
     return true;
 }
 

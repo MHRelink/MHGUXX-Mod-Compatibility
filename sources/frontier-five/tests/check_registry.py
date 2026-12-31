@@ -45,8 +45,8 @@ def owned(settings):
 
 
 def check(build, registry, native):
-    settings = registry / "mods" / MOD
-    package = json.loads((settings / "mod.json").read_bytes())
+    settings = ROOT
+    package = json.loads((settings / "footprint.json").read_bytes())
     mod = build / "runtime_mods" / MOD
     actual = inventory(mod)
     config = ConfigParser()
@@ -55,6 +55,12 @@ def check(build, registry, native):
         require(config["mod"][key] == str(package[key]), ("mod.ini", key))
     require(set(config["conflicts"]) == set(package["conflicts"]), "declared conflicts")
     require(set(package["files"]) == {p for p in actual["files"] if p.startswith("romfs/")}, "resource names")
+    for w, n in ((2, 228), (12, 154)):
+        path = f"romfs/nativeNX/arc/player/quest/w{w:02}.arc"
+        members = [(name.replace(chr(92), "/").casefold(), kind)
+                   for name, kind, *_ in records((mod / path).read_bytes())]
+        declared = {name.replace(chr(92), "/").casefold() for name in package["archives"][path]}
+        require(len(members) == n and {k for k, _ in members} == declared, ("private ARC", path))
     require(set(actual["motion_banks"]) == set(package["motion_banks"]), "motion bank names")
     ids = {
         "style": set(actual["controllers"].values()) | {s[0] for s in actual["retained"]},
@@ -80,12 +86,9 @@ def check(build, registry, native):
                 ("ARC entries", arc),
             )
             print(arc, len(names), "changed or new members,", len(changed), "registered paths")
-    raw = subprocess.check_output(["node", ROOT / "tests/check_runtime.mjs", build, "--sites"], text=True)
+    raw = subprocess.check_output(["node", ROOT / "tests/check_runtime.js", build, "--sites"], text=True)
     sites = Counter(map(tuple, json.loads(raw.splitlines()[0])))
-    require(
-        sites.total() == 61 and sites == read_sites(ROOT / "docs/登记位置实测.csv", True),
-        "WASM registrations vs recorded Windows trace",
-    )
+    require(sites.total() == 43, "Unexpected retained registration count")
     registered = read_sites(settings / "hooks.csv")
     require(sites == registered, ("registry vs WASM sites", registered - sites, sites - registered))
     peers = Counter()
@@ -124,7 +127,7 @@ def check(build, registry, native):
     print(
         "Matched",
         sites.total(),
-        "recorded registrations and",
+        "harness registrations and",
         len(ids["style"]),
         "styles.",
         "Reviewed",

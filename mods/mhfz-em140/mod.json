@@ -16,8 +16,5 @@
   "claims": [],
   "archives": {},
   "port": "mhfz-em140",
-  "files": [],
-  "conflicts": [
-    "gu-levels"
-  ]
+  "files": []
 }

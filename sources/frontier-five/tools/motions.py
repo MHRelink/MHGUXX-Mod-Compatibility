@@ -1,4 +1,4 @@
-"""Local LMT67 comparison for the private GU hammer animations.
+"""Local LMT67 comparison for the private GU weapon animations.
 
 Only offsets are relocated. Track samples, bounds, events and clip headers
 are compared as data. No compatibility registry or external API is needed.
@@ -16,7 +16,7 @@ EVENT_GROUP = 72
 class Motions:
     def __init__(self, source):
         magic, version, n = HEADER.unpack_from(source)
-        require((magic, version, n) == (b'LMT\0', 67, 256), 'Expected GU W02 LMT67')
+        require((magic, version, n) == (b'LMT\0', 67, 256), 'Expected GU LMT67 with 256 slots')
         self.source = source
         self.offset = HEADER.size + 4*n
         self.slots = struct.unpack_from('<256I', source, HEADER.size)
@@ -81,6 +81,22 @@ class Motions:
         normalized = bytearray(16)
         header = self.emit(slot, normalized)
         return header, normalized
+
+
+def selected_bank(source, slots):
+    """Keep only explicit private slots, never alias optional retail variants."""
+    original = Motions(source)
+    body = bytearray(original.offset)
+    body[:HEADER.size] = source[:HEADER.size]
+    for slot in sorted(slots):
+        require(0 <= slot < 128 and original.slots[slot], f"Missing source slot {slot}")
+        POINTER.pack_into(body, HEADER.size + slot * 4, original.emit(slot, body))
+    body.extend(bytes((-len(body)) & 15))
+    moved = Motions(body)
+    require({i for i, path in enumerate(moved.slots) if path} == set(slots), "Unexpected slots")
+    for slot in slots:
+        require(moved.clip(slot) == original.clip(slot), f"Changed clip {slot}")
+    return bytes(body)
 
 
 def private_bank(base, expanded):

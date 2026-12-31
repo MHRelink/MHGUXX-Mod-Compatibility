@@ -45,9 +45,9 @@ class SourceAssets(unittest.TestCase):
         self.assertEqual(report["equipment"], {
             16: [4097, 4098], 17: [4353, 4354]
         })
-        self.assertEqual(sum(len(e["levels"]) for t in self.equipment for e in t["equipments"]), 8)
+        self.assertEqual(sum(len(e["levels"]) for t in self.equipment for e in t["equipments"]), 23)
         self.assertEqual([r[0] for r in report["retained"]], [51002, 51003, 51212])
-        self.assertEqual(len(report["files"]), 16)
+        self.assertEqual(len(report["files"]), 18)
         self.assertEqual(report["references"], asset_refs.check(self.assets, self.equipment))
 
     def test_excluded_content(self):
@@ -87,7 +87,7 @@ class SourceAssets(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     asset_refs.check(assets, self.equipment)
 
-    def test_dual_bank(self):
+    def test_retained_banks(self):
         multi = []
         stop = []
         for (name, kind), raw in self.assets.items():
@@ -99,9 +99,8 @@ class SourceAssets(unittest.TestCase):
                 multi.append((name, len(names)))
             if counts["stop"]:
                 stop.append((name, counts["stop"]))
-        self.assertEqual(len(multi), 1)
-        self.assertEqual(multi[0][1], 2)
-        self.assertEqual(sum(n for _, n in stop), 32)
+        self.assertEqual(multi, [])
+        self.assertEqual(sum(n for _, n in stop), 28)
 
     def test_bad_program_bank_and_cycle(self):
         name, raw, off = next(

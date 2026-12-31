@@ -118,11 +118,14 @@ class JewelProviders(unittest.TestCase):
             self.assertEqual(self.check(0, "--mods", ident, "fadongjineng-rm")["blocks"], 0)
         pairs = self.check(0, "--ci")["exclusive_pairs"]
         self.assertFalse(any("dianshu-rm" in pair["mods"] for pair in pairs))
-        self.assertIn({"gu-levels", "mhfz-em140"}, [set(pair["mods"]) for pair in pairs])
+        self.assertNotIn({"gu-levels", "mhfz-em140"}, [set(pair["mods"]) for pair in pairs])
 
-    def test_active_pair_still_blocks_both_orders_after_retirement(self):
-        ids = ["gu-levels", "mhfz-em140"]
-        for flags in ([], ["--patched"]):
-            for order in (ids, ids[::-1]):
-                self.assertGreater(self.check(1, *flags, "--mods", *order)["blocks"], 0)
-        self.assertEqual(self.check(0, "--patched", "--mods", "gu-levels", "anjanath-lab")["blocks"], 0)
+    def test_material_providers_and_jewels_in_both_orders(self):
+        for ids in (["gu-levels", "mhfz-em140"], ["gu-levels", "anjanath-lab"],
+                    ["gu-levels", "mhfz-em140", "anjanath-lab"]):
+            for flags in ([], ["--patched"]):
+                for order in (ids, ids[::-1]):
+                    with self.subTest(flags=flags, order=order):
+                        result = self.check(0, *flags, "--mods", *order)
+                        self.assertEqual(result["blocks"], 0)
+                        self.assertEqual(result["modules"], order)

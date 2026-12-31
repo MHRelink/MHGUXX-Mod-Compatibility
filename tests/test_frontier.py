@@ -21,13 +21,13 @@ class Frontier(unittest.TestCase):
         for c in self.mod["claims"]:
             actual.setdefault(c["type"], set()).update(range(c["first"], c.get("last", c["first"])+1))
         self.assertEqual(actual, {
-            "style": {*range(10, 18), 51002, 51003, 51212},
-            "weapon_type": {16, 17},
-            "weapon_icon": {254, 255},
-            "equipment": {4097, 4098, 4353, 4354},
+            "style": {*range(10, 19), *range(50033, 50040), 51002, 51003, 51212},
+            "weapon_type": {16, 17, 18},
+            "weapon_icon": {253, 254, 255},
+            "equipment": {4097, 4098, 4353, 4354, 4609, 4610, 4611, 4865, 4866, 4867},
         })
-        self.assertEqual(len(set(map(resource, self.mod["files"]))), 16)
-        self.assertEqual(len(set(map(resource, self.mod["motion_banks"]))), 26)
+        self.assertEqual(len(set(map(resource, self.mod["files"]))), 26)
+        self.assertEqual(len(set(map(resource, self.mod["motion_banks"]))), 36)
 
     def test_registrations(self):
         hooks = self.mod["hooks"]
@@ -45,10 +45,10 @@ class Frontier(unittest.TestCase):
 
     def test_competing_controller_and_mid_patch_are_blocked(self):
         peer = self.mods["rise-hammer"]
-        peer["claims"].extend([dict(type="equipment", first=4098), dict(type="style", first=17)])
+        peer["claims"].extend([dict(type="equipment", first=4866), dict(type="style", first=17)])
         peer["hooks"].append(Hook(0x281EFC, "hook", "before", 0, 4))
         pair = {"frontier-five": self.mod, "rise-hammer": peer}
         issues = [f for f in scan(pair) if f["level"] == "block"]
         self.assertEqual({f["target"] for f in issues if f["rule"] == "id"},
-                         {"equipment:4098", "style:17"})
+                         {"equipment:4866", "style:17"})
         self.assertEqual(len(issues), 3, issues)

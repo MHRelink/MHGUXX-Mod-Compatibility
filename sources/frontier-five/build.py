@@ -13,7 +13,7 @@ from tools.controllers import ROOT, require, tool
 
 VERSION = "2.0.0"
 NAME = "frontier-five"
-TITLE = "边境极之型（保留六武器）"
+TITLE = "边境极之型（保留八来源武器）"
 PLAYER = f"{TITLE}_单WASM_{VERSION}"
 SOURCE = f"{TITLE}_源码_{VERSION}"
 SDK = ROOT / "tools/relink"
@@ -49,20 +49,20 @@ def check_zip(path, table, extras=()):
 def source_files():
     items = {
         k: ROOT / k
-        for k in ["mod.ini", "main.c", "build.py", "sources.json", "README.md", "REBUILD.md", "验证记录.md"]
+        for k in ["mod.ini", "main.c", "build.py", "sources.json", "footprint.json", "hooks.csv", "README.md", "REBUILD.md", "验证记录.md"]
     }
-    for directory in ["trio", "guest", "tools", "tests", "assets", "docs"]:
+    for directory in ["trio", "guest", "tools", "tests", "docs"]:
         for name, p in files(ROOT / directory).items():
             if "__pycache__" in p.parts:
                 continue
             require(
                 p.suffix
-                in {".py", ".c", ".s", ".ld", ".h", ".json", ".txt", ".arc", ".md", ".lua", ".csv", ".mjs"}
+                in {".py", ".c", ".s", ".ld", ".h", ".json", ".txt", ".md", ".lua", ".csv", ".js"}
                 or p.name == "LICENSE",
                 p,
             )
             items[directory + "/" + name] = p
-    return {"Frontier19/" + k: v for k, v in items.items()}
+    return {"frontier-five/" + k: v for k, v in items.items()}
 
 
 def toolchain(folder):
@@ -71,7 +71,6 @@ def toolchain(folder):
         candidates = [
             Path(os.environ[key]) for key in ("ANDROID_NDK_HOME", "ANDROID_NDK_ROOT") if os.environ.get(key)
         ]
-        candidates.append(Path("INPUT_PATH"))
         for ndk in candidates:
             probe = ndk / "toolchains/llvm/prebuilt/windows-x86_64/bin"
             if probe.is_dir():
@@ -170,7 +169,8 @@ def build(packs, out, llvm=None, package=True):
             check_zip(rmod, table, ("rmod.pack.json",))
             for doc in ("README.md", "REBUILD.md", "验证记录.md"):
                 shutil.copyfile(ROOT / doc, release / doc)
-            shutil.copyfile(ROOT / "docs/LICENSE-MIT.txt", guides / "LICENSE-MIT.txt")
+            guides.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / "docs/LICENSE", guides / "LICENSE-MIT.txt")
             shutil.copyfile(SDK / "LICENSE", guides / "LICENSE-Relink.txt")
             sheets = release / "核对表"
             sheets.mkdir()
@@ -191,7 +191,7 @@ def build(packs, out, llvm=None, package=True):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--packs", type=Path, default=Path("INPUT_PATH" if os.name == "nt" else "INPUT_PATH"))
+    parser.add_argument("--packs", type=Path, required=True)
     parser.add_argument(
         "--out", type=Path, default=ROOT / "output" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     )

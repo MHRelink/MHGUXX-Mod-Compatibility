@@ -76,7 +76,7 @@ def check(home, prefix, out=None, strict=True):
     if out:
         with out.open("x", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["测试模块相对顺序", "模块序号", "偏移", "优先级", "五场记录的已返回次数下限"])
+            w.writerow(["测试模块相对顺序", "模块序号", "偏移", "优先级", "两场记录的已返回次数下限"])
             w.writerows(results)
 
 

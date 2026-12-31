@@ -139,8 +139,8 @@ def replay(fixtures, elf, gu, mod, wire, img, header, ident, shop):
     for k in [4097, 4098, 4353, 4354]:
         addr = g.run(g.get(api + 24), k)
         assert addr and g.half(addr) == k
-    assert g.get(state + 8) == 71
-    assert list(struct.unpack("<213I", g.cpu.mem_read(state + 24 + 8 * 53, 71 * 12))) == [
+    assert len(sites) == g.get(state + 8) == 36
+    assert list(struct.unpack("<108I", g.cpu.mem_read(state + 24 + 8 * len(sites), 36 * 12))) == [
         v + (base if i % 3 == 1 else 0) for i, v in enumerate(table("expected"))
     ]
     g.put(0x188C670, g.alloc(28000))

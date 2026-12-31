@@ -1,12 +1,1 @@
-[
-  {
-    "key": "id|anjanath-lab@1.1.0|gu-levels@0.9.21|item:3180-3187",
-    "evidence": "蛮颚龙 8 个素材号落入秘传珠 2991–3500 目录区间。",
-    "action": "原包勿同开。使用 tools/items 修复，旧存档不自动迁移。"
-  },
-  {
-    "key": "stock-table|anjanath-lab@1.1.0|gu-levels@0.9.21|item",
-    "evidence": "Windows 两种顺序均初始化失败，秘传珠要求原版道具表，实得 3188 行。",
-    "action": "原包见退出警告时不要保存。使用 tools/items 的共享登记补丁。"
-  }
-]
+[]
