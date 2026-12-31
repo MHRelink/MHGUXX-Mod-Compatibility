@@ -2,16 +2,16 @@
   "schema": 1,
   "id": "4100-Rise-GS",
   "name": "崛起大剑",
-  "version": "4.6.0",
+  "version": "4.18.0",
   "owner": "MHRelink (owner unassigned)",
   "group": "rm-api",
   "kind": "wasm",
   "game": "1.4.0",
   "api": 1,
   "evidence": {
-    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
-    "resources": "Loose paths only. ARC members unverified unless listed.",
-    "content": "Registration metadata or shipped catalog. ID ranges are inclusive. References and aliases are excluded."
+    "hooks": "4.18.0 source (portable/sites.def, portable/host.inc, wasm.c, wasm_shortcuts.inc) and Windows GU 1.4.0 startup. 49 portable callbacks, 3 initial hooks, 4 conditional hooks and 3 patches. Not an F1 capture.",
+    "resources": "4.18 release package (7cda049ba0ac), 52 loose romfs paths. No ARC member claims.",
+    "content": "4.18.0 mod.ini and rm_register_content. Style 4100, W00, 0 art slots. Private action IDs are local to the weapon."
   },
   "claims": [
     {
@@ -21,9 +21,10 @@
   ],
   "archives": {},
   "notes": [
-    "预览版 4.06，独立 WASM，内置 HUD",
-    "Style 4100 / W00 / art slots 0",
-    "Private action slots 240–252 (W00)."
+    "4.18 独立 WASM，内置 HUD。W00 私有动作 0x80F0–0x80FC（240–252）。",
+    "接任务提示 +0x65DD68 在运行时就绪后注册。菜单 +0x66F0A8、聊天 +0x678894 和触屏 +0x793424 需先取得本地角色。四处均先检查目标指令。",
+    "Windows Relink 1.1-preview 离线混装曙光大锤 0.8.9-Recomp（Forge）。4.17 在 +0x2EE508 检查失败后撤销回调，4.18 可打开双方替换技并在任务中切书。此处仅检查入口，未新增大剑 Hook。",
+    "上述验证仅覆盖 Forge 大锤。登记项 rise-hammer 为 Relink Native 版，仍需独立验证。Android 和联机混装未测。"
   ],
   "files": [
     "romfs/nativeNX/arc/rise_gs/rise_gs_action0.arc",
