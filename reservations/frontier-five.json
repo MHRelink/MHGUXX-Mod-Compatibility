@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "frontier-five",
+  "owner": "a3905579045-alt",
+  "purpose": "Private W12 bank for style 51212 in the retained source variant",
+  "files": [
+    "arc/player/quest/w12.arc"
+  ],
+  "archives": {
+    "arc/player/quest/w12.arc": [
+      "player/mot/fz19_horn"
+    ]
+  },
+  "motion_banks": [
+    "player/mot/fz19_horn"
+  ]
+}

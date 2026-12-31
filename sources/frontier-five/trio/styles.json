@@ -1,0 +1,3238 @@
+{
+  "styles": [
+    {
+      "id": 51002,
+      "weapon": 2,
+      "name": "极之型",
+      "details": "大锤：五段蓄力、乱打与旋转。",
+      "controller": "stock",
+      "art_slots": 3,
+      "moves": [
+        {
+          "id": 80,
+          "motion": 5025,
+          "end": 114,
+          "blend": 2,
+          "steer": true,
+          "button": "r",
+          "next": 81,
+          "stamina": 3,
+          "branches": [
+            {
+              "from": 4,
+              "to": 113,
+              "button": "r",
+              "move_id": 90
+            },
+            {
+              "from": 4,
+              "to": 113,
+              "button": "x",
+              "move_id": 90
+            },
+            {
+              "from": 4,
+              "to": 113,
+              "button": "zr",
+              "move_id": 100
+            }
+          ],
+          "replace": 7
+        },
+        {
+          "id": 81,
+          "motion": 5025,
+          "end": 60,
+          "blend": 2,
+          "steer": true,
+          "next": 82,
+          "stamina": 3,
+          "branches": [
+            {
+              "from": 0,
+              "to": 59,
+              "button": "r",
+              "move_id": 91
+            },
+            {
+              "from": 0,
+              "to": 59,
+              "button": "x",
+              "move_id": 91
+            },
+            {
+              "from": 0,
+              "to": 59,
+              "button": "zr",
+              "move_id": 100
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "motion": 5025,
+          "end": 60,
+          "blend": 2,
+          "steer": true,
+          "next": 83,
+          "stamina": 3,
+          "branches": [
+            {
+              "from": 0,
+              "to": 59,
+              "button": "r",
+              "move_id": 92
+            },
+            {
+              "from": 0,
+              "to": 59,
+              "button": "x",
+              "move_id": 92
+            },
+            {
+              "from": 0,
+              "to": 59,
+              "button": "zr",
+              "move_id": 100
+            },
+            {
+              "from": 0,
+              "to": 59,
+              "button": "a",
+              "move_id": 108
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "motion": 5025,
+          "end": 60,
+          "blend": 2,
+          "steer": true,
+          "next": 84,
+          "stamina": 3,
+          "branches": [
+            {
+              "from": 0,
+              "to": 59,
+              "button": "r",
+              "move_id": 93
+            },
+            {
+              "from": 0,
+              "to": 59,
+              "button": "x",
+              "move_id": 93
+            },
+            {
+              "from": 0,
+              "to": 59,
+              "button": "zr",
+              "move_id": 100
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "motion": 5025,
+          "end": 60,
+          "blend": 2,
+          "steer": true,
+          "next": 91,
+          "stamina": 3,
+          "branches": [
+            {
+              "from": 0,
+              "to": 59,
+              "button": "r",
+              "move_id": 94
+            },
+            {
+              "from": 0,
+              "to": 59,
+              "button": "x",
+              "move_id": 94
+            },
+            {
+              "from": 0,
+              "to": 59,
+              "button": "zr",
+              "move_id": 100
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "motion": 5041,
+          "end": 168,
+          "blend": 2,
+          "steer": true,
+          "button": "x",
+          "hits": [
+            {
+              "template": 2,
+              "frame": 52,
+              "duration": 8,
+              "power": 52,
+              "stun": 25
+            }
+          ],
+          "branches": [
+            {
+              "from": 61,
+              "to": 167,
+              "button": "x",
+              "move_id": 86
+            },
+            {
+              "from": 61,
+              "to": 167,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "motion": 5053,
+          "end": 60,
+          "blend": 10,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 52,
+              "duration": 8,
+              "power": 38,
+              "stun": 25
+            }
+          ],
+          "branches": [
+            {
+              "from": 54,
+              "to": 59,
+              "button": "r",
+              "move_id": 80
+            }
+          ],
+          "next": 107
+        },
+        {
+          "id": 87,
+          "motion": 5050,
+          "end": 164,
+          "blend": 1,
+          "steer": true,
+          "hits": [
+            {
+              "template": 3,
+              "frame": 32,
+              "duration": 10,
+              "power": 100,
+              "stun": 80
+            }
+          ],
+          "branches": [
+            {
+              "from": 74,
+              "to": 163,
+              "button": "r",
+              "move_id": 80
+            }
+          ],
+          "start": 30
+        },
+        {
+          "id": 88,
+          "motion": 5040,
+          "end": 118,
+          "blend": 2,
+          "steer": true,
+          "button": "a",
+          "hits": [
+            {
+              "template": 1,
+              "frame": 22,
+              "duration": 8,
+              "power": 30,
+              "stun": 35
+            }
+          ],
+          "branches": [
+            {
+              "from": 36,
+              "to": 117,
+              "button": "x",
+              "move_id": 85
+            },
+            {
+              "from": 36,
+              "to": 117,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "motion": 5072,
+          "end": 132,
+          "blend": 2,
+          "steer": true,
+          "button": "x+a",
+          "hits": [
+            {
+              "template": 2,
+              "frame": 24,
+              "duration": 8,
+              "power": 45,
+              "stun": 30
+            }
+          ],
+          "branches": [
+            {
+              "from": 42,
+              "to": 131,
+              "button": "x",
+              "move_id": 85
+            },
+            {
+              "from": 42,
+              "to": 131,
+              "button": "a",
+              "move_id": 88
+            },
+            {
+              "from": 42,
+              "to": 131,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "motion": 5044,
+          "end": 130,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 24,
+              "duration": 8,
+              "power": 52,
+              "stun": 20
+            }
+          ],
+          "branches": [
+            {
+              "from": 40,
+              "to": 129,
+              "button": "a",
+              "move_id": 88
+            },
+            {
+              "from": 40,
+              "to": 129,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "motion": 5062,
+          "end": 132,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 20,
+              "duration": 8,
+              "power": 52,
+              "stun": 20
+            },
+            {
+              "template": 2,
+              "frame": 42,
+              "duration": 8,
+              "power": 35,
+              "stun": 20
+            }
+          ],
+          "branches": [
+            {
+              "from": 58,
+              "to": 131,
+              "button": "x",
+              "move_id": 95
+            },
+            {
+              "from": 58,
+              "to": 131,
+              "button": "a",
+              "move_id": 98
+            },
+            {
+              "from": 58,
+              "to": 131,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 92,
+          "motion": 5045,
+          "end": 260,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 18,
+              "duration": 8,
+              "power": 40,
+              "stun": 20
+            },
+            {
+              "template": 9,
+              "frame": 76,
+              "duration": 10,
+              "power": 100,
+              "stun": 60
+            }
+          ],
+          "branches": [
+            {
+              "from": 94,
+              "to": 259,
+              "button": "a",
+              "move_id": 108
+            },
+            {
+              "from": 94,
+              "to": 259,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 93,
+          "motion": 5060,
+          "end": 226,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 18,
+              "duration": 8,
+              "power": 40,
+              "stun": 30
+            },
+            {
+              "template": 2,
+              "frame": 64,
+              "duration": 8,
+              "power": 30,
+              "stun": 30
+            },
+            {
+              "template": 9,
+              "frame": 80,
+              "duration": 10,
+              "power": 120,
+              "stun": 80
+            }
+          ],
+          "branches": [
+            {
+              "from": 104,
+              "to": 225,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 94,
+          "motion": 5085,
+          "end": 188,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 22,
+              "duration": 8,
+              "power": 60,
+              "stun": 60
+            },
+            {
+              "template": 2,
+              "frame": 64,
+              "duration": 8,
+              "power": 45,
+              "stun": 40
+            },
+            {
+              "template": 9,
+              "frame": 84,
+              "duration": 10,
+              "power": 145,
+              "stun": 115
+            }
+          ],
+          "branches": [
+            {
+              "from": 156,
+              "to": 187,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 95,
+          "motion": 5041,
+          "end": 166,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 52,
+              "duration": 8,
+              "power": 60,
+              "stun": 50
+            }
+          ],
+          "branches": [
+            {
+              "from": 70,
+              "to": 165,
+              "button": "x",
+              "move_id": 86
+            },
+            {
+              "from": 70,
+              "to": 165,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 96,
+          "motion": 5057,
+          "end": 44,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 16,
+              "duration": 8,
+              "power": 60,
+              "stun": 15
+            }
+          ],
+          "branches": [
+            {
+              "from": 25,
+              "to": 43,
+              "button": "x",
+              "move_id": 97
+            },
+            {
+              "from": 25,
+              "to": 43,
+              "button": "a",
+              "move_id": 98
+            },
+            {
+              "from": 25,
+              "to": 43,
+              "button": "r",
+              "move_id": 80
+            }
+          ],
+          "next": 109
+        },
+        {
+          "id": 97,
+          "motion": 5058,
+          "end": 46,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 18,
+              "duration": 8,
+              "power": 45,
+              "stun": 15
+            }
+          ],
+          "branches": [
+            {
+              "from": 27,
+              "to": 45,
+              "button": "x",
+              "move_id": 96
+            },
+            {
+              "from": 27,
+              "to": 45,
+              "button": "a",
+              "move_id": 98
+            },
+            {
+              "from": 27,
+              "to": 45,
+              "button": "r",
+              "move_id": 80
+            }
+          ],
+          "next": 110
+        },
+        {
+          "id": 98,
+          "motion": 5050,
+          "end": 164,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 3,
+              "frame": 48,
+              "duration": 10,
+              "power": 100,
+              "stun": 50
+            }
+          ],
+          "branches": [
+            {
+              "from": 78,
+              "to": 163,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 100,
+          "motion": 5081,
+          "end": 82,
+          "blend": 2,
+          "steer": true,
+          "button": "zr",
+          "next": 101,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 54,
+              "duration": 8,
+              "power": 20,
+              "stun": 12
+            }
+          ],
+          "branches": [
+            {
+              "from": 56,
+              "to": 81,
+              "button": "x",
+              "move_id": 103
+            },
+            {
+              "from": 56,
+              "to": 81,
+              "button": "a",
+              "move_id": 103
+            }
+          ]
+        },
+        {
+          "id": 103,
+          "motion": 5082,
+          "end": 184,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 18,
+              "duration": 8,
+              "power": 30,
+              "stun": 20
+            },
+            {
+              "template": 2,
+              "frame": 64,
+              "duration": 8,
+              "power": 40,
+              "stun": 30
+            },
+            {
+              "template": 9,
+              "frame": 80,
+              "duration": 10,
+              "power": 10,
+              "stun": 10
+            }
+          ],
+          "branches": [
+            {
+              "from": 100,
+              "to": 183,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 101,
+          "motion": 5081,
+          "end": 82,
+          "blend": 0,
+          "steer": true,
+          "next": 102,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 54,
+              "duration": 8,
+              "power": 20,
+              "stun": 12
+            }
+          ],
+          "branches": [
+            {
+              "from": 56,
+              "to": 81,
+              "button": "x",
+              "move_id": 104
+            },
+            {
+              "from": 56,
+              "to": 81,
+              "button": "a",
+              "move_id": 104
+            }
+          ],
+          "start": 38
+        },
+        {
+          "id": 104,
+          "motion": 5082,
+          "end": 184,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 18,
+              "duration": 8,
+              "power": 30,
+              "stun": 20
+            },
+            {
+              "template": 2,
+              "frame": 64,
+              "duration": 8,
+              "power": 40,
+              "stun": 30
+            },
+            {
+              "template": 9,
+              "frame": 80,
+              "duration": 10,
+              "power": 70,
+              "stun": 50
+            }
+          ],
+          "branches": [
+            {
+              "from": 100,
+              "to": 183,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 102,
+          "motion": 5081,
+          "end": 82,
+          "blend": 0,
+          "steer": true,
+          "next": 103,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 54,
+              "duration": 8,
+              "power": 20,
+              "stun": 12
+            }
+          ],
+          "branches": [
+            {
+              "from": 56,
+              "to": 81,
+              "button": "x",
+              "move_id": 105
+            },
+            {
+              "from": 56,
+              "to": 81,
+              "button": "a",
+              "move_id": 105
+            }
+          ],
+          "start": 38
+        },
+        {
+          "id": 105,
+          "motion": 5082,
+          "end": 184,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 18,
+              "duration": 8,
+              "power": 30,
+              "stun": 20
+            },
+            {
+              "template": 2,
+              "frame": 64,
+              "duration": 8,
+              "power": 40,
+              "stun": 30
+            },
+            {
+              "template": 9,
+              "frame": 80,
+              "duration": 10,
+              "power": 160,
+              "stun": 127
+            }
+          ],
+          "branches": [
+            {
+              "from": 100,
+              "to": 183,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 106,
+          "motion": 5054,
+          "end": 28,
+          "blend": 0,
+          "next": 87
+        },
+        {
+          "id": 107,
+          "motion": 5041,
+          "end": 168,
+          "start": 61,
+          "blend": 2,
+          "branches": [
+            {
+              "from": 61,
+              "to": 78,
+              "button": "x",
+              "move_id": 106
+            },
+            {
+              "from": 61,
+              "to": 167,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 108,
+          "motion": 5055,
+          "end": 26,
+          "blend": 4,
+          "next": 96
+        },
+        {
+          "id": 109,
+          "motion": 5059,
+          "end": 92,
+          "blend": 4,
+          "branches": [
+            {
+              "from": 0,
+              "to": 91,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        },
+        {
+          "id": 110,
+          "motion": 5056,
+          "end": 106,
+          "blend": 4,
+          "branches": [
+            {
+              "from": 0,
+              "to": 105,
+              "button": "r",
+              "move_id": 80
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 51003,
+      "weapon": 3,
+      "name": "极之型",
+      "details": "长枪：四连突刺、盾冲与蓄力。",
+      "controller": "stock",
+      "art_slots": 3,
+      "moves": [
+        {
+          "id": 140,
+          "motion": 5046,
+          "end": 106,
+          "blend": 2,
+          "steer": true,
+          "button": "x",
+          "hits": [
+            {
+              "template": 1,
+              "frame": 20,
+              "duration": 10,
+              "power": 32,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 105,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "r",
+              "move_id": 167
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x",
+              "move_id": 143
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "a",
+              "move_id": 144
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x+a",
+              "move_id": 145
+            }
+          ]
+        },
+        {
+          "id": 141,
+          "motion": 5047,
+          "end": 106,
+          "blend": 2,
+          "steer": true,
+          "button": "a",
+          "hits": [
+            {
+              "template": 4,
+              "frame": 16,
+              "duration": 8,
+              "power": 35,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 105,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "r",
+              "move_id": 167
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x",
+              "move_id": 143
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "a",
+              "move_id": 144
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x+a",
+              "move_id": 145
+            }
+          ]
+        },
+        {
+          "id": 142,
+          "motion": 5062,
+          "end": 102,
+          "blend": 2,
+          "steer": true,
+          "button": "x+a",
+          "hits": [
+            {
+              "template": 4,
+              "frame": 16,
+              "duration": 8,
+              "power": 38,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 101,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "r",
+              "move_id": 167
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "x",
+              "move_id": 143
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "a",
+              "move_id": 144
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "x+a",
+              "move_id": 145
+            }
+          ]
+        },
+        {
+          "id": 143,
+          "motion": 5046,
+          "end": 106,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 1,
+              "frame": 20,
+              "duration": 10,
+              "power": 32,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 105,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "r",
+              "move_id": 167
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x",
+              "move_id": 146
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "a",
+              "move_id": 147
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x+a",
+              "move_id": 148
+            }
+          ],
+          "start": 10
+        },
+        {
+          "id": 144,
+          "motion": 5047,
+          "end": 106,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 4,
+              "frame": 16,
+              "duration": 8,
+              "power": 35,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 105,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "r",
+              "move_id": 167
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x",
+              "move_id": 146
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "a",
+              "move_id": 147
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x+a",
+              "move_id": 148
+            }
+          ],
+          "start": 10
+        },
+        {
+          "id": 145,
+          "motion": 5062,
+          "end": 102,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 4,
+              "frame": 16,
+              "duration": 8,
+              "power": 38,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 101,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "r",
+              "move_id": 167
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "x",
+              "move_id": 146
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "a",
+              "move_id": 147
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "x+a",
+              "move_id": 148
+            }
+          ]
+        },
+        {
+          "id": 146,
+          "motion": 5046,
+          "end": 106,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 1,
+              "frame": 20,
+              "duration": 10,
+              "power": 32,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 105,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "r",
+              "move_id": 167
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x",
+              "move_id": 149
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "a",
+              "move_id": 150
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x+a",
+              "move_id": 151
+            }
+          ],
+          "start": 10
+        },
+        {
+          "id": 147,
+          "motion": 5047,
+          "end": 106,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 4,
+              "frame": 16,
+              "duration": 8,
+              "power": 35,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 105,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "r",
+              "move_id": 167
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x",
+              "move_id": 149
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "a",
+              "move_id": 150
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "x+a",
+              "move_id": 151
+            }
+          ],
+          "start": 10
+        },
+        {
+          "id": 148,
+          "motion": 5062,
+          "end": 102,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 4,
+              "frame": 16,
+              "duration": 8,
+              "power": 38,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 101,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "r",
+              "move_id": 167
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "x",
+              "move_id": 149
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "a",
+              "move_id": 150
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "x+a",
+              "move_id": 151
+            }
+          ]
+        },
+        {
+          "id": 149,
+          "motion": 5046,
+          "end": 106,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 1,
+              "frame": 20,
+              "duration": 10,
+              "power": 38,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 105,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "r",
+              "move_id": 167
+            }
+          ],
+          "start": 10
+        },
+        {
+          "id": 150,
+          "motion": 5047,
+          "end": 106,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 4,
+              "frame": 16,
+              "duration": 8,
+              "power": 38,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 105,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 105,
+              "button": "r",
+              "move_id": 167
+            }
+          ],
+          "start": 10
+        },
+        {
+          "id": 151,
+          "motion": 5062,
+          "end": 102,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 4,
+              "frame": 16,
+              "duration": 8,
+              "power": 43,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 32,
+              "to": 101,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "zr",
+              "move_id": 152
+            },
+            {
+              "from": 32,
+              "to": 101,
+              "button": "r",
+              "move_id": 167
+            }
+          ]
+        },
+        {
+          "id": 152,
+          "motion": 5063,
+          "end": 148,
+          "blend": 2,
+          "steer": true,
+          "button": "zr",
+          "stamina": 8,
+          "hits": [
+            {
+              "template": 14,
+              "frame": 4,
+              "duration": 60,
+              "power": 3,
+              "stun": 5
+            },
+            {
+              "template": 14,
+              "frame": 86,
+              "duration": 12,
+              "power": 25,
+              "stun": 10
+            }
+          ],
+          "branches": [
+            {
+              "from": 98,
+              "to": 147,
+              "button": "x",
+              "move_id": 153
+            },
+            {
+              "from": 98,
+              "to": 147,
+              "button": "a",
+              "move_id": 156
+            },
+            {
+              "from": 98,
+              "to": 147,
+              "button": "b",
+              "move_id": 154
+            },
+            {
+              "from": 98,
+              "to": 147,
+              "button": "r",
+              "move_id": 161
+            },
+            {
+              "from": 98,
+              "to": 147,
+              "button": "zr",
+              "move_id": 162
+            },
+            {
+              "from": 98,
+              "to": 147,
+              "button": "x+a",
+              "move_id": 142
+            }
+          ]
+        },
+        {
+          "id": 153,
+          "motion": 5085,
+          "end": 126,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 17,
+              "frame": 36,
+              "duration": 12,
+              "power": 91,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 54,
+              "to": 125,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 54,
+              "to": 125,
+              "button": "r",
+              "move_id": 167
+            }
+          ]
+        },
+        {
+          "id": 154,
+          "motion": 5081,
+          "end": 78,
+          "blend": 2,
+          "steer": true,
+          "stamina": 8,
+          "hits": [
+            {
+              "template": 17,
+              "frame": 14,
+              "duration": 8,
+              "power": 30,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 30,
+              "to": 77,
+              "button": "x",
+              "move_id": 140
+            },
+            {
+              "from": 30,
+              "to": 77,
+              "button": "a",
+              "move_id": 141
+            },
+            {
+              "from": 30,
+              "to": 77,
+              "button": "x+a",
+              "move_id": 142
+            }
+          ]
+        },
+        {
+          "id": 155,
+          "motion": 5031,
+          "end": 40,
+          "blend": 2,
+          "steer": true,
+          "stamina": 10,
+          "branches": [
+            {
+              "from": 14,
+              "to": 39,
+              "button": "x",
+              "move_id": 140
+            },
+            {
+              "from": 14,
+              "to": 39,
+              "button": "a",
+              "move_id": 141
+            },
+            {
+              "from": 14,
+              "to": 39,
+              "button": "x+a",
+              "move_id": 142
+            },
+            {
+              "from": 14,
+              "to": 39,
+              "button": "zr",
+              "move_id": 154
+            },
+            {
+              "from": 14,
+              "to": 39,
+              "button": "r",
+              "move_id": 167
+            }
+          ]
+        },
+        {
+          "id": 156,
+          "motion": 5064,
+          "end": 104,
+          "blend": 2,
+          "steer": true,
+          "next": 159,
+          "branches": [
+            {
+              "from": 46,
+              "to": 61,
+              "button": "x",
+              "move_id": 157
+            },
+            {
+              "from": 46,
+              "to": 61,
+              "button": "a",
+              "move_id": 158
+            },
+            {
+              "from": 8,
+              "to": 103,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 62,
+              "to": 103,
+              "button": "x",
+              "move_id": 159
+            },
+            {
+              "from": 62,
+              "to": 103,
+              "button": "a",
+              "move_id": 160
+            }
+          ]
+        },
+        {
+          "id": 157,
+          "motion": 5065,
+          "end": 102,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 17,
+              "frame": 12,
+              "duration": 8,
+              "power": 50,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 28,
+              "to": 101,
+              "button": "x",
+              "move_id": 140
+            },
+            {
+              "from": 28,
+              "to": 101,
+              "button": "a",
+              "move_id": 141
+            },
+            {
+              "from": 28,
+              "to": 101,
+              "button": "x+a",
+              "move_id": 142
+            },
+            {
+              "from": 28,
+              "to": 101,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 28,
+              "to": 101,
+              "button": "zr",
+              "move_id": 152
+            }
+          ]
+        },
+        {
+          "id": 158,
+          "motion": 5073,
+          "end": 120,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 17,
+              "frame": 24,
+              "duration": 8,
+              "power": 50,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 40,
+              "to": 119,
+              "button": "x",
+              "move_id": 140
+            },
+            {
+              "from": 40,
+              "to": 119,
+              "button": "a",
+              "move_id": 141
+            },
+            {
+              "from": 40,
+              "to": 119,
+              "button": "x+a",
+              "move_id": 142
+            },
+            {
+              "from": 40,
+              "to": 119,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 40,
+              "to": 119,
+              "button": "zr",
+              "move_id": 152
+            }
+          ]
+        },
+        {
+          "id": 159,
+          "motion": 5088,
+          "end": 102,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 17,
+              "frame": 12,
+              "duration": 8,
+              "power": 78,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 28,
+              "to": 101,
+              "button": "x",
+              "move_id": 140
+            },
+            {
+              "from": 28,
+              "to": 101,
+              "button": "a",
+              "move_id": 141
+            },
+            {
+              "from": 28,
+              "to": 101,
+              "button": "x+a",
+              "move_id": 142
+            },
+            {
+              "from": 28,
+              "to": 101,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 28,
+              "to": 101,
+              "button": "zr",
+              "move_id": 152
+            }
+          ]
+        },
+        {
+          "id": 160,
+          "motion": 5089,
+          "end": 120,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 17,
+              "frame": 24,
+              "duration": 8,
+              "power": 78,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 40,
+              "to": 119,
+              "button": "x",
+              "move_id": 140
+            },
+            {
+              "from": 40,
+              "to": 119,
+              "button": "a",
+              "move_id": 141
+            },
+            {
+              "from": 40,
+              "to": 119,
+              "button": "x+a",
+              "move_id": 142
+            },
+            {
+              "from": 40,
+              "to": 119,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 40,
+              "to": 119,
+              "button": "zr",
+              "move_id": 152
+            }
+          ]
+        },
+        {
+          "id": 161,
+          "motion": 5079,
+          "end": 150,
+          "blend": 2,
+          "steer": true,
+          "branches": [
+            {
+              "from": 85,
+              "to": 149,
+              "button": "x",
+              "move_id": 140
+            },
+            {
+              "from": 85,
+              "to": 149,
+              "button": "a",
+              "move_id": 141
+            },
+            {
+              "from": 85,
+              "to": 149,
+              "button": "x+a",
+              "move_id": 142
+            }
+          ]
+        },
+        {
+          "id": 162,
+          "motion": 5038,
+          "end": 56,
+          "blend": 2,
+          "steer": true,
+          "stamina": 6,
+          "hits": [
+            {
+              "template": 14,
+              "frame": 12,
+              "duration": 12,
+              "power": 25,
+              "stun": 13
+            }
+          ],
+          "branches": [
+            {
+              "from": 24,
+              "to": 55,
+              "button": "x",
+              "move_id": 153
+            },
+            {
+              "from": 24,
+              "to": 55,
+              "button": "a",
+              "move_id": 154
+            },
+            {
+              "from": 24,
+              "to": 55,
+              "button": "zr",
+              "move_id": 163
+            }
+          ]
+        },
+        {
+          "id": 163,
+          "motion": 5035,
+          "end": 86,
+          "blend": 2,
+          "steer": true,
+          "next": 164,
+          "stamina": 6,
+          "branches": [
+            {
+              "from": 15,
+              "to": 85,
+              "button": "x",
+              "move_id": 153
+            },
+            {
+              "from": 15,
+              "to": 85,
+              "button": "a",
+              "move_id": 154
+            },
+            {
+              "from": 15,
+              "to": 85,
+              "button": "zr",
+              "move_id": 162
+            },
+            {
+              "from": 15,
+              "to": 85,
+              "button": "b",
+              "move_id": 155
+            }
+          ]
+        },
+        {
+          "id": 164,
+          "motion": 5055,
+          "end": 126,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 36,
+              "duration": 10,
+              "power": 36,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 54,
+              "to": 125,
+              "button": "x",
+              "move_id": 140
+            },
+            {
+              "from": 54,
+              "to": 125,
+              "button": "a",
+              "move_id": 141
+            },
+            {
+              "from": 54,
+              "to": 125,
+              "button": "x+a",
+              "move_id": 142
+            }
+          ]
+        },
+        {
+          "id": 165,
+          "motion": 5029,
+          "end": 44,
+          "blend": 2,
+          "stamina": 10,
+          "branches": [
+            {
+              "from": 14,
+              "to": 43,
+              "button": "x",
+              "move_id": 140
+            },
+            {
+              "from": 14,
+              "to": 43,
+              "button": "a",
+              "move_id": 141
+            },
+            {
+              "from": 14,
+              "to": 43,
+              "button": "x+a",
+              "move_id": 142
+            },
+            {
+              "from": 14,
+              "to": 43,
+              "button": "zr",
+              "move_id": 154
+            },
+            {
+              "from": 14,
+              "to": 43,
+              "button": "r",
+              "move_id": 167
+            }
+          ],
+          "replace": 565
+        },
+        {
+          "id": 166,
+          "motion": 5030,
+          "end": 44,
+          "blend": 2,
+          "stamina": 10,
+          "branches": [
+            {
+              "from": 14,
+              "to": 43,
+              "button": "x",
+              "move_id": 140
+            },
+            {
+              "from": 14,
+              "to": 43,
+              "button": "a",
+              "move_id": 141
+            },
+            {
+              "from": 14,
+              "to": 43,
+              "button": "x+a",
+              "move_id": 142
+            },
+            {
+              "from": 14,
+              "to": 43,
+              "button": "zr",
+              "move_id": 154
+            },
+            {
+              "from": 14,
+              "to": 43,
+              "button": "r",
+              "move_id": 167
+            }
+          ],
+          "replace": 566
+        },
+        {
+          "id": 167,
+          "motion": 5064,
+          "end": 104,
+          "start": 14,
+          "blend": 2,
+          "steer": true,
+          "next": 159,
+          "branches": [
+            {
+              "from": 46,
+              "to": 75,
+              "button": "x",
+              "move_id": 157
+            },
+            {
+              "from": 46,
+              "to": 75,
+              "button": "a",
+              "move_id": 158
+            },
+            {
+              "from": 22,
+              "to": 103,
+              "button": "b",
+              "move_id": 155
+            },
+            {
+              "from": 76,
+              "to": 103,
+              "button": "x",
+              "move_id": 159
+            },
+            {
+              "from": 76,
+              "to": 103,
+              "button": "a",
+              "move_id": 160
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 51212,
+      "weapon": 12,
+      "name": "极之型",
+      "details": "狩猎笛：连击、演奏与重奏。",
+      "controller": "stock",
+      "art_slots": 3,
+      "moves": [
+        {
+          "id": 200,
+          "motion": 5036,
+          "end": 104,
+          "blend": 2,
+          "steer": true,
+          "button": "x",
+          "hits": [
+            {
+              "template": 4,
+              "frame": 28,
+              "duration": 14,
+              "power": 58,
+              "stun": 20
+            }
+          ],
+          "branches": [
+            {
+              "from": 46,
+              "to": 103,
+              "button": "x",
+              "move_id": 201
+            },
+            {
+              "from": 46,
+              "to": 103,
+              "button": "a",
+              "move_id": 202
+            },
+            {
+              "from": 46,
+              "to": 103,
+              "button": "x+a",
+              "move_id": 203
+            },
+            {
+              "from": 46,
+              "to": 103,
+              "button": "r",
+              "move_id": 216
+            },
+            {
+              "from": 46,
+              "to": 103,
+              "button": "zr",
+              "move_id": 206
+            }
+          ]
+        },
+        {
+          "id": 201,
+          "motion": 5037,
+          "end": 104,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 50,
+              "duration": 12,
+              "power": 58,
+              "stun": 20
+            }
+          ],
+          "branches": [
+            {
+              "from": 64,
+              "to": 103,
+              "button": "x",
+              "move_id": 200
+            },
+            {
+              "from": 64,
+              "to": 103,
+              "button": "a",
+              "move_id": 202
+            },
+            {
+              "from": 64,
+              "to": 103,
+              "button": "x+a",
+              "move_id": 203
+            },
+            {
+              "from": 64,
+              "to": 103,
+              "button": "r",
+              "move_id": 216
+            },
+            {
+              "from": 64,
+              "to": 103,
+              "button": "zr",
+              "move_id": 206
+            }
+          ]
+        },
+        {
+          "id": 202,
+          "motion": 5039,
+          "end": 76,
+          "blend": 2,
+          "steer": true,
+          "button": "a",
+          "hits": [
+            {
+              "template": 3,
+              "frame": 16,
+              "duration": 6,
+              "power": 40,
+              "stun": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 26,
+              "to": 75,
+              "button": "x",
+              "move_id": 200
+            },
+            {
+              "from": 26,
+              "to": 75,
+              "button": "a",
+              "move_id": 202
+            },
+            {
+              "from": 26,
+              "to": 75,
+              "button": "x+a",
+              "move_id": 204
+            },
+            {
+              "from": 26,
+              "to": 75,
+              "button": "r",
+              "move_id": 214
+            },
+            {
+              "from": 26,
+              "to": 75,
+              "button": "zr",
+              "move_id": 206
+            }
+          ]
+        },
+        {
+          "id": 203,
+          "motion": 5038,
+          "end": 216,
+          "blend": 2,
+          "steer": true,
+          "button": "x+a",
+          "hits": [
+            {
+              "template": 5,
+              "frame": 24,
+              "duration": 6,
+              "power": 40,
+              "stun": 8
+            },
+            {
+              "template": 6,
+              "frame": 102,
+              "duration": 24,
+              "power": 70,
+              "stun": 30
+            }
+          ],
+          "branches": [
+            {
+              "from": 142,
+              "to": 215,
+              "button": "x",
+              "move_id": 200
+            },
+            {
+              "from": 142,
+              "to": 215,
+              "button": "a",
+              "move_id": 205
+            },
+            {
+              "from": 142,
+              "to": 215,
+              "button": "x+a",
+              "move_id": 203
+            },
+            {
+              "from": 142,
+              "to": 215,
+              "button": "r",
+              "move_id": 215
+            },
+            {
+              "from": 142,
+              "to": 215,
+              "button": "zr",
+              "move_id": 206
+            }
+          ]
+        },
+        {
+          "id": 204,
+          "motion": 5069,
+          "end": 150,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 1,
+              "frame": 62,
+              "duration": 18,
+              "power": 80,
+              "stun": 24
+            },
+            {
+              "template": 3,
+              "frame": 106,
+              "duration": 6,
+              "power": 44,
+              "stun": 24
+            }
+          ],
+          "branches": [
+            {
+              "from": 116,
+              "to": 149,
+              "button": "r",
+              "move_id": 215
+            },
+            {
+              "from": 116,
+              "to": 149,
+              "button": "x+a",
+              "move_id": 207
+            },
+            {
+              "from": 116,
+              "to": 149,
+              "button": "a",
+              "move_id": 205
+            }
+          ]
+        },
+        {
+          "id": 205,
+          "motion": 5070,
+          "end": 144,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 6,
+              "frame": 86,
+              "duration": 20,
+              "power": 38,
+              "stun": 30
+            }
+          ],
+          "branches": [
+            {
+              "from": 106,
+              "to": 143,
+              "button": "x",
+              "move_id": 200
+            },
+            {
+              "from": 106,
+              "to": 143,
+              "button": "r",
+              "move_id": 209
+            }
+          ]
+        },
+        {
+          "id": 206,
+          "motion": 5082,
+          "end": 180,
+          "blend": 2,
+          "steer": true,
+          "button": "zr",
+          "hits": [
+            {
+              "template": 20,
+              "frame": 42,
+              "duration": 14,
+              "power": 50,
+              "stun": 20
+            },
+            {
+              "template": 21,
+              "frame": 94,
+              "duration": 14,
+              "power": 50,
+              "stun": 20
+            }
+          ],
+          "branches": [
+            {
+              "from": 122,
+              "to": 145,
+              "button": "x",
+              "move_id": 208
+            },
+            {
+              "from": 122,
+              "to": 179,
+              "button": "x+a",
+              "move_id": 207
+            },
+            {
+              "from": 122,
+              "to": 179,
+              "button": "r",
+              "move_id": 209
+            },
+            {
+              "button": "x",
+              "from": 146,
+              "to": 179,
+              "move_id": 201
+            }
+          ]
+        },
+        {
+          "id": 207,
+          "motion": 5069,
+          "end": 150,
+          "blend": 2,
+          "steer": true,
+          "start": 92,
+          "hits": [
+            {
+              "template": 3,
+              "frame": 106,
+              "duration": 6,
+              "power": 44,
+              "stun": 24
+            }
+          ],
+          "branches": [
+            {
+              "from": 116,
+              "to": 149,
+              "button": "x+a",
+              "move_id": 207
+            },
+            {
+              "from": 116,
+              "to": 149,
+              "button": "r",
+              "move_id": 215
+            }
+          ]
+        },
+        {
+          "id": 208,
+          "motion": 5083,
+          "end": 22,
+          "blend": 2,
+          "steer": true,
+          "next": 235
+        },
+        {
+          "id": 235,
+          "motion": 5037,
+          "end": 104,
+          "blend": 2,
+          "steer": true,
+          "start": 37,
+          "hits": [
+            {
+              "template": 2,
+              "frame": 50,
+              "duration": 12,
+              "power": 58,
+              "stun": 20
+            }
+          ],
+          "branches": [
+            {
+              "from": 64,
+              "to": 103,
+              "button": "x",
+              "move_id": 200
+            },
+            {
+              "from": 64,
+              "to": 103,
+              "button": "a",
+              "move_id": 202
+            },
+            {
+              "from": 64,
+              "to": 103,
+              "button": "x+a",
+              "move_id": 203
+            },
+            {
+              "from": 64,
+              "to": 103,
+              "button": "r",
+              "move_id": 216
+            },
+            {
+              "from": 64,
+              "to": 103,
+              "button": "zr",
+              "move_id": 206
+            }
+          ]
+        },
+        {
+          "id": 213,
+          "motion": 5048,
+          "end": 86,
+          "blend": 2,
+          "steer": true,
+          "hits": [
+            {
+              "template": 14,
+              "frame": 26,
+              "duration": 16,
+              "power": 169,
+              "stun": 30
+            }
+          ],
+          "branches": [
+            {
+              "from": 46,
+              "to": 85,
+              "button": "x",
+              "move_id": 200
+            },
+            {
+              "from": 46,
+              "to": 85,
+              "button": "a",
+              "move_id": 202
+            }
+          ]
+        },
+        {
+          "id": 234,
+          "motion": 5048,
+          "end": 86,
+          "blend": 2,
+          "steer": true,
+          "start": 26,
+          "hits": [
+            {
+              "template": 14,
+              "frame": 26,
+              "duration": 16,
+              "power": 169,
+              "stun": 30
+            }
+          ],
+          "branches": [
+            {
+              "from": 46,
+              "to": 85,
+              "button": "x",
+              "move_id": 200
+            },
+            {
+              "from": 46,
+              "to": 85,
+              "button": "a",
+              "move_id": 202
+            }
+          ]
+        },
+        {
+          "id": 210,
+          "motion": 5044,
+          "end": 158,
+          "blend": 4,
+          "steer": true,
+          "next": 214,
+          "hits": [
+            {
+              "template": 16,
+              "frame": 42,
+              "duration": 16,
+              "power": 51,
+              "stun": 26
+            }
+          ]
+        },
+        {
+          "id": 211,
+          "motion": 5043,
+          "end": 164,
+          "blend": 4,
+          "steer": true,
+          "next": 215,
+          "hits": [
+            {
+              "template": 15,
+              "frame": 38,
+              "duration": 38,
+              "power": 58,
+              "stun": 26
+            }
+          ]
+        },
+        {
+          "id": 212,
+          "motion": 5046,
+          "end": 132,
+          "blend": 4,
+          "steer": true,
+          "next": 216,
+          "hits": [
+            {
+              "template": 18,
+              "frame": 26,
+              "duration": 32,
+              "power": 75,
+              "stun": 26
+            }
+          ]
+        },
+        {
+          "id": 209,
+          "motion": 5047,
+          "end": 118,
+          "blend": 2,
+          "steer": true,
+          "button": "r",
+          "next": 214,
+          "hits": [
+            {
+              "template": 15,
+              "frame": 42,
+              "duration": 20,
+              "power": 26,
+              "stun": 26
+            }
+          ],
+          "branches": [
+            {
+              "from": 80,
+              "to": 117,
+              "button": "r",
+              "move_id": 213
+            },
+            {
+              "from": 80,
+              "to": 117,
+              "button": "zr",
+              "move_id": 217
+            },
+            {
+              "from": 80,
+              "to": 117,
+              "button": "a",
+              "move_id": 210
+            },
+            {
+              "from": 80,
+              "to": 117,
+              "button": "x",
+              "move_id": 211
+            },
+            {
+              "from": 80,
+              "to": 117,
+              "button": "x+a",
+              "move_id": 212
+            }
+          ]
+        },
+        {
+          "id": 214,
+          "motion": 5040,
+          "end": 106,
+          "blend": 2,
+          "steer": true,
+          "branches": [
+            {
+              "from": 20,
+              "to": 105,
+              "button": "r",
+              "move_id": 213
+            },
+            {
+              "from": 20,
+              "to": 105,
+              "button": "zr",
+              "move_id": 217
+            },
+            {
+              "from": 20,
+              "to": 105,
+              "button": "a",
+              "move_id": 210
+            },
+            {
+              "from": 20,
+              "to": 105,
+              "button": "x",
+              "move_id": 211
+            },
+            {
+              "from": 20,
+              "to": 105,
+              "button": "x+a",
+              "move_id": 212
+            }
+          ]
+        },
+        {
+          "id": 217,
+          "motion": 5075,
+          "end": 162,
+          "blend": 2,
+          "steer": true,
+          "branches": [
+            {
+              "from": 100,
+              "to": 161,
+              "button": "r",
+              "move_id": 213
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "zr",
+              "move_id": 217
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "a",
+              "move_id": 210
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "x",
+              "move_id": 211
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "x+a",
+              "move_id": 212
+            }
+          ]
+        },
+        {
+          "id": 232,
+          "motion": 5049,
+          "end": 28,
+          "blend": 2,
+          "steer": true,
+          "next": 234
+        },
+        {
+          "id": 220,
+          "motion": 5055,
+          "end": 18,
+          "blend": 4,
+          "steer": true,
+          "next": 221
+        },
+        {
+          "id": 221,
+          "motion": 5044,
+          "end": 158,
+          "blend": 0,
+          "steer": true,
+          "next": 214,
+          "start": 14,
+          "hits": [
+            {
+              "template": 16,
+              "frame": 56,
+              "duration": 16,
+              "power": 51,
+              "stun": 26
+            }
+          ]
+        },
+        {
+          "id": 222,
+          "motion": 5054,
+          "end": 24,
+          "blend": 4,
+          "steer": true,
+          "next": 223
+        },
+        {
+          "id": 223,
+          "motion": 5043,
+          "end": 164,
+          "blend": 0,
+          "steer": true,
+          "next": 215,
+          "start": 20,
+          "hits": [
+            {
+              "template": 15,
+              "frame": 58,
+              "duration": 38,
+              "power": 58,
+              "stun": 26
+            }
+          ]
+        },
+        {
+          "id": 224,
+          "motion": 5057,
+          "end": 28,
+          "blend": 4,
+          "steer": true,
+          "next": 225
+        },
+        {
+          "id": 225,
+          "motion": 5046,
+          "end": 132,
+          "blend": 0,
+          "steer": true,
+          "next": 216,
+          "start": 28,
+          "hits": [
+            {
+              "template": 18,
+              "frame": 54,
+              "duration": 32,
+              "power": 75,
+              "stun": 26
+            }
+          ]
+        },
+        {
+          "id": 215,
+          "motion": 5041,
+          "end": 98,
+          "blend": 2,
+          "steer": true,
+          "branches": [
+            {
+              "from": 20,
+              "to": 97,
+              "button": "r",
+              "move_id": 232
+            },
+            {
+              "from": 20,
+              "to": 97,
+              "button": "zr",
+              "move_id": 218
+            },
+            {
+              "from": 20,
+              "to": 97,
+              "button": "a",
+              "move_id": 220
+            },
+            {
+              "from": 20,
+              "to": 97,
+              "button": "x",
+              "move_id": 222
+            },
+            {
+              "from": 20,
+              "to": 97,
+              "button": "x+a",
+              "move_id": 224
+            }
+          ]
+        },
+        {
+          "id": 218,
+          "motion": 5076,
+          "end": 162,
+          "blend": 2,
+          "steer": true,
+          "branches": [
+            {
+              "from": 100,
+              "to": 161,
+              "button": "r",
+              "move_id": 232
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "zr",
+              "move_id": 218
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "a",
+              "move_id": 220
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "x",
+              "move_id": 222
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "x+a",
+              "move_id": 224
+            }
+          ]
+        },
+        {
+          "id": 233,
+          "motion": 5050,
+          "end": 24,
+          "blend": 2,
+          "steer": true,
+          "next": 234
+        },
+        {
+          "id": 226,
+          "motion": 5059,
+          "end": 28,
+          "blend": 4,
+          "steer": true,
+          "next": 227
+        },
+        {
+          "id": 227,
+          "motion": 5044,
+          "end": 158,
+          "blend": 0,
+          "steer": true,
+          "next": 214,
+          "start": 26,
+          "hits": [
+            {
+              "template": 16,
+              "frame": 68,
+              "duration": 16,
+              "power": 51,
+              "stun": 26
+            }
+          ]
+        },
+        {
+          "id": 228,
+          "motion": 5058,
+          "end": 22,
+          "blend": 4,
+          "steer": true,
+          "next": 229
+        },
+        {
+          "id": 229,
+          "motion": 5043,
+          "end": 164,
+          "blend": 0,
+          "steer": true,
+          "next": 215,
+          "start": 24,
+          "hits": [
+            {
+              "template": 15,
+              "frame": 62,
+              "duration": 38,
+              "power": 58,
+              "stun": 26
+            }
+          ]
+        },
+        {
+          "id": 230,
+          "motion": 5062,
+          "end": 22,
+          "blend": 4,
+          "steer": true,
+          "next": 231
+        },
+        {
+          "id": 231,
+          "motion": 5046,
+          "end": 132,
+          "blend": 0,
+          "steer": true,
+          "next": 216,
+          "start": 24,
+          "hits": [
+            {
+              "template": 18,
+              "frame": 50,
+              "duration": 32,
+              "power": 75,
+              "stun": 26
+            }
+          ]
+        },
+        {
+          "id": 216,
+          "motion": 5042,
+          "end": 104,
+          "blend": 2,
+          "steer": true,
+          "branches": [
+            {
+              "from": 20,
+              "to": 103,
+              "button": "r",
+              "move_id": 233
+            },
+            {
+              "from": 20,
+              "to": 103,
+              "button": "zr",
+              "move_id": 219
+            },
+            {
+              "from": 20,
+              "to": 103,
+              "button": "a",
+              "move_id": 226
+            },
+            {
+              "from": 20,
+              "to": 103,
+              "button": "x",
+              "move_id": 228
+            },
+            {
+              "from": 20,
+              "to": 103,
+              "button": "x+a",
+              "move_id": 230
+            }
+          ]
+        },
+        {
+          "id": 219,
+          "motion": 5077,
+          "end": 162,
+          "blend": 2,
+          "steer": true,
+          "branches": [
+            {
+              "from": 100,
+              "to": 161,
+              "button": "r",
+              "move_id": 233
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "zr",
+              "move_id": 219
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "a",
+              "move_id": 226
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "x",
+              "move_id": 228
+            },
+            {
+              "from": 100,
+              "to": 161,
+              "button": "x+a",
+              "move_id": 230
+            }
+          ]
+        },
+        {
+          "id": 236,
+          "motion": 5045,
+          "end": 120,
+          "steer": true,
+          "start": 0,
+          "next": 214,
+          "hits": [
+            {
+              "template": 14,
+              "frame": 24,
+              "duration": 30,
+              "power": 51,
+              "stun": 26
+            }
+          ],
+          "replace": 636,
+          "blend": 4
+        },
+        {
+          "id": 237,
+          "motion": 5056,
+          "end": 18,
+          "steer": true,
+          "next": 238,
+          "replace": 637,
+          "blend": 4
+        },
+        {
+          "id": 238,
+          "motion": 5045,
+          "end": 120,
+          "steer": true,
+          "start": 12,
+          "next": 214,
+          "hits": [
+            {
+              "template": 14,
+              "frame": 36,
+              "duration": 30,
+              "power": 51,
+              "stun": 26
+            }
+          ],
+          "blend": 0
+        },
+        {
+          "id": 239,
+          "motion": 5060,
+          "end": 20,
+          "steer": true,
+          "next": 240,
+          "replace": 639,
+          "blend": 4
+        },
+        {
+          "id": 240,
+          "motion": 5045,
+          "end": 120,
+          "steer": true,
+          "start": 16,
+          "next": 214,
+          "hits": [
+            {
+              "template": 14,
+              "frame": 40,
+              "duration": 30,
+              "power": 51,
+              "stun": 26
+            }
+          ],
+          "blend": 0
+        }
+      ]
+    }
+  ]
+}
