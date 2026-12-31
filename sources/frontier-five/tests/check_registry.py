@@ -47,12 +47,17 @@ def owned(settings):
 def check(build, registry, native):
     settings = ROOT
     package = json.loads((settings / "footprint.json").read_bytes())
+    registered = registry / "mods" / MOD
+    require(package == json.loads((registered / "mod.json").read_bytes()), "source vs release footprint")
+    require((settings / "hooks.csv").read_bytes() == (registered / "hooks.csv").read_bytes(),
+            "source vs release hooks")
     mod = build / "runtime_mods" / MOD
     actual = inventory(mod)
     config = ConfigParser()
     config.read(mod / "mod.ini", encoding="utf-8")
     for key in ["id", "name", "version", "kind", "api", "game"]:
         require(config["mod"][key] == str(package[key]), ("mod.ini", key))
+    require(config["load_order"]["after"] == "gu-levels", "jewel load order")
     require(set(config["conflicts"]) == set(package["conflicts"]), "declared conflicts")
     require(set(package["files"]) == {p for p in actual["files"] if p.startswith("romfs/")}, "resource names")
     for w, n in ((2, 228), (12, 154)):

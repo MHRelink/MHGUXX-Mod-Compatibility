@@ -53,7 +53,8 @@ class SourceAssets(unittest.TestCase):
     def test_excluded_content(self):
         # Add a tiny valid custom section to an in-memory copy only.
         data = (self.mod / "mod.wasm").read_bytes()
-        for name in (b"8-er-weapons", b"tarnished", "褪色者".encode(), b"fz_twins", b"twinsmod_ms", b"twinsmod_tf"):
+        for name in (b"8-er-weapons", b"tarnished", "褪色者".encode(), b"fz_twins", b"twinsmod_ms", b"twinsmod_tf",
+                     b"hagyoku", b"accel_axe", b"xr_ax", b"frontier_axe", b"frontier_hbg", b"frontier_hud"):
             section = bytes([0, len(name) + 1, len(name)]) + name
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Legacy input"):
                 audit.interface(data + section)

@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "id": "frontier-five",
-  "name": "边境极之型（保留八来源武器）",
-  "version": "2.0.0",
-  "owner": "a3905579045-alt",
+  "name": "边境极之型（11 风格）",
+  "version": "2.0.1",
+  "owner": "MHRelink (owner unassigned)",
   "group": "rm-api",
   "kind": "wasm",
   "game": "1.4.0",
   "api": 1,
   "evidence": {
-    "hooks": "Development footprint from the 36 retained GU sites and RM registration harness. Eight callbacks and 35 managed redirects. No shield-axe vtable replacement. Not a Windows gameplay trace.",
-    "resources": "13 pinned Newtype assets and three weapon archives. W02 and W12 use separate motion banks. Only W12 delta members are emitted.",
-    "content": "Eight source controllers and three RM styles. Two weapon types, two icons, four equipment IDs. Same runtime ID as the 19-style release."
+    "hooks": "GU 1.4.0. Linux Relink/WAMR and ARM replay with simulated game services. 36 controller requests at 36 locations, eight RM callbacks and 35 managed 8-byte redirects. No shield-axe vtable replacement.",
+    "resources": "13 digest-checked Newtype assets and three weapon archives. Private W02 and W12 banks. Decoded W02/W12 delta members checked against the package. W03 retains the 2.0.0 archive and member list.",
+    "content": "Eight linked Newtype descriptors and three RM styles. W16/W17, icons 254/255 and four equipment IDs. Accel Axe and all Hagyoku controllers and resources removed."
   },
   "claims": [
     {
@@ -769,6 +769,14 @@
     "player\\mot\\frontier_tf\\4",
     "player\\mot\\fz19_hammer",
     "player\\mot\\fz19_horn"
+  ],
+  "notes": [
+    "GU 1.4.0 需要支持 RUG1 和独立动作库的 Relink。与 gu-levels 同用时，先加载 gu-levels。勿同时启用提供相同风格的旧插件。",
+    "风格 10–17 为极之型大剑、双剑、太刀、斩斧、片手剑、铳枪、磁斩锤、穿龙棍。另有极之型大锤 51002、长枪 51003、狩猎笛 51212。",
+    "已移除速爆斧（爆速斧）18 和霸玉 50033–50039，以及相应的装备、资源和回调。升级前换回原生装备与风格，备份存档及扩展档，整体移出旧版目录。",
+    "W02、W12 分别使用 fz19_hammer、fz19_horn 独立动作库。共享容器仍需复核。",
+    "0x308b3c 仅在风格接管时返回，0x2f0670 保留下游调用。两处共享入口继续列入复核。",
+    "GU 适配层管理 0x177290、0x177334 和 0x16c2f4，未计入本模块 43 条登记。"
   ],
   "files": [
     "romfs/nativeNX/GUI/frontier_magnet_spike/icon.tex",

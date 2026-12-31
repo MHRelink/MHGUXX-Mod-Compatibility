@@ -32,13 +32,23 @@ An external Forge jewel build is not a Runtime ID and is not registered here. It
 | 现行源码与清单 | 任务合集按 1.3.0 的 7 个入口登记。怪物血条使用 HUD 接口。六只怪物关联 Monster-Ports，并对照 content.json 的物种和任务。 |
 | 资源 | 只录入路径和已确认修改的内部条目。秘传珠的三份语言 ARC 已确认修改 Kitchen。未声明的 ARC 条目、裸内存改写、延迟挂载与配置分支仍需复核。 |
 
-## 边境武器风格 2.0.0 / Frontier 2.0.0
+## 边境武器风格 2.0.1 / Frontier 2.0.1
+
+- `frontier-five` 保持原运行 ID，正式登记改为 11 风格版。保留 Newtype 风格 10–17，以及极之型 51002、51003、51212。速爆斧风格 18 和全部 50033–50039 霸玉风格已从登记、控制器、资源、图标、装备和动作库中删除。
+- 新登记包含 8 个来源控制器、36 个唯一请求位置、8 个 RM 回调和 35 个 8 字节托管补丁。没有盾斧虚表写入。服务入口 `0x177290`、`0x177334` 和 `0x16c2f4` 由 GU 适配层管理，没有作为本模块写入登记。
+- W16/W17 保留四件装备和两个图标。W02 使用 `player\mot\fz19_hammer` 私有动作库，W12 使用 `player\mot\fz19_horn` 私有动作库。三个 RM 风格共 99 招，W12 保留 60 个动作槽和 154 个带类型成员。
+- 本地复编从完整 2.0.0 玩家包中严格提取 8 个保留控制器段，并核对原包 ZIP、WASM、13 个 Newtype 资源和每个控制器段摘要。最终 2.0.1 WASM、ZIP、RMOD 和源码包均由构建脚本生成。该复编输入是已链接控制器段，不替代缺失的指定 Newtype 7z 原始包。
+- 兼容登记复核为 40 个模块、0 条阻断、652 条提示。保留 `after = gu-levels` 和旧模块互斥配置。两处共享入口仍列入复核，未新增豁免。
+- 见[完整验证记录](../sources/frontier-five/验证记录.md)。Linux Relink/WAMR 和 ARM 隔离回放覆盖三种秘传珠 0.9.28 成品，每种各测两种启用名单顺序。宿主实际先加载秘传珠。每组登记 684 个物品并核对 35 处补丁，512 次防御组合和 12 次长枪防御均保留下游调用。追加六个模拟模块的两种顺序中，每组斩斧 16 次调用有 4 次接管、12 次透传。接管时宿主按预期报告短路。
+- 另用 GU 交易逻辑核对 25 笔购买、制作和强化。游戏分发、部分原生服务及玩家状态由测试环境提供。未实测其他六个模组的完整玩法、Windows、Android、联机或旧档迁移。
+
+### 历史记录 / Frontier 2.0.0
 
 - `frontier-five` 在原 ID 下升级。Windows GU 1.4.0 的 35b4798b-frontier1 诊断构建实采 14 个 RM 回调、46 处 8 字节托管补丁和 1 个 4 字节虚表项。61 行与登记逐行核对，包含阶段、优先级和长度。原控制器内部 71 个请求合并为 53 处，内部回调不另算对外注册。
-- GU 适配层按需启用的伤害入口 `0x177290`、`0x177334` 及部位选择入口 `0x16c2f4` 归宿主管理。三处各按 8 字节比对，未与当前登记重合。接口与实现以 Relink 为准。
+- GU 适配层按需启用的伤害入口 `0x177290`、`0x177334` 及部位选择入口 `0x16c2f4` 归宿主管理。三处各按 8 字节比对，未与当时登记重合。接口与实现以 Relink 为准。
 - 10–18、50033–50039、51002、51003、51212 共 19 个风格。另登记 W16–18、图标 253–255、10 个装备号（含爆速斧 6 个旧档占位号）。未复用上一版自制装备号。
 - 26 个资源文件中有 23 个逐个核对来源摘要。另 3 个对照 GU 原版 ARC 的成员名、类型和内容。`player\mot\fz19_hammer` 含 69 个独立槽，51002 的 30 招全部指向该动作库。`rise-hammer` 0.8.9 和本版只共用 W02 容器，保留合并复核提示。
-- 最初与其余 36 项逐对复核。本次对照[当前登记表](../REPORT.md)中其余 39 个模块，仍有 7 个模块在 8 处地址产生 22 条同址提示。`0x268818`、`0x308b3c` 只消费本风格的操作。`0x28bbc`、`0x28cf8` 为霸玉重弩暂存并恢复字段。`0x178b00`、`0xe1fe4`、`0x64571c` 在下游完成后处理。`0x2f0670` 仍调用下游。未豁免其他模块的重合项。
+- 最初与其余 36 项逐对复核。当时对照其余 39 个模块，仍有 7 个模块在 8 处地址产生 22 条同址提示。`0x268818`、`0x308b3c` 只消费本风格的操作。`0x28bbc`、`0x28cf8` 为霸玉重弩暂存并恢复字段。`0x178b00`、`0xe1fe4`、`0x64571c` 在下游完成后处理。`0x2f0670` 仍调用下游。未豁免其他模块的重合项。
 - Windows 上用 7 个隔离测试模块模拟上述 23 条回调登记。该场次的模拟回调在同一位置有两个优先级，报告按模块与地址合并为 22 条。前后两种顺序各回放大锤、长枪、爆速斧、霸玉重弩和霸玉弓。10 场均正常退出，每种顺序都触发全部 23 项，采样的进入与返回计数一致。额外提供公共 W02 动作库时，两种顺序都能合并并播放极之型私有动作。测试模块只调用下游或观察结果，未运行这 7 个第三方模块的完整玩法。
 
 ## 兼容验证 / Compatibility checks
@@ -66,6 +76,6 @@ The initial inventory covered 28 team modules and nine modules from RM-API-MOD. 
 
 - Rise LS 3.8 resolves the sword-slot conflict reproduced in both orders with Rise 3.7 and HS 0.54.0 on Windows.
 - The three [gu-levels 0.9.28 builds](gu-levels-0.9.28.md) passed headless Linux Relink/WAMR checks using Anjanath and Harudomerugu material fixtures. Both registration orders and three service configurations covered 698 distinct items and the relocated jewel recipes. The fixtures do not exercise full monster packages.
-- Frontier 1.2.0 shared an ARC member with Rise Hammer. Frontier 2.0.0 isolates 69 clips in a private W02 bank. The current pair shares only the container. All 61 registrations were observed on Windows. The 22 hook overlaps at eight locations remain visible for review. Ten offline runs exercised 23 passive registrations in both orders. An extra W02 bank was tested in both orders. These checks cover chaining and archive merging. The passive callbacks do not validate gameplay with the current jewel build.
+- Frontier 2.0.1 retains styles 10–17, 51002, 51003 and 51212. Accel Axe and all Hagyoku styles, resources, equipment and controllers were removed. The build links eight retained controller segments, keeps private W02 and W12 motion banks, and passes the static checks, 25 trade replays and isolated Relink/WAMR tests with all three gu-levels variants in both list orders. Windows, Android, multiplayer, full gameplay and legacy-save migration remain untested.
 
 No blanket validation of Android, multiplayer, saving, every action or all combinations is implied. The unresolved exit anomaly has no assigned culprit.

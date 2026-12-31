@@ -208,7 +208,7 @@ def ints(items):
     return ",".join("0x%xu" % n for n in items)
 
 
-def build(src, out):
+def build(src, out, *, segments=None):
     blob, syms = bridge(out)
     fixups, game, starts, entries = [], [], {}, []
     info = []
@@ -218,10 +218,13 @@ def build(src, out):
         if path.endswith(".nro")
     }
     for name in sorted(STYLES):
-        f = src / (name + ".nro")
-        require((f.stat().st_size, sha256(f.read_bytes()).hexdigest()) == allow[f.name], f)
         off = len(blob)
-        b, bind, style, n = controller(f, off, syms, fixups, game)
+        if segments is None:
+            f = src / (name + ".nro")
+            require((f.stat().st_size, sha256(f.read_bytes()).hexdigest()) == allow[f.name], f)
+            b, bind, style, n = controller(f, off, syms, fixups, game)
+        else:
+            b, bind, style, n = segments[name].link(off, syms, fixups, game)
         require(128 <= bind < n and off % 64 == 0, name)
         entries.append(off + bind)
         starts[name] = off
