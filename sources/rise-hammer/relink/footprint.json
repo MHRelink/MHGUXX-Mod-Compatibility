@@ -49,7 +49,7 @@
     ]
   },
   "evidence": {
-    "hooks": "Development snapshot. Windows mixed registrations cross-checked against the native argument policy and vtable targets. Conditional argument edits only. See BUILD.md for limits.",
+    "hooks": "Development snapshot. Windows mixed registrations cross-checked against the native argument policy and vtable targets. Conditional argument edits only. With 4100-Rise-GS 4.18.0 in either load order, Windows build 7cfe8078 matched all 25 hooks and 8 patches. See docs/hammer-09-gs-418.md and BUILD.md for scope.",
     "resources": "Ten companion paths. Changed quest and localized menu members based on GU 1.4.0 comparisons and build sources. Private sound and effect archives declared by path.",
     "content": "Existing Guild weapon and equipment IDs. Private bank selectors do not allocate global IDs. No new global content IDs found."
   },
