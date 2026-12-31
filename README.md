@@ -113,3 +113,9 @@ Use `--snapshot` with a Relink v1 F1 export to compare actual registrations agai
 - [MHGUXX-RM-Tools](https://github.com/MHRelink/MHGUXX-RM-Tools) 用于模组制作和依赖检查。本库提供 JSON 输出，本次未修改 Workbench 或游戏。
 
 Relink owns runtime APIs. Monster-Ports remains authoritative for port reservations. [Cross-repository checks](CONTRIBUTING.md#monster-ports) track runtime ownership, retirement and quest maps. This repository consumes a metadata projection and exposes JSON for tooling. Workbench integration is separate.
+
+## 许可 / License
+
+本仓库自有的登记表、文档、检查工具与共享代码（根目录、`tools/`、`docs/`、`catalog/`、`conflicts/`、`reservations/`、`retired/`、`shared/`、`mods/` 等）以**木兰宽松许可证，第 2 版**发布（MulanPSL-2.0，全文见 [LICENSE](LICENSE)）。`sources/` 下收录的第三方或成员授权源码保留各自的 `LICENSE` / `NOTICE.md` 与署名，不因根目录许可证而改变。
+
+This repository's own registry, documentation, check tools and shared code are licensed under the **Mulan Permissive Software License, Version 2** (MulanPSL-2.0, see [LICENSE](LICENSE)). Third-party or member-authored sources under `sources/` keep their own `LICENSE` / `NOTICE.md` and credits.
