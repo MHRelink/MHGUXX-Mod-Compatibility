@@ -155,7 +155,7 @@ def controller(f, offset, symbols, fixups, game):
             0 < enc < code
             and 0 < dec < code
             and indep in (0, 1)
-            and slots == (2 if sid >= 50033 else 3)
+            and slots == (2 if sid in (51002, 51003, 51212) else 3)
             and data <= ctrl < len(b)
             and request < code
         ):

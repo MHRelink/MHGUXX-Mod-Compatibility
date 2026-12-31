@@ -2,7 +2,7 @@
 
 原包检查 / Base releases · [补丁方案 / Patches](docs/fixes.md) · [补丁后报告 / Patched report](PATCHED.md)
 
-自制 30 · RM-API 10 · 合计 40 个 Runtime MOD。共 1048 条入口和补丁记录，552 条资源路径。
+自制 30 · RM-API 10 · 合计 40 个 Runtime MOD。共 1048 条入口和补丁记录，542 条资源路径。
 
 **1 组需要处理，共 2 条阻断规则命中，其中 0 条未登记。** 另有 664 条复核提示、4 条分范围共享记录。
 
@@ -137,7 +137,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | rm-api | [4200-HS-Blade](mods/4200-HS-Blade/mod.json) | 黑伤·炽刃 | 0.54.0 | wasm | 40 | 6 |
 | rm-api | [better-camera](mods/better-camera/mod.json) | 更好的镜头 | 2.0.0-preview.1 | native | 3 | 0 |
 | rm-api | [fadongjineng-rm](mods/fadongjineng-rm/mod.json) | 发动技能显示 · RM | 2.1.0 | lua | 0 | 0 |
-| rm-api | [frontier-five](mods/frontier-five/mod.json) | 边境极之型 · 霸玉 · 爆速斧（19 风格） | 2.0.0 | wasm | 61 | 26 |
+| rm-api | [frontier-five](mods/frontier-five/mod.json) | 边境极之型（保留八来源武器） | 2.0.0 | wasm | 61 | 16 |
 | rm-api | [gu-levels](mods/gu-levels/mod.json) | 秘传珠 12 点数制（允许免素材） | 0.9.21 | wasm | 423 | 23 |
 | rm-api | [hunter-wardrobe](mods/hunter-wardrobe/mod.json) | 猎人衣橱 | 3.1.0 | native | 0 | 0 |
 | rm-api | [qtan](mods/qtan/mod.json) | Q 弹 | 1.0.14 | lua | 2 | 0 |

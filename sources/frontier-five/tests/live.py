@@ -18,19 +18,11 @@ STYLES = {
     15: 9,
     16: 16,
     17: 17,
-    18: 18,
-    50033: 3,
-    50034: 4,
-    50035: 14,
-    50036: 10,
-    50037: 13,
-    50038: 7,
-    50039: 2,
     51002: 2,
     51003: 3,
     51212: 12,
 }
-EQUIPMENT = {16: (4097, 4098), 17: (4353, 4354), 18: (4609, 4610, 4611, 4865, 4866, 4867)}
+EQUIPMENT = {16: (4097, 4098), 17: (4353, 4354)}
 HERE = Path(__file__).resolve().parent
 arg = argparse.ArgumentParser(description=__doc__)
 arg.add_argument("tag", help="new subdirectory under --work")
@@ -68,7 +60,7 @@ arg.add_argument("--duration", type=float, default=10)
 arg.add_argument(
     "--reference-packs",
     type=Path,
-    help="compare the original local plugins in a separate offline home, requires --record-media",
+    help="compare the original eight local plugins in a separate offline home, requires --record-media",
 )
 arg.add_argument(
     "--record-media",
@@ -84,11 +76,11 @@ arg.add_argument(
 )
 a = arg.parse_args()
 if a.reference_packs and (not a.record_media or a.id >= 51000 or a.peers or a.scene or a.stop_town):
-    arg.error("--reference-packs only supports --record-media with one of the 16 supplied styles")
+    arg.error("--reference-packs only supports --record-media with one of the 8 supplied styles")
 if a.record_media and (a.id >= 51000 or a.stop_town):
     arg.error("--record-media needs a quest and one of the supplied styles")
-if a.flank and (not a.hit or a.id not in (50033, 50035, 50036) or a.stop_town):
-    arg.error("--flank is for --hit with 50033, 50035, or 50036")
+if a.flank:
+    arg.error("--flank is unavailable for the retained styles")
 if a.step_back and not a.keep_distance:
     arg.error("--step-back requires --repeat-marks and --keep-distance")
 if a.keep_distance and not a.repeat_marks:
@@ -421,7 +413,7 @@ if a.probe:
         probe += b"\n" + (HERE / "sourcefx.lua").read_bytes()
     if a.hit or a.aim:
         probe = (
-            f"local flank={str(a.flank).lower()}\nlocal step_back={str(a.step_back).lower()}\nlocal keep_distance={str(a.keep_distance).lower()}\nlocal ranged={str(a.id in (50034, 50036)).lower()}\nlocal aim_distance={a.distance}\nlocal use_aim={str(a.aim).lower()}\nlocal scene={str(bool(a.scene)).lower()}\n".encode()
+            f"local flank={str(a.flank).lower()}\nlocal step_back={str(a.step_back).lower()}\nlocal keep_distance={str(a.keep_distance).lower()}\nlocal ranged=false\nlocal aim_distance={a.distance}\nlocal use_aim={str(a.aim).lower()}\nlocal scene={str(bool(a.scene)).lower()}\n".encode()
             + probe
             + b"\n"
             + (HERE / "hit.lua").read_bytes()

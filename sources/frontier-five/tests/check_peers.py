@@ -8,7 +8,7 @@ from collections import Counter
 from peers import ROWS
 from tools.controllers import require
 
-IDS = (51002, 18, 50034, 51003, 50036)
+IDS = (51002, 51003)
 PATTERN = re.compile(r"\[rm:peer-test-(\d+)\] peer ([0-9a-f]+) (-?\d+) count=(\d+) returned=(\d+)")
 EXPECTED = {
     (str(n), f"{off:x}", str(priority)) for n, group in enumerate(ROWS, 1) for off, priority, *_ in group

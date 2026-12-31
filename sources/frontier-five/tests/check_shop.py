@@ -136,7 +136,7 @@ def replay(fixtures, elf, gu, mod, wire, img, header, ident, shop):
         result = g.run(base + const("GU_BIND"), i, base + init, count=65000000)
         assert result == 0
     api = registry("mhgu::WeaponRegistryV9", 0x394E5057)
-    for k in [4097, 4098, 4353, 4354, 4609, 4610, 4611, 4865, 4866, 4867]:
+    for k in [4097, 4098, 4353, 4354]:
         addr = g.run(g.get(api + 24), k)
         assert addr and g.half(addr) == k
     assert g.get(state + 8) == 71

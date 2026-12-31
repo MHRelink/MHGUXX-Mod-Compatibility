@@ -37,17 +37,17 @@ class SourceAssets(unittest.TestCase):
         }
 
     def test_approved_inputs(self):
-        self.assertEqual(len(self.paths), 39)
-        self.assertEqual(sum(n.endswith(".nro") for n in self.paths), 16)
+        self.assertEqual(len(self.paths), 21)
+        self.assertEqual(sum(n.endswith(".nro") for n in self.paths), 8)
         self.assertTrue(all("tarnished" not in k.lower() for k in self.paths))
         report = audit.inventory(self.mod)
-        self.assertEqual(set(report["controllers"].values()), {*range(10, 19), *range(50033, 50040)})
+        self.assertEqual(set(report["controllers"].values()), {*range(10, 18)})
         self.assertEqual(report["equipment"], {
-            16: [4097, 4098], 17: [4353, 4354], 18: [4609, 4610, 4611, 4865, 4866, 4867]
+            16: [4097, 4098], 17: [4353, 4354]
         })
-        self.assertEqual(sum(len(e["levels"]) for t in self.equipment for e in t["equipments"]), 42)
+        self.assertEqual(sum(len(e["levels"]) for t in self.equipment for e in t["equipments"]), 8)
         self.assertEqual([r[0] for r in report["retained"]], [51002, 51003, 51212])
-        self.assertEqual(len(report["files"]), 28)
+        self.assertEqual(len(report["files"]), 16)
         self.assertEqual(report["references"], asset_refs.check(self.assets, self.equipment))
 
     def test_excluded_content(self):
