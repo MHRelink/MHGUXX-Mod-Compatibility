@@ -13,6 +13,7 @@
 #include <math.h>
 #include <stdio.h>
 #include "mod_native.h"
+#include "../rise_common/trio_owner.h"
 #ifdef CB_RUNTIME_ONLY
 typedef RmGuestFrame Cpu;
 #endif
@@ -55,13 +56,16 @@ static int edited_register(uint32_t offset){
     default: return UNKNOWN_HOOK;
     }
 }
-typedef struct {uint32_t entry,next; int handle,edit;} Binding;
+typedef struct {uint32_t entry,next; int handle,edit; uint32_t site;} Binding;
 static Binding hooks[HOOK_COUNT];
 static unsigned used;
 typedef struct Chain {Binding *b; RmCallHandle *call; int called; struct Chain *parent; uint32_t actor,site; RmF32 arg;} Chain;
 static _Thread_local Chain *active;
 static void around_arm(RmCallHandle *call,const RmHostApi *api,void *user) {
     Chain frame={.b=user,.call=call,.parent=active};
+    if(!trio_admit(api,call,frame.b->site,13,0x1750450)){
+        api->call_next(api,call);return;
+    }
     if(frame.b->edit==PACE_FEE||frame.b->edit==PACE_PUSH){
         RmCallOrigin info={sizeof info,RM_CALL_ORIGIN_VERSION};
         frame.arg=(RmF32){sizeof(RmF32),1,RM_FP_ARGUMENT,0,0};
@@ -108,7 +112,8 @@ static int next_arm(const RmHostApi *api,void *user,Cpu *c) {
 static uint32_t bind_arm(uint32_t target,uint32_t entry) {
     if(used>=HOOK_COUNT) return 0;
     Binding *b=hooks+used;
-    b->edit=edited_register(target-host->game_base(host));
+    b->site=target-host->game_base(host);
+    b->edit=edited_register(b->site);
     if(b->edit==UNKNOWN_HOOK){host->log(host,3,"Insect Glaive hook signature not reviewed");return 0;}
     b->entry=entry;
     char msg[192];
@@ -257,6 +262,7 @@ static void frame_arm(const RmHostApi *api,void *user,const char *name,double dt
 #include "hud.inc"
 RM_NATIVE_EXPORT int rmod_init(const RmHostApi *api) {
     if(!api||api->version!=17||api->size!=992)return -1;
+    trio_panel=(TrioPanel){0};
     bind_fn=(RmGuestCallbackAddFn)cb_export(api,"rm_native_guest_callback_add");
     arm=(RmCallArmFn)cb_export(api,"rm_native_call_arm");
     RmHudAddFn add=(RmHudAddFn)cb_export(api,"rm_native_hud_add");

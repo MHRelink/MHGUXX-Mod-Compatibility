@@ -5,14 +5,13 @@ from tempfile import TemporaryDirectory
 import argparse
 import csv
 import json
-import os
 import sys
 import unittest
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build import toolchain
-from tools import audit, controllers, inputs, source_check
+from tools import audit, controllers, inputs, linked, source_check
 
 
 class Controllers(unittest.TestCase):
@@ -25,9 +24,13 @@ class Controllers(unittest.TestCase):
         out = ARGS.build
         mod = out / "runtime_mods/frontier-five"
         audit.inventory(mod)
-        inputs.stage(ARGS.packs, work, work / "mod", work / "readme")
         cls.plugins = work / "plugins"
-        cls.bridge = controllers.build(cls.plugins, work)
+        cls.segments = None
+        if ARGS.from_release is not None:
+            cls.segments = linked.stage(ARGS.from_release, work / "mod")
+        else:
+            inputs.stage(ARGS.packs, work, work / "mod", work / "readme")
+        cls.bridge = controllers.build(cls.plugins, work, segments=cls.segments)
         cls.audit = out / "audit"
         cls.index = cls.audit / "controllers.json"
         cls.entries = json.loads(cls.index.read_bytes())
@@ -38,10 +41,14 @@ class Controllers(unittest.TestCase):
         assert cls.raw.count(cls.guest) == 1
 
     def test_reference_reports(self):
-        summary = source_check.check(self.plugins, self.index, self.wasm, self.bridge)
         dest = self.work / "tables"
         dest.mkdir()
-        source_check.write_reports(self.plugins, summary, dest)
+        if self.segments is None:
+            summary = source_check.check(self.plugins, self.index, self.wasm, self.bridge)
+            source_check.write_reports(self.plugins, summary, dest)
+        else:
+            summary = linked.check(self.segments, self.work, self.wasm, self.bridge)
+            linked.write_reports(self.segments, summary, dest)
         self.assertEqual(len(list(dest.glob("*.csv"))), 2)
         for file in dest.glob("*.csv"):
             self.assertEqual(file.read_bytes(), (self.audit / file.name).read_bytes())
@@ -57,12 +64,15 @@ class Controllers(unittest.TestCase):
         self.assertEqual(choices[16, 1050, 18, 2], "35×1 255×1")
 
     def reject(self, row, position):
-        file = self.plugins / (row["controller"] + ".nro")
         start = row["offset"]
         chunk = bytearray(self.guest[start : start + row["length"]])
         chunk[position] ^= 1
         with self.assertRaises(ValueError):
-            source_check.verify_segment(file.read_bytes(), chunk, row, self.entries[0]["offset"], self.bridge)
+            if self.segments is None:
+                source = (self.plugins / (row["controller"] + ".nro")).read_bytes()
+                source_check.verify_segment(source, chunk, row, self.entries[0]["offset"], self.bridge)
+            else:
+                self.segments[row["controller"]].verify(chunk, start, self.bridge)
 
     def test_modified_actions(self):
         for row in self.entries:
@@ -81,17 +91,26 @@ class Controllers(unittest.TestCase):
             with self.subTest(controller=row["controller"]):
                 self.reject(row, 16)
                 self.reject(row, row["length"] - 1)
+                if self.segments is not None:
+                    segment = self.segments[row["controller"]]
+                    for p in (segment.bind, segment.local[0], next(iter(segment.services)), segment.game[0]):
+                        self.reject(row, p)
 
     def test_wrong_bridge_target(self):
         wrong = {**self.bridge, "gu_log": self.bridge["gu_level"]}
         with self.assertRaises(ValueError):
-            source_check.check(self.plugins, self.index, self.wasm, wrong)
+            if self.segments is None:
+                source_check.check(self.plugins, self.index, self.wasm, wrong)
+            else:
+                linked.check(self.segments, self.work, self.wasm, wrong)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path)
-    parser.add_argument("--packs", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--packs", type=Path)
+    source.add_argument("--from-release", type=Path)
     parser.add_argument("--llvm-bin", type=Path)
     ARGS = parser.parse_args()
     if not __debug__:

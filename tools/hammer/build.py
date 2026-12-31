@@ -190,15 +190,15 @@ def data_section(wasm):
 
 
 def verify_integrated(source):
-    """Inspect Frontier 2.0.0 without copying a Rise asset or rewriting its WASM."""
+    """Inspect Frontier 2.0.1 without copying a Rise asset or rewriting its WASM."""
     # The legacy CLI runs standalone. Only the registry calls this verifier.
     from registry import read_manifest, same_field
 
     mod = read_manifest(source/'mod.ini')['mod']
-    expected = {'id': 'frontier-five', 'version': '2.0.0', 'game': '1.4.0',
+    expected = {'id': 'frontier-five', 'version': '2.0.1', 'game': '1.4.0',
                 'kind': 'wasm', 'wasm': 'mod.wasm'}
     check(all(same_field(k, mod.get(k), v) for k, v in expected.items()) and mod.getint('api') == 1,
-          'Expected frontier-five 2.0.0 with mod.wasm for GU 1.4.0 and API 1')
+          'Expected frontier-five 2.0.1 with mod.wasm for GU 1.4.0 and API 1')
     wasm = (source/'mod.wasm').read_bytes()
     a, b = data_section(wasm)
     marker = b'{"icons":'

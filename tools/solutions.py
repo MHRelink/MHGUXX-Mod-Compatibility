@@ -5,7 +5,8 @@ from hammer import build as hammer
 from registry import ensure, read_manifest, resource
 import relocate_gu_levels as jewels
 
-HAMMER_PAIR = {"frontier-five": "1.2.0", "rise-hammer": "0.8.9"}
+HAMMER_PAIR = {"frontier-five": "2.0.1", "rise-hammer": "0.8.9"}
+LEGACY_FRONTIER = "1.2.0"
 
 
 def selected(ids):
@@ -56,7 +57,7 @@ def integrated_hammer(frontier, folder):
     ensure(require_bank in entries and
            require_bank in set(map(resource, frontier["motion_banks"])) and
            not entries.intersection(map(resource, (hammer.W02, hammer.HIT))),
-           "Frontier 2.0.0 must leave the shared W02 motion and hit shapes untouched")
+           "Frontier 2.0.1 must leave the shared W02 motion and hit shapes untouched")
     if folder:
         hammer.verify_integrated(folder / "frontier-five")
 
@@ -71,11 +72,11 @@ def apply(mods, folder=None, *, allow_empty=False):
         frontier = mods["frontier-five"]
         ensure(mods["rise-hammer"]["version"] == HAMMER_PAIR["rise-hammer"],
                "unsupported Rise Hammer version")
-        if frontier["version"] == "2.0.0":
+        if frontier["version"] == HAMMER_PAIR["frontier-five"]:
             integrated_hammer(frontier, folder)
             applied.append("hammer-private")
         else:
-            ensure(frontier["version"] == HAMMER_PAIR["frontier-five"], "unsupported Frontier version")
+            ensure(frontier["version"] == LEGACY_FRONTIER, "unsupported Frontier version")
             if folder:
                 check_hammer(folder)
             path = hammer.ARC.as_posix()

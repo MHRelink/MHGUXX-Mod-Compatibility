@@ -1,28 +1,23 @@
 {
   "schema": 1,
   "id": "frontier-five",
-  "name": "边境极之型 · 霸玉 · 爆速斧（19 风格）",
-  "version": "2.0.0",
+  "name": "边境极之型（11 风格）",
+  "version": "2.0.1",
   "owner": "MHRelink (owner unassigned)",
   "group": "rm-api",
   "kind": "wasm",
   "game": "1.4.0",
   "api": 1,
   "evidence": {
-    "hooks": "GU 1.4.0. RM registrations and startup checks on Windows, 35b4798b-frontier1. 71 source requests at 53 positions. 46 managed 8-byte redirects, one 4-byte shield-axe vtable entry and 14 RM function handlers. Three particle handlers wrap redirects of this same module.",
-    "resources": "26 files. 23 matched against source packs. W02/W03/W12 members compared to unmodified GU 1.4.0 by decoded name, type and payload. Private player motion banks are listed separately. Standalone archives are tracked by path.",
-    "content": "19 style IDs from 16 linked style descriptors and 3 RM declarations. 3 weapon types and icons, 10 equipment IDs from the included tables. Old experimental IDs are retired."
+    "hooks": "GU 1.4.0. Linux Relink/WAMR and ARM replay with simulated game services. 36 controller requests at 36 locations, eight RM callbacks and 35 managed 8-byte redirects. No shield-axe vtable replacement.",
+    "resources": "13 digest-checked Newtype assets and three weapon archives. Private W02 and W12 banks. Decoded W02/W12 delta members checked against the package. W03 retains the 2.0.0 archive and member list.",
+    "content": "Eight linked Newtype descriptors and three RM styles. W16/W17, icons 254/255 and four equipment IDs. Accel Axe and all Hagyoku controllers and resources removed."
   },
   "claims": [
     {
       "type": "style",
       "first": 10,
-      "last": 18
-    },
-    {
-      "type": "style",
-      "first": 50033,
-      "last": 50039
+      "last": 17
     },
     {
       "type": "style",
@@ -36,11 +31,11 @@
     {
       "type": "weapon_type",
       "first": 16,
-      "last": 18
+      "last": 17
     },
     {
       "type": "weapon_icon",
-      "first": 253,
+      "first": 254,
       "last": 255
     },
     {
@@ -52,16 +47,6 @@
       "type": "equipment",
       "first": 4353,
       "last": 4354
-    },
-    {
-      "type": "equipment",
-      "first": 4609,
-      "last": 4611
-    },
-    {
-      "type": "equipment",
-      "first": 4865,
-      "last": 4867
     }
   ],
   "archives": {
@@ -729,7 +714,7 @@
       "effect/twinsmod_hh/m38",
       "effect/twinsmod_hh/m88",
       "effect/twinsmod_hh/t3",
-      "player/mot/w12/w12",
+      "player/mot/fz19_horn",
       "sound/se/pl/cn_horn/we08",
       "sound/se/pl/cn_horn/we08/v00",
       "sound/se/pl/cn_horn/we08/v01",
@@ -783,31 +768,19 @@
     "player\\mot\\frontier_tf\\2",
     "player\\mot\\frontier_tf\\4",
     "player\\mot\\fz19_hammer",
-    "player\\mot\\hagyoku_bow\\w10_1300",
-    "player\\mot\\hagyoku_cb\\w14_1300",
-    "player\\mot\\hagyoku_hbg\\w04_1300",
-    "player\\mot\\hagyoku_hm\\w02_1300",
-    "player\\mot\\hagyoku_ig\\w13_1300",
-    "player\\mot\\hagyoku_lan\\w03_1300",
-    "player\\mot\\hagyoku_ls\\w07_1300",
-    "player\\mot\\xr_ax\\0",
-    "player\\mot\\xr_ax\\2",
-    "player\\mot\\xr_ax\\4"
+    "player\\mot\\fz19_horn"
   ],
   "notes": [
-    "同一 Runtime ID 升级为一个 WASM，使用 Relink GU 1.4.0 的 RUG1 服务。勿与同一批原插件同时加载。",
-    "10–18 为极之型大剑、双剑、太刀、斩斧、片手剑、铳枪、磁斩锤、穿龙棍和爆速斧，各 3 个狩技槽。",
-    "50033–50039 为霸玉长枪、重弩、盾斧、弓、操虫棍、太刀和大锤，各 2 个狩技槽。",
-    "51002、51003、51212 为极之型大锤、长枪、狩猎笛。51002 的 30 个招式使用独立动作库，W02 不再提供原版 LMT 和 hitsize 条目。",
-    "爆速斧的 6 件装备沿用原表的旧档占位数据。仅登记编号，未添加商店或锻造配方。",
-    "同址入口保留 RM 调用链。0x268818 和 0x308b3c 仅在风格接管时返回，其他情况继续下游。0x28bbc 和 0x28cf8 在当前霸玉重弩判定范围内暂存并还原两个字段。",
-    "0x178b00、0xe1fe4 和 0x64571c 在原调用后处理，0x2f0670 保留长枪下游调用。共享位置仍纳入复核。",
-    "Relink GU 按需启用 0x177290、0x177334 的伤害服务和 0x16c2f4 的部位选择服务。三处均由宿主管理，已按 8 字节检查，未计入模组的 61 条登记。"
+    "GU 1.4.0 需要支持 RUG1 和独立动作库的 Relink。与 gu-levels 同用时，先加载 gu-levels。勿同时启用提供相同风格的旧插件。",
+    "风格 10–17 为极之型大剑、双剑、太刀、斩斧、片手剑、铳枪、磁斩锤、穿龙棍。另有极之型大锤 51002、长枪 51003、狩猎笛 51212。",
+    "已移除速爆斧（爆速斧）18 和霸玉 50033–50039，以及相应的装备、资源和回调。升级前换回原生装备与风格，备份存档及扩展档，整体移出旧版目录。",
+    "W02、W12 分别使用 fz19_hammer、fz19_horn 独立动作库。共享容器仍需复核。",
+    "0x308b3c 仅在风格接管时返回，0x2f0670 保留下游调用。两处共享入口继续列入复核。",
+    "GU 适配层管理 0x177290、0x177334 和 0x16c2f4，未计入本模块 43 条登记。"
   ],
   "files": [
     "romfs/nativeNX/GUI/frontier_magnet_spike/icon.tex",
     "romfs/nativeNX/GUI/frontier_tonfa/icon.tex",
-    "romfs/nativeNX/GUI/xr_accel_axe/icon.tex",
     "romfs/nativeNX/arc/frontier/common.arc",
     "romfs/nativeNX/arc/frontier/db.arc",
     "romfs/nativeNX/arc/frontier/gl.arc",
@@ -817,19 +790,10 @@
     "romfs/nativeNX/arc/frontier/sa.arc",
     "romfs/nativeNX/arc/frontier/sns.arc",
     "romfs/nativeNX/arc/frontier/tonfa.arc",
-    "romfs/nativeNX/arc/hagyoku/bow.arc",
-    "romfs/nativeNX/arc/hagyoku/cb.arc",
-    "romfs/nativeNX/arc/hagyoku/hbg.arc",
-    "romfs/nativeNX/arc/hagyoku/hm.arc",
-    "romfs/nativeNX/arc/hagyoku/ig.arc",
-    "romfs/nativeNX/arc/hagyoku/lan.arc",
-    "romfs/nativeNX/arc/hagyoku/ls.arc",
     "romfs/nativeNX/arc/player/quest/w02.arc",
     "romfs/nativeNX/arc/player/quest/w03.arc",
     "romfs/nativeNX/arc/player/quest/w12.arc",
-    "romfs/nativeNX/arc/xr/accel_axe.arc",
     "romfs/nativeNX/table/equipment/weapon/w16/magnet_spike.json",
-    "romfs/nativeNX/table/equipment/weapon/w17/tonfa.json",
-    "romfs/nativeNX/table/equipment/weapon/w18/accel_axe.json"
+    "romfs/nativeNX/table/equipment/weapon/w17/tonfa.json"
   ]
 }

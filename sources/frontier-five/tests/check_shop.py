@@ -2,24 +2,27 @@
 
 The external ARM interaction fixtures stub GUI rendering, files, available
 materials and the wallet. GU trade logic, the published Relink adapter and
-all 16 control initializers run in Unicorn. There is no connection to a save.
+all eight control initializers run in Unicorn. There is no connection to a save.
 """
 
 import argparse, csv, json, re, struct, sys, tempfile
+from hashlib import sha256
 from pathlib import Path
 from collections import Counter
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build import toolchain
-from tools import controllers, inputs, audit
+from tools import controllers, inputs, audit, linked
 
+# Match the published Python source on both LF and CRLF checkouts.
 FIXTURES = {
-    "mhgu-sdk-runtime/tests/gu_replay.py": "17fbc7e356898b613875ff4ea9af00fa747edbe0deb6a28abc3da36ca6a0d935",
-    "mhgu-sdk-runtime/tests/verify_equipment_registry.py": "27f5c8892699c20c92f429bd264636fbc9558b7fe6c737a3e24e83d5cf2e0d54",
-    "mhgu-sdk-runtime/tests/verify_weapon_ids.py": "9983f267d264a42192602e11ab27c53bff8ef7fda55d528b4231ecd6378877dc",
-    "great-sword-extreme/tests/verify_style.py": "992299156e4377ddff8f51ae596ab131bc44de1cccf0bb7921ce365897f73fe5",
-    "great-sword-extreme/tests/verify_trade.py": "6ff796d8e268dc7e50061874f16f15ef5dacb1dd7479849bcd8d739a229b0ba9",
+    "great-sword-extreme/tests/verify_menu.py": "e37e807a5528859d4cbc8dacaaea7951a21f9f6f9ccb4e6e002d3f52c997d1ab",
+    "great-sword-extreme/tests/verify_style.py": "56c31c1271b0a5612b676f49f642ea906871d2987c7af776f272d7c3dd0e15be",
+    "great-sword-extreme/tests/verify_trade.py": "a2f28da27e02026c85203e66bff35c7c175dbe3ba1f581fee44453f6e466b63c",
+    "mhgu-sdk-runtime/tests/gu_replay.py": "86e60184fe7a3a269c2bb4fc25c5fff3537d7e19481aabfceb08563b70d304a9",
+    "mhgu-sdk-runtime/tests/verify_equipment_registry.py": "6037b3b84c5946e76ae96ca6d5e547b64e944aa5cf8af5f77f1369d2ac841ddf",
+    "mhgu-sdk-runtime/tests/verify_weapon_ids.py": "e2910569260228cde1b0e61fca9a199ec124671c13c3f77876e019b0b7476219",
 }
 SAVE = "save_0/relink-content-0.json"
 
@@ -32,7 +35,6 @@ def adapter(g, gu):
     assert all(base < f < text_end for f in (start, apply, g.compat))
     g.cpu.mem_map(base, end - base)
     g.cpu.mem_write(base, raw)
-    services = g.alloc(36)
     ret = g.alloc(24)
 
     def attach(addr, handler, previous, _):
@@ -60,29 +62,41 @@ def adapter(g, gu):
         g.files[(SAVE, backup) if backup else SAVE] = bytes(g.cpu.mem_read(addr, size))
         return 0
 
-    for i, fn in enumerate(
-        (
-            lambda align, size, *_: g.alloc(size),
-            lambda *_: 0,
-            attach,
-            log,
-            load,
-            store,
-            lambda *_: 0xFFFFFFFF,
-            lambda *_: 1,
-            lambda *_: 0,
-        )
-    ):
+    # Match the RUG1 Services table in Relink runtime/gu/src/host.rs.
+    # The last two entries are town_key and registration. Older adapters
+    # use a prefix of this table.
+    notes = []
+
+    def registration(kind, ident, addr, size):
+        path = bytes(g.cpu.mem_read(addr, size)).decode() if size else ""
+        notes.append((kind, ident, path))
+
+    callbacks = (
+        lambda align, size, *_: g.alloc(size),
+        lambda *_: 0,
+        attach,
+        log,
+        load,
+        store,
+        lambda *_: 0xFFFFFFFF,
+        lambda *_: 1,
+        lambda *_: 0,
+        lambda *_: 0,
+        registration,
+    )
+    services = g.alloc(4 * len(callbacks))
+    for i, fn in enumerate(callbacks):
         code = g.alloc(4)
         g.stub(code, fn)
         g.put(services + 4 * i, code)
     g.monster_callback = g.get(services + 24)
     assert g.run(start, 0, services, count=45000000) == 0
-    return apply
+    return apply, notes
 
 
 def replay(fixtures, elf, gu, mod, wire, img, header, ident, shop):
     sys.path.insert(0, str(fixtures / "plugins/mhgu-sdk-runtime/tests"))
+    sys.path.insert(0, str(fixtures / "plugins/great-sword-extreme/tests"))
     from verify_equipment_registry import EQUIPMENT_HOOKS, install_fake_heap
     from verify_weapon_ids import HOOKS
     from verify_style import boot, save_character, select_character
@@ -117,10 +131,16 @@ def replay(fixtures, elf, gu, mod, wire, img, header, ident, shop):
         assert info and g.get(info + 32) == magic, name
         return g.get(info + 36)
 
-    apply = adapter(g, gu)
+    apply, notes = adapter(g, gu)
     buf = g.alloc(len(wire))
     g.cpu.mem_write(buf, wire)
     assert g.run(apply, buf, len(wire), 0, 0, count=65000000) == 0, g.logs[-8:]
+    if notes:
+        assert Counter(notes) == Counter([
+            (6, 255, ""), (6, 254, ""),
+            (1, 51002, ""), (1, 51003, ""), (1, 51212, ""),
+            (7, 51002, r"player\mot\fz19_hammer"), (7, 51212, r"player\mot\fz19_horn"),
+        ]), notes
     g.cpu.mem_map(base, 0x400000)
     staged = bytearray(img)
     for offset in table("internal"):
@@ -297,8 +317,11 @@ def replay(fixtures, elf, gu, mod, wire, img, header, ident, shop):
 def run():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("build", type=Path)
-    for name in ("gu", "fixtures", "elf", "packs"):
+    for name in ("gu", "fixtures", "elf"):
         p.add_argument("--" + name, required=True, type=Path)
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--packs", type=Path)
+    source.add_argument("--from-release", type=Path)
     p.add_argument("--llvm-bin", type=Path)
     p.add_argument("--report", type=Path, help="optional new CSV file")
     args = p.parse_args()
@@ -306,7 +329,7 @@ def run():
         p.error("enable assertions")
     for name, h in FIXTURES.items():
         file = args.fixtures / "plugins" / name
-        assert inputs.digest(file) == h, file
+        assert sha256(file.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == h, file
     assert inputs.digest(args.elf) == "6ae9f7967fa27244a22b29b5b090d164fd5e3434595cf6200ed35254ae9d98e9"
     toolchain(args.llvm_bin)
     mod = args.build / "runtime_mods/frontier-five"
@@ -316,8 +339,12 @@ def run():
     assert wire in raw
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
-        inputs.stage(args.packs, work, work / "mod", work / "guides")
-        controllers.build(work / "plugins", work)
+        segments = None
+        if args.from_release is None:
+            inputs.stage(args.packs, work, work / "mod", work / "guides")
+        else:
+            segments = linked.stage(args.from_release, work / "mod")
+        controllers.build(work / "plugins", work, segments=segments)
         img = (work / "guest.bin").read_bytes()
         header = (work / "link.h").read_text()
         assert raw.count(img) == 1, "guest segment differs from the released WASM"

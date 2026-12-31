@@ -190,13 +190,17 @@ def write_reports(plugins: Path, report, directory: Path):
             "风格ID 控制器 原文件字节数 直接比对一致字节数 其中代码段比对字节数 内部重定位 服务桥重定位 GU重定位 Newtype声音事件数 多选事件数 含静音选项事件数 原文件SHA256 打包段SHA256".split()
         )
         out.writerows(report)
+    write_tracks(report, directory, lambda name: (plugins / (name + ".nro")).read_bytes())
+
+
+def write_tracks(report, directory, read_controller):
     with (directory / "原包随机声轨.csv").open("x", newline="", encoding="utf-8-sig") as f:
         out = csv.writer(f)
         out.writerow("风格ID 控制器 来源片段 事件帧 轨号 原始选项与权重 静音权重 总权重".split())
         for sid, name, *_ in report:
             if sid not in TRACKS:
                 continue
-            data = (plugins / (name + ".nro")).read_bytes()
+            data = read_controller(name)
             for clip, frame, bank, choices in timeline(data, sid):
                 if len(choices) > 1:
                     desc = " ".join(f"{cue}×{w}" for cue, w in choices)
