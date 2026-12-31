@@ -4,7 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 import json, struct, zlib
 from .banks import records, sounds, particles, u32
-from .motions import private_bank, Motions
+from .motions import private_bank, selected_bank, Motions
 
 ROOT = Path(__file__).resolve().parents[1]
 ARC = Path("romfs/nativeNX/arc/player/quest")
@@ -14,6 +14,10 @@ BANKS = {
     12: (275, "7c2e8c50a12384d5dd7b4bf36100d49a29ac5323294735bc2dc9949b40433d93"),
 }
 PRIVATE = r"player\mot\fz19_hammer"
+HORN = r"player\mot\fz19_horn"
+# FZ W08 -> GU W12. The four holes and slots >=128 are retail data.
+HORN_SLOTS = frozenset(range(20, 84)) - {51, 52, 61, 80}
+LMT = 0x76820D81
 ICONS = [
     {"slot": slot, "path": r"GUI\%s\icon" % key}
     for slot, key in ((255, "frontier_magnet_spike"), (254, "frontier_tonfa"))
@@ -53,6 +57,22 @@ def private_hammer(original, base):
     delta[PRIVATE, key[1]] = bank
     assert key not in delta and all("hitsize" not in name for name, _ in delta)
     return archive(delta), bank
+
+
+def private_horn(source):
+    """Emit only the checked W12 delta and the private style 51212 LMT."""
+    assert sha256(source).hexdigest() == BANKS[12][1]
+    files = {(n, k): b for n, k, b, _ in records(source)}
+    # Keep the Frontier effects and sounds, never forward the retail hitsize,
+    # sound call table or shared W12 motion bank from the full input archive.
+    prefixes = ("effect\\cn_horn\\", "effect\\twinsmod_hh\\", "sound\\se\\pl\\cn_horn\\")
+    effects = {r"effect\pel\pl\w12_000", r"effect\psl\player\mot\w12\w12"}
+    delta = {(name, kind): data for (name, kind), data in files.items()
+             if name.startswith(prefixes) or name in effects}
+    assert len(delta) == 153 and all(k != LMT for _, k in delta)
+    bank = selected_bank(files[r"player\mot\w12\w12", LMT], HORN_SLOTS)
+    delta[HORN, LMT] = bank
+    return delta, bank
 
 
 def prepare_assets(stock, asset_dir):
@@ -121,6 +141,10 @@ def emit(out, mod):
             assert len(private) == 228
             assert all(k == (PRIVATE, 0x76820D81) or b == files[k] for k, b in private.items())
             s["motion_banks"] = [PRIVATE]
+        elif w == 12:
+            delta, lmt = private_horn(src)
+            src = archive(delta)
+            s["motion_banks"] = [HORN]
         (mod / ARC / (name + ".arc")).write_bytes(src)
         ids = {m["id"] for m in s["moves"]}
         hits = 0
@@ -131,7 +155,7 @@ def emit(out, mod):
             start, end = m.get("start", 0), m["end"]
             offset = u32(lmt, 8 + 4 * slot)
             assert offset and 0 <= start < end < u32(lmt, offset + 8)
-            if w == 2:
+            if w in (2, 12):
                 m["motion"] = 8000 + slot
             assert "next" not in m or m["next"] in ids
             for b in m.get("branches", []):
@@ -154,6 +178,7 @@ def emit(out, mod):
     entries = ",".join(f"[{i}]={v}" for i, v in sorted(slots.items()))
     (out / "content.h").write_text(
         f"#define HAMMER_BANK {json.dumps(PRIVATE)}\n"
+        f"#define HORN_BANK {json.dumps(HORN)}\n"
         '#define STYLE_NOTICE "frontier-five: 51002 51003 51212 (99 moves) queued"\n'
         f"static const char content[] = {json.dumps(blob, ensure_ascii=False)};\n"
         f"static const unsigned short swishes[2][2] = {{{swishes}}};\n"

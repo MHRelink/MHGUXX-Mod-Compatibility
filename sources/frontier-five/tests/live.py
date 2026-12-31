@@ -48,7 +48,7 @@ arg.add_argument("--aim", action="store_true", help="magnet spike aim fixture")
 arg.add_argument("--no-jit", action="store_true")
 arg.add_argument("--hit", action="store_true", help="position test hunter close to target")
 arg.add_argument(
-    "--flank", action="store_true", help="approach from the rear quarter in the Hagyoku combat fixture"
+    "--flank", action="store_true", help="approach from the rear quarter in the combat fixture"
 )
 arg.add_argument("--require-hit", action="store_true", help="fail without a matched positive hunter hit")
 arg.add_argument("--scene", type=Path, help="pre-checked offline 11914002 runtime fixture")
@@ -813,7 +813,7 @@ def play():
         assert len(plugins) == 17 and set(plugins) == {"mhgu-sdk", *ORIGINAL}
         assert "source controllers bound" not in txt and "[rm:frontier-five]" not in txt
     else:
-        assert "16 source controllers bound, 71 requests at 53 sites" in txt
+        assert "8 source controllers bound, 36 requests at 36 sites" in txt
         assert "frontier-five stopped" not in txt and not re.search(r"loaded .*?\.nro at ", txt)
         assert "MHGU_DISABLE_FORGE=1" in txt
         assert "register_content frontier-five: registered (rc=0)" in txt
@@ -823,7 +823,7 @@ def play():
     )
     if a.catalog:
         assert (
-            f"catalog result=0000002a style={a.id} levels=42 equipment={item} upgrade={a.upgrade}" in txt
+            f"catalog result=00000017 style={a.id} levels=23 equipment={item} upgrade={a.upgrade}" in txt
         ), "Check GU catalog result in test.log"
     if a.record_media:
         from check_media import read

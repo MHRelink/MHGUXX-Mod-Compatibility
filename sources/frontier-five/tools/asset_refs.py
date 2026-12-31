@@ -1,8 +1,7 @@
 """Cross-check the supplied effect tables, equipment models and sound references.
 
 Source archives share sound assets. The W02/W03/W12 one-bank parser is too
-narrow here: the Hagyoku lance selects two banks, different requests may share
-a zone, and the great sword includes explicit stop rows.
+narrow here. Requests can share a zone, and the great sword includes stop rows.
 """
 
 from collections import Counter
@@ -105,16 +104,16 @@ def check(assets, equipment):
     require(
         counts
         == dict(
-            selectors=9348,
-            effects=8218,
-            request_tables=41,
-            sound_banks=42,
-            play=525,
-            stop=32,
-            waves=423,
-            zones=515,
-            levels=42,
-            model=10,
+            selectors=9233,
+            effects=8113,
+            request_tables=32,
+            sound_banks=32,
+            play=354,
+            stop=28,
+            waves=265,
+            zones=354,
+            levels=23,
+            model=4,
             offhand_model=2,
         ),
         counts,

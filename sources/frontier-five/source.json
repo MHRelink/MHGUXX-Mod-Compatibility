@@ -7,5 +7,5 @@
     "super-wzk",
     "mhgu-mods contributors"
   ],
-  "permission": "MIT upstream, see docs/LICENSE. The user authorized publication of this retained-source variant from the supplied 2.0.0 package. Game assets remain excluded."
+  "permission": "Original code and documentation under MIT (docs/LICENSE). Relink SDK under MulanPSL-2.0 (tools/relink/LICENSE). Retained variant of the supplied 2.0.0 sources. Game assets excluded."
 }

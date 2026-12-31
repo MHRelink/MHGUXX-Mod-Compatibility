@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 from .controllers import ROOT, STYLES, require
 from .inputs import NX, digest, manifest
-from .retained import ARC, BANKS, PRIVATE, ICONS
+from .retained import ARC, BANKS, PRIVATE, HORN, ICONS, private_horn
 from .banks import PEL, SBKR, SRQR, records
 from . import asset_refs
 
@@ -102,7 +102,15 @@ def inventory(mod):
             expected[(NX / rel).as_posix()] = h
     for w in BANKS:
         p = ROOT / "assets" / ("w02-private.arc" if w == 2 else f"w{w:02}.arc")
-        expected[(ARC / f"w{w:02}.arc").as_posix()] = digest(p)
+        path = ARC / f"w{w:02}.arc"
+        if w == 12:
+            # Compare the decoded entries, independent of zlib version.
+            entries, _ = private_horn(p.read_bytes())
+            actual_horn = {(n, k): b for n, k, b, _ in records((mod / path).read_bytes())}
+            require(actual_horn == entries, "W12 private bank or companion delta mismatch")
+            expected[path.as_posix()] = None
+        else:
+            expected[path.as_posix()] = digest(p)
     actual = {p.relative_to(mod).as_posix(): digest(p) for p in mod.rglob("*") if p.is_file()}
     require(set(actual) == set(expected), set(actual) ^ set(expected))
     for path, h in expected.items():
@@ -122,7 +130,11 @@ def inventory(mod):
         trio[0]["motion_banks"] == [PRIVATE] and all(8000 <= m["motion"] < 8128 for m in trio[0]["moves"]),
         "Hammer bank ownership",
     )
-    require(len(imports) == 21 and len(exports) == 15, "WASM interface changed")
+    require(
+        trio[2]["motion_banks"] == [HORN] and all(8000 <= m["motion"] < 8128 for m in trio[2]["moves"]),
+        "Horn bank ownership",
+    )
+    require(len(imports) == 21 and len(exports) == 10, ("WASM interface changed", imports, exports))
     gear = {}
     tables = []
     for p in sorted((mod / NX / "table").rglob("*.json")):
@@ -164,7 +176,7 @@ def inventory(mod):
         source_arc_entries=total,
         source_pel=pel,
         source_lmt=len(names),
-        motion_banks=sorted(player + [PRIVATE]),
+        motion_banks=sorted(player + [PRIVATE, HORN]),
     )
 
 

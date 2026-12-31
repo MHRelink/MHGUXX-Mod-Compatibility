@@ -27,7 +27,7 @@ def retained_tracks(styles):
         ids = sorted(k for k in records if k // 100 % 2 == 0)
         slots = [i for i in range(lo, hi + 1) if i not in exclude]
         bank = ref.contents("player/quest/" + gu)
-        key = "fz19_hammer" if gu == "w02" else gu
+        key = {"w02": "fz19_hammer", "w12": "fz19_horn"}.get(gu, gu)
         (lmt,) = (v for (p, k), v in bank.items() if v[:4] == b"LMT\0" and p.endswith(key))
         if gu == "w03":
             ids.extend((1435, 1421, 1429))

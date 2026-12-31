@@ -91,7 +91,7 @@ class Controllers(unittest.TestCase):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path)
-    parser.add_argument("--packs", type=Path, default=Path("INPUT_PATH" if os.name == "nt" else "INPUT_PATH"))
+    parser.add_argument("--packs", type=Path, required=True)
     parser.add_argument("--llvm-bin", type=Path)
     ARGS = parser.parse_args()
     if not __debug__:

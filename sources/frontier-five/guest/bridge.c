@@ -11,7 +11,7 @@ typedef struct {U target, fn, previous, context, cell, has_context;} Route;
 typedef struct {U offset, entry;} Entry;
 typedef struct {U offset, entry, caller;} Request;
 
-enum { ENTRIES=53, REQUESTS=71, JOURNAL=32, TEXT=240 };
+enum { ENTRIES=36, REQUESTS=36, JOURNAL=32, TEXT=240 };
 typedef struct {
     U ready, error, used, entries, notes, package;
     Entry table[ENTRIES];
@@ -35,8 +35,7 @@ void gu_log(U level, const char *text, const char *message){
     for(U i=0;i<TEXT-1 && text[i];++i)state.messages[n].text[i]=text[i];
 }
 
-/* The WASM preloads one continuation for each GU function. The seven
- * styles sharing an address see the same ordering as the source pack. */
+/* The WASM preloads one continuation per retained GU function. */
 void gu_route(Route *out, U target, U fn, U *previous){
     out->target=target;out->fn=fn;
     out->previous=out->cell=out->context=out->has_context=0;
@@ -87,7 +86,7 @@ U gu_prepare(U base, U compat){
 }
 
 U gu_bind(U ordinal, U entry){
-    if(state.ready!=1 || ordinal!=state.package+1 || ordinal>16 || !entry)return 103;
+    if(state.ready!=1 || ordinal!=state.package+1 || ordinal>8 || !entry)return 103;
     state.package=ordinal;
     ((Install)entry)();
     return state.error;

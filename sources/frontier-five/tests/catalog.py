@@ -68,7 +68,7 @@ def fixture(mod, w, sid, llvm=None, equipment=0, upgrade=0):
                 )
             )
             total += len(levels)
-    require((len(rows), total) == (10, 42), "Equipment count / level count")
+    require((len(rows), total) == (4, 23), "Equipment count / level count")
     with tempfile.TemporaryDirectory() as temp:
         d = Path(temp)
         (d / "expected.h").write_text("static const Item items[]=" + values(rows) + ";\n", encoding="ascii")

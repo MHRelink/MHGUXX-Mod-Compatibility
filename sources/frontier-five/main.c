@@ -29,7 +29,7 @@ static int stop(U line,U where){
 static bool read_guest(U p,void *data,U n){return rm_guest_read_bytes(p,data,n)==0;}
 static bool write_guest(U p,const void *data,U n){return rm_guest_write_bytes(p,data,n)==0;}
 static bool shared(U off){
-    return off==0x268818||off==0x308b3c;
+    return off==0x308b3c;
 }
 static int install(void){
     U at=RUG;
@@ -56,7 +56,7 @@ static int install(void){
         at=sites[i];
         U previous=arena+ARM_SIZE+i*20;
         if(shared(at)){
-            previous=arena+((at==0x268818||at==0x308b3c)?GU_FORWARD:GU_NONE);
+            previous=arena+GU_FORWARD;
         }else{
             /* Replay the two verified instructions with the actual GU stack,
              * LR and VFP registers. Only the roll entry uses a PC literal. */
@@ -104,7 +104,6 @@ static int install(void){
         int token=rm_patch_add(game+at,jump,8,STR("frontier-five: controller"));
         if(token<1){
             while(i){--i;if(stamps[i])rm_patch_remove(stamps[i]);}
-            rm_patch_remove(cb);
             return stop(__LINE__,at);
         }
         stamps[i]=token;
@@ -117,14 +116,12 @@ RM_EXPORT("frontier_start") void start(int call){
     (void)call;
     if(!running)install();
 }
-/* These two original handlers either finish the action with zero, or
- * tail-call the next owner with the same arguments. Keep RM in charge. */
+/* Forward the switch-axe handler through RM when it does not consume the action. */
 static void select_or_pass(int call,U i){
     if(running!=1){rm_call_next(call);return;}
     U result=rm_guest_exec(routes[i].entry,rm_call_arg(call,0),rm_call_arg(call,1),0,0,0,0,0,0);
     if(result==0)rm_call_skip(call,0);else rm_call_next(call);
 }
-RM_EXPORT("frontier_style") void style(int c){select_or_pass(c,SITE_268818);}
 RM_EXPORT("frontier_switch") void switch_motion(int c){select_or_pass(c,SITE_308B3C);}
 RM_EXPORT("rmod_init") int rmod_init(void){
     game=rm_game_base();
@@ -132,7 +129,6 @@ RM_EXPORT("rmod_init") int rmod_init(void){
     REQUIRE(game);
 #define BIND(addr,phase,priority,fn) do{at=(addr);REQUIRE(rm_hook_add_addr(game+at,phase,priority,STR(fn),0)>0);}while(0)
     BIND(APP,RM_BEFORE,30,"frontier_start");
-    BIND(0x268818,RM_AROUND,-1000000,"frontier_style");
     BIND(0x308b3c,RM_AROUND,-50,"frontier_switch");
 #undef BIND
     extern int register_styles(void),register_particles(void);

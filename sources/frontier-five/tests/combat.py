@@ -1,4 +1,4 @@
-"""Run all 19 equipped style checks serially in different offline test homes."""
+"""Run all 11 equipped style checks serially in different offline test homes."""
 
 import argparse
 from pathlib import Path
@@ -21,7 +21,7 @@ def run():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--ids", default=",".join(map(str, IDS)), help="comma-separated subset")
     group.add_argument(
-        "--max-gear", action="store_true", help="use the final level of each of the ten supplied items"
+        "--max-gear", action="store_true", help="use the final level of each of the four supplied items"
     )
     parser.add_argument("--catalog", action="store_true", help="check GU equipment and style for each quest")
     parser.add_argument("--llvm-bin", type=Path)
@@ -59,8 +59,8 @@ def run():
                         ["--equip", str(eq["id"]), "--upgrade", str(len(eq["levels"]) - 1)],
                     )
                 )
-        if len(cases) != 10:
-            parser.error("expected ten equipment rows under --mod")
+        if len(cases) != 4:
+            parser.error("expected four equipment rows under --mod")
     failed = []
     for label, sid, flags in cases:
         name = f"{args.prefix}_{label}"

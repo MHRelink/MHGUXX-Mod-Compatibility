@@ -1,4 +1,4 @@
-"""Generate passive offline peers to exercise both orders at the eight shared entry points.
+"""Generate passive offline peers to exercise both orders at the two shared entry points.
 
 No third-party module or game code is included in the scripts. Only the local
 W02 test overlay reads an archive, from the checked hammer build inputs.
@@ -15,13 +15,13 @@ from tools.controllers import require
 
 # Around unless marked as after. the retained registrations are compared by address and phase.
 ROWS = [
-    [(0x28BBC, 10), (0x28CF8, 10), (0x268818, 10), (0x308B3C, 10)],
-    [(0x178B00, 10), (0x268818, 10), (0x308B3C, 10)],
-    [(0x178B00, 10), (0x268818, 10), (0x2F0670, 10), (0x308B3C, 10), (0x64571C, 10, "AFTER")],
-    [(0x178B00, 0), (0x2F0670, 0), (0x308B3C, 0)],
-    [(0xE1FE4, 0, "AFTER"), (0xE1FE4, 2, "AFTER"), (0x178B00, 0), (0x2F0670, 0)],
-    [(0x268818, -1000000), (0x308B3C, 0)],
-    [(0x178B00, 0), (0x308B3C, 0)],
+    [(0x308B3C, 10)],
+    [(0x308B3C, 10)],
+    [(0x2F0670, 10), (0x308B3C, 10)],
+    [(0x2F0670, 0), (0x308B3C, 0)],
+    [(0x2F0670, 0)],
+    [(0x308B3C, 0)],
+    [(0x308B3C, 0)],
 ]
 SCRIPT = """local n = 0
 local function observe(offset, priority, phase)
