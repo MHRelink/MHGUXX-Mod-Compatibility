@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "frontier-five",
+  "entry": "main.c",
+  "build": "REBUILD.md",
+  "authors": [
+    "super-wzk",
+    "mhgu-mods contributors"
+  ],
+  "permission": "MIT upstream, see docs/LICENSE. The user authorized publication of this retained-source variant from the supplied 2.0.0 package. Game assets remain excluded."
+}
