@@ -4,8 +4,11 @@ import argparse
 from collections import Counter
 import json
 import sys
+import zlib
 
 from assemble import IDS, ROOT
+import menu_evidence
+import ownership
 from registry import FIELDS, ensure, load, read_hooks, read_manifest, validate_data
 from reservations import check_plans, read_plans
 
@@ -29,7 +32,7 @@ def candidate(key):
     return meta["version"], plan
 
 
-def review():
+def review(stage=None):
     # Only replace the three in-memory increments. The standard checker retains
     # other plans, release ownership and the Monster-Ports snapshot.
     plans = read_plans(ROOT)
@@ -37,16 +40,20 @@ def review():
     for key in IDS:
         versions[key], plans[key] = candidate(key)
     findings = [f for f in check_plans(plans, ROOT) if set(IDS).intersection(f["mods"])]
+    if stage is not None:
+        menu_evidence.compare(findings, menu_evidence.inspect(stage, versions))
+        ownership.classify(findings, stage)
     return versions, findings
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="show all review and blocking findings")
+    parser.add_argument("--stage", help="check menu deltas and validated native ownership in an isolated Relink data root")
     args = parser.parse_args()
     try:
-        versions, findings = review()
-    except (ValueError, OSError, KeyError, TypeError) as exc:
+        versions, findings = review(args.stage)
+    except (ValueError, OSError, KeyError, TypeError, zlib.error) as exc:
         print(f"Invalid source registration: {exc}", file=sys.stderr)
         return 2
     blocked = [f for f in findings if f["level"] == "block"]
@@ -58,7 +65,7 @@ def main():
             print("BLOCK", finding["key"], finding["reason"])
         totals = Counter((f["level"], f["rule"]) for f in findings)
         for (level, rule), count in sorted(totals.items()):
-            print(level.upper(), rule, count)
+            print("TOTAL", level.upper(), rule, count)
     return int(bool(blocked))
 
 

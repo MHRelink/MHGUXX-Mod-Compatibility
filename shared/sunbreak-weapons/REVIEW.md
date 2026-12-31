@@ -24,6 +24,26 @@ python -B shared/sunbreak-weapons/review.py --json
 
 The plans request each shared target once under `rise-ig`. Transfer live shared targets before retiring that plan or promoting any module. The separate review replaces only these three plans in memory with complete source footprints and runs the unmodified team checker. Exit 1 signals blockers and 2 invalid input. Use `--json` for detailed reviews. No new global content IDs were identified. Private bank selectors are local. Preserve each module's preferences. Offsets are relative to MHGU 1.4.0 main.
 
+## 隔离候选复核 / Staged builds
+
+在兼容库根目录运行 `python shared/sunbreak-weapons/review.py --stage <隔离数据根目录> --json`。以 08f204a 为基线，省略目录仍阻断 35 对。七种语言逐一解压比对，同语言相同成员的 21 对记为 info。只有三份清单、双端库及 Hook 表全部匹配已测摘要时，下表五处的 13 对才转为 review。四处按当前角色和装备判定，一处核对装备箱、菜单、控件与武器类型。仍需验证游戏内功能。边境 2.0.0 与笛的 W12 保留阻断，退出码为 1。此模式不改变团队通用检查。
+
+Without a stage, 35 pairs remain blocked on baseline 08f204a. Identical decoded menus account for 21 informational pairs. Only the tested manifests, Windows and Android binaries and hook tables qualify the 13 conditional writes for manual review. Frontier 2.0.0 and Horn still share W12. Exit 1 is expected. Six Wine startup and shutdown orders do not establish gameplay or device compatibility.
+
+## 三件混装进游戏复核 / In-game checks
+
+Relink 1.0-preview，MHGU 1.4.0，Windows x64 经 Wine，目标 60 FPS，软件渲染未锁满帧。三件全开，正序锤、笛、棍，逆序棍、笛、锤。隔离副本使用公会装备和曙光偏好。诊断构建只增加归属采样和改参请求日志。每把武器分别跑任务 636、村庄道具箱及训练任务。训练时用测试控制文件调整站位并指示怪物出招，命中与扣款由游戏结算。
+
+| 当前武器 | 训练任务与顺序 | 位移 / 耐力改参请求 | 菜单行 | 狩技增长 | 普通受击进入扣血入口 |
+| --- | --- | --- | --- | --- | --- |
+| 锤 | 30217 逆 | 101 / 118 | 1 | 当前锤截断 | 1 |
+| 笛 | 30221 正 | 118 / 120 | 1 | 6 次置零 | 1 |
+| 棍 | 30241 逆 | 128 / 129 | 1 | 11 次置零 | 3 |
+
+九场诊断均未见其他武器改写五处参数。普通受击三方只有当前武器通过归属检查，未触发减伤改值。保护窗口首笔减半与第二笔透传仅有受控回放证据。大锤的狩技 ID 与增长截断符合当前风格。锤的 636 诊断有一次棍的根运动截断提示，出现在正常退出记录之后，未见于游戏过程中或未加日志的同序复测。保留为退出观察项。未加日志的候选库再跑 636，锤正序、笛棍逆序。共十二场进程均返回 0。未测原生 Windows、Android 真机或联机。
+
+Nine diagnostic runs covered all five sites with only the equipped weapon admitted. The three uninstrumented builds were checked again in quest 636. All twelve processes exited normally. Damage reduction itself was covered in replay only. One post-exit root-motion warning remains under observation. No native Windows, Android device or multiplayer claim.
+
 ## 同址参数 / Conditional argument writes
 
 | 偏移 / Offset | 参数 / Argument | 参与者 / Writers | 生效条件与复核 / Conditions to review |

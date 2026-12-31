@@ -13,6 +13,7 @@ static RmF32GetFn float_arg;
 static RmF32SetFn set_float_arg;
 static uint32_t base_arm=0x8200000;
 enum { ENTRY_hh_walk_back=0x1124 };
+#include "../rise_common/trio_owner.h"
 #include "test_bridge.h"
 struct RmCallHandle {
     uint32_t site,actor,n,debit,ret;
