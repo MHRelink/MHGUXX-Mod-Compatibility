@@ -31,8 +31,7 @@ class Plans(unittest.TestCase):
                 for key in issue["mods"]}
         self.assertTrue({("style:4002", "4002-Rise-Bow"), ("species:430", "hypnoc-forest"),
                          ("species:586", "mhfz-em140"), ("item:3180", "anjanath-lab")} <= hits)
-        self.assertTrue(any(i["rule"] == "stock-table" and i["level"] == "review"
-                            and "gu-levels" in i["mods"] for i in findings))
+        self.assertFalse(any(i["rule"] == "stock-table" and "gu-levels" in i["mods"] for i in findings))
 
     def test_unrelated_baseline_findings_do_not_leak(self):
         self.assertEqual(check_plans({}), [])

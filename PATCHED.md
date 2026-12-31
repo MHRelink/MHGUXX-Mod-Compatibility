@@ -1,24 +1,14 @@
 # MOD 兼容检查 / Compatibility report
 
-**补丁方案模拟 / Patch simulation** · items, hammer-private · [说明 / Guide](docs/fixes.md)
+**补丁方案模拟 / Patch simulation** · gu-levels-shared, hammer-private · [说明 / Guide](docs/fixes.md)
 
-自制 30 · RM-API 10 · 合计 40 个 Runtime MOD。共 1052 条入口和补丁记录，552 条资源路径。
+自制 30 · RM-API 10 · 合计 40 个 Runtime MOD。共 1045 条入口和补丁记录，551 条资源路径。
 
 **0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 665 条复核提示、4 条分范围共享记录。
 
 阻断项包含保守拦截，并非每项都在当前版本复现了故障。未报冲突的组合也可能未经实测。
 
 Blockers include reserved ranges. Review-only overlaps and missing observations do not establish compatibility.
-
-## 另有 1 组互斥，禁止同开 / Mutually exclusive pairs
-
-下列组合单独统计，未计入上方数字。补丁不会解除互斥。实际同开仍会阻断。详见 `--json` 的 `exclusive_pairs`。
-
-These pairs are counted separately. Do not enable both modules, even with overlays.
-
-| 模块和版本 | 同开阻断数 | 规则和数量 | 依据 | 建议 |
-|---|---:|---|---|---|
-| gu-levels 0.9.21 + mhfz-em140 0.6.1 | 1 | declared × 1 | 秘传珠要求原版道具表，司银龙登记 23140–23145。静态阻断，未实机复现。Stock table required vs. extra items, static only. | 先二选一。现有蛮颚龙补丁未验证司银龙。Enable one until tested. |
 
 ## 需要处理 / Blockers
 
@@ -36,7 +26,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | 4002-Rise-Bow 4.0.1 + 4200-HS-Blade 0.54.0 | hook | 13 | +0x268818, +0x27c6a0, +0x27c6d4 |
 | 4002-Rise-Bow 4.0.1 + cb-combat 4.1 | hook | 21 | +0x169548, +0x28015c, +0x2a2720 |
 | 4002-Rise-Bow 4.0.1 + frontier-five 2.0.0 | hook | 4 | +0x268818, +0x28bbc, +0x28cf8 |
-| 4002-Rise-Bow 4.0.1 + gu-levels 0.9.21 | hook | 5 | +0x1696fc, +0x2ee508, +0x2f4ee0 |
+| 4002-Rise-Bow 4.0.1 + gu-levels 0.9.28 | hook | 5 | +0x1696fc, +0x2ee508, +0x2f4ee0 |
 | 4002-Rise-Bow 4.0.1 + rise-db 2.2.0 | hook | 13 | +0x169548, +0x2878a0, +0x2a2720 |
 | 4002-Rise-Bow 4.0.1 + rise-hammer 0.8.9 | hook | 11 | +0x2878a0, +0x2a2720, +0x2e846c |
 | 4002-Rise-Bow 4.0.1 + rise-ls 3.8 | hook | 21 | +0x169548, +0x268818, +0x28015c |
@@ -45,7 +35,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | 4100-Rise-GS 4.18.0 + 4200-HS-Blade 0.54.0 | hook | 17 | +0x170968, +0x175ff4, +0x178b00 |
 | 4100-Rise-GS 4.18.0 + cb-combat 4.1 | hook | 24 | +0x169548, +0x175ff4, +0x178b00 |
 | 4100-Rise-GS 4.18.0 + frontier-five 2.0.0 | hook | 3 | +0x178b00, +0x268818, +0x308b3c |
-| 4100-Rise-GS 4.18.0 + gu-levels 0.9.21 | hook | 4 | +0x170968, +0x178b00, +0x2f4ee0 |
+| 4100-Rise-GS 4.18.0 + gu-levels 0.9.28 | hook | 4 | +0x170968, +0x178b00, +0x2f4ee0 |
 | 4100-Rise-GS 4.18.0 + native-menu 0.5.4 | hook | 1 | +0x66f0a8 |
 | 4100-Rise-GS 4.18.0 + rise-db 2.2.0 | hook | 13 | +0x169548, +0x2878a0, +0x2a2720 |
 | 4100-Rise-GS 4.18.0 + rise-hammer 0.8.9 | hook | 12 | +0x2878a0, +0x2a2720, +0x2e846c |
@@ -54,7 +44,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | 4100-Rise-GS 4.18.0 + rise-sa 2.7.0 | hook | 19 | +0x169548, +0x175ff4, +0x178b00 |
 | 4200-HS-Blade 0.54.0 + cb-combat 4.1 | hook | 15 | +0x175ff4, +0x178b00, +0x21a90 |
 | 4200-HS-Blade 0.54.0 + frontier-five 2.0.0 | hook | 5 | +0x178b00, +0x268818, +0x2f0670 |
-| 4200-HS-Blade 0.54.0 + gu-levels 0.9.21 | hook | 7 | +0x170968, +0x178b00, +0x2ee508 |
+| 4200-HS-Blade 0.54.0 + gu-levels 0.9.28 | hook | 7 | +0x170968, +0x178b00, +0x2ee508 |
 | 4200-HS-Blade 0.54.0 + rise-db 2.2.0 | hook | 5 | +0x21a90, +0x2ee508, +0x2f4ee0 |
 | 4200-HS-Blade 0.54.0 + rise-hammer 0.8.9 | hook | 4 | +0x2ee508, +0x2f4ee0, +0x3078b8 |
 | 4200-HS-Blade 0.54.0 + rise-ls 3.8 | hook | 10 | +0x170968, +0x268818, +0x2ab670 |
@@ -70,8 +60,8 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | bow-spread 1.0.0 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + three-palicos 0.4.2 | hook | 2 | +0x887810, +0x88784c |
 | cb-combat 4.1 + frontier-five 2.0.0 | hook | 3 | +0x178b00, +0x2f0670, +0x308b3c |
-| cb-combat 4.1 + gu-levels 0.9.21 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
-| cb-combat 4.1 + gu-levels 0.9.21 | hook | 7 | +0x178b00, +0x2ad288, +0x2ee508 |
+| cb-combat 4.1 + gu-levels 0.9.28 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
+| cb-combat 4.1 + gu-levels 0.9.28 | hook | 7 | +0x178b00, +0x2ad288, +0x2ee508 |
 | cb-combat 4.1 + rise-db 2.2.0 | hook | 18 | +0x169548, +0x17cf40, +0x21a90 |
 | cb-combat 4.1 + rise-hammer 0.8.9 | arc | 7 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
 | cb-combat 4.1 + rise-hammer 0.8.9 | hook | 15 | +0x2a2720, +0x2e846c, +0x2ee508 |
@@ -80,24 +70,24 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | cb-combat 4.1 + rise-mobile-medicine 2.2 | hook | 5 | +0x2a5ce4, +0x2e9720, +0x2f0c9c |
 | cb-combat 4.1 + rise-sa 2.7.0 | arc | 7 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
 | cb-combat 4.1 + rise-sa 2.7.0 | hook | 24 | +0x169548, +0x175ff4, +0x178b00 |
-| free-transmog 2.1 + gu-levels 0.9.21 | hook | 1 | +0x713db8 |
+| free-transmog 2.1 + gu-levels 0.9.28 | hook | 1 | +0x713db8 |
 | free-transmog 2.1 + guild-medal 1.2.1 | hook | 2 | +0x887810, +0x88784c |
 | free-transmog 2.1 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
 | free-transmog 2.1 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
 | free-transmog 2.1 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
 | free-transmog 2.1 + three-palicos 0.4.2 | hook | 2 | +0x887810, +0x88784c |
-| frontier-five 2.0.0 + gu-levels 0.9.21 | hook | 3 | +0x178b00, +0x2f0670, +0xe1fe4 |
+| frontier-five 2.0.0 + gu-levels 0.9.28 | hook | 3 | +0x178b00, +0x2f0670, +0xe1fe4 |
 | frontier-five 2.0.0 + rise-hammer 0.8.9 | arc | 1 | arc/player/quest/w02.arc |
 | frontier-five 2.0.0 + rise-ls 3.8 | hook | 2 | +0x268818, +0x308b3c |
 | frontier-five 2.0.0 + rise-sa 2.7.0 | hook | 2 | +0x178b00, +0x308b3c |
-| gu-levels 0.9.21 + rise-db 2.2.0 | hook | 3 | +0x16b15c, +0x2ee508, +0x2f4ee0 |
-| gu-levels 0.9.21 + rise-hammer 0.8.9 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
-| gu-levels 0.9.21 + rise-hammer 0.8.9 | hook | 3 | +0x16b15c, +0x2ee508, +0x2f4ee0 |
-| gu-levels 0.9.21 + rise-ls 3.8 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
-| gu-levels 0.9.21 + rise-ls 3.8 | hook | 4 | +0x16c0c0, +0x170968, +0x2ee508 |
-| gu-levels 0.9.21 + rise-mobile-medicine 2.2 | hook | 1 | +0x2fafc4 |
-| gu-levels 0.9.21 + rise-sa 2.7.0 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
-| gu-levels 0.9.21 + rise-sa 2.7.0 | hook | 3 | +0x178b00, +0x2ee508, +0x2f4ee0 |
+| gu-levels 0.9.28 + rise-db 2.2.0 | hook | 3 | +0x16b15c, +0x2ee508, +0x2f4ee0 |
+| gu-levels 0.9.28 + rise-hammer 0.8.9 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
+| gu-levels 0.9.28 + rise-hammer 0.8.9 | hook | 3 | +0x16b15c, +0x2ee508, +0x2f4ee0 |
+| gu-levels 0.9.28 + rise-ls 3.8 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
+| gu-levels 0.9.28 + rise-ls 3.8 | hook | 4 | +0x16c0c0, +0x170968, +0x2ee508 |
+| gu-levels 0.9.28 + rise-mobile-medicine 2.2 | hook | 1 | +0x2fafc4 |
+| gu-levels 0.9.28 + rise-sa 2.7.0 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
+| gu-levels 0.9.28 + rise-sa 2.7.0 | hook | 3 | +0x178b00, +0x2ee508, +0x2f4ee0 |
 | guild-medal 1.2.1 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
 | guild-medal 1.2.1 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
 | guild-medal 1.2.1 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
@@ -138,7 +128,7 @@ These pairs are counted separately. Do not enable both modules, even with overla
 | rm-api | [better-camera](mods/better-camera/mod.json) | 更好的镜头 | 2.0.0-preview.1 | native | 3 | 0 |
 | rm-api | [fadongjineng-rm](mods/fadongjineng-rm/mod.json) | 发动技能显示 · RM | 2.1.0 | lua | 0 | 0 |
 | rm-api | [frontier-five](mods/frontier-five/mod.json) | 边境极之型 · 霸玉 · 爆速斧（19 风格） | 2.0.0 | wasm | 61 | 26 |
-| rm-api | [gu-levels](mods/gu-levels/mod.json) | 秘传珠 12 点数制（允许免素材） | 0.9.21 | wasm | 423 | 23 |
+| rm-api | [gu-levels](mods/gu-levels/mod.json) | 秘传珠 12 独立版（点数制与等级制） | 0.9.28 | wasm | 416 | 22 |
 | rm-api | [hunter-wardrobe](mods/hunter-wardrobe/mod.json) | 猎人衣橱 | 3.1.0 | native | 0 | 0 |
 | rm-api | [qtan](mods/qtan/mod.json) | Q 弹 | 1.0.14 | lua | 2 | 0 |
 | rm-api | [yukumo-hall](mods/yukumo-hall/mod.json) | 结云村集会浴场 | 0.9.6 | native | 14 | 0 |

@@ -39,17 +39,15 @@ An external Forge jewel build is not a Runtime ID and is not registered here. It
 - 10–18、50033–50039、51002、51003、51212 共 19 个风格。另登记 W16–18、图标 253–255、10 个装备号（含爆速斧 6 个旧档占位号）。未复用上一版自制装备号。
 - 26 个资源文件中有 23 个逐个核对来源摘要。另 3 个对照 GU 原版 ARC 的成员名、类型和内容。`player\mot\fz19_hammer` 含 69 个独立槽，51002 的 30 招全部指向该动作库。`rise-hammer` 0.8.9 和本版只共用 W02 容器，保留合并复核提示。
 - 最初与其余 36 项逐对复核。本次对照[当前登记表](../REPORT.md)中其余 39 个模块，仍有 7 个模块在 8 处地址产生 22 条同址提示。`0x268818`、`0x308b3c` 只消费本风格的操作。`0x28bbc`、`0x28cf8` 为霸玉重弩暂存并恢复字段。`0x178b00`、`0xe1fe4`、`0x64571c` 在下游完成后处理。`0x2f0670` 仍调用下游。未豁免其他模块的重合项。
-- Windows 上用 7 个隔离测试模块模拟上述 23 条回调登记。秘传珠在同一位置有两个优先级，报告按模块与地址合并为 22 条。前后两种顺序各回放大锤、长枪、爆速斧、霸玉重弩和霸玉弓。10 场均正常退出，每种顺序都触发全部 23 项，采样的进入与返回计数一致。额外提供公共 W02 动作库时，两种顺序都能合并并播放极之型私有动作。测试模块只调用下游或观察结果，未运行这 7 个第三方模块的完整玩法。
-- 另在隔离目录加载秘传珠 0.9.27、移动喝药、眠鸟、司银龙和本版，复测任务 11914002。登记库内的秘传珠 0.9.21 是另一版本，保留原来的冲突记录。
+- Windows 上用 7 个隔离测试模块模拟上述 23 条回调登记。该场次的模拟回调在同一位置有两个优先级，报告按模块与地址合并为 22 条。前后两种顺序各回放大锤、长枪、爆速斧、霸玉重弩和霸玉弓。10 场均正常退出，每种顺序都触发全部 23 项，采样的进入与返回计数一致。额外提供公共 W02 动作库时，两种顺序都能合并并播放极之型私有动作。测试模块只调用下游或观察结果，未运行这 7 个第三方模块的完整玩法。
 
-## 原包复现与历史证据 / Original releases
+## 兼容验证 / Compatibility checks
 
 修复及实测范围见[三组兼容修复](fixes.md)。当前太刀已升级到 3.8，下述 3.7 为回归对照。
 
-1. **蛮颚龙与秘传珠**。两种顺序都在初始化报原版道具表不符，实得 3188 行。另有 3180 至 3187 的目录占用冲突。调整顺序不能修复，遇到退出提示不要保存。
+1. **秘传珠、蛮颚龙与司银龙**。对[秘传珠 0.9.28](gu-levels-0.9.28.md)三个独立 WASM 包，先单包运行，再用两组怪物素材数据构造登记模块。在 Linux Relink/WAMR 下分别让素材先登记、珠子先登记。每种顺序覆盖独立、WPN9、EQM1 三种配置，18 组均核对了 684 个珠子包物品、8 个蛮颚龙素材和 6 个司银龙素材的登记。另核对复合珠配方、材料及金钱扣除、失败时库存不变。完整怪物成品包未参与测试。
 2. **崛起太刀与黑伤**。Windows 1.0-preview 上太刀 3.7 与黑伤 0.54.0 两种顺序均复现。黑伤先装时太刀拒绝外部虚表，太刀先装时黑伤未安装战斗 Hook。两场均正常退出，加载摘要不能代表功能正常。
 3. **曙光大锤与极之型五武器 1.2.0**。w02.arc 内 player/mot/w02/w02 被双方改写，依据为 ARC 差异及构建源码，原包未做实机同场判断。补丁后已在 Windows 复测。
-4. **秘传珠与司银龙**。司银龙两种形态共用运行包并登记额外素材，秘传珠要求原版道具表。初期预留产生复核提示。现行登记将 `mhfz-em140` 0.6.1 和 `gu-levels` 0.9.21 [列为互斥](../conflicts/exclusive.json)，依据为静态检查，未在游戏内验证。
 
 旧记录中若干大规模混装在正常关闭窗口后出现 Windows 进程退出码 0xC0000005。尚未定位到单独模块或组合，不把这一现象转成两两互斥。没有将一次启动、某次狩猎或静态无重叠认定为所有场景兼容。
 
@@ -66,7 +64,7 @@ The Windows checks used the v1 C exporter with simulated host state. Nine local 
 The initial inventory covered 28 team modules and nine modules from RM-API-MOD. See the [current report](../REPORT.md) for later registrations. Release manifests take precedence over stale installations. Monster-Ports aliases are grouped by their runtime owner. Three original conflicts were investigated.
 
 - Rise LS 3.8 resolves the sword-slot conflict reproduced in both orders with Rise 3.7 and HS 0.54.0 on Windows.
-- Anjanath with gu-levels 0.9.21 still requires the [item overlay](fixes.md). The item table failure was reproduced in both orders. The stock-table requirement also makes Harudomerugu 0.6.1 and gu-levels 0.9.21 [mutually exclusive](../conflicts/exclusive.json) based on static checks.
-- Frontier 1.2.0 shared an ARC member with Rise Hammer. Frontier 2.0.0 isolates 69 clips in a private W02 bank. The current pair shares only the container. All 61 registrations were observed on Windows. The 22 hook overlaps at eight locations remain visible for review. Ten offline runs exercised 23 passive registrations in both orders. An extra W02 bank was tested in both orders. These checks cover chaining and archive merging. The separate quest with gu-levels 0.9.27 does not cover the registered 0.9.21 release.
+- The three [gu-levels 0.9.28 builds](gu-levels-0.9.28.md) passed headless Linux Relink/WAMR checks using Anjanath and Harudomerugu material fixtures. Both registration orders and three service configurations covered 698 distinct items and the relocated jewel recipes. The fixtures do not exercise full monster packages.
+- Frontier 1.2.0 shared an ARC member with Rise Hammer. Frontier 2.0.0 isolates 69 clips in a private W02 bank. The current pair shares only the container. All 61 registrations were observed on Windows. The 22 hook overlaps at eight locations remain visible for review. Ten offline runs exercised 23 passive registrations in both orders. An extra W02 bank was tested in both orders. These checks cover chaining and archive merging. The passive callbacks do not validate gameplay with the current jewel build.
 
 No blanket validation of Android, multiplayer, saving, every action or all combinations is implied. The unresolved exit anomaly has no assigned culprit.

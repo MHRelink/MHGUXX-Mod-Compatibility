@@ -1,23 +1,28 @@
 {
   "schema": 1,
   "id": "gu-levels",
-  "name": "秘传珠 12 点数制（允许免素材）",
-  "version": "0.9.21",
+  "name": "秘传珠 12 独立版（点数制与等级制）",
+  "version": "0.9.28",
   "owner": "MHRelink (owner unassigned)",
   "group": "rm-api",
   "kind": "wasm",
   "game": "1.4.0",
   "api": 1,
   "evidence": {
-    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
-    "resources": "Loose paths only. ARC members unverified unless listed.",
-    "content": "0.9.21 standalone points catalog and levels.bin. 684 core items plus 29 standalone workshop materials. The Relink overlay retains these 713 IDs."
+    "hooks": "GU 1.4.0, Linux Relink/WAMR, three WASM variants, two material registration orders and three service fixtures. Union by site and widest patch. Includes both callbacks at 0x4d0788.",
+    "resources": "Paths from the three standalone ZIPs. Verified changed ARC members for decorations, smithy, localized items and Kitchen. Other members unverified.",
+    "content": "Union of three 0.9.28 RM catalogs. 684 shared items, 332 traits, 446 forge and 34 shop recipes. FRM2 also reads 29 reference materials that are not submitted as items."
   },
   "claims": [
     {
       "type": "item",
       "first": 2991,
-      "last": 3500
+      "last": 3179
+    },
+    {
+      "type": "item",
+      "first": 3188,
+      "last": 3508
     },
     {
       "type": "item",
@@ -40,81 +45,6 @@
       "last": 16235
     },
     {
-      "type": "item",
-      "first": 21315,
-      "last": 21315
-    },
-    {
-      "type": "item",
-      "first": 25423,
-      "last": 25423
-    },
-    {
-      "type": "item",
-      "first": 33353,
-      "last": 33354
-    },
-    {
-      "type": "item",
-      "first": 40677,
-      "last": 40678
-    },
-    {
-      "type": "item",
-      "first": 41371,
-      "last": 41372
-    },
-    {
-      "type": "item",
-      "first": 41510,
-      "last": 41510
-    },
-    {
-      "type": "item",
-      "first": 41512,
-      "last": 41512
-    },
-    {
-      "type": "item",
-      "first": 50033,
-      "last": 50034
-    },
-    {
-      "type": "item",
-      "first": 50043,
-      "last": 50045
-    },
-    {
-      "type": "item",
-      "first": 50052,
-      "last": 50054
-    },
-    {
-      "type": "item",
-      "first": 50067,
-      "last": 50068
-    },
-    {
-      "type": "item",
-      "first": 50090,
-      "last": 50090
-    },
-    {
-      "type": "item",
-      "first": 50093,
-      "last": 50096
-    },
-    {
-      "type": "item",
-      "first": 50101,
-      "last": 50103
-    },
-    {
-      "type": "item",
-      "first": 50105,
-      "last": 50105
-    },
-    {
       "type": "trait",
       "first": 328,
       "last": 338
@@ -122,7 +52,7 @@
     {
       "type": "trait",
       "first": 340,
-      "last": 643
+      "last": 660
     },
     {
       "type": "forge_recipe",
@@ -321,21 +251,6 @@
     },
     {
       "type": "forge_recipe",
-      "first": 3180,
-      "last": 3181
-    },
-    {
-      "type": "forge_recipe",
-      "first": 3183,
-      "last": 3184
-    },
-    {
-      "type": "forge_recipe",
-      "first": 3186,
-      "last": 3187
-    },
-    {
-      "type": "forge_recipe",
       "first": 3189,
       "last": 3190
     },
@@ -497,7 +412,17 @@
     {
       "type": "forge_recipe",
       "first": 3331,
-      "last": 3500
+      "last": 3502
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3504,
+      "last": 3505
+    },
+    {
+      "type": "forge_recipe",
+      "first": 3507,
+      "last": 3508
     },
     {
       "type": "forge_recipe",
@@ -536,22 +461,32 @@
     }
   ],
   "archives": {
+    "romfs/nativeNX/arc/facility/blacksmith.arc": [
+      "table/decoCreate"
+    ],
+    "romfs/nativeNX/chS/arc/resident_chS.arc": [
+      "chS/table/itemData_chS"
+    ],
     "romfs/nativeNX/chS/arc/village/common_chS.arc": [
       "Kitchen"
+    ],
+    "romfs/nativeNX/chT/arc/resident_chT.arc": [
+      "chT/table/itemData_chT"
     ],
     "romfs/nativeNX/chT/arc/village/common_chT.arc": [
       "Kitchen"
     ],
     "romfs/nativeNX/eng/arc/village/common_eng.arc": [
       "Kitchen"
+    ],
+    "romfs/nativeNX/loc/arc/resident.arc": [
+      "table/decoData"
     ]
   },
-  "original_tables": [
-    "item"
-  ],
   "notes": [
-    "秘传珠兼容版 12，独立，点数制，允许免素材，WASM",
-    "Requires stock item table. If prompted, exit without saving."
+    "三种制式只启用一份。请使用支持 1 MiB 物品批次的 Relink，勿叠加其他珠子提供者。旧存档不会自动换号，请用新角色。",
+    "蛮颚龙保留 3180–3187。复合珠改用 3501–3508。等级制有三条对应工房配方，点数制有六条。",
+    "Headless registration and crafting checks only. Full monster packages, device gameplay, save migration and multiplayer remain unverified."
   ],
   "files": [
     "romfs/nativeNX/arc/facility/blacksmith.arc",
@@ -572,7 +507,6 @@
     "romfs/nativeNX/loc/arc/village/common.arc",
     "romfs/nativeNX/spa/arc/resident_spa.arc",
     "romfs/nativeNX/table/decoData.deco",
-    "romfs/nativeNX/table/item/gu_levels_rm.json",
     "romfs/nativeNX/table/itemData.itm",
     "romfs/nativeNX/table/itemPreData.itp",
     "romfs/nativeNX/table/skillData.skd",

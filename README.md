@@ -4,13 +4,13 @@
 
 **[三组修复 / Fixes](docs/fixes.md) · [补丁后 / Patched](PATCHED.md) · [原包 / Base](REPORT.md) · [登记与修改 / Contributing](CONTRIBUTING.md) · [证据和限制 / Evidence](docs/evidence.md) · [自动检查 / Actions](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions)**
 
-这是 MHRelink 团队共同开发 Relink Runtime MOD 和检查兼容性的公开仓库。团队成员可以预留编号、共享经授权的源码、修改其他成员的项目并提交 PR。玩家请按正式版本查看[登记表](REPORT.md)。崛起太刀请用 3.8。`frontier-five` 2.0.0 已内置独立大锤动作库，无需再生成锤补丁。蛮颚龙与秘传珠组合仍需[道具补丁](docs/fixes.md)。
+这是 MHRelink 团队共同开发 Relink Runtime MOD 和检查兼容性的公开仓库。团队成员可以预留编号、共享经授权的源码、修改其他成员的项目并提交 PR。玩家请按正式版本查看[登记表](REPORT.md)。崛起太刀请用 3.8。`frontier-five` 2.0.0 已内置独立大锤动作库，无需再生成锤补丁。[秘传珠 0.9.28](docs/gu-levels-0.9.28.md) 已为蛮颚龙和司银龙素材留出编号。
 
-**蛮颚龙 1.1.0 与秘传珠 0.9.21 未打补丁时请勿同开。补丁请用新测试角色，遇道具表错误时退出且不要保存。**
+**秘传珠 0.9.28 三种独立包只选一份。** 使用支持单次登记 1 MiB 的 Relink。八颗复合珠改用 3501–3508，旧存档不会自动换号。先完整备份模组和存档，用新角色离线测试，遇到物品异常请退出且不要保存。
 
-This public repository supports team development, reservations, authorized source sharing and cross-author PRs. See the [release inventory](REPORT.md) for in-house and RM-API versions. Use Rise LS 3.8. Frontier 2.0.0 already isolates its hammer motions. See the [item overlay](docs/fixes.md) for Anjanath and gu-levels.
+This public repository supports team development, reservations, authorized source sharing and cross-author PRs. See the [release inventory](REPORT.md) for in-house and RM-API versions. Use Rise LS 3.8. Frontier 2.0.0 already isolates its hammer motions. The [gu-levels 0.9.28 guide](docs/gu-levels-0.9.28.md) covers the shared item table with Anjanath and Harudomerugu.
 
-**Do not combine unpatched Anjanath 1.1.0 and gu-levels 0.9.21. Use a fresh test character for the overlay. If the stock item table warning appears, exit without saving.**
+**Install one standalone gu-levels 0.9.28 variant.** Use a Relink host with 1 MiB content batches. Eight jewels now use 3501–3508. Existing saves are not migrated automatically. Back up your setup and saves, use a new offline character and exit without saving on item errors.
 
 ## 团队开发 / Team development
 
@@ -33,13 +33,14 @@ From the repository root run `python tools/team.py list` to browse projects or `
 
 ```sh
 python tools/compat.py --mods rise-ls 4200-HS-Blade
+python tools/compat.py --mods gu-levels anjanath-lab mhfz-em140
 python tools/compat.py --mods rise-hammer frontier-five --all
 python tools/compat.py --patched --mods rise-hammer frontier-five --all
 python tools/compat.py --installed "D:/Relink/runtime_mods"
 python tools/compat.py --mods rise-sa rise-db cb-combat --json
 ```
 
-- `--patched` 模拟道具补丁并核对已内置的锤动作库。配合 `--installed` 可检查实际安装声明和锤资源。With --installed, --patched checks installed overlay declarations and the integrated hammer bank. Without a folder it uses registry metadata.
+- `--patched` 按登记核对独立珠子包和内置大锤动作库。配合 `--installed` 可检查安装文件。With `--installed`, `--patched` verifies the standalone jewel files and integrated hammer bank. Without a folder it uses registry metadata.
 - `--installed` 检查指定目录的 `enabled.txt`、自动启用的未列目录和清单版本。`# off: id` 停用优先。`--enabled` 可以指定另外的顺序文件。若只有一份文本，无法发现未列模块。`--mods` 则按指定 ID 检查登记的版本。
 - `--set` 只模拟已登记的配置条件。不会修改用户配置。
 - 默认比较全部登记、GU 1.4.0、API 1、Native ABI 17。可传 `--game`、`--api`、`--abi` 和 `--exports`（每行一个宿主导出）。只有已申报的接口能被检查。`--ports` 可直接读取 Monster-Ports 工作树。
@@ -53,13 +54,9 @@ IDs starting with `_` or `-` are discovered automatically. Dot-prefixed director
 
 ## 互斥组合 / Mutually exclusive pairs
 
-**司银龙 0.6.1 与 gu-levels 0.9.21 暂时二选一。** 司银龙新增道具，秘传珠要求原版道具表。此项为静态判定，未在游戏内复现，蛮颚龙补丁未验证该组合。
+蛮颚龙 1.1.0、司银龙 0.6.1 和 `gu-levels` 0.9.28 的[物品登记](docs/gu-levels-0.9.28.md)没有编号重叠。双向测试涵盖素材注册与工房制作，完整怪物包仍需实机复核。请停用其他珠子提供者。
 
-**Enable either Harudomerugu 0.6.1 or gu-levels 0.9.21.** The former adds items while the latter requires the stock table. This precaution comes from declarations. Neither gameplay nor the Anjanath overlay has been verified for this pair.
-
-**旧版秘传珠兼容版用户**　[退役档案](retired/dianshu-rm/retirement.json)保留了 3.1.0 的登记与[两组互斥证据](retired/dianshu-rm/exclusive.json)。旧包仍不可与蛮颚龙 1.1.0 或 gu-levels 0.9.21 同开。退役模块不再参与现行报告。见[退役流程](CONTRIBUTING.md#retirement)。
-
-**Older installations**　The [archive](retired/dianshu-rm/retirement.json) preserves the [two exclusions](retired/dianshu-rm/exclusive.json). Keep dianshu-rm 3.1.0 disabled alongside Anjanath 1.1.0 or gu-levels 0.9.21. Retired modules are outside current reports. See [retirement](CONTRIBUTING.md#retirement).
+The three registrations have disjoint item IDs. Both registration orders passed with material fixtures. Full monster gameplay remains unverified. Disable other jewel providers.
 
 全库报告将[已核准的互斥组合](conflicts/exclusive.json)单列，`--json` 的 `exclusive_pairs[].findings` 保留每条记录。实际检查请用 `--installed`、`--enabled` 或 `--mods`。同开互斥模块会返回 1，调整加载顺序或加上 `--patched` 都不会解除互斥。停用时请在 Relink 中关闭模块或写入 `# off: id`，仅从列表删去普通目录的名称仍会自动启用。
 
