@@ -1,0 +1,57 @@
+{
+  "sources/cb-combat/recomp": [
+    "01_plugins/rise_charge_blade/build_draw_mounts.py",
+    "01_plugins/rise_charge_blade/build_motions.py",
+    "01_plugins/rise_charge_blade/build_scroll_hud.py",
+    "01_plugins/rise_charge_blade/build_wire_line.py",
+    "01_plugins/rise_charge_blade/field_slope.inc",
+    "01_plugins/rise_charge_blade/redirection_recovery.h",
+    "01_plugins/rise_charge_blade/wiredash.inc",
+    "01_plugins/rise_shared_wire/scroll_hud.inc",
+    "01_plugins/rise_shared_wire/scroll_tiles.py",
+    "01_plugins/rise_shared_wire/wire_rules.h",
+    "01_plugins/sharpness_hud/rise_sharpness_fx.py",
+    "06_tools/re_efx/assets.py",
+    "06_tools/re_efx/efx.h",
+    "06_tools/re_efx/lightning.h",
+    "06_tools/re_efx/player.h",
+    "06_tools/re_efx/scene.h",
+    "06_tools/re_efx/surface.h",
+    "06_tools/sunbreak_fx/__init__.py"
+  ],
+  "sources/rise-db/relink": [
+    "01_plugins/base_movement/terrain.inc",
+    "01_plugins/hbg_mobile_repair/rise_audio_source_20261115/inspect_rise_fsm.py",
+    "01_plugins/rise_charge_blade/build_rumble.py",
+    "01_plugins/rise_charge_blade/build_weapon_audio.py",
+    "01_plugins/rise_charge_blade/build_wire_fx.py",
+    "01_plugins/rise_charge_blade/feedback_sounds.py",
+    "01_plugins/rise_charge_blade/gu_capacitor.py",
+    "01_plugins/rise_charge_blade/polish_fx.py",
+    "01_plugins/rise_charge_blade/rebuild_gu_vfx.py",
+    "01_plugins/rise_charge_blade/stage_cb_audio_balance.py",
+    "01_plugins/rise_charge_blade/stage_cb_ground_audio.py",
+    "01_plugins/rise_charge_blade/stage_cb_source_audio.py",
+    "01_plugins/rise_common/forge.h",
+    "01_plugins/rise_common/menu.inc",
+    "01_plugins/rise_common/native_arts.inc",
+    "01_plugins/rise_common/runtime.c",
+    "01_plugins/rise_common/scroll.inc",
+    "01_plugins/rise_dual_blades/motions.py",
+    "01_plugins/rise_dual_blades/reactions.py",
+    "01_plugins/rise_switch_axe/feedback_source.py",
+    "01_plugins/rise_switch_axe/runtime/memory.inc",
+    "01_plugins/rise_switch_axe/runtime/names.h",
+    "01_plugins/rise_switch_axe/runtime/platform.h",
+    "01_plugins/rise_switch_axe/source_sa.py",
+    "06_tools/arc_tool.py"
+  ],
+  "sources/rise-hammer": [
+    "00_env/work.ps1",
+    "01_plugins/rise_charge_blade/build_book_menu.py",
+    "01_plugins/rise_hammer/原作采集/switch_methods.py"
+  ],
+  "sources/rise-sa/relink": [
+    "01_plugins/rise_switch_axe/runtime/prepare_efx.py"
+  ]
+}

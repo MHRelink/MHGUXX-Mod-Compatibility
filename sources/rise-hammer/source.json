@@ -1,10 +1,13 @@
 {
   "schema": 1,
   "id": "rise-hammer",
-  "entry": "01_plugins/rise_hammer/hammer.c",
-  "build": "README.md",
+  "entry": "relink/01_plugins/rise_hammer/runtime/entry.c",
+  "build": "relink/BUILD.md",
   "authors": [
     "Akumi-xu"
   ],
-  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices."
+  "permission": "Akumi-xu authorizes public hosting and MHRelink team edits. Retain applicable third-party notices.",
+  "uses": [
+    "sunbreak-weapons"
+  ]
 }

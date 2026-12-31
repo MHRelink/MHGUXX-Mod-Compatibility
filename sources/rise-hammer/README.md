@@ -1,5 +1,9 @@
 # MHGU 崛起风格大锤 / Rise Style Hammer · v0.8.9-Recomp
 
+> [曙光大锤 0.9-Relink 开发源码 / Sunbreak Hammer 0.9-Relink development source](relink/BUILD.md) · [兼容性复核 / Compatibility review](../../shared/sunbreak-weapons/REVIEW.md)
+>
+> 本页保留 0.8.9 的历史说明。The following instructions cover the 0.8.9 base only.
+
 > **仅提供底板。作者不再维护或更新，遇到问题请自行解决。**  
 > **Base project only. The author will not maintain or update it. Please resolve any issues yourself.**
 
