@@ -1,4 +1,6 @@
 """Tiny local GU containers with no game data."""
+from contextlib import redirect_stdout
+import io
 import json
 from pathlib import Path
 import struct
@@ -9,6 +11,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+from compat import run
 from hammer import build as hammer
 
 
@@ -47,6 +50,31 @@ def example(folder, *, extra=(), count=69, ref=8000, last=42, bad=False, version
 
 
 class HammerPrivate(unittest.TestCase):
+    def test_installed_pair_uses_relink_manifest_rules_in_both_orders(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            frontier = root / "frontier-five"
+            rise = root / "rise-hammer"
+            frontier.mkdir()
+            rise.mkdir()
+            example(frontier, version="v2.0.0 ; current")
+            (rise / "mod.ini").write_text(
+                "[mod]\nid=rise-hammer\nversion=0.8.9\nkind=native\ngame=1.4.0\napi=1\n")
+            ids = [frontier.name, rise.name]
+            for order in (ids, ids[::-1]):
+                (root / "enabled.txt").write_text("\n".join(order))
+                with self.subTest(order=order), redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(run(["--installed", temp, "--patched", "--json"]), 0)
+                    report = json.loads(out.getvalue())
+                    self.assertEqual(report["modules"], order)
+                    self.assertEqual(report["overlays"], ["hammer-private"])
+                    self.assertEqual(report["blocks"], 0)
+                    self.assertTrue(any(f["rule"] == "arc" and f["level"] == "review"
+                                        for f in report["findings"]))
+            example(frontier, extra=[hammer.W02])
+            with self.assertRaisesRegex(ValueError, "private LMT"):
+                run(["--installed", temp, "--patched"])
+
     def test_integrated(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)

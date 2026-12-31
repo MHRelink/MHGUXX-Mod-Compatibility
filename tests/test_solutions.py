@@ -73,6 +73,17 @@ class Solutions(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply(mods)
 
+    def test_private_hammer_does_not_hide_active_exclusions(self):
+        ids = ["frontier-five", "rise-hammer", "gu-levels", "mhfz-em140"]
+        for order in (ids, ids[::-1]):
+            with self.subTest(order=order), redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(run(["--json", "--patched", "--mods", *order]), 1)
+                report = json.loads(out.getvalue())
+                self.assertEqual(report["overlays"], ["hammer-private"])
+                blocked = [f for f in report["findings"] if f["level"] == "block"]
+                self.assertEqual({tuple(f["mods"]) for f in blocked}, {("gu-levels", "mhfz-em140")})
+                self.assertEqual({f["rule"] for f in blocked}, {"declared", "stock-table"})
+
     def test_historical_hammer_overlay(self):
         base = projection()
         mods = {k: base[k] for k in ("rise-hammer", "frontier-five")}
