@@ -20,6 +20,7 @@ CATALOG = PREFIX + "gu_levels_rm.json"
 LEVELS = PREFIX + "levels.bin"
 RECIPES = PREFIX + "recipes.bin"
 WASM = PREFIX + "points.wasm"
+RUNTIME_FILES = (WASM, LEVELS, RECIPES, CATALOG, ITEMS)
 REGISTRY = "对照清单/模组注册表.csv"
 SMITH = "对照清单/工房与珠子.csv"
 DIRECTORY = "对照清单/RM跨模组目录.csv"
@@ -319,7 +320,7 @@ def runtime_digest(files):
         digest.update(value)
 
     for path in sorted(files):
-        if path not in (WASM, LEVELS, RECIPES, CATALOG, ITEMS) and not path.startswith(NX):
+        if path not in RUNTIME_FILES and not path.startswith(NX):
             continue
         add(path.encode())
         data = files[path]

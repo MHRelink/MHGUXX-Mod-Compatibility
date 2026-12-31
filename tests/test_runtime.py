@@ -66,6 +66,7 @@ class Diagnostics(RuntimeCase):
         result = self.cli("--diagnose", self.first)
         self.assertFalse(result["events"])
         base = {i["rule"]: i for i in result["findings"] if i["source"] == "catalog"}
+        self.assertTrue({"stock-table", "id", "declared"}.isdisjoint(base))
         data["modules"][0]["version"] = "1.1.1"
         self.write(data)
         result = self.cli("--diagnose", self.first)

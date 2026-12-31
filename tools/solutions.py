@@ -3,17 +3,13 @@ import json
 
 from hammer import build as hammer
 from registry import ensure, read_manifest, resource
-from relocate_gu_levels import PREFIX, RUNTIME_DIGESTS, WASM, LEVELS, RECIPES, CATALOG, ITEMS, runtime_digest
+import relocate_gu_levels as jewels
 
 HAMMER_PAIR = {"frontier-five": "1.2.0", "rise-hammer": "0.8.9"}
 
 
 def selected(ids):
-    """Keep the caller's module selection unchanged.
-
-    The former item-provider overlay was retired in favor of the standalone
-    gu-levels 0.9.28 registration, so selection no longer folds modules away.
-    """
+    """Preserve the requested module selection for the standalone 0.9.28 path."""
     return list(ids)
 
 
@@ -25,14 +21,14 @@ def check_jewels(module, folder):
     root = folder / "gu-levels"
     manifest = read_manifest(root / "mod.ini")
     ensure(manifest["mod"].get("wasm") == "points.wasm", "expected gu-levels points.wasm")
-    paths = [WASM, LEVELS, RECIPES, CATALOG, ITEMS] + [PREFIX + name for name in module["files"]]
+    paths = [*jewels.RUNTIME_FILES, *(jewels.PREFIX + name for name in module["files"])]
     files = {}
     for path in paths:
-        local = root / path.removeprefix(PREFIX)
+        local = root / path.removeprefix(jewels.PREFIX)
         ensure(local.is_file() and not local.is_symlink() and local.resolve().is_relative_to(root.resolve()),
                f"missing or invalid gu-levels file: {path}")
         files[path] = local.read_bytes()
-    ensure(runtime_digest(files) in RUNTIME_DIGESTS.values(),
+    ensure(jewels.runtime_digest(files) in jewels.RUNTIME_DIGESTS.values(),
            "gu-levels files do not match a standalone 0.9.28 build")
 
 
