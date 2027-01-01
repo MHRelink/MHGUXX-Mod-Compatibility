@@ -2,6 +2,12 @@
  * the Relink native module. All offsets below are relative to .text. */
 #include <stdint.h>
 #include <stdbool.h>
+/* Freestanding ARM GCC may lower aggregate clears to memset. */
+void *memset(void *dst,int value,__SIZE_TYPE__ n){
+    volatile unsigned char *p=dst;
+    while(n--)*p++=(unsigned char)value;
+    return dst;
+}
 typedef uint32_t Word;
 #include "forge.h"
 #define U(a,o) FIELD(Word,a,o)
@@ -78,11 +84,16 @@ static bool current_hunter(Word a){
     unsigned index=hunter_index(U(base,0x188ca48),roster);
     return index<4&&U(roster,0x1c+4*index)==a;
 }
+/* GU +27c708 selectors 1b..1d read the three halfwords in the
+   equipped W12 record. A reused record must not retain the old score. */
+static bool matching_tones(Word eq){
+    return eq&&H(eq,0x356)==tones[0]&&H(eq,0x358)==tones[1]&&H(eq,0x35a)==tones[2];
+}
 static bool binding_changed(Word a){
     if(!verified.equipment)return false;
     if(!a||a!=owner||U(a,0)!=base+VT||U(a,0x13c8)||(int16_t)H(a,0x13d6)<=0||
        U(a,0x13c4)!=verified.equipment||B(verified.equipment,0x4d4)!=12||
-       B(verified.equipment,0x4d9)||U(a,0x319c)!=verified.hts)return true;
+       B(verified.equipment,0x4d9)||!matching_tones(verified.equipment)||U(a,0x319c)!=verified.hts)return true;
     Word anim=U(a,0xf18);
     return !anim||U(anim,0x64)!=bank||H(bank,6)!=BANK_COUNT||
            U(verified.hts,0x64)!=verified.model||U(verified.hts,0x54)!=HTS_LEN;
@@ -272,7 +283,7 @@ EXPORT unsigned init(void){
     if(!arts_ready)return 0;
     install_menu();
     if(!installed||!install_status())return 0;
-    forge_log(1,"[hh] v0.1 initialized");
+    forge_log(1,"[hh] W12 initialized");
     return 1;
 }
 EXPORT void hh_update(void){world_update();}

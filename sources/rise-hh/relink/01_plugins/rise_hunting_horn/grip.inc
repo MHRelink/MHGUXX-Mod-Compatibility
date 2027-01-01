@@ -47,7 +47,9 @@ static bool same_rotation(Word model){
     int direction=0;
     for(unsigned i=0;i<4;i++){
         Word old=mount.applied[4+i],now=U(model,0x50+4*i);
-        if(old==now)continue;
+        /* MOT149 stores -0 in q.x. GU publishes +0 after attach.
+           Ignore only the sign of exact zero, never a nonzero edit. */
+        if(old==now||!((old|now)&0x7fffffffu))continue;
         if(((old^now)&0x80000000u)||(old&0x7fffffffu)<0x00800000u||
            (old>now?old-now:now-old)>4)return false;
         int side=now>old?1:-1;
@@ -254,15 +256,27 @@ static void loop_grip(Word a,unsigned mid,float frame){
     late_grip(a,8);
 }
 #ifdef HH_TRACE
+/* Diagnostic only. Compare a visible matrix to consecutive publications
+   without changing the palette, the grip, or the animation clock. */
+static Word pose_tag(Word matrix){
+    Word tag=0;
+    for(unsigned i=0;i<16;i++)tag=tag*31u+U(matrix,4*i);
+    return tag;
+}
 /* External samples can straddle the palette and world passes without
    seeing a new animation time. Inspect both GU frame boundaries too. */
 static void check_pose_boundary(Word a,unsigned pass){
     if(!a||a!=owner||context_changed())return;
     float f=F(a,0x500);
-    if(!(f>=0.f&&f<=1.25f))return;
+    bool slap=node==3982&&bound(a);
+    if(!(f>=0.f&&(slap?f<lengths[move(node)->clip]:f<=1.25f)))return;
     bool redirect=bound(a)&&(node==2930||node==4005);
     unsigned cell=0,joint=12;
-    if(!redirect){
+    if(slap){
+        cell=move(node)->clip;
+        joint=grip[grip_id[gripBase[cell]+(unsigned)f]].joint;
+        if(joint!=8)return;
+    }else if(!redirect){
         if(active||(H(a,0x2506)!=1&&H(a,0x2506)!=2))return;
         unsigned rest=resting(a);
         if(!rest||motid[rest-1]>=1000||f>=lengths[rest-1])return;
@@ -301,6 +315,14 @@ static void check_pose_boundary(Word a,unsigned pass){
         for(unsigned j=0;j<3;j++)v+=basis[i][j]*F(arm,16*j+4*k);
         float diff=__builtin_fabsf(F(model,0xb0+16*i+4*k)-F(model,0x60+4*i)*v);
         if(diff>peak)peak=diff;
+    }
+    if(pass==2&&joint==8)
+        TRACE("[hh] publication serial=%u mot=%u frame=%x parent=%x world=%x",
+              place_serial,motid[cell],U(a,0x500),pose_tag(arm),pose_tag(model+0xb0));
+    if(slap){
+        TRACE("[hh] slap pass=%u f100=%u joint=%u err10000=%u axis100000=%u",
+              pass,(unsigned)(f*100.f),U(model,0x13cc),error,(unsigned)(peak*100000.f+.5f));
+        return;
     }
     if(joint==2){
         TRACE("[hh] passive back pass=%u mot=%u f100=%u expected=%u joint=%u err10000=%u axis100000=%u",

@@ -8,7 +8,8 @@ static const char *span(uint32_t a,uint32_t end,char buf[512]){
     if(!a)return "";
     if(!end)return guest_str(a,buf);
     unsigned n=end>=a && end-a<512 ? end-a:0;
-    if(transfer(a,buf,n,0))n=0;buf[n]=0;return buf;
+    if(transfer(a,buf,n,0))n=0;
+    buf[n]=0;return buf;
 }
 static unsigned drawn;
 /* In the 1.0-preview modal settings window an ImGui Combo can close

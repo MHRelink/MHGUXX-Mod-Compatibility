@@ -2,6 +2,10 @@
 from pathlib import Path
 import json, struct, sys
 
+# Load the native extension before REasy prepends its bundled Windows modules.
+if sys.platform.startswith('linux'):
+    import mmh3
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE.parent/'rise_switch_axe'),str(HERE.parent/'hbg_mobile_repair/rise_audio_source_20261115')]
