@@ -1,7 +1,7 @@
-曙光双刀 · v2.3-Relink
+曙光双刀 · v2.4-Relink
 
-可单独安装。可选的曙光系统核心通过 Relink 的「曙光系统 / Sunbreak」页面控制双刀，首次使用默认独立管理。在村里装备公会双刀再选曙光预设，出发后锁定。GU 经典恢复当前 GU 风格和狩技，独立管理沿用原个人选择。其他武器和非公会风格不会被强制切换。
-下文自选技能和常驻等级适用于独立管理和沿用双刀技能的组合。启用系统提供的等级时，以系统页面保存的十项等级为准，0 级关闭，不与本地自选叠加。原有配置保留。
+可单独安装。可选的曙光系统核心 v0.2-Relink 由村里的道具箱 → 更改·出售装备 → X 进入。装备系统与战斗风格分开选。首次启用曙光装备领取初始套装，后续在加工店主菜单按 X 用工票制作。配置在出发时锁定。选择「全部 GU」恢复 GU 装备、风格与狩技，或「恢复独立管理」沿用个人设置。曙光动作需要公会双刀。其他风格可用曙光装备数值。
+下文自选技能和常驻等级适用于独立管理及 GU 装备配曙光动作。使用曙光装备和曙光动作时，十项技能取配装等级，零级关闭。只有明确选择曙光战斗风格才应用核心中登记的朱书和苍书。GU 原生技能、属性、异常、斩味和外观仍保留。更新或卸载核心前备份 runtime_mods/sunbreak-core/data/。双刀偏好独立保存。
 MHGU 1.4.0 · Relink Runtime Mod
 
 功能
@@ -70,10 +70,10 @@ GU 防具、护石和装饰品发动的技能不占双刀技能槽。体术减�
 • GU fallback: w11 resource mismatch 表示双刀未接管，仍使用 GU 动作及狩技。检查两项是否同时启用、当前 Relink 是否合并差分 ARC，以及其他 MOD 是否也覆盖 w11.arc。
 
 
-Sunbreak Dual Blades · v2.3-Relink
+Sunbreak Dual Blades · v2.4-Relink
 
-Works standalone. Optional Sunbreak Core offers a Sunbreak page in Relink and starts in Standalone mode. Equip Guild Dual Blades in town before choosing Sunbreak. Rules lock at departure. Classic restores the current GU style and Hunter Arts. Standalone resumes your personal choices. Other weapons and non-Guild styles are left alone.
-The local choices and built-in levels below apply in standalone play or when using personal skills. When loadout levels are selected, the ten saved levels replace those choices for combat. Zero disables a skill. Local preferences remain intact.
+Works standalone. With optional Sunbreak Core v0.2-Relink, press X in the village Item Box → Change/Sell Equipment. Choose gear and combat style separately. Claim the starter kit by enabling Sunbreak gear. Craft with tickets by pressing X in the smithy menu. Rules lock at departure. Choose All GU for GU gear, moves and Hunter Arts or Standalone Mods for personal choices. Sunbreak moves require Guild Dual Blades. Other Dual Blades styles can use the gear stats.
+Local skills and built-in levels below apply to standalone play and GU gear with Sunbreak moves. Sunbreak gear with Sunbreak moves uses ten loadout levels. Zero disables an effect. Only explicit Sunbreak style uses the core’s custom Red and Blue Scrolls. GU skills, elements, ailments, sharpness and appearance remain. Back up runtime_mods/sunbreak-core/data/ before upgrading or removing the core. Weapon preferences remain separate.
 MHGU 1.4.0 · Relink Runtime Mod
 
 Features

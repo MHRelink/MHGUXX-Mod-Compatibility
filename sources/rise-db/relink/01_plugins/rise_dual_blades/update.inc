@@ -475,6 +475,8 @@ static void world_update(void){
     if(!record&&m&&loaded&&selected<3&&(!in_quest||quest_slot>=3))
         record=call(0x275a30,m,0,0,0);
     bool options_ok=use_quest_style(in_quest,local,record);
+    db_gear.actor=db_gear.raw&&in_quest&&selected==quest_slot&&equip&&B(equip,1236)==11&&
+                  !U(live,0x13c8)&&U(live,0)==base+VT?live:0;
     if(!equip||B(equip,1236)!=11||B(equip,1241)||U(a,0)!=base+VT||U(a,0x13c8))a=0;
     Word res=a?U(a,0xf18):0,cur=res?U(res,0x64):0;
     if(a&&a==owner&&(!options_ok||!H(a,0x13d6)||cur!=bank))clear(a);

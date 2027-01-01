@@ -65,10 +65,12 @@ static bool db_offense_restore(Word a,struct DbOffenseWork *p){
 }
 static Word db_offense_collision(Word manager){
     Word a=owner;
+    bool equipped=db_gear_enter(manager);
     Word result=sphere_pass(manager);
     if(a&&a==owner)
         for(unsigned i=0;i<ARRAY_SIZE(db_roll);i++)
             if(db_roll[i].hit)db_offense_restore(a,db_roll+i);
+    if(equipped)db_gear_leave();
     return result;
 }
 

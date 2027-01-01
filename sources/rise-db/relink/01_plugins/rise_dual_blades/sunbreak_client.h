@@ -3,34 +3,97 @@
 #pragma once
 #include "sunbreak_api.h"
 
+/* Private ARM values. The tables themselves never outlive one query.
+ * A second word is enough for all five signed elemental resistances. */
+static uint32_t db_gear_word,db_resist_word,db_gear_slot=3,db_action_word,db_action_slot=3;
+static void db_query_equipment(RmNativeQueryInterfaceFn lookup,const SbSnapshot *rules){
+    const RmInterfaceQuery q={sizeof q,1,SB_MOD,SB_EQUIPMENT,SB_ABI,sizeof(SbEquipment)};
+    const SbEquipment *items=(const SbEquipment *)lookup(&q);
+    SbEquipmentSnapshot e={.size=sizeof e};
+    if(!items||items->header.size<sizeof *items||items->header.abi!=SB_ABI||!items->read||
+       items->read(rules,&e)||e.size<sizeof e||e.weapon!=SB_DB||e.slot!=rules->slot||
+       e.departure!=rules->departure||e.revision!=rules->revision||
+       e.attack<1||e.attack>1023||e.affinity < -100||e.affinity>100||
+       e.defense<1||e.defense>4095)return;
+    uint32_t resist=0x80000000u;
+    for(unsigned i=0;i<5;i++){
+        if(e.resist[i] < -32||e.resist[i]>31)return;
+        resist|=(uint32_t)(e.resist[i]+32)<<(i*6);
+    }
+    db_gear_word=0x80000000u|(uint32_t)e.attack|((uint32_t)(e.affinity+100)<<10)|
+                 ((uint32_t)e.defense<<18);
+    db_resist_word=resist;
+    db_gear_slot=rules->slot;
+}
+
+static void db_share_scrolls(SbScrollRequest *ext,uint32_t flags){
+    if(!(flags&0x80))return;
+    for(unsigned j=0;j<2;j++){
+        unsigned raw=flags>>(8+8*j);
+        unsigned choice[5]={(raw>>3)&1,(raw>>2)&1,(raw>>1)&1,(raw>>4)&3,(raw>>6)&1};
+        if(choice[3]==3)return;
+        for(unsigned k=0;k<SB_ACTIONS;k++)ext->local[j][k]=(uint8_t)choice[k];
+    }
+    ext->catalog=db_actions;
+    ext->tag=SB_SCROLLS_TAG;
+    ext->active=(flags>>6)&1;
+    ext->request.size=sizeof *ext;
+}
+static void db_consume_scrolls(const SbScrollSnapshot *ext){
+    if(ext->rules.size<sizeof *ext||ext->tag!=SB_SCROLLS_TAG)return;
+    uint32_t word=0x80000000u;
+    const unsigned shift[]={3,2,1,4,6};
+    for(unsigned j=0;j<2;j++)for(unsigned k=0;k<SB_ACTIONS;k++){
+        unsigned pick=ext->choice[j][k];
+        if(pick>=SB_OPTIONS||!db_actions[k][pick].name[0])return;
+        word|=pick<<(shift[k]+j*8);
+    }
+    db_action_slot=ext->rules.slot;
+    db_action_word=word;
+}
 static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase,
                                uint32_t local,uint32_t flags){
     static RmNativeQueryInterfaceFn lookup;
     static int checked;
-    if(slot>=3 || phase>SB_REPORT)return SB_LOCAL;
+    if(slot>=3)return SB_LOCAL;
+    if(phase==5)return db_action_slot==slot?db_action_word:0;
+    if(phase==3||phase==4)
+        return db_gear_slot==slot?(phase==3?db_gear_word:db_resist_word):0;
+    if(phase>SB_REPORT)return SB_LOCAL;
+    if(phase!=SB_REPORT){
+        db_gear_word=db_resist_word=0;
+        db_gear_slot=db_action_slot=3;
+        db_action_word=0;
+    }
     if(!checked){
         lookup=(RmNativeQueryInterfaceFn)sa_optional(api,"rm_native_query_interface");
         checked=1;
     }
     const RmInterfaceQuery q={sizeof q,1,SB_MOD,SB_RULES,SB_ABI,sizeof(SbRules)};
     const SbRules *rules=lookup?(const SbRules *)lookup(&q):NULL;
-    SbRequest in={sizeof in,slot,SB_DB,phase,flags,SB_DB_MASK,"rise-db"};
-    SbSnapshot out={.size=sizeof out};
+    SbScrollRequest in={.request={sizeof(SbRequest),slot,SB_DB,phase,flags&31u,SB_DB_MASK,"rise-db"}};
+    if(rules)db_share_scrolls(&in,flags);
+    SbScrollSnapshot response={.rules={.size=sizeof response}};
+    SbSnapshot *out=&response.rules;
     uint32_t packed=SB_LOCAL;
     if(rules && rules->header.size>=sizeof *rules && rules->header.abi==SB_ABI &&
-       rules->resolve && !rules->resolve(&in,&out) && out.size>=sizeof out &&
-       out.weapon==SB_DB && out.slot==slot && out.mode<=SB_LOADOUT &&
-       (phase==SB_TOWN || out.departure)){
-        packed=out.mode;
-        if(out.mode==SB_LOADOUT){
-            if(out.valid!=SB_DB_MASK || !sb_levels_valid(out.level)) packed=SB_GU;
-            else for(unsigned i=0;i<SB_LEVELS;i++) packed|=(uint32_t)out.level[i]<<(2+2*i);
+       rules->resolve && !rules->resolve(&in.request,out) && out->size>=sizeof *out &&
+       out->weapon==SB_DB && out->slot==slot && out->mode<=SB_LOADOUT &&
+       (phase==SB_TOWN || out->departure)){
+        packed=out->mode;
+        if(out->mode==SB_LOADOUT){
+            if(out->valid!=SB_DB_MASK || !sb_levels_valid(out->level)) packed=SB_GU;
+            else for(unsigned i=0;i<SB_LEVELS;i++) packed|=(uint32_t)out->level[i]<<(2+2*i);
         }
+        if(phase==SB_DEPART&&(packed&3u)==out->mode&&
+           (out->mode==SB_LOADOUT||out->mode==SB_GU))db_query_equipment(lookup,out);
+        if(phase==SB_DEPART&&in.tag==SB_SCROLLS_TAG&&(packed&3u)==out->mode&&out->mode>=SB_STYLE)
+            db_consume_scrolls(&response);
     }
     if(phase!=SB_TOWN){
         char msg[200];
-        snprintf(msg,sizeof msg,"[db.rules] slot=%u phase=%u service=%u revision=%u departure=%u mode=%u local=%04x flags=%02x",
-                 slot,phase,rules!=NULL,out.revision,out.departure,packed&3u,local,flags);
+        snprintf(msg,sizeof msg,"[db.rules] slot=%u phase=%u service=%u revision=%u departure=%u mode=%u local=%04x flags=%02x gear=%u scrolls=%04x",
+                 slot,phase,rules!=NULL,out->revision,out->departure,packed&3u,local,flags&31u,db_gear_slot==slot,db_action_word&65535u);
         api->log(api,1,msg);
     }
     return packed;
