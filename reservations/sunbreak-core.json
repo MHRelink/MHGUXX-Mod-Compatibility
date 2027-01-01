@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sunbreak-core",
   "owner": "Akumi-xu",
-  "purpose": "v1.1-Relink 双刀斩味、达人艺、利刃和刚刃打磨。RM melee and gauge AROUND 40, sharpening AROUND -40. No save writes. See sources/rise-db/relink/PILOT.md.",
+  "purpose": "v1.2-Relink 双刀斩味槽、匠、紫斩与砥石。Local gauge +0x2774/+0x2778, colour +0x13f0, sharpening action +7. RM colour AFTER 40, melee/gauge AROUND 40, sharpening AROUND -40. See sources/rise-db/relink/PILOT.md.",
   "files": [
     "save_0/sunbreak_0_a.bin",
     "save_0/sunbreak_0_b.bin",
@@ -80,6 +80,13 @@
       "priority": 40,
       "size": 4,
       "writes": "result"
+    },
+    {
+      "offset": "0x29cdfc",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4
     },
     {
       "offset": "0x178030",
