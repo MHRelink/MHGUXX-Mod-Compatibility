@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "better-camera",
+  "entry": "mhguxx-relink/better_camera.c",
+  "build": "mhguxx-relink/README.md",
+  "repo": "Daozaa/MHGU-Better-Camera",
+  "ref": "e40ffbf9a90a795daafbd2f8a5c15d9a1f4354cf",
+  "visibility": "public"
+}

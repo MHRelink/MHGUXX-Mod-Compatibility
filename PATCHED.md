@@ -2,9 +2,9 @@
 
 **补丁方案模拟 / Patch simulation** · gu-levels-shared, hammer-private · [说明 / Guide](docs/fixes.md)
 
-自制 30 · RM-API 10 · 合计 40 个 Runtime MOD。共 1027 条入口和补丁记录，541 条资源路径。
+自制 30 · RM-API 12 · 合计 42 个 Runtime MOD。共 1079 条入口和补丁记录，541 条资源路径。
 
-**0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 652 条复核提示、4 条分范围共享记录。
+**0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 658 条复核提示、4 条分范围共享记录。
 
 阻断项包含保守拦截，并非每项都在当前版本复现了故障。未报冲突的组合也可能未经实测。
 
@@ -52,7 +52,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | azure-rathalos 0.4.0 + cb-combat 4.1 | hook | 1 | +0x48c4f0 |
 | azure-rathalos 0.4.0 + pink-rathian 0.4.0 | scoped | 2 | +0x684b4, +0xd0ca90 |
 | azure-rathalos 0.4.0 + stygian-zinogre 0.8.0 | scoped | 1 | +0x684b4 |
-| better-camera 2.0.0-preview.1 + yukumo-hall 0.9.6 | hook | 2 | +0x1c33c, +0x1c358 |
+| better-camera 2.0.0-preview.2 + yukumo-hall 0.9.6 | hook | 2 | +0x1c33c, +0x1c358 |
 | bow-spread 1.0.0 + free-transmog 2.1 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + guild-medal 1.2.1 | hook | 2 | +0x887810, +0x88784c |
 | bow-spread 1.0.0 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
@@ -72,6 +72,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | cb-combat 4.1 + rise-sa 2.7.0 | hook | 24 | +0x169548, +0x175ff4, +0x178b00 |
 | free-transmog 2.1 + gu-levels 0.9.28 | hook | 1 | +0x713db8 |
 | free-transmog 2.1 + guild-medal 1.2.1 | hook | 2 | +0x887810, +0x88784c |
+| free-transmog 2.1 + hunter-wardrobe 3.3.2 | hook | 1 | +0x2861f0 |
 | free-transmog 2.1 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
 | free-transmog 2.1 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
 | free-transmog 2.1 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
@@ -88,10 +89,12 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | gu-levels 0.9.28 + rise-mobile-medicine 2.2 | hook | 1 | +0x2fafc4 |
 | gu-levels 0.9.28 + rise-sa 2.7.0 | arc | 3 | chs/arc/village/common_chs.arc, cht/arc/village/common_cht.arc, eng/arc/village/common_eng.arc |
 | gu-levels 0.9.28 + rise-sa 2.7.0 | hook | 3 | +0x178b00, +0x2ee508, +0x2f4ee0 |
+| guild-medal 1.2.1 + hunter-wardrobe 3.3.2 | hook | 1 | +0x539da4 |
 | guild-medal 1.2.1 + monster-hide 0.3 | hook | 2 | +0x887810, +0x88784c |
 | guild-medal 1.2.1 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
 | guild-medal 1.2.1 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
 | guild-medal 1.2.1 + three-palicos 0.4.2 | hook | 2 | +0x887810, +0x88784c |
+| hunter-wardrobe 3.3.2 + yukumo-hall 0.9.6 | hook | 4 | +0x152960, +0x27b34c, +0x288d10 |
 | monster-hide 0.3 + no-area-move 0.1.0 | hook | 2 | +0x887810, +0x88784c |
 | monster-hide 0.3 + quest-slowmo 0.1.6 | hook | 2 | +0x887810, +0x88784c |
 | monster-hide 0.3 + three-palicos 0.4.2 | hook | 2 | +0x887810, +0x88784c |
@@ -125,11 +128,13 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | rm-api | [4002-Rise-Bow](mods/4002-Rise-Bow/mod.json) | 崛起弓箭 | 4.0.1 | native | 69 | 37 |
 | rm-api | [4100-Rise-GS](mods/4100-Rise-GS/mod.json) | 崛起大剑 | 4.18.0 | wasm | 59 | 52 |
 | rm-api | [4200-HS-Blade](mods/4200-HS-Blade/mod.json) | 黑伤·炽刃 | 0.54.0 | wasm | 40 | 6 |
-| rm-api | [better-camera](mods/better-camera/mod.json) | 更好的镜头 | 2.0.0-preview.1 | native | 3 | 0 |
+| rm-api | [anime-toon](mods/anime-toon/mod.json) | Anime Toon | 10.1.2 | native | 22 | 0 |
+| rm-api | [better-camera](mods/better-camera/mod.json) | 更好的镜头 | 2.0.0-preview.2 | native | 3 | 0 |
+| rm-api | [diffuse-gi](mods/diffuse-gi/mod.json) | 光线重构 | 0.6.1 | lua | 0 | 0 |
 | rm-api | [fadongjineng-rm](mods/fadongjineng-rm/mod.json) | 发动技能显示 · RM | 2.1.0 | lua | 0 | 0 |
 | rm-api | [frontier-five](mods/frontier-five/mod.json) | 边境极之型（11 风格） | 2.0.1 | wasm | 43 | 16 |
 | rm-api | [gu-levels](mods/gu-levels/mod.json) | 秘传珠 12 独立版（点数制与等级制） | 0.9.28 | wasm | 416 | 22 |
-| rm-api | [hunter-wardrobe](mods/hunter-wardrobe/mod.json) | 猎人衣橱 | 3.1.0 | native | 0 | 0 |
+| rm-api | [hunter-wardrobe](mods/hunter-wardrobe/mod.json) | 猎人衣橱 | 3.3.2 | native | 30 | 0 |
 | rm-api | [qtan](mods/qtan/mod.json) | Q 弹 | 1.0.14 | lua | 2 | 0 |
 | rm-api | [yukumo-hall](mods/yukumo-hall/mod.json) | 结云村集会浴场 | 0.9.6 | native | 14 | 0 |
 | team | [anjanath-lab](mods/anjanath-lab/mod.json) | 冰原蛮颚龙 | 1.1.0 | native | 0 | 12 |

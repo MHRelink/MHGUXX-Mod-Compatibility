@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "anime-toon",
+  "entry": "mhguxx-relink/anime_toon.c",
+  "build": "mhguxx-relink/README.md",
+  "repo": "Daozaa/MHGU-Anime-Toon",
+  "ref": "f091168cfde92f7f07209a2c1d611dae7abc8a24",
+  "visibility": "public"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "diffuse-gi",
+  "entry": "runtime_mods/diffuse-gi/main.lua",
+  "build": "README.md",
+  "repo": "Daozaa/MHGU-Light-Reconstruction",
+  "ref": "5cd15167e523f5bc54cd26a1622446547133fabb",
+  "visibility": "public"
+}

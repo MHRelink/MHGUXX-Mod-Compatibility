@@ -3,7 +3,7 @@
   "id": "yukumo-hall",
   "name": "结云村集会浴场",
   "version": "0.9.6",
-  "owner": "MHRelink (owner unassigned)",
+  "owner": "Daozaa",
   "group": "rm-api",
   "kind": "native",
   "game": "1.4.0",
@@ -20,7 +20,7 @@
   "claims": [],
   "archives": {},
   "notes": [
-    "结云村集会浴场，双平台原生版"
+    "团队实测 0.9.6。公开源码入口为 Windows 0.9.1，仅供追溯，不代表同版构建。"
   ],
   "files": []
 }
