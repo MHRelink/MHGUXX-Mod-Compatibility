@@ -183,6 +183,18 @@ static Word place_pass(Word model,Word a,Word c,Word d,bool late){
     }
     float frac=grip[after].joint==joint&&index<last&&frame>0?frame-index:0.f;
     const float *other=frac>0?grip[after].v:pose;
+    /* MOT149 has a constant left-hand offset. GU blends the arm, but
+       not this mount. Ease the two ends against the drawn idle on the
+       same joint. Evaluate from the clock, never from the last pass. */
+    if(motid[clip]==149&&joint==8&&(frame<6.f||frame>last-6.f)){
+        unsigned idle=grip_id[gripBase[clip_for[1]]];
+        if(grip[idle].joint==joint){
+            float t=frame<6.f?frame:last-frame;
+            t=t>0.f?t/6.f:0.f;
+            other=pose;pose=grip[idle].v;
+            frac=t*t*(3.f-2.f*t);
+        }
+    }
     for(unsigned i=0;i<3;i++)F(model,0x40+i*4)=pose[i]+(other[i]-pose[i])*frac;
     float dot=0,mag=0,q[4];
     for(unsigned i=3;i<7;i++)dot+=pose[i]*other[i];
