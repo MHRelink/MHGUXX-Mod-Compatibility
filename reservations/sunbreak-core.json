@@ -2,13 +2,56 @@
   "schema": 1,
   "id": "sunbreak-core",
   "owner": "Akumi-xu",
-  "purpose": "Optional Dual Blades preset selection and isolated per-hunter settings",
+  "purpose": "曙光双刀试接。道具箱与加工店村内入口，状态与装备详情只读。SB01 兼容导入，SB02 在模块目录独立保存。RM menus and per-slot gear, MHGU 1.4.0. See sources/rise-db/relink/PILOT.md.",
   "files": [
     "save_0/sunbreak_0_a.bin",
     "save_0/sunbreak_0_b.bin",
     "save_0/sunbreak_1_a.bin",
     "save_0/sunbreak_1_b.bin",
     "save_0/sunbreak_2_a.bin",
-    "save_0/sunbreak_2_b.bin"
+    "save_0/sunbreak_2_b.bin",
+    "runtime_mods/sunbreak-core/data/box_0_a.bin",
+    "runtime_mods/sunbreak-core/data/box_0_b.bin",
+    "runtime_mods/sunbreak-core/data/box_1_a.bin",
+    "runtime_mods/sunbreak-core/data/box_1_b.bin",
+    "runtime_mods/sunbreak-core/data/box_2_a.bin",
+    "runtime_mods/sunbreak-core/data/box_2_b.bin"
+  ],
+  "hooks": [
+    {
+      "offset": "0x5c1fa4",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x672b98",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x67443c",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x6f1ae8",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x718084",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    }
   ]
 }

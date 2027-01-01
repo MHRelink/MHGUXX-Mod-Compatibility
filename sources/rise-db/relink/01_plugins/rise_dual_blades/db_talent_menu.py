@@ -24,6 +24,12 @@ def emit(run):
     }else if(locked()){''')
     options = replace(options, '    if(selected!=slot){',
                       '    db_load_talents();\n    if(selected!=slot){')
+    # Change only the active row used by apply_page, never the saved choices.
+    options = replace(options, 'static __attribute__((noinline)) void apply_page(',
+                      'static Word db_link_books;\nstatic __attribute__((noinline)) void apply_page(')
+    options = replace(options, 'unsigned flags=page?prefs.blue[selected]:prefs.flags[selected];',
+                      'unsigned flags=db_link_books&&selected==quest_slot&&quest_rise?'
+                      '(db_link_books>>(8*page))&126u:page?prefs.blue[selected]:prefs.flags[selected];')
     store('db_options.h', options)
     start = replace(load('hm_menu_start.h'), 'BOOK_SETUP,BOOK_PICKER',
                     'BOOK_SETUP,BOOK_SKILL_LIST,BOOK_PICKER')

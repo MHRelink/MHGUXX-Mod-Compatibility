@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -241,6 +242,25 @@ class Catalog(unittest.TestCase):
         self.assertFalse(match(a, b, settings={("a", "Mode.Speed"): "1"}))
         with self.assertRaises(ValueError):
             match(a, b, settings={("a", "typo"): "1"})
+
+    def test_planned_ids_remain_unknown_to_the_release_check(self):
+        # A released ID may also have an incremental reservation.
+        with patch("reservations.read_plans", return_value={"pilot": {}, "rise-ls": {}}):
+            with self.assertRaises(ValueError) as rejected:
+                run(["--mods", "rise-ls", "pilot", "typo", "--json"])
+            self.assertIn("unknown modules: ['pilot', 'typo']", str(rejected.exception))
+            self.assertIn("Development reservations only: ['pilot'].", str(rejected.exception))
+            with self.assertRaisesRegex(ValueError, r"^unknown modules: .+typo'\]$"):
+                run(["--mods", "typo"])
+
+            with tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                (folder / "pilot").mkdir()
+                (folder / "pilot/mod.ini").touch()
+                order = folder / "enabled.txt"
+                order.write_text("pilot\n", encoding="utf8")
+                with self.assertRaisesRegex(ValueError, "Development reservations only"):
+                    run(["--enabled", str(order)])
 
     def test_disabled_profile(self):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as out:

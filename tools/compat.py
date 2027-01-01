@@ -279,7 +279,17 @@ def run(argv=None):
         ensure(set(ids) <= set(enabled), "selected modules must be enabled")
     if ids is not None:
         ensure((ids or folder) and len(ids) == len(set(ids)), "empty selection or duplicate ID")
-        ensure(set(ids) <= mods.keys(), f"unknown modules: {sorted(set(ids) - mods.keys())}")
+        missing = set(ids) - mods.keys()
+        if missing:
+            from reservations import read_plans
+
+            # Keep the release check strict. A development plan can explain a
+            # missing release, but cannot attest to the installed runtime.
+            planned = sorted(missing.intersection(read_plans(ROOT)))
+            message = f"unknown modules: {sorted(missing)}"
+            if planned:
+                message += f". Development reservations only: {planned}. Run tools/team.py check for planned overlaps."
+            raise ValueError(message)
         mods = {k: mods[k] for k in ids}
         # Never interpret a planning record as an installed runtime.
         ensure(not any(m["group"] == "ports" and all(

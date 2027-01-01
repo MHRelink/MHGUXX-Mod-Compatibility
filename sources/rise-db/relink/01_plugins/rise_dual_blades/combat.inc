@@ -18,6 +18,7 @@ static struct Contact *resolve_contact(Word a,Word work){
     if(work==overlap())return contacts+2;
     return 0;
 }
+#include "db_gear.inc"
 #include "db_offense.inc"
 /* GU 177450 and 177db8 share the same test. Marking every drill or
    spin as a stock jump would also add mounting buildup on every hit,
@@ -47,7 +48,7 @@ static void db_no_ailment(Word hit){
 typedef float (__attribute__((pcs("aapcs-vfp"))) *Physical)(Word);
 static Physical physical_original;
 static float __attribute__((pcs("aapcs-vfp"))) db_physical(Word hit){
-    float rate=physical_original(hit);
+    float rate=db_gear_physical(hit,physical_original(hit));
     Word a=owner;
     if(!a)return rate;
     const struct Contact *c=resolve_contact(a,hit);
