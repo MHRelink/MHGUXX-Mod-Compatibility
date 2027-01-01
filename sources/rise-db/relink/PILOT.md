@@ -2,14 +2,21 @@
 
 ## 现行开发预留 / Current development reservation
 
-[`sunbreak-core` v0.9-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/0e139e04cda71e5d8a4e6b399dbffe6c6f87baa4/docs/planner.md) + `rise-db` v2.4-Relink
+[`sunbreak-core` v1.0-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/dbe2d8533753437e24c11fc3cbc66284a9dadfed/docs/planner.md) + `rise-db` v2.4-Relink
 
-沿用六个角色槽方案文件和原有 RM 入口。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
+沿用六个角色槽方案文件。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
 
 - `+0xe0b54` AFTER 40 接管本机原始基础数值，包括双属性类型与属性值，保留先行修改和后续道具增益。
 - `+0xe0da0` AFTER 40 抑制装备位图原有效果，按曙光配装提供对应档位。没有原生位的虚拟结果保留。同位第三方加成不能可靠分辨。
+- `+0x178030` AFTER 40 只调整本机近战命中的物理、属性倍率输出。属性会心复用会心抽值，GU 149 查询仍有效时跳过。后续改写会心可能使预判失效。
 - `+0x17885c` AROUND 20 沿用原会心链。本机命中时处理弱点特效、超会心、精神抖擞、钢魂和痛恨。临时会心只在仍为本模块写入值时还原。
 - `+0x672b98`、`+0x67443c` AROUND 0 在本机配装生效时显示只读能力值和装备详情，Y 交还 GU。构建试点需要 `--planner` 和私有数据。
+
+[v1.0 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/3) 接入属性会心、属性弱特、属痛、破龙、破空、破流、破兽与破小，累计 13/25 种百龙珠。Linux/Wine 任务 636 火龙固定站位，单击实际扣血对照为属性弱特 27→29、属痛至三项叠加 16→19、破龙 12→13。双刀 v2.4、笛 v0.4、自由幻化、秘传珠点数版与核心正反序均正常退出。水栖正例、牙兽和小型仅做受控测试。
+
+v1.0 adds an RM AFTER callback on the melee multiplier outputs. No writes to HP, affinity RNG or GU equipment. Seventeen eligible hits matched the subsequent crit result, including reversed five-mod order. Android build only. Unknown enemy IDs pass through. Ports sharing IDs inherit their categories.
+
+历史记录 / Previous tests
 
 v0.9 在原有基础查询与 host.frame 内计算血量、耐力、部分异常、套装与任务内计时效果。双刀继续处理鬼人激化、连击和奋斗，不重复叠加。25 种可选百龙珠已有 7 种接入，范围见上方源码。Linux/Wine 单人任务 636，风卷套与雷神龙珠切回 GU 后由 334 / 1012 恢复至 115 / 731。龙气活性、死里逃生与天魂组合受击后为攻击 361、龙 52、五耐性 50。
 
