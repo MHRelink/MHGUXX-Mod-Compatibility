@@ -1,8 +1,12 @@
-# 曙光狩猎笛 / Sunbreak Hunting Horn · v0.4-Relink
+# 曙光狩猎笛 / Sunbreak Hunting Horn · v0.5-Relink
 
-`rise-hh` · `0.4.0` · MHGU 1.4.0 · Relink ABI 17 · Windows x64 `horn.dll` · Android ARM64 `librise_hh.so`
+`rise-hh` · `0.5.0` · MHGU 1.4.0 · Relink ABI 17 · Windows x64 `horn.dll` · Android ARM64 `librise_hh.so`
 
 [入口 / Entry](01_plugins/rise_hunting_horn/horn.c) · [宿主 / Host](01_plugins/rise_hunting_horn/native.c) · [mod.ini](01_plugins/rise_hunting_horn/mod.ini) · [hooks.csv](hooks.csv) · [资源 / Assets](footprint.json) · [预留 / Plan](../../../reservations/rise-hh.json)
+
+v0.5 仅在 MOT149 首尾各六帧以同一左腕的待机握点作过渡，不变更指令、判定或共享资源。
+
+Version 0.5 eases the left-hand mount over the first and last six frames of Melodic Slap. Inputs, hitboxes and shared resources are unchanged.
 
 ## 开发快照 / Development snapshot
 
