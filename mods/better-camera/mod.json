@@ -2,21 +2,21 @@
   "schema": 1,
   "id": "better-camera",
   "name": "更好的镜头",
-  "version": "2.0.0-preview.1",
-  "owner": "MHRelink (owner unassigned)",
+  "version": "2.0.0-preview.2",
+  "owner": "Daozaa",
   "group": "rm-api",
   "kind": "native",
   "game": "1.4.0",
   "api": 1,
   "evidence": {
-    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
-    "resources": "Loose paths only. ARC members unverified unless listed.",
-    "content": "No additional ID claims verified."
+    "hooks": "Static source inventory at e40ffbf9a90a, including optional sites. See docs/daozaa.md.",
+    "resources": "Release ZIP has no romfs overlay. See docs/daozaa.md for runtime resources.",
+    "content": "No new global content IDs identified in this distribution."
   },
   "claims": [],
   "archives": {},
   "notes": [
-    "Windows x64 Relink 预览版"
+    "Windows x64 preview. Contact hook requires matching instructions."
   ],
   "files": []
 }

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "hunter-wardrobe",
+  "entry": "mhguxx-relink/hunter_wardrobe.c",
+  "build": "mhguxx-relink/README.md",
+  "repo": "Daozaa/MHGU-Hunter-Wardrobe",
+  "ref": "22a6e5e978c2a89d4ff8e3462c4cfabcc52936fe",
+  "visibility": "public"
+}

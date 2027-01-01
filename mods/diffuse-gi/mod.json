@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "diffuse-gi",
+  "name": "光线重构",
+  "group": "rm-api",
+  "api": 1,
+  "kind": "lua",
+  "game": "1.4.0",
+  "claims": [],
+  "files": [],
+  "archives": {},
+  "owner": "Daozaa",
+  "version": "0.6.1",
+  "evidence": {
+    "hooks": "Static source inventory at 5cd15167e523, including optional sites. See docs/daozaa.md.",
+    "resources": "Release ZIP has no romfs overlay. See docs/daozaa.md for runtime resources.",
+    "content": "No new global content IDs identified in this distribution."
+  },
+  "notes": [
+    "Windows x64 preview. Requires compatible Vulkan scene filter host and rm.reset_settings."
+  ]
+}
