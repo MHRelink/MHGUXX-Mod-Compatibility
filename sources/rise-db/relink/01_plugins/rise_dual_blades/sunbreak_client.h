@@ -73,9 +73,10 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     const SbRules *rules=lookup?(const SbRules *)lookup(&q):NULL;
     SbScrollRequest in={.request={sizeof(SbRequest),slot,SB_DB,phase,flags&31u,SB_DB_MASK,"rise-db"}};
     if(rules)db_share_scrolls(&in,flags);
-    SbStatusSnapshot response={0};
-    SbSnapshot *out=&response.scroll.rules;
-    out->size=sizeof response;
+    SbSwapSnapshot swap={0};
+    SbStatusSnapshot *response=&swap.status;
+    SbSnapshot *out=&response->scroll.rules;
+    out->size=sizeof swap;
     uint32_t packed=SB_LOCAL;
     if(rules && rules->header.size>=sizeof *rules && rules->header.abi==SB_ABI &&
        rules->resolve && !rules->resolve(&in.request,out) && out->size>=sizeof *out &&
@@ -89,10 +90,13 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
         if(phase==SB_DEPART&&(packed&3u)==out->mode&&
            (out->mode==SB_LOADOUT||out->mode==SB_GU))db_query_equipment(lookup,out);
         if(phase==SB_DEPART&&in.tag==SB_SCROLLS_TAG&&(packed&3u)==out->mode&&out->mode>=SB_STYLE)
-            db_consume_scrolls(&response.scroll);
-        if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof response&&
-           response.status_tag==SB_STATUS_TAG&&response.foray<=3&&response.trigger<=3)
-            packed|=(response.foray<<22)|(response.trigger<<24);
+            db_consume_scrolls(&response->scroll);
+        if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof *response&&
+           response->status_tag==SB_STATUS_TAG&&response->foray<=3&&response->trigger<=3)
+            packed|=(response->foray<<22)|(response->trigger<<24);
+        if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof swap&&
+           swap.swap_tag==SB_SWAP_TAG&&swap.mail<=3&&swap.dereliction<=3)
+            packed|=(swap.mail<<26)|(swap.dereliction<<28);
     }
     if(phase!=SB_TOWN){
         char msg[200];

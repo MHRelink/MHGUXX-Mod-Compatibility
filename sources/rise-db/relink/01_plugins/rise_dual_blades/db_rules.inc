@@ -40,10 +40,15 @@ static unsigned db_effective_bits(void){
 static unsigned db_level(unsigned id){return db_talent_at(db_effective_bits(),id);}
 static unsigned db_whisper(void){return db_skills_inactive()?0:db_external()?(db_policy>>18)&3u:3u;}
 static unsigned db_redirect(void){return db_skills_inactive()?0:db_external()?(db_policy>>20)&3u:2u;}
+static unsigned db_scroll_level(unsigned shift){
+    return db_external()&&!db_skills_inactive()&&selected<3&&quest_slot==selected?
+           (db_policy>>shift)&3u:0;
+}
+enum { DB_MAIL_SHIFT=26, DB_DERELICTION_SHIFT=28 };
 static Word db_checked_policy(Word word){
     if((word&3u)!=DB_LINK_SKILLS)return word&3u;
     unsigned bits=(word>>2)&0xffffu,redirect=(word>>20)&3u;
-    if(word>>26)return DB_GU;
+    if(word>>30)return DB_GU;
     if((redirect!=0&&redirect!=2)||db_talent_at(bits,DB_HELLION)>1||
        db_talent_at(bits,DB_BERSERK)>2)return DB_GU;
     return word;

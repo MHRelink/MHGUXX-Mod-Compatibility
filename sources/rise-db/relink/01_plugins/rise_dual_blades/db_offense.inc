@@ -101,6 +101,10 @@ static float db_offense_physical(Word a,Word hit,float rate){
         atk+=count>=DB_BURST_HITS?raw[level]:5;
         add=count>=DB_BURST_HITS?elm[level]:5;
     }
+    unsigned mail=db_scroll_level(DB_MAIL_SHIFT),der=db_scroll_level(DB_DERELICTION_SHIFT);
+    unsigned stage=db_qurio_stage(a);
+    if(page&&der)atk+=15+5*(der-1+stage);
+    if(!page&&mail)atk+=15+10*(mail-1);
     bool hellion=demon(a)&&db_level(DB_HELLION);
     unsigned affinity=db_strife_affinity(a)+(hellion?20:0);
     /* Hit-local, before the native affinity roll. Only the actual large
@@ -115,7 +119,10 @@ static float db_offense_physical(Word a,Word hit,float rate){
     unsigned element=H(hit,0x50);
     bool elemental=element&&(U(hit,0x48)&0x2f0u)&&!(U(hit,0x48)&0x2000fu);
     float strife=elemental?db_strife_element(a):1.f;
-    if(!level&&!atk&&!affinity&&strife==1.f)return rate;
+    if(elemental&&page&&mail)strife*=(float[]){1.f,1.05f,1.10f,1.20f}[mail];
+    if(elemental&&!page&&der)add+=db_qurio_element(der,stage);
+    unsigned status=!page&&der&&element&&(U(hit,0x48)&0x20007u)&&!elemental;
+    if(!level&&!atk&&!affinity&&strife==1.f&&!status)return rate;
     p->hit=hit;p->id=c->id;p->target=target;
     p->edge=U(a,0x2774);
     p->double_edge=hellion&&!(U(hit,0x30)&NO_SHARP_COST);
@@ -137,6 +144,11 @@ static float db_offense_physical(Word a,Word hit,float rate){
             F(hit,0x94)=p->scaled;
         }
     }
+    if(status&&p->element>0.f){
+        p->scaled=p->element*(1.f+.05f*(der+stage));
+        F(hit,0x94)=p->scaled;
+    }
+    TRACE("[db] scroll contact id=%u blue=%u mail=%u der=%u stage=%u defense=%d fire=%d",c->id,page,mail,der,stage+1,(int16_t)H(U(a,0x13c4),0x34a),(int16_t)H(U(a,0x13c4),0x34c));
     TRACE("[db] offense id=%u hits=%u raw=%u attr=%x base=%u add=%u elem1000=%u->%u crit=%d->%d hellion=%u",
         c->id,count,atk,U(hit,0x48),element,elemental?add:0,(unsigned)(p->element*1000.f+.5f),
         (unsigned)(p->scaled*1000.f+.5f),(int16_t)p->affinity,(int16_t)p->adjusted,hellion);

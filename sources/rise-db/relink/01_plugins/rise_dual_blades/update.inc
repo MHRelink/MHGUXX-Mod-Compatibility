@@ -160,7 +160,7 @@ static void redirect_hit(Word a,Word hit){
     if(node!=backstep||!bound(a)||!redirection.automatic)return;
     B(a,0x31e0)=0;
     apply_page(next);
-    db_berserk_step(a,0.f);
+    db_berserk_step(a,0.f);db_scroll_step(a,0.f);
     ++redirection.serial;
     unsigned slot=refund_redirection_bug(bug_left,bug_max,ARRAY_SIZE(bug_left));
     if(slot<ARRAY_SIZE(bug_left)){
@@ -198,7 +198,7 @@ static void update(Word a){
     fx_range(a,f);
     camera_keys(f);
     if(swap_pending&&f>=30.f){
-        swap_pending=false;apply_page(!page);db_berserk_step(a,0.f);audible(a,SND_swap);
+        swap_pending=false;apply_page(!page);db_berserk_step(a,0.f);db_scroll_step(a,0.f);audible(a,SND_swap);
         fx_at(a,FX_GLINT,0,.85f);
         TRACE("[db] changed page=%u feral=%u flight=%u slide=%u x=%u a=%u",page,feral,flight,slide,silk_x,silk_a);
     }
@@ -453,7 +453,7 @@ static void abandon_input(void){
    Book, gauges, buff and wire regeneration belong to the same quest. */
 static void leave_area(Word a){
     db_perks_reset();db_offense_reset();
-    if(quest_ended)db_berserk_reset();
+    if(quest_ended){db_berserk_reset();db_scroll_reset();}
     abandon_input();
     clear(a);
     forget_wires();reset_evades();reset_focus();
@@ -482,7 +482,7 @@ static void world_update(void){
     if(a&&a==owner&&(!options_ok||!H(a,0x13d6)||cur!=bank))clear(a);
     if(!options_ok||(a&&!H(a,0x13d6)))a=cur=0;
     if(cur!=bank||a!=owner){
-        db_perks_reset();db_offense_reset();db_berserk_reset();
+        db_perks_reset();db_offense_reset();db_berserk_reset();db_scroll_reset();
         /* A scene may free the previous actor before the next update. */
         if(live!=owner)owner=0;
         else if(owner)stop_sound(owner);
@@ -572,6 +572,7 @@ static void world_update(void){
                 else pair.remaining-=dt;
             }
             db_berserk_step(owner,dt);
+            db_scroll_step(owner,dt);
             db_perks_step(owner,dt);
             db_offense_step(owner,dt);
             resource_step(owner,dt);

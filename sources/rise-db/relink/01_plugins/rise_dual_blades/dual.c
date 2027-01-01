@@ -54,6 +54,7 @@ static float delta(Word a){
     return dt>0.f&&dt<=6.f?dt:0.f;
 }
 #include "db_berserk.inc"
+#include "db_scroll.inc"
 #include "db_perks.inc"
 static bool db_berserk_available(void){return db_berserk_ready;}
 static bool db_can_spend(Word a,float cost){

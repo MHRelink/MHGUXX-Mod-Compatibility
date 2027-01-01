@@ -2,7 +2,7 @@
 
 ## 现行开发预留 / Current development reservation
 
-[`sunbreak-core` v1.4-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/95b783c7da5d615ef7bea11d40ea10257c82802e/docs/planner.md) + `rise-db` v2.5-Relink
+[`sunbreak-core` v1.5-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/16ab7e39a4d68bebf5a54ed90aa37720a5e26090/docs/planner.md) + `rise-db` v2.6-Relink
 
 沿用六个角色槽方案文件。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
 
@@ -14,6 +14,12 @@
 - `+0x2d6634` AROUND −40 在分段磨刀内部观察 GU 最终回复。仅完成磨刀后触发刚刃打磨。砥石使用高速化在初始化后设置角色磨刀动作的段数，保留更短路线。
 - `+0x17885c` AROUND 20 沿用原会心链。本机命中时处理弱点特效、超会心、精神抖擞、钢魂和痛恨。临时会心只在仍为本模块写入值时还原。
 - `+0x672b98`、`+0x67443c` AROUND 0 在本机配装生效时显示只读能力值和装备详情，Y 交还 GU。构建试点需要 `--planner` 和私有数据。
+
+曙光双刀 v2.6-Relink 接入配装时，狂化、奋斗沿用双刀已有判定。业铠【修罗】朱书加攻击并减防御，苍书加属性并减五耐。伏魔耗命每秒扣 1 点，最低留 1 点，狂化仍可致死。实际扣满 50、100 点分别升档，切书请求回复 50、100 点后重置，受体力上限和狂化治疗修正限制。朱书增加属性和异常积蓄，苍书增加攻击。动态修正随战斗结算，静态预览不含临时加成。没有独立的噬生虫模型，双刀未追加眩晕效果。
+
+With rise-db v2.6-Relink, planned builds reuse the existing Berserk and Strife checks. Mail of Hellfire trades defense for attack on Red and resistances for element on Blue. Dereliction drains 1 HP/s down to 1 HP. Berserk can still kill. At 50/100 actual HP drained, bonuses increase. Swapping resets the counter and requests 50/100 healing subject to the cap and Berserk. Red boosts element and status, Blue boosts attack. Static previews exclude transient changes. No Qurio models or extra stun on Dual Blades.
+
+Optional SbSwapSnapshot extends the existing status tail. Policy bits 26–29 carry Mail and Dereliction. The local recovery timer at +0x279c is held above the next step only during drain with red HP. The existing collision scope restores defense and resistances only if still owned. No additional hook or persistent field.
 
 [v1.4 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4) 双刀 2.5 从可选的 SbStatusSnapshot 读取攻势、状态异常必定累积。攻势按实际大型目标的毒、麻痹位生效。精准回避成功后在生成攻击时填补未抽中的异常手。单装时不启用。核心在原有近战输出记录毒来源，新增 `+0xa2388` AFTER 40 核对入队量与阈值，`+0xa2664` AFTER 40 只于原生毒跳后调整本次毒计时（状态块 +23720，4 字节浮点），不改怪物 HP、表或 GU 存档。多人及混合来源不作保证。
 
