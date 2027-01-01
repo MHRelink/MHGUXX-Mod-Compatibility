@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "4200-HS-Blade",
+  "entry": "weapons/long-sword/native/relink/wasm.c",
+  "build": "BUILDING.md",
+  "repo": "slamacraft/mhgu_mod_project",
+  "ref": "40d37f39bc67f77ea3b0ada36a42843e421b4187",
+  "visibility": "public"
+}

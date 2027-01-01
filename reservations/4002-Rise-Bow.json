@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "4002-Rise-Bow",
+  "owner": "slamacraft",
+  "purpose": "4.0.26 对 4.0.1 的开发增量：任务提示、快捷键、命中和镜头条件入口。非实机采集，详见 docs/slamacraft.md。Conditional sites from 40d37f3, not a release inventory.",
+  "hooks": [
+    {
+      "offset": "0x9d6f8",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 10,
+      "size": 4
+    },
+    {
+      "offset": "0xe79e8",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 10,
+      "size": 4,
+      "writes": "result"
+    },
+    {
+      "offset": "0x170968",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 10,
+      "size": 4
+    },
+    {
+      "offset": "0x178660",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 10,
+      "size": 4
+    },
+    {
+      "offset": "0x47a6c0",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 10,
+      "size": 4
+    },
+    {
+      "offset": "0x66f0a8",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 10,
+      "size": 4
+    },
+    {
+      "offset": "0x678894",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 10,
+      "size": 4
+    },
+    {
+      "offset": "0x793424",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 10,
+      "size": 4
+    },
+    {
+      "offset": "0x27140",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 8
+    },
+    {
+      "offset": "0x272ec",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 8
+    },
+    {
+      "offset": "0x1730d64",
+      "kind": "vtable",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    }
+  ]
+}
