@@ -2,11 +2,11 @@
 
 ## 现行开发预留 / Current development reservation
 
-[`sunbreak-core` v0.5-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/e83a61c/docs/planner.md) + `rise-db` v2.4-Relink
+[`sunbreak-core` v0.6-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/7130def21b24e1a62401a04aa642a8d3c14f9304/docs/planner.md) + `rise-db` v2.4-Relink
 
-双刀风格控制村内配装预览。新增核心 data 下三个角色槽各两个 plan 文件，保留既有路径。无新增共享 Hook，无 GU 存档写入。模拟不加入战斗。Linux + Wine 隔离测试中与自由幻化正反序混装，保存并重新读取组合。
+双刀风格控制村内配装预览。沿用 v0.5 的方案格式，在核心 `data/` 下为角色槽 0–2 各预留 `plan_N_a.bin` 和 `plan_N_b.bin`，保留既有路径。无新增共享 Hook，无 GU 存档写入。模拟不加入战斗。Linux + Wine 隔离测试中与自由幻化正反序混装，保存并重新读取组合。
 
-The existing Dual Blades client gates a village preview. Six private A/B files cover three character slots. No new shared hook, GU save write or simulated combat effects. Tested preset persistence across both load orders with free-transmog under Wine.
+The existing Dual Blades client gates a village preview. The planner retains the v0.5 format and reserves two private files per slot (0–2), `plan_N_a.bin` and `plan_N_b.bin`, under the core’s `data/` directory. No new shared hook, GU save write or simulated combat effects. Tested preset persistence across both load orders with free-transmog under Wine.
 
 ## 历史预留 / Earlier reservation
 
