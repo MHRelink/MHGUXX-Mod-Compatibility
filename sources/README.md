@@ -4,6 +4,13 @@
 
 Choose an [authorized import or external pointer](../docs/team.md#source). Keep one working source for each runtime ID. Use `python tools/team.py list` for all locations or `python tools/team.py list ID` for the build guide, registration and plan.
 
+## 秘传珠与边境极之型 / Gu-levels and Frontier
+
+| 模块 / Module | 本体源码 / Source | 构建 / Build |
+|---|---|---|
+| [gu-levels 0.9.28](gu-levels/) | [点数制](gu-levels/points-free/) · [等级制](gu-levels/levels-free/) · 两版均独立且允许免素材 / Two standalone WAT variants with material waiver | [复编与开发 / Guide](gu-levels/README.md) |
+| [frontier-five 2.0.1](frontier-five/) | [边境极之型 11 风格 / 11 styles](frontier-five/main.c) | [复编 / Guide](frontier-five/REBUILD.md) |
+
 ## Daozaa · 外部源码 / External sources
 
 [五个 Relink 模块的公开入口、版本差异与同址复核 / Public sources and registration limits](../docs/daozaa.md)

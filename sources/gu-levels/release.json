@@ -1,0 +1,18 @@
+{
+  "points-free": {
+    "package": "MHGU1.4-WASM-秘传珠兼容12-点数制-允许免素材.zip",
+    "compact_sha256": "5cc4121021a942a6f217372dc8d5d4e61700e16849cda5bb346ad2a9e1e51b47",
+    "wasm_sha256": "87e320a20ded578f84390cab19e0ca196296702799467fa8b98bf518bed19877",
+    "manifest_sha256": "61a0ae02437beddc9e778c7419fd17dfd40084999ca0879f641c5e42410d5239",
+    "package_sha256": "d0312705aec5220a9ecf61d2bb0b4d4a1f1d6c14c00c05e3e53b02b42edc43f7",
+    "assets_sha256": "faeb4a7f4aeb54b1d63299f606667cc717f588acdf38d7c2c45bf5aa494b55c6"
+  },
+  "levels-free": {
+    "package": "MHGU1.4-WASM-秘传珠兼容12-等级制-允许免素材.zip",
+    "compact_sha256": "5da5e4123771fc14bc71267a2e242417a74dd6d0daf9967ef583168d56f4f79e",
+    "wasm_sha256": "3602883682bd420bdb1fc22c64dcf4b717b7af8af222111de45aef0f32150364",
+    "manifest_sha256": "783e6e6dd620527f158ed92bc900a81e8d75545888df8f5cb4c7b6daa548bb0e",
+    "package_sha256": "3bee0b54e9c195df9e5140f219a25a0d7027ee532b08cfe0656a72f8ddb73a8a",
+    "assets_sha256": "d172385de65ac2acdae696d2e45fc1538cdee86ef23c5c2f4e2ac37d9e3f928a"
+  }
+}
