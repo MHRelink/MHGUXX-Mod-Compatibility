@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sunbreak-core",
   "owner": "Akumi-xu",
-  "purpose": "v1.0-Relink 曙光双刀属性会心、属性弱特、属痛与种类珠。RM +0x178030 AFTER 40 scales local contact outputs. No save writes. See sources/rise-db/relink/PILOT.md.",
+  "purpose": "v1.1-Relink 双刀斩味、达人艺、利刃和刚刃打磨。RM melee and gauge AROUND 40, sharpening AROUND -40. No save writes. See sources/rise-db/relink/PILOT.md.",
   "files": [
     "save_0/sunbreak_0_a.bin",
     "save_0/sunbreak_0_b.bin",
@@ -84,8 +84,22 @@
     {
       "offset": "0x178030",
       "kind": "hook",
-      "phase": "after",
+      "phase": "around",
       "priority": 40,
+      "size": 4
+    },
+    {
+      "offset": "0x2ad288",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 40,
+      "size": 4
+    },
+    {
+      "offset": "0x2d6634",
+      "kind": "hook",
+      "phase": "around",
+      "priority": -40,
       "size": 4
     },
     {
