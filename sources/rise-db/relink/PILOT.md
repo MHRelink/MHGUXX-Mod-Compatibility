@@ -2,11 +2,17 @@
 
 ## 现行开发预留 / Current development reservation
 
-[`sunbreak-core` v0.6-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/7130def21b24e1a62401a04aa642a8d3c14f9304/docs/planner.md) + `rise-db` v2.4-Relink
+[`sunbreak-core` v0.7-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/372f9ffe8e0e17a70f8782ea2819d172f297d66f/docs/planner.md) + `rise-db` v2.4-Relink
 
-双刀风格控制村内配装预览。沿用 v0.5 的方案格式，在核心 `data/` 下为角色槽 0–2 各预留 `plan_N_a.bin` 和 `plan_N_b.bin`，保留既有路径。无新增共享 Hook，无 GU 存档写入。模拟不加入战斗。Linux + Wine 隔离测试中与自由幻化正反序混装，保存并重新读取组合。
+沿用六个角色槽方案文件和原有 RM 入口。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
 
-The existing Dual Blades client gates a village preview. The planner retains the v0.5 format and reserves two private files per slot (0–2), `plan_N_a.bin` and `plan_N_b.bin`, under the core’s `data/` directory. No new shared hook, GU save write or simulated combat effects. Tested preset persistence across both load orders with free-transmog under Wine.
+- `+0xe0b54` AFTER 40 接管本机原始基础数值，包括双属性类型与属性值，保留先行修改和后续道具增益。
+- `+0xe0da0` AFTER 40 抑制装备位图原有效果，按曙光配装提供对应档位。没有原生位的虚拟结果保留。同位第三方加成不能可靠分辨。
+- `+0x17885c` AROUND 20 沿用原会心链。仅在本机命中时应用弱点特效和超会心，保留后续处理。
+
+Linux/Wine 单人任务 636，从曙光回村切回 GU 再出发，攻击与防御从 347 / 1012 恢复至独立基线 115 / 731。另以 Relink f5de4fab 混装双刀、核心、free-transmog 2.0、rise-hh 0.1 和 gu-levels 0.9.28，正反序均为 347 / 10% / 1012，龙 48。只验证此配装，不涵盖任意虚拟技能或联机。
+
+The existing files, hooks and rules ABI remain unchanged. Lock committed gear on departure and activate only for the local DB owner. Replace unmodified base answers including both element types, suppress native equipment skills and supply mapped tiers. Keep peer-only skill answers and the affinity chain. Same-bit peers cannot always be distinguished. Return to town releases the snapshot. No changes to GU equipment, save records or private DB talents. Offline tests restored the standalone baseline after switching to GU, and both five-mod orders settled identically for this set.
 
 ## 历史预留 / Earlier reservation
 
