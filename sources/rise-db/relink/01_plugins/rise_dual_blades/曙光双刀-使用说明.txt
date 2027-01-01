@@ -1,6 +1,6 @@
 曙光双刀 · v2.4-Relink
 
-可单独安装。可选的曙光系统核心 v0.2-Relink 由村里的道具箱 → 更改·出售装备 → X 进入。装备系统与战斗风格分开选。首次启用曙光装备领取初始套装，后续在加工店主菜单按 X 用工票制作。配置在出发时锁定。选择「全部 GU」恢复 GU 装备、风格与狩技，或「恢复独立管理」沿用个人设置。曙光动作需要公会双刀。其他风格可用曙光装备数值。
+可单独安装。可选的曙光系统核心 v0.2-Relink 由村里的道具箱 → 更改·出售装备 → 首行「选择装备」按 X 进入。装备系统与战斗风格分开选。首次启用曙光装备领取初始套装，后续在加工店主菜单首行「生产武器」按 X 用工票制作。配置在出发时锁定。选择「全部 GU」恢复 GU 装备、风格与狩技，或「恢复独立管理」沿用个人设置。曙光动作需要公会双刀。其他风格可用曙光装备数值。
 下文自选技能和常驻等级适用于独立管理及 GU 装备配曙光动作。使用曙光装备和曙光动作时，十项技能取配装等级，零级关闭。只有明确选择曙光战斗风格才应用核心中登记的朱书和苍书。GU 原生技能、属性、异常、斩味和外观仍保留。更新或卸载核心前备份 runtime_mods/sunbreak-core/data/。双刀偏好独立保存。
 MHGU 1.4.0 · Relink Runtime Mod
 
@@ -72,7 +72,7 @@ GU 防具、护石和装饰品发动的技能不占双刀技能槽。体术减�
 
 Sunbreak Dual Blades · v2.4-Relink
 
-Works standalone. With optional Sunbreak Core v0.2-Relink, press X in the village Item Box → Change/Sell Equipment. Choose gear and combat style separately. Claim the starter kit by enabling Sunbreak gear. Craft with tickets by pressing X in the smithy menu. Rules lock at departure. Choose All GU for GU gear, moves and Hunter Arts or Standalone Mods for personal choices. Sunbreak moves require Guild Dual Blades. Other Dual Blades styles can use the gear stats.
+Works standalone. With optional Sunbreak Core v0.2-Relink, press X on the first row under Item Box → Change/Sell Equipment in town. Choose gear and combat style separately. Claim the starter kit by enabling Sunbreak gear. Craft with tickets by pressing X on the first row of the smithy menu. Rules lock at departure. Choose All GU for GU gear, moves and Hunter Arts or Standalone Mods for personal choices. Sunbreak moves require Guild Dual Blades. Other Dual Blades styles can use the gear stats.
 Local skills and built-in levels below apply to standalone play and GU gear with Sunbreak moves. Sunbreak gear with Sunbreak moves uses ten loadout levels. Zero disables an effect. Only explicit Sunbreak style uses the core’s custom Red and Blue Scrolls. GU skills, elements, ailments, sharpness and appearance remain. Back up runtime_mods/sunbreak-core/data/ before upgrading or removing the core. Weapon preferences remain separate.
 MHGU 1.4.0 · Relink Runtime Mod
 

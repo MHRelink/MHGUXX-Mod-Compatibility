@@ -1,6 +1,6 @@
 # 曙光双刀接入 / Dual Blades integration
 
-`rise-db` 2.4.0 · [`sunbreak-core` 0.2.0](https://github.com/MHRelink/MHGUXX-Sunbreak/tree/2ce3865170ebf2f5c5690fd74d55b119bee77b85) · [双语接口和验证 / Contract and verification](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/2ce3865170ebf2f5c5690fd74d55b119bee77b85/docs/pilot.md)
+`rise-db` 2.4.0 · [`sunbreak-core` 0.2.0](https://github.com/MHRelink/MHGUXX-Sunbreak/tree/4bf6e16faf541208c2e7e29e0b3f4d049f731da9) · [双语接口和验证 / Contract and verification](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/4bf6e16faf541208c2e7e29e0b3f4d049f731da9/docs/pilot.md)
 
 ## 同一份双刀如何工作 / One weapon build
 
@@ -32,9 +32,9 @@ Offline solo on Linux/Wine with the Windows x64 executable, isolated saves and a
 
 `rise-db` → `sunbreak-core` → `free-transmog` 2.1 → `hunter-wardrobe` 3.4 → `rise-hammer` 0.9 → `rise-hh` 0.1 → `rise-ig` 0.1 → `rise-ls` 3.8 → `rise-sa` 2.7 → `cb-combat` 4.1 → `gu-levels` 0.9.28
 
-正反启用顺序下分别检查加载、Hook、原菜单恢复及双刀出发。道具箱与加工店分别从秘传珠的「纹章装备」和「纹章制作」进入，返回后以 X 打开曙光，再回原命令。主动短路发生在所选页面。只测秘传珠点数制允许免素材版。未登记的预留保持退出码 2，使用 `tools/team.py check` 另查预留交叉。未更新正式版清单。
+正反启用顺序下分别检查加载、Hook、原菜单恢复及双刀出发。道具箱与加工店分别打开秘传珠的「纹章装备」和「纹章制作」，在页内先按 X，按一次 B 返回，再到「选择装备」或「生产武器」首行按 X 进入曙光，关闭后再进纹章。早先两例日志正常，实测却在纹章内误开曙光。修复后使用 `1604e8b9` 叠加两项宿主修复，正反序四例按键归属均正确，未写入配装。主动短路发生在所选页面。只测秘传珠点数制允许免素材版。未登记的预留保持退出码 2，使用 `tools/team.py check` 另查预留交叉。未更新正式版清单。
 
-The normal and reversed orders exercised the Dual Blades route. The adjacent gu-levels equipment and crafting commands remained reachable before and after the Sunbreak X shortcut. The tested gu-levels build was the points variant with material bypass. Registration checks still exit 2 on development-only IDs. Review the reservations separately. No release entries were changed.
+The normal and reversed orders exercised the Dual Blades route. With both host fixes on `1604e8b9`, X stayed with the gu-levels equipment and crafting submenus in both orders. Back returned to the parent in one step. X opened Sunbreak once on the first native command, then both gu-levels pages remained reachable. The original two failures also exited cleanly, so check the active page as well as the log. The tested gu-levels build was the points variant with material bypass. Registration checks still exit 2 on development-only IDs. Review the reservations separately. No release entries were changed.
 
 **宿主条件 / Host requirements**　原版 1.0-preview 在只有核心与双刀时通过菜单回归。Wine 下秘传珠的 WASM 回调需要 [Relink #118](https://github.com/MHRelink/MHGUXX-Relink/pull/118)。曾有一次回村退出先报 0 再报 20，计为失败。加上 [Relink #126](https://github.com/MHRelink/MHGUXX-Relink/pull/126) 后正反序均一次正常退出。团队快照重新构建后，在 bca55020 加两项修复的宿主上再次验证逆序回村和正序命中。
 
