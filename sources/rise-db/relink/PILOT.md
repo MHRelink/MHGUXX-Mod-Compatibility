@@ -2,19 +2,20 @@
 
 ## 现行开发预留 / Current development reservation
 
-[`sunbreak-core` v0.8-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/c4649b2d0a46e22ff34499b5bf33addd7395646b/docs/planner.md) + `rise-db` v2.4-Relink
+[`sunbreak-core` v0.9-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/3a719e0413fada0fc608f7e2076fdb77d14ecbdc/docs/planner.md) + `rise-db` v2.4-Relink
 
 沿用六个角色槽方案文件和原有 RM 入口。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
 
 - `+0xe0b54` AFTER 40 接管本机原始基础数值，包括双属性类型与属性值，保留先行修改和后续道具增益。
 - `+0xe0da0` AFTER 40 抑制装备位图原有效果，按曙光配装提供对应档位。没有原生位的虚拟结果保留。同位第三方加成不能可靠分辨。
-- `+0x17885c` AROUND 20 沿用原会心链。仅在本机命中时应用弱点特效和超会心，保留后续处理。
-
+- `+0x17885c` AROUND 20 沿用原会心链。本机命中时处理弱点特效、超会心、钢魂和痛恨。临时会心只在仍为本模块写入值时还原。
 - `+0x672b98`、`+0x67443c` AROUND 0 在本机配装生效时显示只读能力值和装备详情，Y 交还 GU。构建试点需要 `--planner` 和私有数据。
 
-Linux/Wine 单人任务 636，从曙光回村切回 GU 再出发，攻击与防御从 347 / 1012 恢复至独立基线 115 / 731。另以 Relink f5de4fab 混装双刀、核心、free-transmog 2.0、rise-hh 0.1 和 gu-levels 0.9.28，按 gu-levels、rise-hh、free-transmog、核心、双刀的顺序加载，结算为 347 / 10% / 1012，龙 55。只验证此配装，不涵盖任意虚拟技能或联机。
+v0.9 在原有基础查询与 host.frame 内计算血量、耐力、部分异常、套装与任务内计时效果。双刀继续处理鬼人激化、连击和奋斗，不重复叠加。25 种可选百龙珠已有 7 种接入，范围见上方源码。Linux/Wine 单人任务 636，风卷套与雷神龙珠切回 GU 后由 334 / 1012 恢复至 115 / 731。龙气活性、死里逃生与天魂组合受击后为攻击 361、龙 52、五耐性 50。
 
-The existing files, hooks and rules ABI remain unchanged. Lock committed gear on departure and activate only for the local DB owner. Replace unmodified base answers including both element types, suppress native equipment skills and supply mapped tiers. Keep peer-only skill answers and the affinity chain. Same-bit peers cannot always be distinguished. Return to town releases the snapshot. No changes to GU equipment, save records or private DB talents. Offline tests restored the standalone baseline after switching to GU, and the five-mod test matched the three-mod stats for this set. Status and Equipment Info reuse existing hooks for read-only inspection. Y returns control to GU. Build with `--planner` and local inputs.
+历史对照 v0.8 以 Relink f5de4fab 混装双刀、核心、free-transmog 2.0、rise-hh 0.1 和 gu-levels 0.9.28，按 gu-levels、rise-hh、free-transmog、核心、双刀的顺序加载，结算为 347 / 10% / 1012，龙 55。只验证此配装，不涵盖任意虚拟技能或联机。
+
+The existing files, hooks and rules ABI remain unchanged. Lock committed gear on departure and activate only for the local DB owner. Replace unmodified base answers including both element types, suppress native equipment skills and supply mapped tiers. Keep peer-only skill answers and the affinity chain. Same-bit peers cannot always be distinguished. Return to town releases the snapshot. No changes to GU equipment, save records or private DB talents. Offline tests restored the standalone baseline after switching to GU, and the v0.8 five-mod comparison is retained above. v0.9 uses existing host.frame and query hooks for conditional bonuses and supports seven eligible Rampage jewels. No duplicate handling of Hellion, Burst or Strife. Status and Equipment Info reuse existing hooks for read-only inspection. Y returns control to GU. Build with `--planner` and local inputs.
 
 ## 历史预留 / Earlier reservation
 

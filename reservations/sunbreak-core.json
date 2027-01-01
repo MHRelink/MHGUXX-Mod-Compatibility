@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sunbreak-core",
   "owner": "Akumi-xu",
-  "purpose": "v0.8-Relink 曙光双刀毕业配装，锁定本机任务数值和技能，能力值与装备详情只读，回村切回 GU。Existing RM hooks and files, no save writes. See sources/rise-db/relink/PILOT.md.",
+  "purpose": "v0.9-Relink 曙光双刀配装与本机条件技能、百龙珠结算，任务菜单只读，回村切回 GU。Existing RM hooks and files, no save writes. See sources/rise-db/relink/PILOT.md.",
   "files": [
     "save_0/sunbreak_0_a.bin",
     "save_0/sunbreak_0_b.bin",
