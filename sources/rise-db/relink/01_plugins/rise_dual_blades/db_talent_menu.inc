@@ -6,7 +6,7 @@ static unsigned db_talent_page;
 static bool db_berserk_available(void);
 static const char *db_skill_block(unsigned option,unsigned level){
     if(option<BOOK_END)return 0;
-    if(db_skills_readonly)return RISE_TEXT("技能文件版本不兼容，已保护原文件。",
+    if(!db_external()&&db_skills_readonly)return RISE_TEXT("技能文件版本不兼容，已保护原文件。",
         "Unknown skill file version.\nThe original files are protected.");
     if(option==BOOK_END+DB_BERSERK&&level&&!db_berserk_available())
         return RISE_TEXT("体力接口不可用，狂化已暂停。\n可以关闭狂化以空出名额。",
@@ -28,10 +28,22 @@ static const char *db_skill_row(unsigned id,unsigned level){
 }
 static const char *db_skill_name(unsigned id){return db_skill_row(id,0);}
 static const char *db_skill_count(void){
+    if(db_external())return RISE_TEXT("联动","Linked");
     static const char *const values[]={"0/3","1/3","2/3","3/3"};
     return values[db_talent_count(db_talent_bits())];
 }
+static const char *db_linked_help(void){
+#define DB_LINK_HELP(n) {{"系统提供技能，合气关闭。\n翔虫使 Lv" #n,"System skills. Redirection off.\nWirebug Whisperer Lv" #n}, \
+    {"系统提供技能，合气 Lv2。\n翔虫使 Lv" #n,"System skills. Redirection Lv2.\nWirebug Whisperer Lv" #n}}
+    static const char *const help[4][2][2]={
+        DB_LINK_HELP(0),DB_LINK_HELP(1),DB_LINK_HELP(2),DB_LINK_HELP(3)
+    };
+#undef DB_LINK_HELP
+    return help[db_whisper()][db_redirect()==2][english()];
+}
 static const char *db_skill_title(void){
+    if(db_external())return db_talent_page?
+        RISE_TEXT("联动技能 2/2","Linked skills 2/2"):RISE_TEXT("联动技能 1/2","Linked skills 1/2");
     static const char *const titles[2][4][2]={
         {{"双刀技能 1/2  0/3","Skills 1/2  0/3"},{"双刀技能 1/2  1/3","Skills 1/2  1/3"},
          {"双刀技能 1/2  2/3","Skills 1/2  2/3"},{"双刀技能 1/2  3/3","Skills 1/2  3/3"}},
@@ -92,7 +104,7 @@ static const char *db_skill_help(unsigned id,unsigned level){
     return descriptions[id][level][english()];
 }
 static bool db_skill_full(unsigned option){
-    return option>=BOOK_END&&option<BOOK_END+DB_TALENTS&&!db_level(option-BOOK_END)&&
+    return !db_external()&&option>=BOOK_END&&option<BOOK_END+DB_TALENTS&&!db_level(option-BOOK_END)&&
            db_talent_count(db_talent_bits())>=DB_TALENT_LIMIT;
 }
 #define DB_SKILL_FULL RISE_TEXT("已启用三项，请先关闭一项。","Three active. Turn one off first.")

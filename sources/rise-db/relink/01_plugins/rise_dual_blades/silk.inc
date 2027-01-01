@@ -43,7 +43,7 @@ static bool silk_load(void){
         silk.arc=((Load)(uintptr_t)U(U(files,0),0x30))(files,base+0x2124df0,"arc/rise_db/silk",1);
         if(!silk.arc){silk.failed=true;return false;}
     }
-    if(B(silk.arc,0x50)&0x50){silk.failed=true;forge_log(2,"[db] silk archive unavailable");return false;}
+    if(B(silk.arc,0x50)&0x50){silk.failed=true;db_log(2,"[db] silk archive unavailable");return false;}
     if(!(B(silk.arc,0x50)&1))return false;
     Word list=U(silk.arc,0x64),count=U(silk.arc,0x68),pel=0;
     if(!list||(count!=24&&count!=23&&count!=21&&count!=13))return false;
@@ -57,12 +57,12 @@ static bool silk_load(void){
         for(unsigned j=0;j<4;j++)if(silk_path(p,names[j]))silk.resources[j]=p;
     }
     if(!pel||!silk.resources[0]||!silk.resources[1]||!silk.resources[2]||!silk.resources[3]){
-        forge_log(2,"[db] incomplete silk bank");silk.failed=true;return false;
+        db_log(2,"[db] incomplete silk bank");silk.failed=true;return false;
     }
     Word handle=call(0x3268d8,manager,pel,0,0);
     if(!handle||U(handle,4)>=U(manager,0x5c)){silk.failed=true;return false;}
     silk.manager=manager;silk.handle=handle;silk.lenses=count>=21;silk.glints=count>=23;silk.pin_lenses=count>=24;
-    forge_log(1,"[db] silk ready members=%u",count);
+    db_log(1,"[db] silk ready members=%u",count);
     return true;
 }
 static Word silk_spawn(Word a,unsigned index,const float *where){
@@ -148,8 +148,8 @@ static void install_silk(void){
     Word site=base+0xab1bec;
     if((U(site,0)==0xe92d4800&&U(site,4)==0xe5d0c046&&U(site,8)==0xe24cc001&&U(site,12)==0xe35c002f)||
        (U(site,0)==0xe51ff004&&U(site,4)&&!(U(site,4)&3)))
-        forge_hook_create((void*)site,(void*)render_strand,(void**)&stock_strip);
-    if(!stock_strip)forge_log(2,"[db] world line renderer unavailable");
+        db_add_hook((void*)site,(void*)render_strand,(void**)&stock_strip);
+    if(!stock_strip)db_log(2,"[db] world line renderer unavailable");
 }
 
 /* Reset and reissue a line before its native lifetime. A pin can

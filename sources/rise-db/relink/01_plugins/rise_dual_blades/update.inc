@@ -466,12 +466,15 @@ static void leave_area(Word a){
 }
 static void world_update(void){
     run_link.cell=0;
-    bool options_ok=choices();
+    bool local=choices();
     Word stage=U(base,0x188ca48),m=U(base,0x1885b58);
     bool in_quest=stage&&call(0x3f8634,stage,0,0,0)==1;
-    options_ok=use_quest_style(in_quest,options_ok);
     Word a=m&&in_quest?call(0x2772c4,m,0,0,0):0;
     Word live=a,equip=a?U(a,0x13c4):0;
+    Word record=equip;
+    if(!record&&m&&loaded&&selected<3&&(!in_quest||quest_slot>=3))
+        record=call(0x275a30,m,0,0,0);
+    bool options_ok=use_quest_style(in_quest,local,record);
     if(!equip||B(equip,1236)!=11||B(equip,1241)||U(a,0)!=base+VT||U(a,0x13c8))a=0;
     Word res=a?U(a,0xf18):0,cur=res?U(res,0x64):0;
     if(a&&a==owner&&(!options_ok||!H(a,0x13d6)||cur!=bank))clear(a);
@@ -513,11 +516,12 @@ static void world_update(void){
             apply_page(0);
             TRACE("[db] probe %x %x %x %x",(Word)&node,(Word)bug_left,(Word)&page,(Word)&burst_left);
             TRACE("[db] test tilt %x",(Word)&test_tilt);
-            forge_log(1,"[db] ready %x slot=%u page=%u split=%u",owner,selected,page,split_keys);
+            db_log(1,"[db] ready %x slot=%u page=%u split=%u",owner,selected,page,split_keys);
         }
     }
     fx_present(owner);
     if(art_owner&&(art_owner!=owner||art_record!=equip))release_quest_arts(live);
+    if(in_quest)db_report_owner(equip,local,options_ok);
     /* The actor may arrive a few frames before its resources. Keep
        retrying without hiding the GU arts, and report a persistent
        mismatch once. The two sizes help distinguish a missing merge
@@ -526,7 +530,7 @@ static void world_update(void){
     if(owner||!a||!cur)waiting=0;
     else if(waiting<60&&++waiting==60){
         Word shapes=U(a,0x319c);
-        forge_log(1,"[db] GU fallback: w11 resource mismatch, slots=%u expected=%u HTS=%u expected=%u. Check RiseDualBlades and ARC merge.",
+        db_log(1,"[db] GU fallback: w11 resource mismatch, slots=%u expected=%u HTS=%u expected=%u. Check RiseDualBlades and ARC merge.",
                   H(cur,6),BANK_COUNT,shapes?U(shapes,0x54):0,HTS_LEN);
     }
     hud_visible=false;

@@ -33,11 +33,8 @@ static bool db_valid_talents(unsigned bits){
 static unsigned db_talent_bits(void){
     return db_skills_loaded&&selected<3?db_skills.skills[selected]:0;
 }
-static unsigned db_level(unsigned id){
-    return db_talent_at(db_talent_bits(),id);
-}
 static void db_load_talents(void){
-    if(db_skills_loaded||!forge_fs_mountSaveData())return;
+    if(db_skills_loaded)return;
     for(unsigned i=0;i<2;i++){
         void *file=fopen(db_skill_files[i],"rb");
         if(!file)continue;
@@ -57,9 +54,8 @@ static void db_load_talents(void){
            !db_valid_talents(p.skills[2]))continue;
         db_skills=p;
     }
-    forge_fs_unmountSaveData();
     db_skills_loaded=true;
-    forge_log(1,"[db] skills loaded serial=%u readonly=%u",db_skills.serial,db_skills_readonly);
+    db_log(1,"[db] skills loaded serial=%u readonly=%u",db_skills.serial,db_skills_readonly);
 }
 static bool db_save_talent(unsigned id,unsigned level){
     if(!db_skills_loaded||db_skills_readonly||selected>=3||id>=DB_TALENTS||
@@ -67,7 +63,6 @@ static bool db_save_talent(unsigned id,unsigned level){
     unsigned bits=(db_talent_bits()&~(3u<<(2*id)))|(level<<(2*id));
     if(!db_valid_talents(bits))return false;
     if(bits==db_talent_bits())return true;
-    if(!forge_fs_mountSaveData())return false;
     struct DbTalentFile next=db_skills;
     next.skills[selected]=(uint16_t)bits;
     next.serial++;
@@ -77,10 +72,9 @@ static bool db_save_talent(unsigned id,unsigned level){
         unsigned n=fwrite(&next,1,sizeof next,file);
         ok=fclose(file)==0&&n==sizeof next;
     }
-    forge_fs_unmountSaveData();
     if(ok){
         db_skills=next;
-        forge_log(1,"[db] skills saved slot=%u id=%u level=%u flags=%u serial=%u",
+        db_log(1,"[db] skills saved slot=%u id=%u level=%u flags=%u serial=%u",
                   selected,id,level,bits,next.serial);
     }
     return ok;

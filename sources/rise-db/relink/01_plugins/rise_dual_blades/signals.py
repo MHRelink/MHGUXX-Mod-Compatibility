@@ -178,7 +178,10 @@ def x_requests(run,base,cues,ids):
     s.table(run/'db_x_requests.csv','cue original alternate key original_dB alternate_dB',report)
     return bytes(result).ljust(end,b'\0'),offsets,len(rows)
 
-def voices(run):
+STOPS=(('ef4','ef0'),('bug31','bugstop'),('prop91','dashstop'),('prop110','fallstop'),
+       ('ef8','polishstop'),('ef9','spiralstop'),('bore','borestop'))
+
+def voices(run, *, reuse=None):
     from stage_cb_source_audio import loop_bounds
     from stage_cb_audio_balance import WAVE_TYPE,native_loop_wave,samples,short_rms,peak
     d=assets(run)
@@ -223,7 +226,11 @@ def voices(run):
     import silk_mix
     original=len(layout)
     if original!=56:raise ValueError('review DB v0.8 request slots')
-    for cue,local in silk_mix.prepare(run,media,notes.copy()):
+    # Gameplay-only builds keep the existing bank and the deterministic
+    # cue order of silk_mix.prepare, without running Windows media tools.
+    mixed=(silk_mix.prepare(run,media,notes.copy()) if reuse is None else
+           ((name,5000000000+i) for i,name in enumerate(silk_mix.CUES)))
+    for cue,local in mixed:
         idx=len(layout)
         layout[idx]=[(local,0.)]
         ids[cue]=(idx+4,1)
@@ -242,6 +249,8 @@ def voices(run):
         layout[idx]=[(wem,min(0.,mix['actor_db']+mix['bus_db'])-2.)]
         ids[cue]=(idx+4,1)
         notes.append((idx,cue,event,wem,pitch[wem]))
+    if reuse is not None:
+        return reuse_requests(run,reuse,cues,windows,ids,notes,original)
     arc=d/'private_requests.arc'
     fs.write_audio(arc,media,fs.GU,d,events=layout,resource=RESOURCE,pitch_by_wem=pitch,first_key=36,downmix_channels=1)
     blob=arc.read_bytes()
@@ -266,8 +275,7 @@ def voices(run):
         levels.append((i if i<original else i+4,tag,event,wem,cents,round(gain,2),round(short_rms(pcm)+gain,2),round(peak(pcm)+gain,2)))
     count=len(notes)
     directory=52+132*count
-    for i,(start,stop) in enumerate((('ef4','ef0'),('bug31','bugstop'),('prop91','dashstop'),('prop110','fallstop'),
-                                    ('ef8','polishstop'),('ef9','spiralstop'),('bore','borestop'))):
+    for i,(start,stop) in enumerate(STOPS):
         assert ids[start][1]==1
         off=52+132*ids[start][0]
         row=req[off:off+132]
@@ -291,12 +299,49 @@ def voices(run):
     x_table,x_start,x_count=x_requests(run,members[key][1],cues,ids)
     members[(key[0]+'_x',key[1])]=((flags&0xc0000000)|len(x_table),x_table)
     dest.write_bytes(pack({(path.replace('/','\\'),kind):v for (path,kind),v in members.items()}))
+    s.table(run/'db_voices.csv','request WEL event WEM cents gain_dB rms80_dB peak_dB',levels)
+    emit_requests(run,dest,cues,windows,ids,count,x_start,x_count)
+
+def reuse_requests(run,dest,cues,windows,ids,notes,original):
+    import re
+    from stage_rise_audio import BANK_TYPE,WAVE_TYPE
+    members=fs.entries(dest.read_bytes())
+    name=RESOURCE.replace(chr(92),'/')
+    req=members[name,fs.REQUEST_TYPE][1]
+    bank=members[name,BANK_TYPE][1]
+    count=len(notes)+len(STOPS)
+    if (struct.unpack_from('<4s2I',req)!=(b'SRQR',5,count) or
+        struct.unpack_from('<4s3I',bank)!=(b'SBKR',4,1,len(notes))):
+        raise ValueError('Different Dual Blades audio bank')
+    paths=[p.decode().replace(chr(92),'/') for p in re.findall(rb'sound[^\x00]+(?=\x00)',bank)]
+    expected=['sound/se/rise_db/wav/w'+str(row[3]) for row in notes]
+    if paths!=expected:raise ValueError('Dual Blades voice order changed')
+    for i,tag,event,wem,cents in notes:
+        idx=i if i<original else i+4
+        off=52+132*idx
+        if ((expected[i],WAVE_TYPE) not in members or
+            struct.unpack_from('<HB',req,off)!=(idx,36+i) or req[off+8]!=1 or
+            struct.unpack_from('<i',req,off+44)[0]!=cents):
+            raise ValueError(('Different play request',tag,idx))
+    for i,(start,stop) in enumerate(STOPS):
+        idx=original+i if i<4 else len(notes)+i
+        row=52+132*idx
+        if (struct.unpack_from('<H',req,row)[0]!=idx or req[row+8]!=2 or
+            req[row+2]!=req[52+132*ids[start][0]+2]):
+            raise ValueError(('Different stop request',stop))
+        ids[stop]=(idx,1)
+    x_table,x_start,x_count=x_requests(run,req,cues,ids)
+    if x_table!=members[name+'_x',fs.REQUEST_TYPE][1]:
+        raise ValueError('Different normal attack sound requests')
+    emit_requests(run,dest,cues,windows,ids,count,x_start,x_count)
+
+def emit_requests(run,dest,cues,windows,ids,count,x_start,x_count):
+    import silk_mix
     cues.append((177,45,'ef7',*LIVE['ef7'][:2]))
     cues.sort()
     s.table(run/'db_live.csv','condition cue trigger event first variants',
             [(key,tag,t,e,*ids[tag]) for tag,(t,e,key) in LIVE.items()])
     s.table(run/'db_sound.csv','motion frame cue trigger event first variants',[(*q,*ids[q[2]]) for q in cues])
-    s.table(run/'db_voices.csv','request WEL event WEM cents gain_dB rms80_dB peak_dB',levels)
     s.table(run/'db_air.csv','motion start end cue trigger event release stopTrigger stopEvent',windows)
     with (run/'db_sound.h').open('w') as out:
         print('enum { DB_AUDIO_COUNT=%u,DB_X_COUNT=%u,'%(count,x_count),file=out)

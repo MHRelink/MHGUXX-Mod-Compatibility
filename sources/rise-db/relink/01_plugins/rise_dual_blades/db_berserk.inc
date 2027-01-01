@@ -205,13 +205,13 @@ static void db_berserk_install(void){
     static const Call handler=db_berserk_hp;
     static Patch patch;
     if(U(slot,0)==base+0x2a451c&&camera_site(site,0xe92d48f0,0xe1a04000)){
-        forge_hook_create((void*)(uintptr_t)site,(void*)db_berserk_gauge,(void**)&db_native_health_gauge);
+        db_add_hook((void*)(uintptr_t)site,(void*)db_berserk_gauge,(void**)&db_native_health_gauge);
         if(db_native_health_gauge){
-            patch=forge_patch_create((void*)(uintptr_t)slot,&handler,4,0);
-            if(patch.address)forge_patch_enable(&patch);
+            patch=db_make_patch((void*)(uintptr_t)slot,&handler,4,0);
+            if(patch.address)db_enable_patch(&patch);
             if(U(slot,0)==(Word)(uintptr_t)handler){db_berserk_ready=true;return;}
-            if(patch.enabled)forge_patch_disable(&patch);
+            if(patch.enabled)db_disable_patch(&patch);
         }
     }
-    forge_log(2,"[db] Berserk disabled: health gauge or w11 HP entry unavailable");
+    db_log(2,"[db] Berserk disabled: health gauge or w11 HP entry unavailable");
 }

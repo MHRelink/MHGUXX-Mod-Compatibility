@@ -1,4 +1,7 @@
-曙光双刀 · v2.2-Recomp
+曙光双刀 · v2.3-Relink
+
+可单独安装。可选的曙光系统核心通过 Relink 的「曙光系统 / Sunbreak」页面控制双刀，首次使用默认独立管理。在村里装备公会双刀再选曙光预设，出发后锁定。GU 经典恢复当前 GU 风格和狩技，独立管理沿用原个人选择。其他武器和非公会风格不会被强制切换。
+下文自选技能和常驻等级适用于独立管理和沿用双刀技能的组合。启用系统提供的等级时，以系统页面保存的十项等级为准，0 级关闭，不与本地自选叠加。原有配置保留。
 MHGU 1.4.0 · Relink Runtime Mod
 
 功能
@@ -67,7 +70,10 @@ GU 防具、护石和装饰品发动的技能不占双刀技能槽。体术减�
 • GU fallback: w11 resource mismatch 表示双刀未接管，仍使用 GU 动作及狩技。检查两项是否同时启用、当前 Relink 是否合并差分 ARC，以及其他 MOD 是否也覆盖 w11.arc。
 
 
-Sunbreak Dual Blades · v2.2-Recomp
+Sunbreak Dual Blades · v2.3-Relink
+
+Works standalone. Optional Sunbreak Core offers a Sunbreak page in Relink and starts in Standalone mode. Equip Guild Dual Blades in town before choosing Sunbreak. Rules lock at departure. Classic restores the current GU style and Hunter Arts. Standalone resumes your personal choices. Other weapons and non-Guild styles are left alone.
+The local choices and built-in levels below apply in standalone play or when using personal skills. When loadout levels are selected, the ten saved levels replace those choices for combat. Zero disables a skill. Local preferences remain intact.
 MHGU 1.4.0 · Relink Runtime Mod
 
 Features

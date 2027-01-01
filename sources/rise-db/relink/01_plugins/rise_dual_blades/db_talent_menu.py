@@ -13,8 +13,15 @@ def emit(run):
     def store(file, data):
         (run/file).write_text(data, encoding='utf8', newline='\n')
 
-    options = replace(load('db_options.h'), 'static bool choices(void){',
-                      '#include "db_talents.inc"\nstatic bool choices(void){')
+    options = load('db_options.h')
+    options = replace(options,part(options,'static bool use_quest_style(', 'static bool slide,'),'')
+    options = replace(options,'static bool choices(void){',
+                      '#include "db_talents.inc"\n#include "db_rules.inc"\nstatic bool choices(void){')
+    options = replace(options,'    if(locked()){', '''    if(db_mode()!=DB_INDEPENDENT){
+        igTextUnformatted(db_mode()==DB_GU?
+            (zh?"系统已选择 GU 风格。":"System mode is GU."):
+            (zh?"系统已选择曙光风格，需要装备公会双刀。":"System mode requires Guild Dual Blades."),0);
+    }else if(locked()){''')
     options = replace(options, '    if(selected!=slot){',
                       '    db_load_talents();\n    if(selected!=slot){')
     store('db_options.h', options)
@@ -24,6 +31,17 @@ def emit(run):
 
     s = load('db_style.h')
     for src,dst in [
+        ('if(!profile_current()||readonly||owner)return false;',
+         'if(!profile_current()||readonly||owner||db_mode()==DB_GU)return false;'),
+        ('style_hunter==selected&&!(prefs.flags[selected]&HM_OFF);',
+         'style_hunter==selected&&db_wants_style(!(prefs.flags[selected]&HM_OFF));'),
+        ('return !(prefs.flags[selected]&HM_OFF);',
+         'return db_wants_style(!(prefs.flags[selected]&HM_OFF));'),
+        ('static bool select_style(bool enabled){', '''static bool select_style(bool enabled){
+    if(db_mode()!=DB_INDEPENDENT)return !enabled||db_mode()!=DB_GU;'''),
+        ('set_text(ui,0x14,2,RISE_TEXT(',r'''set_text(ui,0x14,2,db_mode()!=DB_INDEPENDENT?
+                RISE_TEXT("任务中停用狩技。可在系统设置中\n恢复 GU 风格。",
+                    "Hunter Arts are off. Select GU in\nsystem settings to restore them."):RISE_TEXT('''),
         ('BOOK_ICON, BOOK_END','BOOK_ICON, BOOK_SKILLS, BOOK_END'),
         ('#include "hm_native_arts.h"','#include "hm_native_arts.h"\n#include "db_talent_menu.inc"'),
         ('    if(view==BOOK_PICKER)return pick_row==BOOK_ZLX?3:2;', '''    if(view==BOOK_SKILL_LIST)return DB_SKILLS_PER_PAGE;
@@ -34,7 +52,7 @@ def emit(run):
         ('    if(option==BOOK_SPLIT)return prefs.split[selected]&1;', '''    if(option>=BOOK_END)return db_level(option-BOOK_END);
     if(option==BOOK_SPLIT)return prefs.split[selected]&1;'''),
         ('    if(option>=BOOK_END||option==BOOK_SETTINGS||choice>=', '''    if(option>=BOOK_END)
-        return !db_skill_block(option,choice)&&selected_style()&&begin_box_change()&&db_save_talent(option-BOOK_END,choice);
+        return !db_external()&&!db_skill_block(option,choice)&&selected_style()&&begin_box_change()&&db_save_talent(option-BOOK_END,choice);
     if(option>=BOOK_SKILLS||option==BOOK_SETTINGS||choice>='''),
         ('static const char *book_label(unsigned option){', '''static const char *book_label(unsigned option){
     if(option>=BOOK_END)return db_skill_name(option-BOOK_END);
@@ -43,13 +61,14 @@ def emit(run):
     if(option==BOOK_SKILLS)return db_skill_count();
     if(option==BOOK_SETTINGS)return 0;'''),
         ('    if(option<5)return help[option][choice][english()];', r'''    if(option>=BOOK_END)return db_skill_help(option-BOOK_END,choice);
+    if(option==BOOK_SKILLS&&db_external())return db_linked_help();
     if(option==BOOK_SKILLS)return RISE_TEXT("常驻合气 Lv2、翔虫使 Lv3。\n两书共用，最多另选三项。",
         "Redirection 2 and Wirebug Whisperer 3.\nPick up to 3 more for both scrolls.");
     if(option<5)return help[option][choice][english()];'''),
         ('两书共用的肩键和显示设置。','两书共用的技能、肩键和显示设置。'),
         (r'Controls and display options apply\nto both scrolls.',r'Skills, controls and display options\napply to both scrolls.'),
         ('return option<BOOK_END&&option!=BOOK_SETTINGS;',
-         'return (option<BOOK_SKILLS&&option!=BOOK_SETTINGS)||(option>=BOOK_END&&option<BOOK_END+DB_TALENTS);')
+         'return (option<BOOK_SKILLS&&option!=BOOK_SETTINGS)||(!db_external()&&option>=BOOK_END&&option<BOOK_END+DB_TALENTS);')
     ]:
         s=replace(s,src,dst)
     store('db_style.h',s)
@@ -63,12 +82,13 @@ def emit(run):
     for src,dst in [
         ('if(option>=BOOK_END)return result;', 'if(option>=BOOK_END+DB_TALENTS)return result;'),
         ('    book_view=view;', '''    book_view=view;
-    forge_log(1,"[db] style view=%u book=%u row=%u option=%u skills_page=%u",view,edit_book,row,pick_row,db_talent_page);'''),
+    db_log(1,"[db] style view=%u book=%u row=%u option=%u skills_page=%u",view,edit_book,row,pick_row,db_talent_page);'''),
         ('"蓝书替换技"', '"苍书替换技"'), ('"红书替换技"', '"朱书替换技"'),
         ('X 斩斧设置','X 双刀设置'),
         ('''        title=talent_title(settings(menu_weapon->kind));
         prompt=RISE_TEXT("A 选择  B 返回","A Select   B Back");''', '''        title=db_skill_title();
-        prompt=RISE_TEXT("L/R 翻页  A 选择  B 返回","L/R Page   A Select   B Back");'''),
+        prompt=db_external()?RISE_TEXT("L/R 翻页  B 返回","L/R Page   B Back"):
+            RISE_TEXT("L/R 翻页  A 选择  B 返回","L/R Page   A Select   B Back");'''),
         ('option==BOOK_SKILLS?talent_title(settings(menu_weapon->kind)):book_label(option)',
          'book_label(option)'),
         ('            if(view==BOOK_SETUP||view==BOOK_SKILL_LIST)marked=current!=0;',
@@ -96,6 +116,17 @@ def emit(run):
     if any(k in body for k in ('menu_weapon','SA_', 'sa_', 'talent_title(')):
         raise ValueError('Review shared skill UI changes before building DB')
     store('hm_menu_draw.h',body)
+    post = load('hm_menu_end.h')
+    post = replace(post, '        if ((pressed & ACCEPT) && (row == rise_row || (row == 0 && selected))) {',
+                   '''        if ((pressed & ACCEPT) && db_mode()!=DB_INDEPENDENT &&
+            ((row==0&&selected)||(row==rise_row&&db_mode()==DB_GU))) {
+            call(0x54f260,0,3,0,0);
+            set_text(FIELD(Word,box,8),3,2,RISE_TEXT("请先在系统设置中切换风格。",
+                "Change the style in system settings."));
+            return 1;
+        }
+        if ((pressed & ACCEPT) && (row == rise_row || (row == 0 && selected))) {''')
+    store('hm_menu_end.h',post)
 
 
 def runtime(s):

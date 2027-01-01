@@ -381,6 +381,6 @@ static bool camera_site(Word address,Word first,Word second){
 }
 static void install_lens(void){
     if(!camera_site(base+0x21a90,0xe92d4070,0xed2d8b10)||!camera_site(base+0x22350,0xe92d4830,0xed2d8b04))return;
-    forge_hook_create((void*)(base+0x21a90),(void*)read_camera,(void**)&old_camera_begin);
-    if(old_camera_begin)forge_hook_create((void*)(base+0x22350),(void*)camera_with_effects,(void**)&old_camera_end);
+    db_add_hook((void*)(base+0x21a90),(void*)read_camera,(void**)&old_camera_begin);
+    if(old_camera_begin)db_add_hook((void*)(base+0x22350),(void*)camera_with_effects,(void**)&old_camera_end);
 }

@@ -25,7 +25,20 @@ SKILLS=[
 def code(src):return src.read_text(encoding='utf8')
 def write(run,name,s):
     (run/name).write_text(s,encoding='utf8',newline='\n')
+GUEST_CALLS={'mem_getMainTextAddr': 'db_game_base',
+             'hook_create': 'db_add_hook',
+             'log': 'db_log',
+             'graphics_isMenuOpen': 'db_menu_open',
+             'patch_create': 'db_make_patch',
+             'patch_enable': 'db_enable_patch',
+             'patch_disable': 'db_disable_patch',
+             'onImGuiRender': 'db_editor',
+             'onImGuiFreeRender': 'db_draw'}
+
 def names(s):
+    # Normalize only generated shared menu/HUD code into our RM guest callbacks.
+    for old,new in GUEST_CALLS.items():s=s.replace('forge_'+old,new)
+    s=s.replace('HammerPanelFocus','DbPanelFocus')
     for a,b in [('rise_hammer_','rise_db_'),('Hammer','Dual Blades'),('大锤','双刀'),('[hammer]','[db]'),
                 ('HM_SELECT_WATER','DB_FLIGHT'),('HM_COURAGE','DB_FERAL'),('HM_ALT','DB_SLIDE'),
                 ('##hm','##db'),('hm_settings','db_settings')]:s=s.replace(a,b)
@@ -48,6 +61,10 @@ def settings(run):
             t=replace(t,'if(!hammer_art_owner(a))stock_art_gain(a,points);','stock_art_gain(a,hammer_art_owner(a)?0:points);')
         write(run,n,names(t))
     s=code(HAM/'options.inc')
+    # RM owns the save mount. There is no mount/unmount callback.
+    s=replace(s,'    if(!forge_fs_mountSaveData())return;','')
+    s=replace(s,'    if(!forge_fs_mountSaveData())return false;','')
+    s=s.replace('    forge_fs_unmountSaveData();','')
     s=s[:s.index('    HM_LEGACY=')]+'''    HM_MAGIC=0x44420101, HM_HIDE_HINTS=2, HM_HIDE_ICON=4,
     HM_OFF=1, DB_SLIDE=2, DB_FERAL=4, DB_FLIGHT=8, HM_SILK_X=0x30, HM_SILK_A=0x40,
     HM_DEFAULT=HM_OFF|DB_FLIGHT|0x20, HM_BLUE=DB_FERAL|DB_SLIDE|HM_SILK_A
@@ -170,31 +187,60 @@ def hud(run):
 
 def runtime(run):
     s=code(HAM/'runtime/runtime.c')
-    # ARM scratch registers can contain addresses of a hook's own stack.
-    # The two intentional edits are the art gain and the synthetic box
-    # description row. All other calls forward the host's original args.
-    s=replace(s,'uint32_t entry,next; int handle;', 'uint32_t entry,next; int handle,changed_arg;')
-    s=replace(s,'    b->entry=entry;', '''    b->entry=entry;
-    uint32_t off=target-host->game_base(host);
-    b->changed_arg=off==0x6394b8?2:off==0x2a2720?1:-1;''')
-    s=replace(s,'    for(int j=0;j<4;j++) if(api->call_set_arg(api,f->call,j,c->r[j]))return RM_GUEST_ORIGINAL;', '''    int j=f->b->changed_arg;
-    if(j>=0){
-        uint32_t value;
-        if(api->call_arg(api,f->call,j,&value))return RM_GUEST_ORIGINAL;
-        if(value!=c->r[j] && api->call_set_arg(api,f->call,j,c->r[j]))return RM_GUEST_ORIGINAL;
-    }''')
+    platform=code(ABI/'platform.h')
+    platform=replace(platform,'sizeof(RmHostApi) == 992 && RM_NATIVE_API_VERSION == 17',
+                     'offsetof(RmHostApi,last_error) + sizeof(((RmHostApi *)0)->last_error) == 992')
+    write(run,'db_platform.h','#include <stddef.h>\n'+platform)
+    s=replace(s,'../../rise_switch_axe/runtime/platform.h','db_platform.h')
+    for old,new in GUEST_CALLS.items():s=s.replace('svc_cb_'+old,'svc_'+new)
+    s=replace(s,'case svc_db_game_base: ret=0x200000;','case svc_db_game_base: ret=api->game_base(api);')
+    # Hammer's pace hooks are not DB hooks. Generate a W11-specific allowlist
+    # from the reviewed DB sites. Preserve all unrelated guest arguments.
+    def section(first,last,new=''):
+        nonlocal s
+        s=replace(s,part(s,first,last),new)
+    s=replace(s,'#include "../pace_rules.h"','')
+    section('    case svc_cb_fs_mountSaveData:', '    case svc_db_menu_open:')
+    section('static RmCallOriginFn call_origin;', 'static uint32_t bind_guest(')
+    section('/* Two integer argument edits', 'typedef struct {uint32_t target,entry,next;', '''enum { UNKNOWN_HOOK=-2, KEEP_ARGS=-1, HOOK_COUNT=22 };
+static int edited_register(uint32_t off){
+    switch(off){
+    case 0x6394b8: return 2; /* own box description */
+    case 0x2a2720: return 1; /* own Hunter Art gain */
+    case 0x021a90: case 0x022350: case 0x0e79c8: case 0x0e7a6c:
+    case 0x169548: case 0x16b15c: case 0x17cf40: case 0x2878a0:
+    case 0x2ee508: case 0x2f4ee0: case 0x3078b8: case 0x548b7c:
+    case 0x5490fc: case 0x62fb78: case 0x633450: case 0x645868:
+    case 0x954a68: case 0x955c84: case 0x956aa0: case 0xab1bec:
+        return KEEP_ARGS;
+    default: return UNKNOWN_HOOK;
+    }
+}
+''')
+    section('    uint32_t site,actor;', '} Chain;')
+    section('static int pace_origin(', 'static void around_arm(')
+    section('    if((frame.b->edit==PACE_FEE', '    active=&frame;')
+    section('    if((edit==PACE_FEE', '        uint32_t value;', '    if(edit>=0){\n')
+    section('    call_origin=(RmCallOriginFn)', '    RmHudAddFn add=')
+    s=replace(s,'||!call_origin||!float_arg||!set_float_arg','')
+    s=replace(s,'VTABLE_COUNT=8','VTABLE_COUNT=13')
+    # Berserk has one optional HUD hook and HP patch. All other sites must
+    # initialize. db_berserk_install checks both resources on the guest.
+    s=replace(s,'used!=HOOK_COUNT||npatch!=VTABLE_COUNT','used<HOOK_COUNT-1||npatch<VTABLE_COUNT-1')
     s=replace(s,'0x194ac20+0x2f8','0x194f2b4+0x2f8')
     s=replace(s,'signature!=0x13765e0','signature!=0x13bace8')
-    s=replace(s,'if(!transfer(a,filedata,n,1))ret=n;','if(!transfer(a,(uint8_t*)filedata+filepos,n,1)){ret=n;filepos+=n;}')
     decl='static uint32_t ui_service(unsigned op,Cpu *c);'
-    s=replace(s,decl,'#include "native_effects.inc"\n'+decl)
-    s=replace(s,'    switch(op){','    switch(op){\n    case svc_db_fx_frame:ret=db_fx_render(a,b);break;')
+    s=replace(s,decl,'#include "native_effects.inc"\n#include "sunbreak_client.h"\n'+decl)
+    s=replace(s,'    switch(op){','''    switch(op){
+    case svc_db_fx_frame:ret=db_fx_render(a,b);break;
+    case svc_db_rules:ret=db_query_rules(api,a,b,d,e);break;''')
     s=replace(s,'    if(filedata)host->asset_free(filedata);\n    for(unsigned i=1;',
               '    db_fx_shutdown();\n    if(filedata)host->asset_free(filedata);\n    for(unsigned i=1;')
     write(run,'db_runtime.c',names(db_talent_menu.runtime(s)))
-    write(run,'hud.inc',names(code(HAM/'runtime/hud.inc')))
-def build(run,src,android=False,trace=False):
-    settings(run);hud(run);runtime(run)
+    panel=names(code(HAM/'runtime/hud.inc'))
+    panel=panel.replace('if(transfer(a,buf,n,0))n=0;buf[n]=0;', 'if(transfer(a,buf,n,0)){n=0;}buf[n]=0;')
+    write(run,'hud.inc',panel)
+def asset_headers(run):
     import silk_data,motions
     bm=motions.bm
     # Keep the authored field pivots in the runtime. The shared ARC also
@@ -240,20 +286,26 @@ static bool bind_pin(struct FiringPin *pin, Word target, Word shape, Word contac
 }
 '''
     write(run,'db_anchor.h',anchor.replace('struct FiringPin','struct Anchor'))
+def build(run,src,android=False,trace=False,*,prepared=False):
+    settings(run);hud(run);runtime(run)
+    if not prepared:asset_headers(run)
     if not (src/'runtime/mod_native.h').is_file():raise ValueError(src)
     cc=shutil.which('arm-none-eabi-gcc') or next((ROOT/'.tools/arm-embedded-gcc').glob('*/bin/arm-none-eabi-gcc.exe'))
     elf=run/'db.elf'
     flags='-mcpu=cortex-a15 -marm -mfloat-abi=softfp -mfpu=vfpv3-d16 -O2 -fPIC -ffreestanding -fno-builtin -fno-common -fvisibility=hidden -fdata-sections -ffunction-sections -nostdlib -shared -Wl,-Bsymbolic,--gc-sections,--build-id=none -Wall -Werror=implicit-function-declaration'.split()
     if trace:flags.append('-DDB_TRACE=1')
-    subprocess.run([cc,*flags,'-include',ABI/'names.h','-I',run,'-I',HERE.parent/'rise_common','-I',HERE,
+    subprocess.run([cc,*flags,'-I',run,'-I',HERE.parent/'rise_common','-I',HERE,
                     HERE/'dual.c','-o',elf],check=True)
     image(elf,run)
     opts=['-DCB_RUNTIME_ONLY','-shared','-O2','-Wall','-Werror','-I',src/'runtime','-I',run,'-I',HAM/'runtime',run/'db_runtime.c']
     opts+=['-I',HERE,'-I',ROOT/'06_tools']
     if trace:opts.append('-DDB_TRACE=1')
+    if sys.platform.startswith('linux'):
+        from build_relink import compile_native
+        return compile_native(run,opts,android)
     out=run/'Windows/runtime_mods/rise-db'
     out.mkdir(parents=True,exist_ok=True)
-    subprocess.run([shutil.which('clang') or 'clang',*opts,'-o',out/'dual.dll'],check=True)
+    subprocess.run([os.environ.get('MHGU_WINDOWS_CC') or shutil.which('clang') or 'clang',*opts,'-o',out/'dual.dll'],check=True)
     shutil.copyfile(HERE/'mod.ini',out/'mod.ini')
     shutil.copyfile(run/'db_effects.rgba',out/'effects.rgba')
     if android:

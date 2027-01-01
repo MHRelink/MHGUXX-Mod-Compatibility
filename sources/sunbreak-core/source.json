@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "sunbreak-core",
+  "entry": "src/core.c",
+  "build": "BUILD.md",
+  "repo": "MHRelink/MHGUXX-Sunbreak",
+  "ref": "cb8966500d1292f00737ea03a6179aec02c55ab6",
+  "visibility": "public"
+}

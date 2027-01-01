@@ -182,6 +182,6 @@ static Word slope_b(Word a,Word b,Word c,Word d){return slope_pose(db_pose_b,a,b
 static void install_db_slope(void){
     Word one=base+0x955c84,two=base+0x956aa0;
     if(!db_sample||!camera_site(one,0xe92d4ff0,0xe28db01c)||!camera_site(two,0xe92d4ff0,0xe28db01c))return;
-    forge_hook_create((void*)one,(void*)slope_a,(void**)&db_pose_a);
-    if(db_pose_a)forge_hook_create((void*)two,(void*)slope_b,(void**)&db_pose_b);
+    db_add_hook((void*)one,(void*)slope_a,(void**)&db_pose_a);
+    if(db_pose_a)db_add_hook((void*)two,(void*)slope_b,(void**)&db_pose_b);
 }
