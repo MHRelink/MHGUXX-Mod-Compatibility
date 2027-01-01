@@ -26,6 +26,7 @@ static void call(Word addr,Word a,unsigned amount,Word ptr,int mode){
     assert(a==owner&&addr==0x2f0c9c&&ptr&&mode==4);
     H(a,0x13d6)+=amount;
 }
+static void db_wire_grant(Word a){(void)a;}
 #include "../../db_vital.inc"
 static void tick(unsigned ticks){while(ticks--)db_vital_step(owner,1);}
 #define HP H(owner,0x13d6)

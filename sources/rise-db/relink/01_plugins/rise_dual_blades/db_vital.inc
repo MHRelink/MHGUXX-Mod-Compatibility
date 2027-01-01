@@ -74,6 +74,7 @@ static void db_vital_step(Word a,float dt){
         db_v.progress+=mv;
         if(mv)TRACE("[db] frenzy mv=%u sum=%u hp=%u",mv,db_v.progress,H(a,0x13d6));
         if(db_v.progress>=600+100*db_v.clears){
+            db_wire_grant(a);
             if(db_v.clears<4)db_v.clears++;
             db_v.progress=db_v.infected=0;
             (void)db_rules(selected,DB_PULSE,1,0); /* Coalescence */

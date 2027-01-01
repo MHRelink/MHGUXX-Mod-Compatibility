@@ -1,4 +1,4 @@
-static bool recovery_bug[3];
+static bool recovery_bug[4];
 #include "sky.inc"
 static bool inv_set,buffed,healed,countered,evaded;
 static struct {
@@ -23,7 +23,7 @@ static float light_left;
 static unsigned light_area;
 static unsigned ready_bugs(void){
     unsigned ready=0;
-    for(unsigned j=0;j<3;j++)ready+=bug_left[j]<=0;
+    for(unsigned j=0;j<db_wire_count();j++)ready+=bug_left[j]<=0;
     return ready;
 }
 #include "field.inc"
@@ -65,7 +65,7 @@ static bool spend(unsigned id){
     const struct Special *s=special+id;
     if(ready_bugs()<s->cost)return false;
     unsigned n=0;
-    for(unsigned j=0;j<3&&n<s->cost;j++)if(bug_left[j]<=0){
+    for(unsigned j=0;j<db_wire_count()&&n<s->cost;j++)if(bug_left[j]<=0){
         recovery_bug[j]=id==1079||id==1086;
         bug_max[j]=s->time;bug_left[j]=bug_max[j]*++n;
         TRACE("[db] paid node=%u bug=%u frames=%u remain=%u",id,j,s->time,ready_bugs());
@@ -97,7 +97,7 @@ static void resource_step(Word a,float dt){
         light_left=left>0&&drawn(a)&&B(a,0x1054)==light_area&&H(a,0x2506)<64?left:0;
     }
     bool recovered=false;
-    for(unsigned i=0;i<3;i++)if(bug_left[i]>0){
+    for(unsigned i=0;i<db_wire_count();i++)if(bug_left[i]>0){
         bug_left[i]-=dt*db_wire_speed(a,recovery_bug[i]);
         if(bug_left[i]<=0.f){bug_left[i]=0;recovered=true;}
     }

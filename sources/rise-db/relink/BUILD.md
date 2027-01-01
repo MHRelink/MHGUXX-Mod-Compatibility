@@ -1,4 +1,4 @@
-# 曙光双刀 / Sunbreak Dual Blades · v2.7-Relink
+# 曙光双刀 / Sunbreak Dual Blades · v2.8-Relink
 
 `rise-db` · MHGU 1.4.0 · Relink Native ABI 17 · Windows x64 / Android ARM64
 
@@ -6,7 +6,7 @@
 
 ## 开发版本
 
-候选清单 2.7.0。正式版登记暂留 2.2.0。使用同一个通用包单装或连接 [Sunbreak Core](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4)。核心提供村内菜单、装备数值、技能等级和本次双书选择。武器保留自己的配置、书页、命中和效果实现。
+候选清单 2.8.0。正式版登记暂留 2.2.0。使用同一个通用包单装或连接 [Sunbreak Core](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4)。核心提供村内菜单、装备数值、技能等级和本次双书选择。武器保留自己的配置、书页、命中和效果实现。
 
 本目录已固定菜单、HUD、共用翔虫和原生桥接所需的模板。用本目录作为源码根，按上方 Linux 指南提供自己生成的私有输入和匹配的四个资源文件。不要复制其他武器工作树中更新的桥接实现。脚本会转换旧模板里的内部回调名，ARM 模块只与本地 RM 服务表通信。无需 Forge 头文件、插件或运行库。
 
@@ -14,7 +14,7 @@
 
 ## Development candidate
 
-The candidate manifest is 2.7.0. The release catalog still describes 2.2.0. One universal package works standalone or with [Sunbreak Core](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4). The core provides village menus, gear stats, skill levels and quest scroll choices. The weapon retains its settings, scrolls, hits and effect implementations.
+The candidate manifest is 2.8.0. The release catalog still describes 2.2.0. One universal package works standalone or with [Sunbreak Core](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4). The core provides village menus, gear stats, skill levels and quest scroll choices. The weapon retains its settings, scrolls, hits and effect implementations.
 
 Use this directory as the source root. Follow the Linux guide above and supply the private generated inputs and the four matching resources. This snapshot pins the menu, HUD, shared Wirebug code and bridge templates. Keep them together. The builder translates historical callback names in the templates. ARM calls bind to local RM services. No Forge headers, plugin or runtime are required.
 
@@ -23,7 +23,7 @@ Built against Relink bf1f8052 with the ABI 17 view. The four resources are uncha
 客户端兼容测试 / Client fallback and optional tail tests
 
 ```bash
-gcc -std=c11 -Wall -Werror -I "$db" -I "$sdk/runtime" "$db/验证/v2.7-Relink/client_test.c" -o "$run/client" && "$run/client"
+gcc -std=c11 -Wall -Werror -I "$db" -I "$sdk/runtime" "$db/验证/v2.8-Relink/client_test.c" -o "$run/client" && "$run/client"
 ```
 
 ```bash
@@ -32,4 +32,8 @@ gcc -std=c11 -Wall -Werror "$db/验证/v2.6-Relink/scroll_test.c" -o "$run/scrol
 
 ```bash
 gcc -std=c11 -Wall -Werror "$db/验证/v2.7-Relink/vital_test.c" -o "$run/vital" && "$run/vital"
+```
+
+```bash
+gcc -std=c11 -Wall -Werror "$db/验证/v2.8-Relink/mantle_test.c" -o "$run/mantle" && "$run/mantle"
 ```

@@ -2,6 +2,18 @@
 
 ## 现行开发预留 / Current development reservation
 
+天衣无缝、风绕、粉尘绕与狂龙症【翔】（核心 1.7、双刀 2.8）
+天衣无缝从首次确认命中大型怪物起算。保持近身，1 级约 30 秒、2 至 3 级约 15 秒启动。双刀动作耐力消耗减半，减免一次受击伤害，切书回复最多 50 点斩味。3 级免耐力与命中斩味消耗，切书清除五属性异常。远离目标或被击飞会失效。
+风绕沿用双刀已有铁虫丝技计时与 20、40 次命中档位。粉尘绕按本机可归属的 75、56、38 次命中蓄满，橙粉 20 秒、蓝粉 10 秒。橙粉受击吹飞时、蓝粉下次命中时向 GU 提交一次伤害。以出发配装攻击力的 30% 或 125% 计算，仍受任务防御影响。多目标按最近命中的一只结算，不模拟范围爆炸或粒子。狂龙症【翔】须配合【蚀】，克服后新增独立第四格翔虫，持续 30、60、90 秒，连续收刀 1、3、3 秒后消失。
+
+Heaven-Sent, Wind Mantle, Powder Mantle and Frenzied Bloodlust (core 1.7, DB 2.8)
+Stay near the last confirmed large monster after landing a hit. Heaven-Sent activates in 30/15/15 seconds. It halves DB stamina costs and one incoming hit. Swapping restores up to 50 sharpness. Rank 3 prevents stamina and melee sharpness loss and clears elemental blights on swap. Distance and knockback cancel it.
+Wind Mantle reuses DB Silkbind recovery at 20/40 hits. Powder Mantle needs 75/56/38 attributed hits. Orange lasts 20 seconds and triggers on damaging knockback. Blue lasts 10 seconds and triggers on the next hit. One GU damage request uses 30% or 125% of departure attack before quest defense. Only the last target is considered. No area blast or particle effect. Overcoming Bloodlust opens a fourth independent Wirebug slot for 30/60/90 seconds with Frenzied Bloodlust. Sheathing for 1/3/3 seconds removes it.
+
+SbMantleSnapshot is optional. The weapon consumes confirmed contact counts once via SB_MANTLE_POLL. No new hook. The core suppresses the local melee cost at the existing EDGE_CHANGE scope before checking other savings. DB uses the existing damage callback, clears the low ten elemental blight bits at actor+0x2850 on rank 3 swaps, and grants its own fourth wire timer. A burst sets status+1092 pending and submits damage via +0x9d6f8. No direct enemy HP writes. gu-levels shares damage BEFORE 0 and settlement AFTER 0. Unattributed bursts do not feed the contact counter.
+
+### 生存技能 / Survival skills
+
 双刀配装的生存技能（核心 1.6、双刀 2.7）
 钢壳的恩惠 3 级起每秒基础回复 1 点，普通红血、感染及伏魔期间暂停。回复速度只加快普通红血回复。体力回复量提升按 10%、20%、30% 修正，狂化再乘 75%，保留小数。气血（血气）按破坏部位实际失血的 3%、6%、10% 回复，间隔 0.2 秒。只认本机单次明确命中和已确认的破坏阶段，普通怯硬不触发。部分怪物的专用、延迟破坏标记及合并命中可能漏判。
 狂龙症【蚀】以首次可归属的大型怪物命中模拟进入战斗。感染每秒扣 1 点，调整攻击、属性、异常、双刀耐力消耗及回避窗口。累计动作值 600 起，后续每次加 100，上限 1000。克服后回复红血，狂化时回满，触发因祸得福，获得 20/25/25 点会心，持续 60/60/90 秒。120 秒未克服则重置，尚未模拟发病惩罚。钢壳 4 级的热伤害免疫未接入。
@@ -12,7 +24,7 @@ Bloodlust starts on the first attributed large monster strike. Infection drains 
 
 Optional SbVitalSnapshot disables GU tiers 211, 213 and 214 for the linked client. RM game.hit.settle +0x97ddc BEFORE / AFTER 80 reads stage and confirmed motion / loss only. Shares the AFTER point with gu-levels (0). No monster writes. SB_VITAL_POLL drains a per-hunter queue and can signal a clear to Coalescence. The DB client owns temporary healing fractions, red recovery and infection. No save format changes.
 
-[`sunbreak-core` v1.6-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/f700ac722991e3036745686e46d3a93ba41d8a4a/docs/planner.md) + `rise-db` v2.7-Relink
+[`sunbreak-core` v1.7-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/3e5ec260e0f49553bcb6cc1167fd1ee9357b6032/docs/planner.md) + `rise-db` v2.8-Relink
 
 沿用六个角色槽方案文件。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
 

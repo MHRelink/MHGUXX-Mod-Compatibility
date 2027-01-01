@@ -4,6 +4,6 @@
   "entry": "src/core.c",
   "build": "BUILD.md",
   "repo": "MHRelink/MHGUXX-Sunbreak",
-  "ref": "f700ac722991e3036745686e46d3a93ba41d8a4a",
+  "ref": "3e5ec260e0f49553bcb6cc1167fd1ee9357b6032",
   "visibility": "public"
 }
