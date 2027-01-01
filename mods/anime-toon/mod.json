@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "anime-toon",
+  "name": "Anime Toon",
+  "group": "rm-api",
+  "api": 1,
+  "kind": "native",
+  "game": "1.4.0",
+  "claims": [],
+  "files": [],
+  "archives": {},
+  "owner": "Daozaa",
+  "version": "10.1.2",
+  "evidence": {
+    "hooks": "Static source inventory at f091168cfde9, including optional sites. See docs/daozaa.md.",
+    "resources": "Release ZIP has no romfs overlay. See docs/daozaa.md for runtime resources.",
+    "content": "No new global content IDs identified in this distribution."
+  },
+  "notes": [
+    "Windows x64 / Android ARM64. One additional NVN slot resolved at runtime."
+  ]
+}

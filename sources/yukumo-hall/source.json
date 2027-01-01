@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "yukumo-hall",
+  "entry": "YukumoHall/hall.c",
+  "build": "YukumoHall/BUILD.md",
+  "repo": "Daozaa/MHGU-Yukumo-Hall",
+  "ref": "a770ddaf764d01a7f2f871b31b2b6d28ab90ca1a",
+  "visibility": "public"
+}

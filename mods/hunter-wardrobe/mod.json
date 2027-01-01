@@ -2,21 +2,21 @@
   "schema": 1,
   "id": "hunter-wardrobe",
   "name": "猎人衣橱",
-  "version": "3.1.0",
-  "owner": "MHRelink (owner unassigned)",
+  "version": "3.3.2",
+  "owner": "Daozaa",
   "group": "rm-api",
   "kind": "native",
   "game": "1.4.0",
   "api": 1,
   "evidence": {
-    "hooks": "RM-API-20261229 / outside.csv (Windows GU 1.4.0)",
-    "resources": "Loose paths only. ARC members unverified unless listed.",
-    "content": "No additional ID claims verified."
+    "hooks": "Static source inventory at 22a6e5e978c2, including optional sites. See docs/daozaa.md.",
+    "resources": "Release ZIP has no romfs overlay. See docs/daozaa.md for runtime resources.",
+    "content": "No new global content IDs identified in this distribution."
   },
   "claims": [],
   "archives": {},
   "notes": [
-    "双平台原生版，空外观目录"
+    "Windows x64 / Android ARM64. Conditional HLE routes, not an observed RM hook trace. User appearance packs excluded."
   ],
   "files": []
 }
