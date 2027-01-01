@@ -1,5 +1,31 @@
 # 曙光双刀接入 / Dual Blades integration
 
+## 现行开发预留 / Current development reservation
+
+`rise-db` v2.4-Relink + [`sunbreak-core` v0.4-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/tree/08f9aab8dd24ed3c449ad591f9e3d13b148d0ad6) · [接入设计与实测 / Integration and tests](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/08f9aab8dd24ed3c449ad591f9e3d13b148d0ad6/docs/pilot.md)
+
+同一双刀客户端单独工作。联动时由双刀原开关决定，核心只提供 `sunbreak.rules` ABI 1、十项等级和可选书页。选择 GU 风格或换武器后放行。旧的绝对数值服务保持缺席。核心读取当前 GU 装备，换装保留原生确认，外观由原模块管理。SB03 在模块目录按三个角色槽交替写入 loadout 文件，仅从有效 SB02 借用替换技。保留历史路径用于回退。
+
+The existing weapon package retains its own style switch. Core follows local Sunbreak Dual Blades, supplies rules and optional scrolls, and leaves the absolute equipment service absent. GU confirms native item changes. Three per-slot pairs of SB03 loadout files stay under Core. Older paths remain reserved for rollback.
+
+| MHGU 1.4.0 | 范围 / Ownership |
+| --- | --- |
+| +0xe0b54 AFTER 40 | 本机基础值，保留已被更改的结果 / Unmodified local base answers only |
+| +0xe0da0 AFTER 40 | 替换原生发动技能，保留没有 GU 对应位的虚拟真值 / Substitute local tiers, preserve injected results without a native activation bit |
+| +0x17885c AROUND 20 | 保留后续调用，弱点特效的临时修正在仍属本次命中时还原，超会心仅替换正物理基础倍率 / Continue chain, conditionally restore per-hit affinity, replace only the stock positive raw critical multiplier |
+
+2027-01-01，Linux/Wine 运行 Windows x64 Relink f5de4fab，目标 60 FPS。按下文 11 项顺序及完全逆序混装，均加载 11、失败 0、单次正常退出。任务 636 辅助摆位，实际命中验证超会心与弱点特效。逆序第一轮只有超会心，重新摆位后复测两项都有。另测工房、读回、原生选装、风格往返，GUI 短路仅在对应操作。相同原生技能位的混用仍需按组合验证。Android ARM64 只完成构建和静态检查。
+
+Windows x64 via Wine, 60 FPS target. Both orders of the eleven modules below loaded and exited cleanly. Assisted positioning with real inputs reached both critical branches, with a repeat for a weak point in reverse order. Separate runs checked crafting, reload, GU equipment confirmation and switching to Guild and back. Shared native bits still require per-build testing. Android ARM64 has build and static checks only.
+
+---
+
+## 历史验证 / Earlier pilot
+
+以下为核心 v0.2-Relink 的历史记录。旧装备库、工票和分开的开关仅适用于该记录。
+
+The catalog, tickets and separate toggles below refer to Core v0.2-Relink only.
+
 `rise-db` 2.4.0 · [`sunbreak-core` 0.2.0](https://github.com/MHRelink/MHGUXX-Sunbreak/tree/4bf6e16faf541208c2e7e29e0b3f4d049f731da9) · [双语接口和验证 / Contract and verification](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/4bf6e16faf541208c2e7e29e0b3f4d049f731da9/docs/pilot.md)
 
 ## 同一份双刀如何工作 / One weapon build
