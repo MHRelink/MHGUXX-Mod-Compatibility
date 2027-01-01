@@ -2,6 +2,22 @@
 
 ## 现行开发预留 / Current development reservation
 
+[`sunbreak-core` v0.8-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/c4649b2d0a46e22ff34499b5bf33addd7395646b/docs/planner.md) + `rise-db` v2.4-Relink
+
+沿用六个角色槽方案文件和原有 RM 入口。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
+
+- `+0xe0b54` AFTER 40 接管本机原始基础数值，包括双属性类型与属性值，保留先行修改和后续道具增益。
+- `+0xe0da0` AFTER 40 抑制装备位图原有效果，按曙光配装提供对应档位。没有原生位的虚拟结果保留。同位第三方加成不能可靠分辨。
+- `+0x17885c` AROUND 20 沿用原会心链。仅在本机命中时应用弱点特效和超会心，保留后续处理。
+
+- `+0x672b98`、`+0x67443c` AROUND 0 在本机配装生效时显示只读能力值和装备详情，Y 交还 GU。构建试点需要 `--planner` 和私有数据。
+
+Linux/Wine 单人任务 636，从曙光回村切回 GU 再出发，攻击与防御从 347 / 1012 恢复至独立基线 115 / 731。另以 Relink f5de4fab 混装双刀、核心、free-transmog 2.0、rise-hh 0.1 和 gu-levels 0.9.28，按 gu-levels、rise-hh、free-transmog、核心、双刀的顺序加载，结算为 347 / 10% / 1012，龙 55。只验证此配装，不涵盖任意虚拟技能或联机。
+
+The existing files, hooks and rules ABI remain unchanged. Lock committed gear on departure and activate only for the local DB owner. Replace unmodified base answers including both element types, suppress native equipment skills and supply mapped tiers. Keep peer-only skill answers and the affinity chain. Same-bit peers cannot always be distinguished. Return to town releases the snapshot. No changes to GU equipment, save records or private DB talents. Offline tests restored the standalone baseline after switching to GU, and the five-mod test matched the three-mod stats for this set. Status and Equipment Info reuse existing hooks for read-only inspection. Y returns control to GU. Build with `--planner` and local inputs.
+
+## 历史预留 / Earlier reservation
+
 `rise-db` v2.4-Relink + [`sunbreak-core` v0.4-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/tree/08f9aab8dd24ed3c449ad591f9e3d13b148d0ad6) · [接入设计与实测 / Integration and tests](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/08f9aab8dd24ed3c449ad591f9e3d13b148d0ad6/docs/pilot.md)
 
 同一双刀客户端单独工作。联动时由双刀原开关决定，核心只提供 `sunbreak.rules` ABI 1、十项等级和可选书页。选择 GU 风格或换武器后放行。旧的绝对数值服务保持缺席。核心读取当前 GU 装备，换装保留原生确认，外观由原模块管理。SB03 在模块目录按三个角色槽交替写入 loadout 文件，仅从有效 SB02 借用替换技。保留历史路径用于回退。
