@@ -86,7 +86,8 @@
       "kind": "hook",
       "phase": "after",
       "priority": 40,
-      "size": 4
+      "size": 4,
+      "writes": "result"
     },
     {
       "offset": "0x178030",
