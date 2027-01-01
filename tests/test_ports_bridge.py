@@ -36,12 +36,12 @@ class Bridge(unittest.TestCase):
     def test_form_bundle_and_birds(self):
         mods = self.mounted()
         dragon = mods["mhfz-em140"]
-        self.assertEqual((dragon["kind"], dragon["version"]), ("wasm", "0.6.1"))
+        self.assertEqual((dragon["kind"], dragon["version"]), ("wasm", "0.8.0"))
         self.assertNotIn("mhfz-em140-zenith", mods)
         self.assertEqual({q: m for p in dragon["port_members"].values()
                           for q, m in p["quest_maps"].items()}, {"11914001": 3, "11914002": 16})
         birds = mods["hypnoc-forest"]
-        self.assertEqual((birds["kind"], birds["version"]), ("wasm", "0.3.0"))
+        self.assertEqual((birds["kind"], birds["version"]), ("wasm", "0.4.0"))
         self.assertEqual(len(birds["port_members"]), 3)
         self.assertNotIn("hypnoc-forest", birds.get("requires", []))
 
@@ -107,8 +107,8 @@ class Bridge(unittest.TestCase):
     def test_manifest_order_off_and_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            for name, version in (("gu-levels", "0.9.28"), ("mhfz-em140", "0.6.1"),
-                                  ("hypnoc-forest", "0.3.0")):
+            for name, version in (("gu-levels", "0.9.28"), ("mhfz-em140", "0.8.0"),
+                                  ("hypnoc-forest", "0.4.0")):
                 (folder / name).mkdir()
                 (folder / name / "mod.ini").write_text(
                     f"[mod]\nid={name}\nversion={version}\nkind=wasm\napi=1\ngame=1.4.0\n", "utf8")

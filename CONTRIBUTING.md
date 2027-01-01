@@ -63,6 +63,7 @@ Use a new output directory. Existing owners and groups are preserved. New module
 | `id, name, version, owner` | 保留 mod.ini 中 ID、版本的大小写。负责人不明时写团队待认领，不猜个人身份。Use the actual module identity. |
 | `group, kind, game, api` | team 或 rm-api。native、lua 或 wasm。游戏版本字符串及 API 整数。 |
 | `abi, exports` | 可选的 Native [最低, 最高]，无上限用 null。必需的独立导出名列表。Only declare mandatory exports. |
+| `windows_native` | 可选。具有相同版本和占用的 WASM 移植模块可另登记 Windows x64 DLL 文件名 `entry`、固定 `abi` 整数和必需的 `exports`。见[凍王龍](mods/mhfz-em150/mod.json)。读取安装清单时两个 DLL 入口和 ABI 上下限必须分别相符。没有清单时保留 WASM 身份。 |
 | `requires, conflicts` | 必需和互斥模块 ID 列表，按精确 ID 判断。版本范围和可选依赖另用 RM-Tools。 |
 | `claims` | 自有编号列表。例 `{"type":"item","first":3180,"last":3187}`，末端包含在内。单项可省略 last。引用别人的编号不作占用。类型见 [registry.py](tools/registry.py) 的 KINDS。装备低编号按 `equipment:7` 等类别区分，256 以上含 256 统一使用 equipment。 |
 | `original_tables` | 依赖原始长度的表名列表。使用前需核实确实拒绝额外行。 |

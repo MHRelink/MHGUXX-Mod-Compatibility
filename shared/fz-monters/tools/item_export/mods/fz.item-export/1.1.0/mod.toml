@@ -1,0 +1,8 @@
+schema = 1
+id = "fz.item-export"
+name = "FZ 物品表导出"
+version = "1.1.0"
+kind = "native"
+entry = "export.dll"
+[dependencies]
+"mhf.dat-redirect" = "1.0.0"

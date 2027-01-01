@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "mhfz-em150",
+  "name": "冻王龙 · 雪山冻王",
+  "version": "0.1.0",
+  "owner": "a3905579045-alt",
+  "group": "team",
+  "kind": "wasm",
+  "game": "1.4.0",
+  "api": 1,
+  "evidence": {
+    "hooks": "No main-relative hooks. The controllers use Relink V2 services. The seven Pub hooks remain in hunt-collections.",
+    "resources": "12 RomFS paths checked against both 2027.01.01 builds. Quest ARC and loose files compared. Internal ARC ownership is not exhaustive.",
+    "content": "Snowy Mountains hunt 11915001, species 150, icon 19850, 16 items, horn and wing rewards, tail carve. Local build and assisted offline reward tests. See docs/fz-monters/README.md."
+  },
+  "claims": [],
+  "archives": {},
+  "port": "mhfz-em150",
+  "files": [],
+  "notes": [
+    "Choose either the WASM controller or its Windows x64 native ABI 17 build (toa.dll). Both use the same ID and content.",
+    "Keep the Pub catalog from the same build. No separate runtime directory for secondary forms."
+  ],
+  "windows_native": {
+    "entry": "toa.dll",
+    "abi": 17,
+    "exports": [
+      "rm_native_register_monsters_v2",
+      "rm_native_monster_world_v1",
+      "rm_native_monster_action_v1",
+      "rm_native_monster_action_state_v1",
+      "rm_native_monster_pose_v1",
+      "rm_native_monster_trace_v1",
+      "rm_native_pcm_v1",
+      "rm_native_scene_atlas_v1",
+      "rm_native_scene_submit_v1"
+    ]
+  }
+}

@@ -1,20 +1,39 @@
 {
   "schema": 1,
   "id": "mhfz-em140",
-  "name": "司银龙（标准型与辿异种）",
-  "version": "0.6.1",
+  "name": "司银龙 · 雪山流银",
+  "version": "0.8.0",
   "owner": "a3905579045-alt",
   "group": "team",
   "kind": "wasm",
   "game": "1.4.0",
   "api": 1,
   "evidence": {
-    "hooks": "No address hooks declared in port.json. Static review of main.c, no live capture.",
-    "resources": "Projected from Monster-Ports declarations. ARC contents unverified.",
-    "content": "Monster-Ports 8866a48 build.py and main.c, rm_register_monsters_v2. Standard and Zenith forms ship together as one MOD. Maps 3 and 16."
+    "hooks": "No main-relative hooks. The controllers use Relink V2 services. The seven Pub hooks remain in hunt-collections.",
+    "resources": "24 RomFS paths checked against both 2027.01.01 builds. Quest ARC and loose files compared. Internal ARC ownership is not exhaustive.",
+    "content": "Standard and Zenith hunts (11914001 / 11914002) in one runtime. 32 items including the six existing IDs. Zenith tail carve. Local build and assisted offline reward tests. See docs/fz-monters/README.md."
   },
   "claims": [],
   "archives": {},
   "port": "mhfz-em140",
-  "files": []
+  "files": [],
+  "notes": [
+    "Choose either the WASM controller or its Windows x64 native ABI 17 build (shiginryu.dll). Both use the same ID and content.",
+    "Keep the Pub catalog from the same build. No separate runtime directory for secondary forms."
+  ],
+  "windows_native": {
+    "entry": "shiginryu.dll",
+    "abi": 17,
+    "exports": [
+      "rm_native_register_monsters_v2",
+      "rm_native_monster_world_v1",
+      "rm_native_monster_action_v1",
+      "rm_native_monster_action_state_v1",
+      "rm_native_monster_pose_v1",
+      "rm_native_monster_trace_v1",
+      "rm_native_pcm_v1",
+      "rm_native_scene_atlas_v1",
+      "rm_native_scene_submit_v1"
+    ]
+  }
 }

@@ -178,6 +178,11 @@
       {
         "type": "reward",
         "first": 974001
+      },
+      {
+        "type": "item",
+        "first": 23200,
+        "last": 23229
       }
     ],
     "files": [
@@ -321,6 +326,11 @@
       {
         "type": "reward",
         "first": 974002
+      },
+      {
+        "type": "item",
+        "first": 23230,
+        "last": 23241
       }
     ],
     "files": [
@@ -370,6 +380,11 @@
       {
         "type": "reward",
         "first": 974003
+      },
+      {
+        "type": "item",
+        "first": 23249,
+        "last": 23259
       }
     ],
     "files": [
@@ -424,6 +439,11 @@
         "type": "item",
         "first": 23140,
         "last": 23144
+      },
+      {
+        "type": "item",
+        "first": 23146,
+        "last": 23156
       }
     ],
     "files": [
@@ -477,6 +497,11 @@
       {
         "type": "item",
         "first": 23145
+      },
+      {
+        "type": "item",
+        "first": 23157,
+        "last": 23171
       }
     ],
     "files": [
@@ -492,6 +517,60 @@
       "ger/quest/questdata/questdata_11914002_ger.gmd",
       "ita/quest/questdata/questdata_11914002_ita.gmd",
       "spa/quest/questdata/questdata_11914002_spa.gmd"
+    ],
+    "hooks": []
+  },
+  "mhfz-em150": {
+    "state": "active",
+    "quest_maps": {
+      "11915001": 3
+    },
+    "map_file_count": 0,
+    "runtime": "mhfz-em150",
+    "claims": [
+      {
+        "type": "species",
+        "first": 150
+      },
+      {
+        "type": "monster_icon",
+        "first": 19850
+      },
+      {
+        "type": "quest",
+        "first": 11915001
+      },
+      {
+        "type": "reward",
+        "first": 715001
+      },
+      {
+        "type": "reward",
+        "first": 815001
+      },
+      {
+        "type": "reward",
+        "first": 915001
+      },
+      {
+        "type": "item",
+        "first": 23260,
+        "last": 23275
+      }
+    ],
+    "files": [
+      "arc/enemy/em150_00.arc",
+      "GUI/toa/em150_00.tex",
+      "loc/arc/quest/q11915001.arc",
+      "loc/quest/questdata/questdata_11915001.ext",
+      "loc/quest/questlink/questlink_11915001.qdl",
+      "chs/quest/questdata/questdata_11915001_chs.gmd",
+      "cht/quest/questdata/questdata_11915001_cht.gmd",
+      "eng/quest/questdata/questdata_11915001_eng.gmd",
+      "fre/quest/questdata/questdata_11915001_fre.gmd",
+      "ger/quest/questdata/questdata_11915001_ger.gmd",
+      "ita/quest/questdata/questdata_11915001_ita.gmd",
+      "spa/quest/questdata/questdata_11915001_spa.gmd"
     ],
     "hooks": []
   },

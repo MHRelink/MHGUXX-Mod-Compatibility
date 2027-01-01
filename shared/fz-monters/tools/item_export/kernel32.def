@@ -1,0 +1,13 @@
+LIBRARY kernel32.dll
+EXPORTS
+CloseHandle@4
+CreateDirectoryA@8
+CreateFileA@28
+GetLastError@0
+ReadFile@20
+WriteFile@20
+DeleteFileA@4
+FlushFileBuffers@4
+GetFileAttributesA@4
+MoveFileA@8
+RemoveDirectoryA@4

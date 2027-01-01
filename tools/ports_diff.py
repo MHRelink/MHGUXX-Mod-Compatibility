@@ -48,7 +48,15 @@ def compare(before, after):
                        f"{key}: lost retired {kind} {lo}..{hi}")
             ensure(set(map(resource, old["files"])) <= set(map(resource, new["files"])),
                    f"{key}: lost retired paths")
-    prior = findings(before)
+    # A release may already point at a port first introduced by this candidate.
+    # Its older base has no port-owned claims. Keep the release's own declarations
+    # for the comparison and require the real registration on the candidate side.
+    baseline = dict(before)
+    linked = {key for key, mod in registry().items() if mod.get("port") == key}
+    for key in linked.intersection(after.keys() - before.keys()):
+        baseline[key] = {"runtime": key, "state": "reserved", "claims": [], "files": [],
+                         "hooks": [], "quest_maps": {}, "map_file_count": 0}
+    prior = findings(baseline)
     current = findings(after)
     return [row for key, row in sorted(current.items())
             if key not in prior or row["level"] != prior[key]["level"]]

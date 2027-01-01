@@ -14,6 +14,8 @@ This public repository supports team development, reservations, authorized sourc
 
 ## 团队开发 / Team development
 
+[边境六项任务与登记补丁](docs/fz-monters/README.md) · [眠鸟、司银龙和凍王龍源码](sources/README.md#边境六项任务--frontier-hunts) · [本地重建](shared/fz-monters/README.md)
+
 **[团队源码目录和构建说明 / Team sources and build guides](sources/README.md)** · [开发前预留 / Plan a reservation](docs/team.md#reserve)
 
 | 我要做什么 / Task | 入口 / Start here |
