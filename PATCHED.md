@@ -2,9 +2,9 @@
 
 **补丁方案模拟 / Patch simulation** · gu-levels-shared, hammer-private · [说明 / Guide](docs/fixes.md)
 
-自制 31 · RM-API 12 · 合计 43 个 Runtime MOD。共 1079 条入口和补丁记录，553 条资源路径。
+自制 31 · RM-API 13 · 合计 44 个 Runtime MOD。共 1098 条入口和补丁记录，555 条资源路径。
 
-**0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 658 条复核提示、4 条分范围共享记录。
+**0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 698 条复核提示、4 条分范围共享记录。
 
 阻断项包含保守拦截，并非每项都在当前版本复现了故障。未报冲突的组合也可能未经实测。
 
@@ -24,6 +24,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 |---|---|---:|---|
 | 4002-Rise-Bow 4.0.1 + 4100-Rise-GS 4.18.0 | hook | 34 | +0x169548, +0x268818, +0x26934 |
 | 4002-Rise-Bow 4.0.1 + 4200-HS-Blade 0.54.0 | hook | 13 | +0x268818, +0x27c6a0, +0x27c6d4 |
+| 4002-Rise-Bow 4.0.1 + accel-axe-official 0.13.8 | hook | 3 | +0x282da8, +0x32a104, +0xa956d8 |
 | 4002-Rise-Bow 4.0.1 + cb-combat 4.1 | hook | 21 | +0x169548, +0x28015c, +0x2a2720 |
 | 4002-Rise-Bow 4.0.1 + frontier-five 2.0.1 | hook | 1 | +0x308b3c |
 | 4002-Rise-Bow 4.0.1 + gu-levels 0.9.28 | hook | 5 | +0x1696fc, +0x2ee508, +0x2f4ee0 |
@@ -33,6 +34,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | 4002-Rise-Bow 4.0.1 + rise-mobile-medicine 2.2 | hook | 4 | +0x2a5ce4, +0x2e9720, +0x955c84 |
 | 4002-Rise-Bow 4.0.1 + rise-sa 2.7.0 | hook | 17 | +0x169548, +0x2878a0, +0x2a2720 |
 | 4100-Rise-GS 4.18.0 + 4200-HS-Blade 0.54.0 | hook | 17 | +0x170968, +0x175ff4, +0x178b00 |
+| 4100-Rise-GS 4.18.0 + accel-axe-official 0.13.8 | hook | 5 | +0x282da8, +0x2ab670, +0x3078b8 |
 | 4100-Rise-GS 4.18.0 + cb-combat 4.1 | hook | 24 | +0x169548, +0x175ff4, +0x178b00 |
 | 4100-Rise-GS 4.18.0 + frontier-five 2.0.1 | hook | 1 | +0x308b3c |
 | 4100-Rise-GS 4.18.0 + gu-levels 0.9.28 | hook | 4 | +0x170968, +0x178b00, +0x2f4ee0 |
@@ -42,6 +44,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | 4100-Rise-GS 4.18.0 + rise-ls 3.8 | hook | 24 | +0x169548, +0x170968, +0x268818 |
 | 4100-Rise-GS 4.18.0 + rise-mobile-medicine 2.2 | hook | 5 | +0x2a5ce4, +0x2e9720, +0x2f0c9c |
 | 4100-Rise-GS 4.18.0 + rise-sa 2.7.0 | hook | 19 | +0x169548, +0x175ff4, +0x178b00 |
+| 4200-HS-Blade 0.54.0 + accel-axe-official 0.13.8 | hook | 12 | +0x282da8, +0x2ab670, +0x2f0670 |
 | 4200-HS-Blade 0.54.0 + cb-combat 4.1 | hook | 15 | +0x175ff4, +0x178b00, +0x21a90 |
 | 4200-HS-Blade 0.54.0 + frontier-five 2.0.1 | hook | 2 | +0x2f0670, +0x308b3c |
 | 4200-HS-Blade 0.54.0 + gu-levels 0.9.28 | hook | 7 | +0x170968, +0x178b00, +0x2ee508 |
@@ -49,6 +52,14 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | 4200-HS-Blade 0.54.0 + rise-hammer 0.8.9 | hook | 4 | +0x2ee508, +0x2f4ee0, +0x3078b8 |
 | 4200-HS-Blade 0.54.0 + rise-ls 3.8 | hook | 10 | +0x170968, +0x268818, +0x2ab670 |
 | 4200-HS-Blade 0.54.0 + rise-sa 2.7.0 | hook | 8 | +0x175ff4, +0x178b00, +0x2ee508 |
+| accel-axe-official 0.13.8 + cb-combat 4.1 | hook | 8 | +0x2f0670, +0x2f2ba0, +0x3078b8 |
+| accel-axe-official 0.13.8 + free-transmog 2.1 | hook | 1 | +0x54ff80 |
+| accel-axe-official 0.13.8 + frontier-five 2.0.1 | hook | 1 | +0x2f0670 |
+| accel-axe-official 0.13.8 + gu-levels 0.9.28 | hook | 4 | +0x2f0670, +0x2f2ba0, +0x54fe8c |
+| accel-axe-official 0.13.8 + rise-db 2.2.0 | hook | 1 | +0x3078b8 |
+| accel-axe-official 0.13.8 + rise-hammer 0.8.9 | hook | 1 | +0x3078b8 |
+| accel-axe-official 0.13.8 + rise-ls 3.8 | hook | 2 | +0x2ab670, +0x3078b8 |
+| accel-axe-official 0.13.8 + rise-sa 2.7.0 | hook | 2 | +0x3078b8, +0xa956d8 |
 | azure-rathalos 0.4.0 + cb-combat 4.1 | hook | 1 | +0x48c4f0 |
 | azure-rathalos 0.4.0 + pink-rathian 0.4.0 | scoped | 2 | +0x684b4, +0xd0ca90 |
 | azure-rathalos 0.4.0 + stygian-zinogre 0.8.0 | scoped | 1 | +0x684b4 |
@@ -128,6 +139,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | rm-api | [4002-Rise-Bow](mods/4002-Rise-Bow/mod.json) | 崛起弓箭 | 4.0.1 | native | 69 | 37 |
 | rm-api | [4100-Rise-GS](mods/4100-Rise-GS/mod.json) | 崛起大剑 | 4.18.0 | wasm | 59 | 52 |
 | rm-api | [4200-HS-Blade](mods/4200-HS-Blade/mod.json) | 黑伤·炽刃 | 0.54.0 | wasm | 40 | 6 |
+| rm-api | [accel-axe-official](mods/accel-axe-official/mod.json) | 爆速斧（官方 RM 核心循环） | 0.13.8 | lua | 19 | 2 |
 | rm-api | [anime-toon](mods/anime-toon/mod.json) | Anime Toon | 10.1.2 | native | 22 | 0 |
 | rm-api | [better-camera](mods/better-camera/mod.json) | 更好的镜头 | 2.0.0-preview.2 | native | 3 | 0 |
 | rm-api | [diffuse-gi](mods/diffuse-gi/mod.json) | 光线重构 | 0.6.1 | lua | 0 | 0 |
