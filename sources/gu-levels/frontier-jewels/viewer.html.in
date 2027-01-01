@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>边境珠子图鉴 · gu-levels</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f31;--mute:#53666a;--green:#126952;--line:#d8dfda;--paper:#fffefa;--amber:#93501f}
+body{margin:0;background:#f0f3ef;color:var(--ink);font:15px/1.55 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+header{background:#123d3c;color:#fffdf4;border-top:4px solid #cda35f}
+.wrap{width:min(1460px,95%);margin:auto}
+header .wrap,footer,.toolbar,nav,.identity,.sectionTitle{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header .wrap{justify-content:space-between;padding:20px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:25px;letter-spacing:.06em}
+.mark{width:40px;color:#ebcc8c}
+header p{color:#c1dcd4;font-size:13px}
+aside p{overflow-wrap:anywhere}
+nav{padding:20px 0 12px;gap:7px}
+button,input,select{background:var(--paper);border:1px solid #becfc6;border-radius:7px;font:inherit;color:inherit;padding:8px 13px;max-width:100%}
+button,select{cursor:pointer}
+button:hover:not(:disabled),tbody tr:hover{background:#e5f1eb}
+button:disabled{opacity:.5;cursor:default}
+nav button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+nav button[aria-pressed=true]:hover{color:var(--ink)}
+:focus-visible{outline:3px solid #bc882a;outline-offset:1px}
+.count{margin-left:9px;font-size:13px;font-variant-numeric:tabular-nums}
+.toolbar{margin-bottom:17px;gap:8px}
+.toolbar input{min-width:220px;flex:1}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,29%);align-items:start;gap:18px;padding-bottom:30px}
+section,aside{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+section{overflow:hidden}
+aside{padding:21px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e1e6e2;vertical-align:middle}
+th{font-weight:550;background:#f6f7f2;font-size:13px;color:var(--mute);white-space:nowrap}
+td:first-child,code{font:13px ui-monospace,monospace;color:var(--mute)}
+td:first-child{width:70px}
+td:nth-child(2){width:27%}
+td:nth-child(3){width:20%}
+td:nth-child(4),th:nth-child(4){text-align:center}
+tbody tr{cursor:pointer}
+tbody tr.selected{background:#e2f0e8;box-shadow:inset 4px 0 var(--green)}
+.link{display:inline;padding:0;background:transparent;border:0;color:var(--green);font-weight:650;text-align:left;border-radius:2px;overflow-wrap:anywhere}
+small,.light{display:block;color:var(--mute);font-size:13px}
+.warn{font-size:13px;color:var(--amber)}
+.effect{display:inline-block;font-size:14px;margin:1px 10px 1px 0}
+.pos{color:var(--green)}
+.neg{color:#ae3d28}
+.z{color:#6b4598;font-weight:600}
+footer,.sectionTitle{justify-content:space-between;padding:11px 15px}
+footer button{padding:5px 10px}
+footer{color:var(--mute);font-size:14px}
+h2{font-size:21px;line-height:1.4;margin:5px 0 3px}
+h3{font-size:14px;margin:19px 0 5px}
+.label{color:var(--green);font-size:14px;font-weight:600}
+hr{height:1px;background:var(--line);border:none;margin:16px 0}
+aside dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+dt{font-size:13px;color:var(--mute)}
+dd{font-size:16px;margin:0}
+aside details{margin-top:8px;border:1px solid var(--line);padding:8px 11px;border-radius:6px}
+summary{cursor:pointer}
+details p{font-size:13px;padding:4px 0}
+aside .warn{background:#fff3de;border-radius:5px;padding:8px;margin-top:10px}
+#empty{padding:35px 15px;text-align:center;color:var(--mute)}
+#jump{display:none}
+@media(max-width:1000px){th:nth-child(3),td:nth-child(3){display:none}td:nth-child(2){width:30%}}
+@media(max-width:800px){
+header .wrap{padding:15px 0;gap:5px}h1{font-size:21px}.mark{width:31px}
+.wrap{width:94%}main{display:flex;flex-direction:column}section,aside{width:100%}
+aside{position:static;max-height:none;scroll-margin-top:8px}#jump{display:block;margin-top:18px}
+nav{padding-top:13px}button,input,select{padding:7px 9px;font-size:14px}.count{margin-left:5px}
+.toolbar input{flex-basis:100%}td,th{padding:8px 6px;font-size:13px}td:first-child{width:46px;font-size:12px}
+td:nth-child(2){width:32%}.effect,small{font-size:12px}.effect{margin-right:5px}
+footer,.sectionTitle{padding:10px;gap:5px}
+}
+</style>
+<header><div class="wrap">
+<div class="identity">
+<svg aria-hidden="true" class="mark" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+<path d="M20 2 37 15 29 32 20 38 11 32 3 15ZM3 15H37L20 38ZM20 2 11 15 20 27 29 15Z"/></svg>
+<div><h1>边境珠子图鉴</h1><p>GU-LEVELS　/　逍遥服 · 本地源码资料</p></div></div>
+<p>显示原服孔数与技能点数 · 尚未写入安装包</p></div></header>
+<div class="wrap" id="top">
+<nav id="tabs" aria-label="珠子类别"></nav>
+<div class="toolbar">
+<input id="q" aria-label="搜索" type="search" placeholder="搜名称、技能或物品 ID，可用空格组合关键词" autocomplete="off">
+<select id="family" aria-label="子类"></select>
+<select id="slots" aria-label="原服孔数"><option value="">全部原孔数</option><option value="0">0 孔</option><option value="1">1 孔</option><option value="2">2 孔</option><option value="3">3 孔</option></select>
+<select id="note" aria-label="核对提示"><option value="">全部记录</option><option value="shared">共用参数</option><option value="zenith">带辿异效果</option><option value="negative">含负点数</option><option value="empty">无技能参数</option><option value="review">有核对提示</option></select>
+<button id="reset">清空筛选</button>
+</div>
+<main>
+<section>
+<div class="sectionTitle"><strong id="title"></strong><span id="result" class="light" aria-live="polite"></span></div>
+<table><thead><tr><th>FZ ID</th><th>名称</th><th>类别</th><th>原孔</th><th>原服技能与效果</th></tr></thead><tbody id="body"></tbody></table>
+<p id="empty" hidden>没有符合条件的物品，请更换关键词或清空筛选。</p>
+<footer><span id="page"></span><div><button id="prev">上一页</button> <button id="next">下一页</button></div></footer>
+</section>
+<aside id="detail" tabindex="-1" aria-label="物品详情"></aside>
+</main>
+</div>
+<script id="data" type="application/json">@@PAYLOAD@@</script>
+<script>
+"use strict";
+const {rows, labels, skills} = JSON.parse(document.getElementById("data").textContent);
+const el = id => document.getElementById(id);
+const text = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const clean = str => text(str.replace(/~C[0-9A-Fa-f]{2}/g,"").replace(/[\r\n]/g,""));
+const fold = str => str.normalize("NFKC").toLowerCase().replace(/[鈕紐钮]/g,"纽").replace(/[撃擊]/g,"击")
+    .replace(/[劍剣]/g,"剑").replace(/氷/g,"冰").replace(/痺/g,"痹").replace(/弾/g,"弹")
+    .replace(/気/g,"气").replace(/転/g,"转").replace(/砲/g,"炮").replace(/陷丼/g,"陷阱").replace(/[・·]/g,"").replace(/\s/g,"");
+const primary = ["hunter","cuff","palico"];
+const sections = {main:"全部珠子",hunter:"猎人珠",cuff:"猎人纽扣珠",palico:"随从猫珠",other:"附录"};
+const includes = (kind,r) => kind==="main" ? primary.includes(r.kind) :
+    kind==="other" ? !primary.includes(r.kind) : kind===r.kind;
+const pretty = n => n.toLocaleString("zh-CN");
+const byId = new Map(rows.map(r => [r.item_id, r]));
+const tier = s => skills[s[0]][s[1]];
+const signed = p => (p>0?"+":"")+p;
+const bonus = r => r.zenith ? skills.zenith[r.zenith] : null;
+const skillText = s => '<span class="effect">'+text(tier(s).name_cn)+' <b class="'+(s[2]>0?"pos":"neg")+'">'+signed(s[2])+'</b></span>';
+function bits(r) {
+    const z=bonus(r);
+    return (r.skills.map(skillText).join("")+(z?'<span class="effect z">'+text(z.name_cn)+'</span>':"")) || "—";
+}
+for (const r of rows) {
+    const z=bonus(r);
+    r.search=[r.name,r.name_cn,labels[r.kind],r.family,sections[r.kind] || "",z?.name || "",z?.name_cn || "",
+        ...r.skills.flatMap(s=>(tier(s).thresholds || []).filter(v=>v.effect_id).flatMap(v=>[skills.activation[v.effect_id].name,skills.activation[v.effect_id].name_cn])),
+        ...r.skills.flatMap(s=>[tier(s).name,tier(s).name_cn])].map(fold).join("|");
+}
+rows.sort((a,b)=>a.item_id-b.item_id);
+let current="main", hits=[], page=0;
+const limit=25;
+function openTab(kind) {
+    current=kind;
+    for(const key of ["q","slots","note"]) el(key).value="";
+    for(const button of el("tabs").children) button.setAttribute("aria-pressed",String(button.dataset.tab===kind));
+    const families=new Set(rows.filter(r=>includes(kind,r)).map(r=>r.family));
+    el("family").replaceChildren(new Option("全部子类",""),...[...families].map(name=>new Option(name,name)));
+    filter();
+}
+function filter() {
+    const terms=el("q").value.trim().split(/\s+/).map(fold);
+    const f=el("family").value, n=el("note").value, sl=el("slots").value;
+    hits=rows.filter(r=>includes(current,r) && (!f || f===r.family) && (!sl || String(r.source_slots)===sl)
+        && (n==="shared" ? r.shared_with.length : n==="zenith" ? r.zenith : n==="negative" ? r.skills.some(s=>s[2]<0) :
+            n==="empty" ? !r.skills.length&&!r.zenith : n==="review" ? r.notes.length : true)
+        && terms.every(t=>/^#?\d+$/.test(t)? r.item_id===Number(t.replace("#","")) :
+            /^@\d+$/.test(t)? r.param_id===Number(t.slice(1)) : r.search.includes(t)));
+    page=0;
+    draw();
+}
+function draw() {
+    const shown=hits.slice(page*limit,(page+1)*limit);
+    el("title").textContent=labels[current] || sections[current];
+    el("result").textContent=pretty(hits.length)+" 条记录";
+    el("page").textContent=hits.length?"第 "+(page+1)+" / "+Math.ceil(hits.length/limit)+" 页":"0 条";
+    el("prev").disabled=page===0;
+    el("next").disabled=(page+1)*limit>=hits.length;
+    el("empty").hidden=!!shown.length;
+    el("body").innerHTML=shown.map(r=>'<tr data-id="'+r.item_id+'"><td>'+r.item_id+'</td><td><button class="link">'+
+        text(r.name_cn)+'</button>'+(r.shared_with.length?'<small class="warn">共用参数</small>':"")+
+        '</td><td><small>'+text(r.family)+'</small></td><td>'+(r.source_slots??"—")+'</td><td>'+bits(r)+'</td></tr>').join("");
+    show(shown[0]);
+}
+function show(r) {
+    for(const tr of el("body").rows) tr.classList.toggle("selected",Number(tr.dataset.id)===r?.item_id);
+    const d=el("detail");
+    if(!r){d.textContent="请选择一条记录。";return;}
+    const pos = primary.includes(r.kind);
+    let html='<div class="label">'+text(labels[r.kind])+'</div><h2>'+text(r.name_cn)+'</h2><small>原名　'+text(r.name)+'</small>'+
+        '<dl><div><dt>FZ 物品 ID</dt><dd>'+r.item_id+'</dd></div><div><dt>参数 ID</dt><dd>'+(r.param_id||"—")+
+        '</dd></div><div><dt>原服类别</dt><dd>'+text(r.family)+'</dd></div><div><dt>原服孔数</dt><dd>'+(r.source_slots??"—")+'</dd></div></dl>';
+    if(r.notes.length) html+='<p class="warn">'+r.notes.map(text).join(" · ")+'</p>';
+    if(r.shared_with.length) html+='<h3>共用此参数的物品</h3>'+r.shared_with.map(i=>'<button class="link" data-peer="'+i+'">'+
+        i+" "+text(byId.get(i).name_cn)+'</button>').join("　");
+    if(r.skills.length || r.zenith) html+='<h3>原服技能</h3>';
+    for(const s of r.skills) {
+        const skill=tier(s);
+        const desc=(s[0]==="palico"?"随从猫":"猎人")+" #"+s[1]+" · "+text(skill.name);
+        if(skill.thresholds){
+            const unique=new Map();
+            for(const v of skill.thresholds) if(v.effect_id && (!unique.has(v.effect_id)||Math.abs(unique.get(v.effect_id))>Math.abs(v.points))) unique.set(v.effect_id,v.points);
+            html+='<details><summary>'+skillText(s)+'</summary><small>'+desc+
+                '</small>'+[...unique].map(([id,points])=>'<p>'+signed(points)+"　"+text(skills.activation[id].name_cn)+'</p>').join("")+'</details>';
+        } else html+='<p>'+skillText(s)+'</p><small>'+desc+'</small>';
+    }
+    if(r.zenith) html+='<p class="z">'+text(bonus(r).name_cn)+'</p><small>辿异效果 #'+r.zenith+'</small>';
+    html+='<hr><h3>原服说明</h3><p>'+(clean(r.description)||"—")+'</p><h3>获取提示</h3><p>'+(clean(r.acquisition)||"—")+'</p>'+
+          '<hr><small>'+(pos?"待移植 · GU 槽位数值及自定义配方未设置":"仅供核对 · 未列入主清单")+
+          '</small><button id="jump">返回列表</button>';
+    d.innerHTML=html;
+    el("jump").onclick=()=>el("body").querySelector(".selected button")?.focus();
+    d.scrollTop=0;
+}
+for(const [k,name] of Object.entries(sections)) {
+    const b=document.createElement("button");
+    b.innerHTML=name+'<span class="count">'+pretty(rows.filter(r=>includes(k,r)).length)+'</span>';
+    b.dataset.tab=k;
+    b.onclick=()=>openTab(k);
+    el("tabs").append(b);
+}
+el("body").onclick=e=>{
+    const tr=e.target.closest("tr");
+    if(!tr) return;
+    show(byId.get(Number(tr.dataset.id)));
+    if(matchMedia("(max-width:800px)").matches) el("detail").scrollIntoView();
+};
+el("detail").addEventListener("click",e=>{
+    const peer=e.target.closest("[data-peer]");
+    if(!peer) return;
+    const r=byId.get(Number(peer.dataset.peer));
+    openTab(primary.includes(r.kind)?r.kind:"other");
+    el("q").value=r.item_id;
+    filter();
+});
+el("q").oninput=filter;
+for(const id of ["family","slots","note"]) el(id).onchange=filter;
+el("reset").onclick=()=>openTab(current);
+for(const id of ["prev","next"]) el(id).onclick=()=>{
+    page+=id==="prev"?-1:1;
+    draw();
+    el("top").scrollIntoView();
+};
+const start=location.hash.slice(1);
+openTab(Object.hasOwn(sections,start)?start:"main");
+if(/^\d+$/.test(start)&&byId.has(Number(start))){
+    const entry=byId.get(Number(start));
+    openTab(primary.includes(entry.kind)?entry.kind:"other");
+    el("q").value=entry.item_id;
+    filter();
+}
+</script>
+</html>

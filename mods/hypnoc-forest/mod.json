@@ -1,20 +1,123 @@
 {
   "schema": 1,
   "id": "hypnoc-forest",
-  "name": "眠鸟三种",
-  "version": "0.3.0",
+  "name": "树海眠鸟三种 · Hypnocatrice Trio",
+  "version": "0.4.0",
   "owner": "a3905579045-alt",
   "group": "team",
   "kind": "wasm",
   "game": "1.4.0",
   "api": 1,
   "evidence": {
-    "hooks": "No address hooks declared in port.json. Static review of main.c, no live capture.",
-    "resources": "Projected from Monster-Ports declarations. ARC contents unverified.",
-    "content": "Monster-Ports 8866a48 build.py and main.c, rm_register_monsters_v2. Three independent hunts share this runtime and map 78."
+    "hooks": "No main-relative hooks. The controllers use Relink V2 services. The seven Pub hooks remain in hunt-collections.",
+    "resources": "130 RomFS paths including 94 shared Great Forest files. 63 changed member paths in 3 enemy and 3 quest ARCs. Both 2027.01.01 builds compared with their local build inputs. See shared/fz-monters/verify_archives.py.",
+    "content": "Three Great Forest hunts (11974001–11974003) sharing map 78. 53 items. One shiny per beak break. Local build and assisted offline reward tests. See docs/fz-monters/README.md."
   },
   "claims": [],
-  "archives": {},
+  "archives": {
+    "arc/enemy/em174_00.arc": [
+      "enemy/dt_base/em174_00_dtbase",
+      "enemy/dt_base/em174_00_dtbparts",
+      "enemy/hagi/hagi_s0_em174_00",
+      "enemy/hagi/hagi_s1_em174_00",
+      "enemy/hagi/hagi_s2_em174_00",
+      "enemy/hagi/hagi_s3_em174_00",
+      "enemy/hagi/hagi_s4_em174_00"
+    ],
+    "loc/arc/quest/q11974001.arc": [
+      "chS/quest/questData/questData_11974001_chS",
+      "chT/quest/questData/questData_11974001_chT",
+      "eng/quest/questData/questData_11974001_eng",
+      "fre/quest/questData/questData_11974001_fre",
+      "ger/quest/questData/questData_11974001_ger",
+      "ita/quest/questData/questData_11974001_ita",
+      "loc/quest/questData/questData_11974001",
+      "loc/quest/questLink/questLink_11974001",
+      "quest/boss/setEmMain/b_m78em174_00",
+      "quest/rem/rem_774001",
+      "quest/rem/rem_874001",
+      "quest/rem/rem_974001",
+      "quest/supp/supp_11974001",
+      "spa/quest/questData/questData_11974001_spa"
+    ],
+    "arc/enemy/em174_01.arc": [
+      "enemy/dt_base/em174_01_dtbase",
+      "enemy/dt_base/em174_01_dtbparts",
+      "enemy/hagi/hagi_s0_em174_01",
+      "enemy/hagi/hagi_s1_em174_01",
+      "enemy/hagi/hagi_s2_em174_01",
+      "enemy/hagi/hagi_s3_em174_01",
+      "enemy/hagi/hagi_s4_em174_01"
+    ],
+    "loc/arc/quest/q11974002.arc": [
+      "chS/quest/questData/questData_11974002_chS",
+      "chT/quest/questData/questData_11974002_chT",
+      "eng/quest/questData/questData_11974002_eng",
+      "fre/quest/questData/questData_11974002_fre",
+      "ger/quest/questData/questData_11974002_ger",
+      "ita/quest/questData/questData_11974002_ita",
+      "loc/quest/questData/questData_11974002",
+      "loc/quest/questLink/questLink_11974002",
+      "quest/boss/setEmMain/b_m78em174_01",
+      "quest/rem/rem_774002",
+      "quest/rem/rem_874002",
+      "quest/rem/rem_974002",
+      "quest/supp/supp_11974002",
+      "spa/quest/questData/questData_11974002_spa"
+    ],
+    "arc/enemy/em174_02.arc": [
+      "enemy/dt_base/em174_02_dtbase",
+      "enemy/dt_base/em174_02_dtbparts",
+      "enemy/hagi/hagi_s0_em174_02",
+      "enemy/hagi/hagi_s1_em174_02",
+      "enemy/hagi/hagi_s2_em174_02",
+      "enemy/hagi/hagi_s3_em174_02",
+      "enemy/hagi/hagi_s4_em174_02"
+    ],
+    "loc/arc/quest/q11974003.arc": [
+      "chS/quest/questData/questData_11974003_chS",
+      "chT/quest/questData/questData_11974003_chT",
+      "eng/quest/questData/questData_11974003_eng",
+      "fre/quest/questData/questData_11974003_fre",
+      "ger/quest/questData/questData_11974003_ger",
+      "ita/quest/questData/questData_11974003_ita",
+      "loc/quest/questData/questData_11974003",
+      "loc/quest/questLink/questLink_11974003",
+      "quest/boss/setEmMain/b_m78em174_02",
+      "quest/rem/rem_774003",
+      "quest/rem/rem_874003",
+      "quest/rem/rem_974003",
+      "quest/supp/supp_11974003",
+      "spa/quest/questData/questData_11974003_spa"
+    ]
+  },
   "port": "hypnoc-forest",
-  "files": []
+  "files": [
+    "arc/enemy/em174_00.arc",
+    "loc/arc/quest/q11974001.arc",
+    "arc/enemy/em174_01.arc",
+    "loc/arc/quest/q11974002.arc",
+    "arc/enemy/em174_02.arc",
+    "loc/arc/quest/q11974003.arc"
+  ],
+  "notes": [
+    "Choose either the WASM controller or its Windows x64 native ABI 17 build (hypnoc.dll). Both use the same ID and content.",
+    "Keep the Pub catalog from the same build. No separate runtime directory for secondary forms."
+  ],
+  "windows_native": {
+    "entry": "hypnoc.dll",
+    "abi": 17,
+    "exports": [
+      "rm_native_register_monsters_v2",
+      "rm_native_monster_world_v1",
+      "rm_native_monster_action_v1",
+      "rm_native_monster_action_state_v1",
+      "rm_native_monster_pose_v1",
+      "rm_native_monster_trace_v1",
+      "rm_native_pcm_v1",
+      "rm_native_scene_atlas_v1",
+      "rm_native_scene_submit_v1",
+      "rm_native_monster_combat_v1"
+    ]
+  }
 }

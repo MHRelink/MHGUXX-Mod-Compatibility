@@ -14,7 +14,8 @@ from pathlib import Path
 import solutions
 from checks import assess, classify, exclusive_pairs, scan
 from ports import attach, snapshot
-from registry import MODULE_ID, ROOT, ensure, load, read_manifest, registry, same_field
+from registry import (MODULE_ID, ROOT, ensure, installed_build, load, read_manifest, registry,
+                      same_field, windows_entry)
 
 
 def markdown(mods, issues, pending, overlays=(), installed=False, exclusive=()):
@@ -115,7 +116,7 @@ def markdown(mods, issues, pending, overlays=(), installed=False, exclusive=()):
             f"[{k}](mods/{k}/mod.json)",
             m["name"],
             m["version"],
-            m["kind"],
+            "wasm / native (Win64)" if "windows_native" in m and not installed else m["kind"],
             len(m["hooks"]),
             len(m["files"]),
         )
@@ -136,7 +137,7 @@ def args_for(argv):
                    help="compare two Relink exports, including actual order and rejected batches")
     p.add_argument("--diff-installed", type=Path, metavar="DIR",
                    help="preview local manifest and resource changes without a capture")
-    p.add_argument("--ports", type=Path, help="use a local Monster-Ports checkout instead of snapshot")
+    p.add_argument("--ports", type=Path, help="check a local Monster-Ports checkout with reviewed release supplements")
     p.add_argument("--game", default="1.4.0")
     p.add_argument("--api", type=int, default=1)
     p.add_argument("--abi", type=int, default=17)
@@ -218,21 +219,25 @@ def profile(path, installed=None):
 
 def check_install(folder, selected):
     mismatches = []
+    resolved = dict(selected)
     for k, m in selected.items():
         if m["group"] == "ports":
             continue
         pairs = read_manifest(folder / k / "mod.ini")["mod"]
+        m = resolved[k] = installed_build(m, windows_entry(pairs))
         for key in ("id", "version", "kind", "game", "api"):
             value = pairs.getint(key) if key == "api" else pairs.get(key)
             if not same_field(key, value, m[key]):
                 mismatches.append(f"{k}: {key} {pairs.get(key)!r} differs from {m[key]!r}")
     ensure(not mismatches, "profile differs from catalog. " + " / ".join(mismatches))
+    return resolved
 
 
 def run(argv=None):
     a = args_for(argv)
     mods = registry()
-    port_data = snapshot(a.ports) if a.ports else load(ROOT / "catalog/monster-ports.json")
+    port_data = (snapshot(a.ports, include_releases=True) if a.ports
+                 else load(ROOT / "catalog/monster-ports.json"))
     attach(mods, port_data)
     if (a.ci or a.check_report) and any(e.get("state") == "retired" for e in port_data.values()):
         from ports_diff import retired_conflicts
@@ -296,7 +301,7 @@ def run(argv=None):
             p["state"] == "reserved" for p in m.get("port_members", {}).values()
         ) for m in mods.values()), "unreleased port reservation selected")
     if folder:
-        check_install(folder, mods)
+        mods = check_install(folder, mods)
     # Even with no applicable overlay, an explicitly selected exclusive pair
     # must produce a conflict diagnosis rather than an unsupported-patch error.
     active_pair = ids is not None and any(a_id in mods and b_id in mods for a_id, b_id in pairs)

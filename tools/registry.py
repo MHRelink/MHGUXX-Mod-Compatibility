@@ -36,7 +36,8 @@ KINDS = {
 FIELDS = ["offset", "kind", "phase", "priority", "size", "writes", "scope", "disabled_by"]
 PHASE = {"1": "before", "2": "around", "3": "after", "4": "replace"}
 GROUPS = {"team", "rm-api"}
-EXTRA = {"notes", "abi", "exports", "requires", "conflicts", "port", "original_tables", "motion_banks"}
+EXTRA = {"notes", "abi", "exports", "requires", "conflicts", "port", "original_tables", "motion_banks",
+         "windows_native"}
 NEEDED = {
     "schema",
     "id",
@@ -68,6 +69,33 @@ def module_version(value):
 
 def same_field(key, a, b):
     return module_version(a) == module_version(b) if key == "version" else a == b
+
+
+def windows_entry(section):
+    """Only accept the single Windows entry and fixed ABI used by the alternate build."""
+    entry = section.get("native_windows_x86_64")
+    abi = section.get("native_abi_min")
+    if (section.get("kind") == "native" and "wasm" not in section and entry
+            and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*\.dll", entry)
+            and section.get("native") == entry and abi and abi.isdecimal()
+            and section.get("native_abi_max") == abi):
+        return entry, abi
+    return None
+
+
+def is_windows_build(meta, entry):
+    alt = meta.get("windows_native")
+    return bool(alt and entry == (alt["entry"], str(alt["abi"])))
+
+
+def installed_build(meta, entry):
+    """Select a declared backend for this installation without changing shared ownership."""
+    if not is_windows_build(meta, entry):
+        return meta
+    alt = meta["windows_native"]
+    result = dict(meta, kind="native", abi=[alt["abi"], alt["abi"]], exports=alt["exports"])
+    del result["windows_native"]
+    return result
 
 
 def read_manifest(path):
@@ -293,6 +321,18 @@ def validate_data(meta):
         )
     if "port" in meta:
         ensure(meta["port"] == meta["id"], "foreign port ID")
+    if "windows_native" in meta:
+        alt = meta["windows_native"]
+        ensure(meta["kind"] == "wasm" and "port" in meta and "exports" not in meta
+               and isinstance(alt, dict) and set(alt) == {"entry", "abi", "exports"}
+               and isinstance(alt["entry"], str)
+               and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*\.dll", alt["entry"])
+               and type(alt["abi"]) is int and alt["abi"] > 0,
+               "invalid Windows native alternative")
+        symbols = alt["exports"]
+        ensure(isinstance(symbols, list) and all(isinstance(v, str) and ID.fullmatch(v)
+               and v != meta["id"] for v in symbols) and len(set(symbols)) == len(symbols),
+               "invalid Windows native exports")
     for field in [
         "requires",
         "conflicts",

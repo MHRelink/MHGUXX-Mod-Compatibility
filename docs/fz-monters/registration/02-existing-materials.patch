@@ -1,0 +1,176 @@
+diff --git a/ports/hypnoc-forest/port.json b/ports/hypnoc-forest/port.json
+index aa8bc7a..e60a595 100644
+--- a/ports/hypnoc-forest/port.json
++++ b/ports/hypnoc-forest/port.json
+@@ -19,11 +19,48 @@
+       "order": 11974001
+     }
+   ],
+-  "items": [],
++  "items": [
++    23200,
++    23201,
++    23202,
++    23203,
++    23204,
++    23205,
++    23206,
++    23207,
++    23208,
++    23209,
++    23210,
++    23211,
++    23212,
++    23213,
++    23214,
++    23215,
++    23216,
++    23217,
++    23218,
++    23219,
++    23220,
++    23221,
++    23222,
++    23223,
++    23224,
++    23225,
++    23226,
++    23227,
++    23228,
++    23229
++  ],
+   "maps": [
+     78
+   ],
+-  "ranks": [],
++  "ranks": [
++    0,
++    1,
++    2,
++    3,
++    4
++  ],
+   "paths": [
+     "arc/stage/m78d/a00.arc",
+     "arc/stage/m78d/a01.arc",
+diff --git a/ports/mhfz-em078/port.json b/ports/mhfz-em078/port.json
+index 37b5cae..49cd479 100644
+--- a/ports/mhfz-em078/port.json
++++ b/ports/mhfz-em078/port.json
+@@ -19,9 +19,28 @@
+       "order": 11974002
+     }
+   ],
+-  "items": [],
++  "items": [
++    23230,
++    23231,
++    23232,
++    23233,
++    23234,
++    23235,
++    23236,
++    23237,
++    23238,
++    23239,
++    23240,
++    23241
++  ],
+   "maps": [],
+-  "ranks": [],
++  "ranks": [
++    0,
++    1,
++    2,
++    3,
++    4
++  ],
+   "paths": [],
+   "hooks": [],
+   "runtime_module": "hypnoc-forest"
+diff --git a/ports/mhfz-em082/port.json b/ports/mhfz-em082/port.json
+index 687ffde..53ec01b 100644
+--- a/ports/mhfz-em082/port.json
++++ b/ports/mhfz-em082/port.json
+@@ -19,9 +19,27 @@
+       "order": 11974003
+     }
+   ],
+-  "items": [],
++  "items": [
++    23249,
++    23250,
++    23251,
++    23252,
++    23253,
++    23254,
++    23255,
++    23256,
++    23257,
++    23258,
++    23259
++  ],
+   "maps": [],
+-  "ranks": [],
++  "ranks": [
++    0,
++    1,
++    2,
++    3,
++    4
++  ],
+   "paths": [],
+   "hooks": [],
+   "runtime_module": "hypnoc-forest"
+diff --git a/ports/mhfz-em140-zenith/port.json b/ports/mhfz-em140-zenith/port.json
+index 7f18f5b..ef83306 100644
+--- a/ports/mhfz-em140-zenith/port.json
++++ b/ports/mhfz-em140-zenith/port.json
+@@ -22,7 +22,22 @@
+     }
+   ],
+   "items": [
+-    23145
++    23145,
++    23157,
++    23158,
++    23159,
++    23160,
++    23161,
++    23162,
++    23163,
++    23164,
++    23165,
++    23166,
++    23167,
++    23168,
++    23169,
++    23170,
++    23171
+   ],
+   "maps": [],
+   "ranks": [
+diff --git a/ports/mhfz-em140/port.json b/ports/mhfz-em140/port.json
+index ef496a6..63328c0 100644
+--- a/ports/mhfz-em140/port.json
++++ b/ports/mhfz-em140/port.json
+@@ -25,7 +25,18 @@
+     23141,
+     23142,
+     23143,
+-    23144
++    23144,
++    23146,
++    23147,
++    23148,
++    23149,
++    23150,
++    23151,
++    23152,
++    23153,
++    23154,
++    23155,
++    23156
+   ],
+   "maps": [],
+   "ranks": [

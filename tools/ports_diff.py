@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from checks import scan
-from ports import attach, snapshot
+from ports import attach, declarations, release_snapshot
 from registry import ROOT, check_claim, ensure, load, registry, resource
 from reservations import check_plans, read_plans
 
@@ -48,7 +48,15 @@ def compare(before, after):
                        f"{key}: lost retired {kind} {lo}..{hi}")
             ensure(set(map(resource, old["files"])) <= set(map(resource, new["files"])),
                    f"{key}: lost retired paths")
-    prior = findings(before)
+    # A release may already point at a port first introduced by this candidate.
+    # Its older base has no port-owned claims. Keep the release's own declarations
+    # for the comparison and require the real registration on the candidate side.
+    baseline = dict(before)
+    linked = {key for key, mod in registry().items() if mod.get("port") == key}
+    for key in linked.intersection(after.keys() - before.keys()):
+        baseline[key] = {"runtime": key, "state": "reserved", "claims": [], "files": [],
+                         "hooks": [], "quest_maps": {}, "map_file_count": 0}
+    prior = findings(baseline)
     current = findings(after)
     return [row for key, row in sorted(current.items())
             if key not in prior or row["level"] != prior[key]["level"]]
@@ -59,8 +67,9 @@ def main():
     parser.add_argument("checkout", type=Path)
     parser.add_argument("--base", type=Path, help="PR base checkout (default: reviewed snapshot)")
     args = parser.parse_args()
-    base = snapshot(args.base) if args.base else load(ROOT / "catalog/monster-ports.json")
-    candidate = snapshot(args.checkout)
+    previous = declarations(args.base) if args.base else None
+    base = release_snapshot(previous) if previous is not None else load(ROOT / "catalog/monster-ports.json")
+    candidate = release_snapshot(declarations(args.checkout), base=previous, announce=True)
     changes = compare(base, candidate)
     for key, row in candidate.items():
         if row != base.get(key):

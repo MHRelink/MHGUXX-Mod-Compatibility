@@ -4,7 +4,7 @@ from collections import Counter
 
 from checks import assess, scan
 from observed import summarize
-from registry import same_field
+from registry import installed_build, same_field
 
 
 LEVELS = {"block": "阻断", "risk": "高风险", "review": "需复核", "change": "登记差异"}
@@ -33,9 +33,12 @@ def location(event):
 def catalog_findings(catalog, pairs, known, host, active, emit):
     # Never apply a different release's declarations. Installed overlays may
     # keep the same version, so a static base-release match remains a warning.
-    exact = {k: catalog[k] for k, m in active.items()
-             if k in catalog and catalog[k]["group"] != "ports"
-             and all(same_field(field, m[field], catalog[k][field]) for field in ("version", "kind"))}
+    exact = {}
+    for k, m in active.items():
+        if k in catalog and catalog[k]["group"] != "ports":
+            build = installed_build(catalog[k], m.get("_windows_entry"))
+            if all(same_field(field, m[field], build[field]) for field in ("version", "kind")):
+                exact[k] = build
     for pair, row in pairs.items():
         if not set(pair) <= active.keys():
             continue

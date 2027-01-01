@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>逍遥服 · 物品查询</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ef;color:#183531;font:15px/1.65 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:30px 22px}h1{font-size:30px;margin:0;letter-spacing:.03em}
+header,nav,.filters{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+small,#total,footer{color:#526b67;font-size:13px}header div{font:bold 12px monospace;color:#3d7369;letter-spacing:.12em}
+input,button,select{border:1px solid #c4d1c9;border-radius:7px;padding:10px 13px;font:inherit;background:white;color:inherit}
+input{flex:1;min-width:180px}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button:hover:enabled{background:#e7f0e7}.filters{margin:20px 0 12px}nav{margin:12px 0}
+article{background:white;border:1px solid #dbe3db;border-radius:10px;overflow:hidden}
+section{display:grid;grid-template-columns:70px minmax(170px,1fr) 2fr;gap:12px;padding:15px 20px;border-top:1px solid #e1e7df}
+section:first-child{border:0}.id{color:#407869;font:600 15px/1.8 monospace}b{font-size:17px}
+p{margin:0;overflow-wrap:anywhere}small{display:block}em{color:#8c4d17;font-style:normal;font-size:13px}
+footer{margin-top:22px}a{color:#1b685e}.pages{display:flex;gap:8px;align-items:center}
+.rare{display:inline-block;margin:5px 0 1px;padding:2px 8px;background:#e3efec;color:#2d5751;border-radius:4px;font:600 13px/1.6 monospace}.rare[data-grade="9"]{color:#744109;background:#fff0ca}.rare[data-grade="8"]{color:#474883;background:#ebedff}.mapped{color:#1c654a;font-size:13px;font-weight:600}summary{cursor:pointer;color:#1b685e;font-size:14px}details{margin-top:6px}
+.hunt{margin:6px 0;padding:6px 12px;background:#eff6f1;color:#16513c;border-left:3px solid #659e80;font-size:13px}
+.hunt strong{display:block}.hunt+.hunt{margin-top:4px}strong{font-weight:600}
+.uses{max-height:225px;overflow:auto;font-size:13px;background:#f5f8f4;padding:8px}footer a{display:inline-block;margin:0 1em 4px 0}
+section>div{min-width:0;overflow-wrap:anywhere}.sub{margin:5px 0}
+@media(max-width:650px){main{padding:16px}section{grid-template-columns:56px 1fr;padding:13px}section>div:last-child{grid-column:1/-1}.filters>*{width:100%}}
+</style>
+<main>
+<header><div>MHF FRONTIER &nbsp; / &nbsp; DAT 0x59</div><small>逍遥服 · 离线资料</small></header>
+<h1>物品查询</h1>
+<p class="sub">左列为逍遥服原始 ID。输入简繁名称或编号可查询，也可用 <b>GU 23260</b> 查移植后的编号。</p>
+<div class="filters"><input id="q" type="search" placeholder="名称、编号、任务或获取提示" aria-label="搜索物品">
+<select id="which" aria-label="按获取提示筛选"><option value="">全部物品</option><option value="all">六种怪物素材 · 获取提示</option><option value="gu">GU 整合包 · 含共用素材</option><option>眠鸟</option><option>苍眠鸟</option><option>苍白眠鸟</option><option>司银龙</option><option>辿异种司银龙</option><option>凍王龍</option></select>
+<select id="hunt" aria-label="按 GU 任务筛选" hidden><option value="">全部任务</option></select>
+<select id="rare" aria-label="按 GU 稀有度筛选" hidden><option value="">GU 稀有度</option></select>
+<button id="reset">重置</button></div>
+<nav><div id="total" aria-live="polite"></div><div class="pages"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></nav>
+<article id="results"></article>
+<footer>怪物筛选按原获取提示归类。橙色行显示 G 级或辿异种 ★4 原始掉落，末尾为来源表号。多个怪物可共用素材。<br>
+<span id="guide-note" hidden>绿色框列出 GU 任务调整后的单次抽取权重。RARE 为移植后的显示稀有度，可按此筛选。输入八位任务号可直接查看该任务。<br></span>
+配方来自逍遥服的生产与强化表，仅供对照。防具强化列保留原表顺序。GU 编号来自本地模组。<br>
+<a href="六种怪物掉落表.csv">各等级掉落</a><a href="六种怪物素材用途.csv">素材用途</a><a href="物品名称表.csv">原名表</a><a href="装备名称表.txt">装备名称</a><a href="mhfpac_profile_labels.csv">壁纸与条件</a><a href="mhfpac_titles.csv">称号与说明</a><a href="逍遥服物品与文本.sqlite3" download>SQLite 数据库</a></footer>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),rows=JSON.parse($('data').textContent),size=40;
+const normalize=v=>v.normalize('NFKC').toLowerCase();
+const quests=new Map();
+const search=rows.map(r=>{
+ const references=[];
+ for(const [number,[title,monster,methods]] of Object.entries(r[12])){
+  quests.set(number,title);
+  references.push(title,monster,...methods);
+ }
+ return normalize([...r.slice(1,6),r[10]?.[1]||'',r[10]?.[3]||'',...references].join('\n'));
+});
+if(quests.size){
+ $('hunt').hidden=$('guide-note').hidden=$('rare').hidden=false;
+ for(const grade of [...new Set(rows.map(r=>r[10]?.[2]).filter(Boolean))].sort((a,b)=>b-a)){
+  $('rare').add(new Option('GU RARE '+grade,grade));
+ }
+ for(const [number,title] of [...quests].sort((a,b)=>a[1].localeCompare(b[1],'zh-CN'))){
+  $('hunt').add(new Option(title,number));
+ }
+}
+if(!rows.some(r=>r[10])){$('which').querySelector('option[value=gu]').remove();document.querySelector('.sub').textContent='左列为逍遥服原始 ID。输入名称或编号可查询。'}
+let start=0,filtered=rows;
+function add(parent,tag,value='',cls=''){const el=document.createElement(tag);el.textContent=value;el.className=cls;parent.appendChild(el);return el}
+function show(){
+ const box=$('results');box.replaceChildren();
+ $('total').textContent=filtered.length.toLocaleString('zh-CN')+' 项 · 共 '+rows.length.toLocaleString('zh-CN')+' 个槽位';
+ $('page').textContent=(filtered.length?1+start/size:0)+' / '+Math.ceil(filtered.length/size);
+ $('prev').disabled=start===0;$('next').disabled=start+size>=filtered.length;
+ if(!filtered.length)add(box,'section','没有匹配项');
+ for(const [id,orig,simple,group,desc,hint,max,sell,buy,drops,gu,uses,byHunt,index] of filtered.slice(start,start+size)){
+  const row=add(box,'section');add(row,'div',String(id),'id');
+  const left=add(row,'div');add(left,'b',simple);if(orig!==simple)add(left,'small',orig);
+  if(gu)add(left,'div','GU '+gu[0]+(simple!==gu[1]?'　'+gu[1]:''),'mapped');
+  if(gu?.[2]){
+   const badge=add(left,'span','RARE '+gu[2],'rare');
+   badge.dataset.grade=gu[2];
+   add(left,'small','原版参照 · '+gu[3]+' #'+gu[4]);
+   add(left,'small','逍遥服稀有度索引 '+index);
+  }
+  add(left,'small','携带 '+max+'　卖 '+sell+'　买 '+buy);
+  const right=add(row,'div');add(right,'p',desc);add(right,'small',hint);
+  for(const [number,[title,monster,methods]] of Object.entries(byHunt)){
+   const guide=add(right,'div','','hunt');
+   add(guide,'strong','GU · '+title+'　'+number);
+   add(guide,'p',methods.join('、'));
+  }
+  for(const x of drops)add(add(right,'p'),'em',x);
+  if(uses.length){
+   const details=add(right,'details');
+   add(details,'summary','逍遥服装备用途 · '+uses.length.toLocaleString('zh-CN')+' 条');
+   details.addEventListener('toggle',()=>{
+    if(!details.open||details.querySelector('.uses'))return;
+    const list=add(details,'div','','uses');
+    for(const [part,num,name,type,n] of uses)add(list,'p',part+' '+num+'　'+(name||'特殊编号')+'　'+type+' ×'+n);
+   });
+  }
+ }
+}
+function update(){
+ const term=normalize($('q').value.trim()),which=$('which').value,hunt=$('hunt').value,rare=Number($('rare').value);
+ const id=/^\d+$/.test(term)?Number(term):null, gu=/^gu[\s#-]*(\d+)$/.exec(term);
+ filtered=rows.filter(r=>(!rare||r[10]?.[2]===rare)&&(!which||(which==='all'?r[3]:which==='gu'?r[10]:r[3]===which))&&(!hunt||r[12][hunt])&&
+     (gu?r[10]?.[0]===Number(gu[1]):quests.has(term)?r[12][term]:id===null?search[r[0]].includes(term):r[0]===id));
+ start=0;show()
+}
+$('q').oninput=$('which').onchange=$('hunt').onchange=$('rare').onchange=update;
+$('reset').onclick=()=>{$('q').value=$('which').value=$('hunt').value=$('rare').value='';update()};
+$('prev').onclick=()=>{start-=size;show()};$('next').onclick=()=>{start+=size;show()};show();
+</script></html>

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "gu-levels",
+  "entry": "points-free/registry.wat",
+  "build": "README.md",
+  "authors": [
+    "a3905579045-alt",
+    "super-wzk",
+    "mhgu-mods contributors"
+  ],
+  "permission": "Owner-authorized WAT maintenance source for the two standalone 0.9.28 variants. Original MIT notice retained in LICENSE. See the repository LICENSE for MulanPSL-2.0. Game assets excluded."
+}

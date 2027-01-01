@@ -4,6 +4,13 @@
 
 Choose an [authorized import or external pointer](../docs/team.md#source). Keep one working source for each runtime ID. Use `python tools/team.py list` for all locations or `python tools/team.py list ID` for the build guide, registration and plan.
 
+## 秘传珠与边境极之型 / Gu-levels and Frontier
+
+| 模块 / Module | 本体源码 / Source | 构建 / Build |
+|---|---|---|
+| [gu-levels 0.9.28](gu-levels/) | [点数制](gu-levels/points-free/) · [等级制](gu-levels/levels-free/) · 两版均独立且允许免素材 / Two standalone WAT variants with material waiver | [复编与开发 / Guide](gu-levels/README.md) |
+| [frontier-five 2.0.1](frontier-five/) | [边境极之型 11 风格 / 11 styles](frontier-five/main.c) | [复编 / Guide](frontier-five/REBUILD.md) |
+
 ## Daozaa · 外部源码 / External sources
 
 [五个 Relink 模块的公开入口、版本差异与同址复核 / Public sources and registration limits](../docs/daozaa.md)
@@ -76,13 +83,14 @@ These Relink development snapshots have [overlapping writes](../shared/sunbreak-
 
 The [asong-hp source](asong-hp/) is maintained here with upstream MIT notices. Quest Slow Motion uses [its 0.1.6 gameplay code](quest-slowmo/src/lib.rs) and a Relink adapter. The published 0.8.9 Hammer source covers weapon logic and build notes. Its complete native Relink adapter is unavailable in that revision. The [0.9 native adapter](rise-hammer/relink/01_plugins/rise_hammer/runtime/runtime.c) is in the development tree. Free Transmog 2.1 retains all 36 registrations and 84 optional model paths in the prior record. Windows mixed-mod evidence was updated. ARC members remain unverified.
 
-## Monster-Ports · 独立预留 / Additional reservations
+## 边境六项任务 / Frontier hunts
 
-以下是 [Monster-Ports](https://github.com/MHRelink/MHGUXX-Monster-Ports) 的其他运行模块。每组形态共用一个源码入口，保留独立的物种和任务预留。此表跟随原仓库开发主线。
+[任务与登记补丁](../docs/fz-monters/README.md) · [共享构建说明](../shared/fz-monters/README.md) · [GU 稀有度与权重](../shared/fz-monters/src/shared/gu_balance.py)
 
-Additional runtime groups from Monster-Ports follow upstream development. Each group shares a source entry while retaining individual species and quest reservations.
+| 运行模块 / Module | 版本 / Version | 形态 / Forms | 源码 / Source |
+|---|---|---|---|
+| [hypnoc-forest](hypnoc-forest/) | [0.4.0](../mods/hypnoc-forest/mod.json) | 眠鸟、苍眠鸟、苍白眠鸟 / Hypnocatrice trio | [控制器](hypnoc-forest/main.c) · [任务](hypnoc-forest/build.py) |
+| [mhfz-em140](mhfz-em140/) | [0.8.0](../mods/mhfz-em140/mod.json) | 司银龙与辿异种 / Harudomerugu and Zenith | [控制器](mhfz-em140/main.c) · [任务](mhfz-em140/build.py) |
+| [mhfz-em150](mhfz-em150/) | [0.1.0](../mods/mhfz-em150/mod.json) | 凍王龍 / Toa Tesukatora | [控制器](mhfz-em150/main.c) · [任务](mhfz-em150/build.py) |
 
-| 模块 / Module | 源码 / Source |
-|---|---|
-| [hypnoc-forest](hypnoc-forest/source.json) | [眠鸟三种 / Hypnocatrice trio](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/ports/hypnoc-forest) |
-| [mhfz-em140](mhfz-em140/source.json) | [司银龙与辿异种 / Harudomerugu and Zenith](https://github.com/MHRelink/MHGUXX-Monster-Ports/tree/main/ports/mhfz-em140) |
+Each runtime has a WASM build and a Windows x64 ABI 17 build. Use one per installation. The source tree contains no client dumps, game assets or packaged mods.
