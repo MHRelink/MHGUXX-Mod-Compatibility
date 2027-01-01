@@ -1,7 +1,7 @@
 """Build the Snowy Mountains Toa Tesukatora hunt entirely from local reviewed inputs."""
 from pathlib import Path
 from struct import unpack_from
-import json,shutil,sys
+import json,os,shutil,sys
 
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE.parent/'shared'),str(HERE.parent/'shiginryu')]
@@ -98,6 +98,14 @@ def build():
              preserve_area=True,attack_rows=len(rows),directions=directions,moves=moves,
              encounter=dict(attack=4.6,defense=.88,enraged_attack=round(4.6*ai['multiplier'],2)),
              detachable_tail=True,rewards=materials.rewards(150))
+    # Optional data import for the new Relink host. Loading a track bank never
+    # starts a hold or selects a pose. Source gameplay triggers are unconfirmed.
+    if mot := os.environ.get('FZ_TOA_HUNTER_MOT'):
+        from hunter_tracks import import_tracks
+        relink = os.environ.get('FZ_RELINK', HERE.parents[2] / 'MHGUXX-Relink')
+        tracks = import_tracks(mot, relink)
+        cfg.update(grip_pose=True, grip_frames=180, watch_joints=[0], grip_tracks=tracks)
+        print('Imported', len(tracks), 'hunter tracks,', sum(t['frames'] for t in tracks), 'frames')
     q.emit(NX,f'GUI/toa/{TAG}.tex',icon_tex.from_png(ASSETS/'icons'/f'{TAG}.png'))
     en='Toa Tesukatora'
     monster=dict(id=150,name=en,names=['トア・テスカトラ',en,None,None,None,None,None,'凍王龍','冻王龙'],
@@ -105,6 +113,8 @@ def build():
                  alerts_hunters=True,ailments=dict(allow_capture=False,base_thresholds=True),controller=cfg)
     content=dict(items=materials.items(150),monsters=[monster],quests=[quest()])
     text=json.dumps(content,ensure_ascii=False,separators=(',',':'))
+    if len(text.encode()) > 1 << 20:
+        raise ValueError('Relink controller registration exceeds 1 MiB')
     for target in (MOD,OUT):(target/'content.json').write_bytes(text.encode())
     (OUT/'hunt.h').write_text('static const char content[]='+json.dumps(text,ensure_ascii=False)+';\n',encoding='utf8')
     shutil.copyfile(HERE/'mod.ini',MOD/'mod.ini')
