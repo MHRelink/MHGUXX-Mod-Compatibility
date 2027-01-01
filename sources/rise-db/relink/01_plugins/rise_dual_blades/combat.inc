@@ -59,7 +59,7 @@ static float __attribute__((pcs("aapcs-vfp"))) db_physical(Word hit){
             (unsigned)(rate*DB_KijinJyuAttackRate*1000.f+.5f));
         rate*=DB_KijinJyuAttackRate;
     }
-    if(db_effective_bits())rate=db_offense_physical(a,hit,rate);
+    if(db_effective_bits()||(db_external()&&(db_policy&((3u<<22)|(15u<<26)))))rate=db_offense_physical(a,hit,rate);
     if(c->aerial&&!db_native_air(hit)&&call(0x2864c4,a,199,0,0)==1){
         TRACE("[db] airborne node=%u id=%u channel=%u raw1000=%u->%u",node,c->id,
               (unsigned)(c-contacts),(unsigned)(rate*1000.f+.5f),(unsigned)(rate*1100.f+.5f));
@@ -142,6 +142,20 @@ static void register_strike(Word a,unsigned index,float left){
     /* Both element and status scale in normal Demon and Archdemon Mode.
        Choose the per-hit factor from the actual hand's active GU type. */
     Word attr=U(r,0x3068);
+    Word info=U(a,0x13c4);
+    if(db_offense.trigger>0.f&&info&&db_external()&&!db_skills_inactive()&&s->abnormal){
+        /* GU channel 0 is the second attribute when both hands differ. */
+        unsigned hand=!channel&&H(info,0x344)?1:0;
+        unsigned type=H(info,0x342+2*hand),value=H(info,0x346+2*hand);
+        TRACE("[db] status id=%u hand=%u type=%u base=%u mask=%x",c->id,hand,type,value,attr);
+        if(type>=6&&type<=9&&value&&
+           !(attr&0x200302ffu)&&!(U(hit,0x4c)&8u)&&!H(hit,0x50)){
+            attr|=(unsigned[]){2,4,1,0x20000}[type-6];
+            U(r,0x3068)=attr;
+            H(hit,0x50)=value;
+            TRACE("[db] forced id=%u mask=%x value=%u",c->id,attr,value);
+        }
+    }
     F(r,0x30b4)*=.01f*(attr&0x2f0u?s->element:s->abnormal)*(attr&(0x2f0u|0x2000fu)?elem:1.f);
     if(!s->abnormal)db_no_ailment(hit);
     F(r,0x30b8)*=.01f*s->part;

@@ -13,7 +13,7 @@ DATA=Path('mods/RiseDualBlades/romfs/nativeNX/arc')
 GUIDE=Path('曙光双刀-使用说明.txt')
 FILES=(BASE/'mod.ini',BASE/'dual.dll',BASE/'librise_db.so',DATA/'player/quest/w11.arc',
        DATA/'rise_db/actions.arc',DATA/'rise_db/silk.arc',BASE/'effects.rgba',GUIDE)
-VERSION='2.4.0'
+VERSION='2.8.0'
 TAG='v'+VERSION.removesuffix('.0')+'-Relink'
 OUT=ROOT/'02_build/成品MOD/曙光双刀'/TAG/('曙光双刀_'+TAG+'.zip')
 

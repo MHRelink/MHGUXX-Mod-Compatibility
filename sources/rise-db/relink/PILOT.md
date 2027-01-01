@@ -2,15 +2,68 @@
 
 ## 现行开发预留 / Current development reservation
 
-[`sunbreak-core` v1.0-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/dbe2d8533753437e24c11fc3cbc66284a9dadfed/docs/planner.md) + `rise-db` v2.4-Relink
+天衣无缝、风绕、粉尘绕与狂龙症【翔】（核心 1.7、双刀 2.8）
+天衣无缝从首次确认命中大型怪物起算。保持近身，1 级约 30 秒、2 至 3 级约 15 秒启动。双刀动作耐力消耗减半，减免一次受击伤害，切书回复最多 50 点斩味。3 级免耐力与命中斩味消耗，切书清除五属性异常。远离目标或被击飞会失效。
+风绕沿用双刀已有铁虫丝技计时与 20、40 次命中档位。粉尘绕按本机可归属的 75、56、38 次命中蓄满，橙粉 20 秒、蓝粉 10 秒。橙粉受击吹飞时、蓝粉下次命中时向 GU 提交一次伤害。以出发配装攻击力的 30% 或 125% 计算，仍受任务防御影响。多目标按最近命中的一只结算，不模拟范围爆炸或粒子。狂龙症【翔】须配合【蚀】，克服后新增独立第四格翔虫，持续 30、60、90 秒，连续收刀 1、3、3 秒后消失。
+
+Heaven-Sent, Wind Mantle, Powder Mantle and Frenzied Bloodlust (core 1.7, DB 2.8)
+Stay near the last confirmed large monster after landing a hit. Heaven-Sent activates in 30/15/15 seconds. It halves DB stamina costs and one incoming hit. Swapping restores up to 50 sharpness. Rank 3 prevents stamina and melee sharpness loss and clears elemental blights on swap. Distance and knockback cancel it.
+Wind Mantle reuses DB Silkbind recovery at 20/40 hits. Powder Mantle needs 75/56/38 attributed hits. Orange lasts 20 seconds and triggers on damaging knockback. Blue lasts 10 seconds and triggers on the next hit. One GU damage request uses 30% or 125% of departure attack before quest defense. Only the last target is considered. No area blast or particle effect. Overcoming Bloodlust opens a fourth independent Wirebug slot for 30/60/90 seconds with Frenzied Bloodlust. Sheathing for 1/3/3 seconds removes it.
+
+SbMantleSnapshot is optional. The weapon consumes confirmed contact counts once via SB_MANTLE_POLL. No new hook. The core suppresses the local melee cost at the existing EDGE_CHANGE scope before checking other savings. DB uses the existing damage callback, clears the low ten elemental blight bits at actor+0x2850 on rank 3 swaps, and grants its own fourth wire timer. A burst sets status+1092 pending and submits damage via +0x9d6f8. No direct enemy HP writes. gu-levels shares damage BEFORE 0 and settlement AFTER 0. Unattributed bursts do not feed the contact counter.
+
+### 生存技能 / Survival skills
+
+双刀配装的生存技能（核心 1.6、双刀 2.7）
+钢壳的恩惠 3 级起每秒基础回复 1 点，普通红血、感染及伏魔期间暂停。回复速度只加快普通红血回复。体力回复量提升按 10%、20%、30% 修正，狂化再乘 75%，保留小数。气血（血气）按破坏部位实际失血的 3%、6%、10% 回复，间隔 0.2 秒。只认本机单次明确命中和已确认的破坏阶段，普通怯硬不触发。部分怪物的专用、延迟破坏标记及合并命中可能漏判。
+狂龙症【蚀】以首次可归属的大型怪物命中模拟进入战斗。感染每秒扣 1 点，调整攻击、属性、异常、双刀耐力消耗及回避窗口。累计动作值 600 起，后续每次加 100，上限 1000。克服后回复红血，狂化时回满，触发因祸得福，获得 20/25/25 点会心，持续 60/60/90 秒。120 秒未克服则重置，尚未模拟发病惩罚。钢壳 4 级的热伤害免疫未接入。
+
+Survival skills with core 1.6 and DB 2.7
+Kushala Blessing 3+ heals 1 base HP/s outside ordinary red recovery, infection and Dereliction. Recovery Speed accelerates ordinary red only. Recovery Up adds 10/20/30% before Berserk’s 0.75 multiplier. Blood Rite heals 3/6/10% of confirmed local damage on broken parts with a 0.2s cooldown. Ambiguous bundles, plain staggers and unverified species-specific breaks give no credit.
+Bloodlust starts on the first attributed large monster strike. Infection drains 1 HP/s and affects attack, element, status, DB stamina costs and dodge timing. Overcome at 600 cumulative motion value, rising by 100 per clear up to 1000. This restores red health, fills the Berserk pool, triggers Coalescence and grants 20/25/25 affinity for 60/60/90s. A 120s timeout resets progress. Failed Frenzy penalties and Kushala heat immunity remain unimplemented.
+
+Optional SbVitalSnapshot disables GU tiers 211, 213 and 214 for the linked client. RM game.hit.settle +0x97ddc BEFORE / AFTER 80 reads stage and confirmed motion / loss only. Shares the AFTER point with gu-levels (0). No monster writes. SB_VITAL_POLL drains a per-hunter queue and can signal a clear to Coalescence. The DB client owns temporary healing fractions, red recovery and infection. No save format changes.
+
+[`sunbreak-core` v1.7-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/3e5ec260e0f49553bcb6cc1167fd1ee9357b6032/docs/planner.md) + `rise-db` v2.8-Relink
 
 沿用六个角色槽方案文件。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
 
 - `+0xe0b54` AFTER 40 接管本机原始基础数值，包括双属性类型与属性值，保留先行修改和后续道具增益。
 - `+0xe0da0` AFTER 40 抑制装备位图原有效果，按曙光配装提供对应档位。没有原生位的虚拟结果保留。同位第三方加成不能可靠分辨。
-- `+0x178030` AFTER 40 只调整本机近战命中的物理、属性倍率输出。属性会心复用会心抽值，GU 149 查询仍有效时跳过。后续改写会心可能使预判失效。
+- `+0x178030` AROUND 40 标记本机近战消耗范围，原函数返回后调整物理、属性倍率。属性会心复用会心抽值，GU 149 查询仍有效时跳过。后续改写会心可能使预判失效。
+- `+0x29cdfc` AFTER 40 为本机曙光双刀返回斩味颜色，与 rise-sharpness 共用原生查询。按双刀和匠计算分段，接管时仅更新任务角色的当前值、上限和颜色。换回 GU 或失去归属时撤销。紫斩只校正属性比例，按扣斩前的颜色结算。
+- `+0x2ad288` AROUND 40 只对上述命中的负斩味消耗判定免耗。保留 GU 基础成本，双刀按剩余实际消耗处理鬼人激化。
+- `+0x2d6634` AROUND −40 在分段磨刀内部观察 GU 最终回复。仅完成磨刀后触发刚刃打磨。砥石使用高速化在初始化后设置角色磨刀动作的段数，保留更短路线。
 - `+0x17885c` AROUND 20 沿用原会心链。本机命中时处理弱点特效、超会心、精神抖擞、钢魂和痛恨。临时会心只在仍为本模块写入值时还原。
 - `+0x672b98`、`+0x67443c` AROUND 0 在本机配装生效时显示只读能力值和装备详情，Y 交还 GU。构建试点需要 `--planner` 和私有数据。
+
+曙光双刀 v2.6-Relink 接入配装时，狂化、奋斗沿用双刀已有判定。业铠【修罗】朱书加攻击并减防御，苍书加属性并减五耐。伏魔耗命每秒扣 1 点，最低留 1 点，狂化仍可致死。实际扣满 50、100 点分别升档，切书请求回复 50、100 点后重置，受体力上限和狂化治疗修正限制。朱书增加属性和异常积蓄，苍书增加攻击。动态修正随战斗结算，静态预览不含临时加成。没有独立的噬生虫模型，双刀未追加眩晕效果。
+
+With rise-db v2.6-Relink, planned builds reuse the existing Berserk and Strife checks. Mail of Hellfire trades defense for attack on Red and resistances for element on Blue. Dereliction drains 1 HP/s down to 1 HP. Berserk can still kill. At 50/100 actual HP drained, bonuses increase. Swapping resets the counter and requests 50/100 healing subject to the cap and Berserk. Red boosts element and status, Blue boosts attack. Static previews exclude transient changes. No Qurio models or extra stun on Dual Blades.
+
+Optional SbSwapSnapshot extends the existing status tail. Policy bits 26–29 carry Mail and Dereliction. The local recovery timer at +0x279c is held above the next step only during drain with red HP. The existing collision scope restores defense and resistances only if still owned. No additional hook or persistent field.
+
+[v1.4 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4) 双刀 2.5 从可选的 SbStatusSnapshot 读取攻势、状态异常必定累积。攻势按实际大型目标的毒、麻痹位生效。精准回避成功后在生成攻击时填补未抽中的异常手。单装时不启用。核心在原有近战输出记录毒来源，新增 `+0xa2388` AFTER 40 核对入队量与阈值，`+0xa2664` AFTER 40 只于原生毒跳后调整本次毒计时（状态块 +23720，4 字节浮点），不改怪物 HP、表或 GU 存档。多人及混合来源不作保证。
+
+Linux/Wine 任务 636，火龙原毒 30 跳、霞皮 Lv3 为 60 跳，每跳 5。训练目标精准回避后看到两手分别毒与爆破，麻痹命中触发攻势。Android ARM64 仅构建。
+
+DB 2.5 consumes the optional status tail on departure. The core uses two AFTER hooks to confirm local poison ownership and repeat a bounded number of whole intervals. GU still applies each tick. No new content IDs or save files.
+
+[v1.3 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4) 毒、麻痹、睡眠与爆破强化分手计入基础查询。沿用 `+0x178030` AROUND 40，按本次命中已确定的异常位和有效数值应用累积时攻击强化，与种类珠合并调整一次物理倍率。双刀保留动作和鬼人倍率。没有新增入口、内容 ID、怪物写入、存档字段或强制依赖。诊断版的怪物端观察不随包交付。
+
+v1.3 computes Poison, Paralysis, Sleep and Blast Attack per blade. Buildup Boost reuses the melee output and GU status decision, leaving the weapon in charge of motion scaling. No new registration, save fields or dependency.
+
+[v1.2 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4) 沿用原配装指纹。Linux/Wine 任务 636，刻银灭刃匠 0 为 350、匠 5 为 400。消耗 321→320 的一击按紫斩结算，下一击为白斩。回村切 GU 后同进程再出发，HUD 恢复 200/200。泥＝细切匠 4 为 390。分段磨刀 v0.4 默认三段，Lv1 可能没有额外提速。
+
+The core owns only the current local DB gauge during an active hunt (actor +0x2774/+0x2778 and +0x13f0). Colour queries feed the sharpness HUD. The sharpening action uses byte +7 after initialization. Other clients should leave Handicraft and the purple correction to the core. GU equipment, inventory, save structure and the weapon ABI are unchanged.
+
+### 早期结算 / Earlier settlement tests
+
+[v1.1 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4) 达人艺、利刃和刚刃打磨不复用满级 GU 映射。Linux/Wine 任务 636，隔离测试角色临时开启 GU 85、89 的位，两项查询均被抑制。分段回复 50→70→90→110 时不触发，磨完至 200 才启动 Lv1 保护，约 30 秒后恢复扣除。正序交付版混装双刀、自由幻化、曙光笛 v0.5、秘传珠点数版、凌光盾斧和分段磨刀，七模块正常加载退出。
+
+v1.1 scopes savings to local melee costs. The sharpening callback runs inside progressive-sharpen so an early stroke cannot grant protection. No changes to the DB client, ABI or save format. Master's Touch uses the same positive-roll prediction as Critical Element. Later peer alterations to affinity remain a limitation.
+
+### 过往验证 / Earlier tests
 
 [v1.0 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/3) 接入属性会心、属性弱特、属痛、破龙、破空、破流、破兽与破小，累计 13/25 种百龙珠。Linux/Wine 任务 636 火龙固定站位，单击实际扣血对照为属性弱特 27→29、属痛至三项叠加 16→19、破龙 12→13。双刀 v2.4、笛 v0.4、自由幻化、秘传珠点数版与核心正反序均正常退出。水栖正例、牙兽和小型仅做受控测试。
 

@@ -81,6 +81,11 @@ static bool reacting(Word a){
     unsigned mid=reaction_pose[reaction.src].mid;
     return U(bank,8+4*reaction.cell)==U(bank,8+4*slot[clip_for[mid]-1]);
 }
+/* The launch itself precedes the Wirefall window. A real debit is
+ * required by db_mantle_step, so a roar alone cannot trigger powder. */
+static bool db_mantle_knockback(Word a){
+    return reacting(a)?reaction.physics==2||reaction_pose[reaction.src].escape:original_reaction(a);
+}
 static bool valid_reaction(Word a){
     if(!reacting(a))return original_reaction(a);
     const struct ReactionPose *p=reaction_pose+reaction.src;

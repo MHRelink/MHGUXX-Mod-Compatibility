@@ -1,0 +1,125 @@
+/* Patch 014 rows 14/27 and 49-51. All balances belong to one hunter.
+ * Timers use 60 Hz actor ticks. Fractional recovery never banks at cap. */
+static struct DbVital {
+    Word actor;
+    unsigned progress,clears,infected,rem,internal;
+    float regen,drain,window,cooldown;
+} db_v;
+static bool db_internal_heal(void){return db_v.internal;}
+static void db_vital_reset(void){db_v=(struct DbVital){0};}
+static bool db_vital_local(Word a){
+    return db_vitals&&db_external()&&!db_skills_inactive()&&quest_slot==selected&&
+           selected<3&&db_berserk_local(a);
+}
+static unsigned db_vital_up(Word a){
+    return !db_v.internal&&db_vital_local(a)?db_vitals&3u:0;
+}
+static unsigned db_infection(Word a){
+    return db_v.actor==a&&db_v.infected&&db_vital_local(a)?db_vitals>>9:0;
+}
+static float db_frenzy_cost(Word a){
+    return 1.f-.1f*db_infection(a);
+}
+static unsigned db_cured_affinity(Word a){
+    return db_v.actor==a&&db_v.window>0&&!db_v.infected&&db_vital_local(a)?
+           ((db_vitals>>9)==1?20:25):0;
+}
+static unsigned db_vital_amount(Word a,unsigned cents,bool blue){
+    unsigned hp=H(a,0x13d6),cap=H(a,0x13d8);
+    if(hp>=cap){db_v.rem=0;return 0;}
+    if(cents>100000)cents=100000;
+    unsigned sum=cents*(10+(db_vitals&3u))*(blue?3:4)+db_v.rem;
+    unsigned whole=sum/4000;
+    db_v.rem=whole>=cap-hp?0:sum%4000;
+    return whole>cap-hp?cap-hp:whole;
+}
+static unsigned db_vital_scale(Word a,unsigned amount,bool blue){
+    return amount>1000?amount:db_vital_amount(a,amount*100,blue);
+}
+static void db_grant(Word a,unsigned cents,unsigned source){
+    unsigned gain=db_vital_amount(a,cents,db_berserk_active(a));
+    if(gain){
+        Word survived=0;
+        db_v.internal=1;
+        call(0x2f0c9c,a,gain,(Word)(uintptr_t)&survived,4);
+        db_v.internal=0;
+        if(db_berserk_active(a))db_berserk_red(a);
+    }
+    (void)source;
+    TRACE("[db] recovery src=%u raw100=%u gain=%u hp=%u rem=%u blue=%u",source,cents,gain,H(a,0x13d6),db_v.rem,page);
+}
+static void db_vital_step(Word a,float dt){
+    if(!db_vitals||quest_ended||!a||a!=owner||(int16_t)H(a,0x13d6)<=0||H(a,0x2506)==256){
+        db_vital_reset();return;
+    }
+    if(!db_vital_local(a)||!(dt>0.f&&dt<=6.f))return;
+    if(db_v.actor!=a)db_v=(struct DbVital){.actor=a};
+    unsigned speed=(db_vitals>>2)&3,kush=(db_vitals>>4)&7;
+    unsigned rite=(db_vitals>>7)&3,lust=db_vitals>>9;
+    Word pulse=(rite||lust)?db_rules(selected,DB_PULSE,0,0):0;
+    unsigned mv=pulse>>16,loss=pulse&65535;
+    if(db_v.cooldown>0)db_v.cooldown-=dt;
+    if(rite&&loss&&db_v.cooldown<=0){
+        db_v.cooldown=12;
+        db_grant(a,loss*(unsigned[]){0,3,6,10}[rite],112);
+    }
+    if(db_v.window>0&&(db_v.window-=dt)<=0){
+        db_v.infected=db_v.progress=0;
+        db_v.drain=db_v.window=0;
+    }
+    if(lust&&mv&&db_v.window<=0){
+        db_v.infected=1;db_v.window=7200;
+    }
+    if(db_v.infected){
+        db_v.progress+=mv;
+        if(mv)TRACE("[db] frenzy mv=%u sum=%u hp=%u",mv,db_v.progress,H(a,0x13d6));
+        if(db_v.progress>=600+100*db_v.clears){
+            db_wire_grant(a);
+            if(db_v.clears<4)db_v.clears++;
+            db_v.progress=db_v.infected=0;
+            (void)db_rules(selected,DB_PULSE,1,0); /* Coalescence */
+            db_v.window=lust==3?5400:3600;
+            db_v.drain=0;
+            unsigned end=H(a,db_berserk_active(a)?0x13d8:0x13da),hp=H(a,0x13d6);
+            if(end>hp){
+                Word survived=0;
+                db_v.internal=1;
+                call(0x2f0c9c,a,end-hp,(Word)(uintptr_t)&survived,4);
+                db_v.internal=0;
+                if(db_berserk_active(a))db_berserk_red(a);
+            }
+            TRACE("[db] overcome crit=%u ticks=%u hp=%u",db_cured_affinity(a),(unsigned)db_v.window,H(a,0x13d6));
+        }else if((db_v.drain+=dt)>=60){
+            db_v.drain-=60;
+            unsigned hp=H(a,0x13d6);
+            if(hp>1){
+                Word survived=0;
+                call(0x2f0c9c,a,0u-1,(Word)(uintptr_t)&survived,4);
+                if(db_berserk_active(a))db_berserk_red(a);
+                else if(H(a,0x13da)<hp)H(a,0x13da)=hp;
+            }
+            TRACE("[db] infection hp=%u blue=%u",H(a,0x13d6),page);
+        }
+    }
+    unsigned hp=H(a,0x13d6),end=H(a,0x13da);
+    bool red=!db_berserk_active(a)&&end>hp;
+    bool blocked=db_v.infected||db_scroll_level(DB_DERELICTION_SHIFT);
+    if(red&&(blocked||speed)&&F(a,0x279c)>=0&&F(a,0x279c)<7)F(a,0x279c)=7;
+    /* Recovery Speed affects only ordinary recoverable red. It cannot
+     * multiply Kushala ticks or turn the Berserk pool into free HP. */
+    float interval=red&&speed&&!blocked?120.f/(speed+1):
+                   (!red&&!blocked&&kush>=3?60.f:0.f);
+    if(!interval||hp>=H(a,0x13d8)){
+        db_v.regen=0;
+        if(hp>=H(a,0x13d8))db_v.rem=0;
+    }else if((db_v.regen+=dt)>=interval){
+        db_v.regen-=interval;
+        if(red){
+            Word survived=0;
+            db_v.internal=1;
+            call(0x2f0c9c,a,1,(Word)(uintptr_t)&survived,4);
+            db_v.internal=0;
+            TRACE("[db] red speed=%u hp=%u end=%u",speed,H(a,0x13d6),end);
+        }else db_grant(a,100,101);
+    }
+}
