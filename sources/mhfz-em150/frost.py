@@ -25,6 +25,9 @@ def strikes(q,arc,data,sdt):
         raw=sdt[offset+40*i:offset+40*i+40]
         delay,life,power,reaction,_,flags=unpack_from('<6H',raw)
         row=dict(row=index,delay=delay,life=life,power=power,element=raw[15]&254)
+        # Only these two source damage flags set the hunter's pending
+        # freeze bits. Ice element and the knockback class are independent.
+        row['freeze']=(u32(raw,20)>>22)&3
         records[i]=row
         if i in ids:
             at=16+32*index
@@ -54,6 +57,8 @@ def strikes(q,arc,data,sdt):
             joint,kind,_,_,_,_,radius,*points=unpack_from('<6H7f',sdt,at)
             row.update(radius=radius,start=points[:3],end=points[3:] if kind else points[:3])
             row['parameters']=unpack_from('<4f4i',sdt,parameters+32*i)
+    assert {i:r['freeze'] for i,r in records.items() if r['freeze']}=={
+        16:2,20:1,21:2,23:1,41:2,43:1,55:1,83:2}
     pack_into('<I',hde,8,len(records))
     hts=hts[:16]+bytes(len(groups)*8)
     pack_into('<I',hts,8,len(groups))
@@ -160,7 +165,7 @@ def emit_sound(q,arc,mod,out,data,ids):
     (out/'voice.h').write_text(header)
     return cues,audit
 
-def emit_scene(q,arc,mod,out,data,inputs,cues,shots):
+def emit_scene(q,arc,mod,out,data,inputs,cues,shots,rows):
     import math
     assets={(k,n.split('\\')[-1]):fn() for n,k,_,_,fn in q.members(arc)
             if n.startswith('effect\\') and k in (0x58a15856,0x2749c8a8,0x241f5deb)}
@@ -187,6 +192,7 @@ def emit_scene(q,arc,mod,out,data,inputs,cues,shots):
         fx(125,t,255,1261,12,512,70)
         events[-1][-1]=next(s['offset'] for s in shots if s['shell']==25+i)
     needed={(e[3],e[4]) for e in events}|{(s['bank'],s['sel']) for s in shots}
+    needed.update((1262,i) for i in (8,9,18))
     meshes=IceMeshes(assets)
     ids,report,linked,seq,layers,children,routes,keys,drifts=compile_routes(banks,needed,meshes)
     payload=keys+drifts+meshes.vertices+meshes.indices
@@ -201,6 +207,8 @@ def emit_scene(q,arc,mod,out,data,inputs,cues,shots):
     def add(typ,name,values):
         nonlocal header
         header+='static const '+typ+' '+name+'='+array_c(values)+';\n'
+    add('unsigned char','frost_kind[]',[v['freeze'] for v in sorted(rows.values(),key=lambda r:r['row'])])
+    add('unsigned','frost_routes[]',[ids[1262,i] for i in (8,9,18)])
     add('Mesh','mesh[]',meshes.records)
     add('Layer','layers[]',layers)
     add('Child','children[]',children or [[0,0,0,0,[0,0,0]]])

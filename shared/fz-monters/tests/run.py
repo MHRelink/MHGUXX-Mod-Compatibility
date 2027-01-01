@@ -30,6 +30,7 @@ def main():
         run(sys.executable,'-B',*args)
     py('tests/verify_payloads.py','--runtime',runtime)
     py('tests/check_resources.py')
+    py('tests/check_toa_tracks.py')
     py('tests/check_materials.py')
     py('tools/material_guide.py','--runtime',runtime,'--check')
     py('tests/check_weights.py')
@@ -45,7 +46,7 @@ def main():
     if options.wamr:
         py('src/hypnoc/tests/wamr.py')
     for test in ('src/hypnoc/tests/wasm.mjs','src/shiginryu/test_ai.cjs','src/shiginryu/test_effects.cjs',
-                 'src/toa/test_combat.cjs'):
+                 'src/toa/test_combat.cjs','src/toa/test_freeze.cjs'):
         run('node',test)
     if options.dist:
         dist=options.dist.resolve()

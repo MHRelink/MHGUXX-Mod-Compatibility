@@ -63,6 +63,26 @@ class FrontierHunts(unittest.TestCase):
         self.assertEqual({c["first"] for c in toa["claims"] if c["type"] == "reward"},
                          {715001, 815001, 915001})
 
+    def test_integrated_payload_matches_registered_romfs_paths(self):
+        payload = load(ROOT / "shared/fz-monters/tests/expected-files.json")
+        for key, mod in self.hunts.items():
+            with self.subTest(module=key):
+                prefix = f"{key}/romfs/nativeNX/"
+                actual = [path.removeprefix(prefix).casefold() for path in payload if path.startswith(prefix)]
+                self.assertCountEqual(actual, [path.casefold() for path in mod["files"]])
+
+    def test_old_toa_is_not_the_integrated_build(self):
+        key = "mhfz-em150"
+        for native in (False, True):
+            with self.subTest(native=native):
+                self.manifests(native)
+                ini = self.folder / key / "mod.ini"
+                current = ini.read_text(encoding="utf8")
+                self.assertIn("version = 0.2.0", current.splitlines())
+                ini.write_text(current.replace("version = 0.2.0", "version = 0.1.0"), encoding="utf8")
+                with self.assertRaisesRegex(ValueError, "mhfz-em150: version"):
+                    check_install(self.folder, self.hunts)
+
     def test_changed_arc_members_follow_each_form(self):
         for owner, expected in (("hypnoc-forest", 63), ("mhfz-em140", 50), ("mhfz-em150", 23)):
             mod = self.hunts[owner]
@@ -200,7 +220,7 @@ class FrontierHunts(unittest.TestCase):
         path.write_text(json.dumps(dict(
             format="mhguxx-rm-compat", schema=1, platform="windows", launcher="1.1-preview",
             game="1.4.0", api=1, native_abi=17, hook_stats=False, registrations=[], claims=[], conflicts=[],
-            modules=[dict(id=key, version="0.1.0", state="loaded", order=1, kind="native",
+            modules=[dict(id=key, version=self.hunts[key]["version"], state="loaded", order=1, kind="native",
                           hooks_disabled=False, batch="none", native_abi=17)])), encoding="utf8")
         self.assertIn("kind", preview(self.mods, snapshot=path)["modules"][0]["changes"])
         verified = capture(path, self.folder)

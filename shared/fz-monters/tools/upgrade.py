@@ -13,8 +13,8 @@ import tempfile
 BIRD, DRAGON, TOA, MENU = 'hypnoc-forest', 'mhfz-em140', 'mhfz-em150', 'hunt-collections'
 HUNTERS = (BIRD, DRAGON, TOA)
 MODULES = (*HUNTERS, MENU)
-RELEASE = '2027.01.01'
-VERSIONS = {BIRD:'0.4.0', DRAGON:'0.8.0', TOA:'0.1.0', MENU:'1.3.0'}
+RELEASE = '2027.01.01-toa.1'
+VERSIONS = {BIRD:'0.4.0', DRAGON:'0.8.0', TOA:'0.2.0', MENU:'1.3.0'}
 ITEM_IDS = set(range(23140,23172)) | set(range(23200,23242)) | set(range(23249,23276))
 ROWS = {
     11914001: (DRAGON,11914001,330,'mh.legacy',1,3),
@@ -36,12 +36,12 @@ CURRENT = {
     'WASM': {
         BIRD: '281076953459339cc4d7ca543854e8f135317d6790c21b4640909a9fc169bf62',
         DRAGON: 'b5667d8d12272482b61e54883dde84a8405fe3b42746d2ae56e880e6f781175a',
-        TOA: '92735b1e4d96cf7d38125136b45c3a57cb471ef988bc98eb1eb464ccd27bd8fa',
+        TOA: '940faff53aa66a7b4494ecc1b44a854f4b94417a6ed48c05ded2b514b8797c33',
     },
     'Windows-x64': {
         BIRD: '73477ab0abf54b899ca591ab91ecc243245567ee9a1c71d68bdbad607348fd07',
         DRAGON: 'd3b52c6763da6a03fb65b6a5b59fa177c0d901407d39c8222d829781355d7823',
-        TOA: '1fc7ede545ad219118d3a6200340066132076ad82baad5ce02d93ad7eca15655',
+        TOA: '462d7cfe69b8f095332d0e51f224e9b54f9e77a44af7531e38a68385a285ea56',
     },
 }
 MENU_DIGEST = '4210b59b928f48c9c92597775e7aa519fd14c2457006f86347835eb51910b11c'
@@ -69,6 +69,8 @@ KNOWN = {
         'd9afcfc334df4eec23fa68bbfeec5bf3ee85974cfb9dfd5f7ce0b204d1044798', # 2027.01.01 before corpse collision fix
     },
     TOA: {
+        '92735b1e4d96cf7d38125136b45c3a57cb471ef988bc98eb1eb464ccd27bd8fa', # 2027.01.01, before hunter reactions
+        '1fc7ede545ad219118d3a6200340066132076ad82baad5ce02d93ad7eca15655', # 2027.01.01, before hunter reactions
         'eb2c6c3840de88cb9b1bfd52748fe7292fe3339b6a09fa263ee766dfe73f53b3', # 2027.01.01 before GU rarity and drop balancing
         '99612a2e8fd3981877d6b0550b80482b2746cccba0c2925e79160f44fbc2761a', # 2027.01.01 before GU rarity and drop balancing
         '373c4ebee06e6281e131d06f77095429bd37c92575b43abbf2b69acf20a3473c', # 2027.01.01 before Area 8 glyph fix
@@ -177,6 +179,7 @@ def unpack(package, stage):
         require(z.namelist().count('manifest.json')==1, '缺少唯一的整合包清单')
         info = json.loads(z.read('manifest.json'))
         require(info.get('release')==RELEASE and info.get('modules')==VERSIONS and
+                info.get('requires')==['controller.reaction_tracks','RM_ACTION_REACTION_TRACK'] and
                 info['game']=='1.4.0' and info['native_abi']==17 and
                 info['variant'] in ('WASM','Windows-x64') and info['quest_ids']==sorted(ROWS),
                 '请选择本版完整整合包')
@@ -373,6 +376,7 @@ def install(root, package, apply=False):
     with tempfile.TemporaryDirectory(prefix='FZ-stage-',dir=root if apply else None) as tmp:
         stage = Path(tmp)
         variant = unpack(package,stage)
+        print('凍王龍 0.2.0 需要支持 reaction_tracks 的 Relink。此工具只处理模组，宿主需单独准备。')
         changes = plan(runtime, stage)
         if not changes:
             print(f'{variant} 已安装，酒馆登记齐全。')

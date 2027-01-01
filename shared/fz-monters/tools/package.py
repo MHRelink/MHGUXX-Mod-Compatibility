@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tests'))
 from verify_payloads import RELEASE, ENTRIES, HUNTS, VERSIONS, check_dist, digest, files
 
-STAMP = tuple(map(int, RELEASE.split('.'))) + (0, 0, 0)
+STAMP = tuple(map(int, RELEASE.partition('-')[0].split('.'))) + (0, 0, 0)
 
 
 def emit_json(path, data):
@@ -46,7 +46,8 @@ def release(build, out):
         else:
             stage(build, runtime)
         emit_json(base / 'manifest.json', dict(common, variant=variant, game='1.4.0',
-                  native_abi=17, sha256=files(runtime)))
+                  native_abi=17, requires=['controller.reaction_tracks', 'RM_ACTION_REACTION_TRACK'],
+                  sha256=files(runtime)))
         note = (ROOT / 'docs/安装与切换.md').read_text(encoding='utf-8')
         note = note.replace('# FZ Monters · 安装与切换', f'# FZ Monters · {variant} · {RELEASE}', 1)
         (base / 'README.md').write_bytes(note.encode())
@@ -67,7 +68,7 @@ def archive_previous(dist):
     if not index.exists():return None
     record=json.loads(index.read_bytes())
     previous=record.get('release','')
-    if not re.fullmatch(r'[0-9]{4}\.[0-9]{2}\.[0-9]{2}',previous) or previous>RELEASE:
+    if not re.fullmatch(r'[0-9]{4}\.[0-9]{2}\.[0-9]{2}(?:-toa\.[1-9][0-9]*)?',previous) or previous>RELEASE:
         raise ValueError('Cannot archive an unknown or newer release')
     dest=dist/'history'/previous
     if previous!=RELEASE and (dest.parent.is_symlink() or dest.is_symlink() or dest.exists()):

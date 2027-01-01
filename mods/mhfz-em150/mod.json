@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "mhfz-em150",
   "name": "冻王龙 · 雪山冻王",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "owner": "a3905579045-alt",
   "group": "team",
   "kind": "wasm",
@@ -10,8 +10,8 @@
   "api": 1,
   "evidence": {
     "hooks": "No main-relative hooks. The controllers use Relink V2 services. The seven Pub hooks remain in hunt-collections.",
-    "resources": "12 RomFS paths. 23 changed member paths in the em150_00 and q11915001 ARCs. Both 2027.01.01 builds compared with their local build inputs. See shared/fz-monters/verify_archives.py.",
-    "content": "Snowy Mountains hunt 11915001, species 150, icon 19850, 16 items, horn and wing rewards, tail carve. Local build and assisted offline reward tests. See docs/fz-monters/README.md."
+    "resources": "12 RomFS paths. 23 changed member paths in the em150_00 and q11915001 ARCs. Both 2027.01.01-toa.1 builds compared with their local build inputs. See shared/fz-monters/verify_archives.py.",
+    "content": "Snowy Mountains hunt 11915001, species 150, icon 19850, 16 items, horn and wing rewards, tail carve. Offline hunter reactions tested on both backends under Wine 11. Assisted rewards tested on 0.1.0. See docs/fz-monters/README.md."
   },
   "claims": [],
   "archives": {
@@ -51,7 +51,8 @@
   "notes": [
     "Choose either the WASM controller or its Windows x64 native ABI 17 build (toa.dll). Both use the same ID and content.",
     "Keep the Pub catalog from the same build. No separate runtime directory for secondary forms.",
-    "The optional source importer embeds hunter pose tracks 190–195 in this controller only. The release omits them. No global motion bank, additional hook or gameplay trigger."
+    "Both builds include six solo hunter reactions (190–195). They use controller-local tracks with no global motion bank or additional hooks.",
+    "Requires Relink reaction_frames, reaction_tracks and RM_ACTION_REACTION_TRACK (32), available in a3905579045-alt/MHGUXX-Relink at f937972f. ABI 17 alone does not confirm support."
   ],
   "windows_native": {
     "entry": "toa.dll",

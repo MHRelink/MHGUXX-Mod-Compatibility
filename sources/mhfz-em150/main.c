@@ -25,6 +25,7 @@ static void sound(const RmMonsterFrameV1 *f,int cue) {
 }
 
 #include "scene.h"
+#include "freeze.h"
 
 RM_EXPORT("rmod_init") int init(void) {
     trace_init();
@@ -155,6 +156,7 @@ RM_EXPORT("rmod_monster_think_v2") uint32_t think(RmMonsterExchangeV2 *x) {
     if(rm_monster_pose_v1(&pose))pose.joint_count=0;
     trace_hunt(v);
     scene(f);
+    hunter_frost(v);
     break_state(v,o);
     corpse_collision(f,o);
     if(flags&(RM_MONSTER_RETIRED|RM_MONSTER_SUSPEND|RM_MONSTER_AREA_CHANGED|RM_MONSTER_SLAIN|RM_MONSTER_REACTION|RM_MONSTER_SEEK)) {

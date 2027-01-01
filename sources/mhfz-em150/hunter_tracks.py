@@ -8,7 +8,8 @@ from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
 from math import cos, sin, tau
 from pathlib import Path
-from struct import unpack_from
+from struct import pack, unpack_from
+from zlib import compress, decompress
 
 MOT_SHA256 = '6a1f5dc9acbab849168f914a2b10d600d608b44d39e35270ad07d9fb877d6495'
 # The two hunter rigs have an empty scene root, a carrier, then 19 body nodes.
@@ -17,16 +18,54 @@ BODY = (0, 14, 15, 16, 17, 18, 19, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 3, 4)
 LENGTHS = (79, 179, 113, 177, 11, 117)
 
 
-def _layer(data, slot, expected):
+def _source_block(data, slot):
     group, index = divmod(slot, 100)
     count, base = unpack_from('<II', data, 8 * group)
     if not (index < count and count == 100):
         raise ValueError(f'Missing MOT slot {slot}')
     start, = unpack_from('<I', data, (base & ~3) + 4 * index)
-    kind, nodes, length, repeat, restart = unpack_from('<5I', data, start)
+    length, = unpack_from('<I', data, start + 8)
+    return data[start:start+length]
+
+
+def extract(source):
+    """Keep the paired authored curves only. No unrelated motions or actor data."""
+    data = Path(source).read_bytes()
+    if sha256(data).hexdigest() != MOT_SHA256:
+        raise ValueError('Expected the reviewed em150 MOT directory')
+    blocks = bytearray(b'TOA1')
+    for i in range(190, 196):
+        for slot in (i, i+200):
+            block = _source_block(data, slot)
+            blocks.extend(pack('<HI', slot, len(block)))
+            blocks.extend(block)
+    return compress(blocks, 9)
+
+
+def _unpack(payload):
+    data = decompress(payload)
+    if not data.startswith(b'TOA1'):
+        raise ValueError('Bad em150 curve directory')
+    pos, layers = 4, {}
+    for i in range(190, 196):
+        for expected in (i, i+200):
+            slot, size = unpack_from('<HI', data, pos)
+            pos += 6
+            block = data[pos:pos+size]
+            if expected != slot or len(block) != size or size < 20 or unpack_from('<I', block, 8)[0] != size:
+                raise ValueError(f'Bad em150 block at {expected}')
+            layers[slot] = block
+            pos += size
+    if pos != len(data):
+        raise ValueError('Trailing data after em150 curves')
+    return layers
+
+
+def _layer(data, slot, expected):
+    kind, nodes, length, repeat, restart = unpack_from('<5I', data)
     if (kind, nodes) != (0x80000002, expected) or repeat not in (0, 1):
         raise ValueError(f'Unexpected MOT header {slot}')
-    pos, curves = start + 20, []
+    pos, curves = 20, []
     for node in range(nodes):
         _, n, size = unpack_from('<3I', data, pos)
         cursor, axes = pos + 12, {}
@@ -50,7 +89,7 @@ def _layer(data, slot, expected):
             raise ValueError(f'Unexpected hunter rig channel layout {slot}/{node}')
         curves.append(axes)
         pos += size
-    if pos != start + length:
+    if pos != length:
         raise ValueError(f'Unexpected MOT block length {slot}')
     frames = 1 + max(c[-1][1] for axes in curves for c in axes.values())
     return frames, (restart if repeat else None), curves
@@ -87,18 +126,16 @@ def _translations(axes, frames):
     return [tuple(_sample(axes[k], f) / 16 for k in (6, 7, 8)) for f in range(frames)]
 
 
-def import_tracks(mot, relink):
-    data = Path(mot).read_bytes()
-    if sha256(data).hexdigest() != MOT_SHA256:
-        raise ValueError('Expected the reviewed em150 MOT directory, not a wrapped archive')
-    helper = Path(relink) / 'sdk/runtime-mod/rmod_grip.py'
+def import_tracks(payload):
+    layers = _unpack(payload)
+    helper = Path(__file__).resolve().parents[2] / 'vendor/relink/rmod_grip.py'
     spec = spec_from_file_location('rmod_grip', helper)
     sdk = module_from_spec(spec)
     spec.loader.exec_module(sdk)
     tracks = []
     for slot, length in enumerate(LENGTHS, 190):
-        frames, loop, lower = _layer(data, slot, 9)
-        n, other_loop, upper = _layer(data, slot + 200, 12)
+        frames, loop, lower = _layer(layers[slot], slot, 9)
+        n, other_loop, upper = _layer(layers[slot+200], slot + 200, 12)
         if frames != length or n != length or loop != other_loop or loop != (0 if slot in (191, 194) else None):
             raise ValueError(f'Mismatched hunter pair {slot}/{slot+200}')
         legs = {j: _rotations(c, frames) for j, c in zip(BODY[:7], lower[2:], strict=True)}
@@ -108,3 +145,15 @@ def import_tracks(mot, relink):
                                       carrier_rotations=_rotations(lower[1], frames),
                                       carrier_offsets=_translations(lower[1], frames)))
     return tracks
+
+
+if __name__ == '__main__':
+    from argparse import ArgumentParser
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('mot', type=Path, help='Reviewed decompressed em150 motion directory')
+    parser.add_argument('out', type=Path, help='Destination for the twelve paired layers')
+    args = parser.parse_args()
+    raw = extract(args.mot)
+    import_tracks(raw)
+    args.out.write_bytes(raw)
+    print(sha256(raw).hexdigest(), args.out.name)
