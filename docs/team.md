@@ -90,9 +90,9 @@ The library lives under `shared/quest-utils/` or can point upstream. Declare dir
 1. 任一有写权限的成员可在分支里编辑已共享源码。`owner` 是联系负责人。保留原作者署名和授权，不要求原作者本人提交。使用外部入口时遵循原仓库权限。
 2. 在 PR 写明受影响模块、调整前后的写入与占用、旧配置兼容性和验证结果。源码行为变更时更新开发预留。只有正式交付时才按[登记说明](../CONTRIBUTING.md)更新 `mods/<id>/` 和两份报告，并在同一 PR 删除已转正的预留，保留尚在开发的部分。取消计划时同步处理仅由该预留关联的源码，防止失去归属。
 3. `python tools/team.py check` 返回 0 表示无预留阻断，1 表示冲突，2 表示输入或登记错误。`--json` 便于工具读取。PR 自动检查还会列出改动源码涉及的模块和没有同步改动登记的模块，请在评审中说明原因。检查基于申报数据，无法推断源码中的全部写入。
-4. 在隔离环境验证相关组合，涉及顺序时测试两个方向，记录实测、仅编译及未测项。主分支要求通过 `registry` 检查并经另一名成员批准。成员更新分支后再合并。发现旧冲突或互斥基线变化时保留原有复核规则。
+4. 在隔离环境验证相关组合，涉及顺序时测试两个方向，记录实测、仅编译及未测项。合并到 `main` 前，需将 PR 分支更新到最新的 `main`，并通过 `registry` 检查。无需另一名成员批准。发现旧冲突或互斥基线变化时保留原有复核规则。
 
 1. Anyone with write access may edit shared code on a branch. Keep original attribution and authorization. `owner` is the contact. External repositories retain their own permissions.
 2. Explain affected modules, changed writes and ownership, configuration compatibility and verification in the PR. Update plans during development. On release update [metadata and both reports](../CONTRIBUTING.md) and remove fulfilled reservations in the same PR. Keep outstanding claims. On cancellation also handle sources linked solely to the canceled plan.
 3. `python tools/team.py check` returns 0 for no planning blockers, 1 for conflicts and 2 for invalid data. Use `--json` for tooling. PR checks list affected modules and unchanged declarations for review. The checker relies on declared behavior and cannot infer all writes from source.
-4. Test relevant combinations in isolation and both load orders where applicable. Distinguish runtime tests, builds and gaps. Merge an up-to-date branch after the `registry` check and an independent approval. Existing baseline review rules still apply.
+4. Test relevant combinations in isolation and both load orders where applicable. Distinguish runtime tests, builds and gaps. Before merging into `main`, bring the PR branch up to date with `main` and wait for the `registry` check to pass. Approval from another member is not required. Existing baseline review rules still apply.
