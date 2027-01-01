@@ -1,6 +1,7 @@
 """Project public ownership and runtime dependencies from Monster-Ports."""
 
 from pathlib import Path
+import sys
 
 from registry import ID, ROOT, check_claim, ensure, load, parse_hook, resource, save
 
@@ -84,7 +85,7 @@ def project(p):
     }
 
 
-def snapshot(checkout):
+def declarations(checkout):
     table = {}
     for folder, file in [("ports", "port.json"), ("weapons", "weapon.json")]:
         for path in sorted((checkout / folder).glob("*/" + file)):
@@ -98,9 +99,63 @@ def snapshot(checkout):
                 path.parent.name == key and key not in table and ID.fullmatch(key),
                 f"ambiguous port {key}",
             )
-            table[key] = project(entry)
+            table[key] = entry
     ensure(table, "no Monster-Ports registrations in this checkout")
     return table
+
+
+def release_snapshot(entries, *, base=None, announce=False):
+    """Include reviewed releases that have not yet reached the port registry.
+
+    Each supplement describes the exact prior items/ranks, or null for a new
+    port. Everything else must match the in-tree release, including ownership.
+    Never patch the checkout or hide a deletion in a Monster-Ports PR.
+    """
+    merged = dict(entries)
+    reviewed = load(ROOT / "catalog/monster-ports.json")
+    supplements = load(ROOT / "catalog/port-supplements.json")
+    for runtime, members in supplements.items():
+        ensure(ID.fullmatch(runtime), "invalid supplemental runtime")
+        release = load(ROOT / "mods" / runtime / "mod.json")
+        ensure(release["id"] == release.get("port") == runtime, f"{runtime}: expected a linked release")
+        for member, prior in members.items():
+            ensure(ID.fullmatch(member), "invalid supplemental port")
+            source = load(ROOT / "sources" / runtime / "ports" / member / "port.json")
+            ensure(source["module"] == member and source.get("runtime_module", member) == runtime
+                   and source["maintainer"] == release["owner"] and source["state"] == "active"
+                   and project(source) == reviewed.get(member),
+                   f"{member}: review the release and catalog together")
+            current = entries.get(member)
+            if current == source or current == dict(source, state="retired"):
+                continue
+            if prior is not None:
+                ensure(isinstance(prior, dict) and prior and prior.keys() <= {"items", "ranks"}
+                       and all(isinstance(values, list) and set(values) <= set(source[k])
+                               for k, values in prior.items()),
+                       f"{member}: invalid prior claims")
+                expected = dict(source, **prior)
+            else:
+                expected = None
+            ensure(current == expected or (prior is None and current == dict(source, state="reserved")),
+                   f"{member}: unrecognized upstream declaration, review the supplement")
+            if base is not None:
+                old = base.get(member)
+                ensure(old == current or (old is None and prior is None),
+                       f"{member}: cannot revert a registered port to its prior state")
+            if announce:
+                state = current["state"] if current is not None else "absent"
+                print(f"SUPPLEMENT {member}: upstream {state}, release {runtime} {release['version']}",
+                      file=sys.stderr)
+            merged[member] = source
+    return {key: project(merged[key]) for key in sorted(merged)}
+
+
+def snapshot(checkout, *, include_releases=False):
+    """Project the checkout verbatim unless explicitly checking the released packages."""
+    entries = declarations(checkout)
+    if include_releases:
+        return release_snapshot(entries, announce=True)
+    return {key: project(value) for key, value in entries.items()}
 
 
 def routes(table):
@@ -130,6 +185,25 @@ def routes(table):
     return active, deps
 
 
+def _filter_retired_archives(m, table):
+    # Archive annotations repeat their parent paths in mod.json.
+    # Remove only paths exclusive to retired forms, keeping shared maps.
+    live, retired = set(), set()
+    for entry in table.values():
+        if entry["runtime"] != m["id"]:
+            continue
+        paths = list(map(resource, entry["files"]))
+        if entry.get("state") == "retired":
+            split = entry.get("map_file_count", 0)
+            live.update(paths[:split])
+            retired.update(paths[split:])
+        else:
+            live.update(paths)
+    drop = (retired - live) & set(map(resource, m["archives"]))
+    m["files"] = [p for p in m["files"] if resource(p) not in drop]
+    m["archives"] = {p: v for p, v in m["archives"].items() if resource(p) not in drop}
+
+
 def attach(mods, table, *, ownership=False):
     """Keep retired ownership for planning, excluding inactive content from play."""
     active, deps = routes(table)
@@ -141,6 +215,8 @@ def attach(mods, table, *, ownership=False):
             ensure(ident in table and table[ident]["runtime"] == ident, f"{ident}: missing linked port")
             if not ownership and ident not in active:
                 del mods[ident]
+            elif not ownership and m["archives"]:
+                _filter_retired_archives(m, table)
         elif ident in table:
             raise ValueError(f"{ident}: link the existing port before registering the same ID")
     for member, entry in table.items():
@@ -203,7 +279,7 @@ if __name__ == "__main__":
     p.add_argument("checkout", type=Path)
     p.add_argument("--update", action="store_true", help="rewrite the metadata-only snapshot")
     args = p.parse_args()
-    actual = snapshot(args.checkout)
+    actual = snapshot(args.checkout, include_releases=True)
     attach(registry(), actual)
     out = ROOT / "catalog" / "monster-ports.json"
     if args.update:

@@ -10,13 +10,77 @@
   "api": 1,
   "evidence": {
     "hooks": "No main-relative hooks. The controllers use Relink V2 services. The seven Pub hooks remain in hunt-collections.",
-    "resources": "24 RomFS paths checked against both 2027.01.01 builds. Quest ARC and loose files compared. Internal ARC ownership is not exhaustive.",
+    "resources": "24 RomFS paths. 50 changed member paths in 2 enemy and 2 quest ARCs. Zenith tail records sharing one member name count once. Both 2027.01.01 builds compared with their local build inputs. See shared/fz-monters/verify_archives.py.",
     "content": "Standard and Zenith hunts (11914001 / 11914002) in one runtime. 32 items including the six existing IDs. Zenith tail carve. Local build and assisted offline reward tests. See docs/fz-monters/README.md."
   },
   "claims": [],
-  "archives": {},
+  "archives": {
+    "arc/enemy/em074_01.arc": [
+      "enemy/dt_base/em074_01_dtbparts",
+      "enemy/hagi/hagi_s0_em074_01",
+      "enemy/hagi/hagi_s1_em074_01",
+      "enemy/hagi/hagi_s2_em074_01",
+      "enemy/hagi/hagi_s3_em074_01",
+      "enemy/hagi/hagi_s4_em074_01",
+      "enemy/hit_data/em074_01_attackdata",
+      "enemy/hit_data/em074_01_bodydata",
+      "enemy/hit_data/em074_01_hitsize"
+    ],
+    "loc/arc/quest/q11914001.arc": [
+      "chS/quest/questData/questData_11914001_chS",
+      "chT/quest/questData/questData_11914001_chT",
+      "eng/quest/questData/questData_11914001_eng",
+      "fre/quest/questData/questData_11914001_fre",
+      "ger/quest/questData/questData_11914001_ger",
+      "ita/quest/questData/questData_11914001_ita",
+      "loc/quest/questData/questData_11914001",
+      "loc/quest/questLink/questLink_11914001",
+      "quest/boss/setEmMain/b_m03em074_01",
+      "quest/rem/rem_714001",
+      "quest/rem/rem_814001",
+      "quest/rem/rem_914001",
+      "quest/supp/supp_11914001",
+      "spa/quest/questData/questData_11914001_spa"
+    ],
+    "arc/enemy/em074_02.arc": [
+      "enemy/data/em074_02_dttune",
+      "enemy/dt_base/em074_02_dtbparts",
+      "enemy/em074/em074_02/mod/em074_02",
+      "enemy/em074/em074_02/mod/em074_02_tail",
+      "enemy/em_option/mot/em074_02_option",
+      "enemy/hagi/hagi_s0_em074_02",
+      "enemy/hagi/hagi_s1_em074_02",
+      "enemy/hagi/hagi_s2_em074_02",
+      "enemy/hagi/hagi_s3_em074_02",
+      "enemy/hagi/hagi_s4_em074_02",
+      "enemy/hit_data/em074_02_attackdata",
+      "enemy/hit_data/em074_02_bodydata",
+      "enemy/hit_data/em074_02_hitsize"
+    ],
+    "loc/arc/quest/q11914002.arc": [
+      "chS/quest/questData/questData_11914002_chS",
+      "chT/quest/questData/questData_11914002_chT",
+      "eng/quest/questData/questData_11914002_eng",
+      "fre/quest/questData/questData_11914002_fre",
+      "ger/quest/questData/questData_11914002_ger",
+      "ita/quest/questData/questData_11914002_ita",
+      "loc/quest/questData/questData_11914002",
+      "loc/quest/questLink/questLink_11914002",
+      "quest/boss/setEmMain/b_m16em074_02",
+      "quest/rem/rem_714002",
+      "quest/rem/rem_814002",
+      "quest/rem/rem_914002",
+      "quest/supp/supp_11914002",
+      "spa/quest/questData/questData_11914002_spa"
+    ]
+  },
   "port": "mhfz-em140",
-  "files": [],
+  "files": [
+    "arc/enemy/em074_01.arc",
+    "loc/arc/quest/q11914001.arc",
+    "arc/enemy/em074_02.arc",
+    "loc/arc/quest/q11914002.arc"
+  ],
   "notes": [
     "Choose either the WASM controller or its Windows x64 native ABI 17 build (shiginryu.dll). Both use the same ID and content.",
     "Keep the Pub catalog from the same build. No separate runtime directory for secondary forms."

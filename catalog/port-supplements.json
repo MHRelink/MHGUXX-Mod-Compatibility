@@ -1,0 +1,14 @@
+{
+  "hypnoc-forest": {
+    "hypnoc-forest": {"items": [], "ranks": []},
+    "mhfz-em078": {"items": [], "ranks": []},
+    "mhfz-em082": {"items": [], "ranks": []}
+  },
+  "mhfz-em140": {
+    "mhfz-em140": {"items": [23140, 23141, 23142, 23143, 23144]},
+    "mhfz-em140-zenith": {"items": [23145]}
+  },
+  "mhfz-em150": {
+    "mhfz-em150": null
+  }
+}
