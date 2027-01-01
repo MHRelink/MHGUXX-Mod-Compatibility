@@ -42,7 +42,8 @@ static unsigned db_whisper(void){return db_skills_inactive()?0:db_external()?(db
 static unsigned db_redirect(void){return db_skills_inactive()?0:db_external()?(db_policy>>20)&3u:2u;}
 static Word db_checked_policy(Word word){
     if((word&3u)!=DB_LINK_SKILLS)return word&3u;
-    unsigned bits=(word>>2)&0xffffu,redirect=word>>20;
+    unsigned bits=(word>>2)&0xffffu,redirect=(word>>20)&3u;
+    if(word>>26)return DB_GU;
     if((redirect!=0&&redirect!=2)||db_talent_at(bits,DB_HELLION)>1||
        db_talent_at(bits,DB_BERSERK)>2)return DB_GU;
     return word;

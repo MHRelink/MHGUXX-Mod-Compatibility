@@ -2,7 +2,7 @@
 
 ## 现行开发预留 / Current development reservation
 
-[`sunbreak-core` v1.3-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/507488ee23dcbf365bbd9c0aca90e152f8d07aff/docs/planner.md) + `rise-db` v2.4-Relink
+[`sunbreak-core` v1.4-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/95b783c7da5d615ef7bea11d40ea10257c82802e/docs/planner.md) + `rise-db` v2.5-Relink
 
 沿用六个角色槽方案文件。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
 
@@ -14,6 +14,12 @@
 - `+0x2d6634` AROUND −40 在分段磨刀内部观察 GU 最终回复。仅完成磨刀后触发刚刃打磨。砥石使用高速化在初始化后设置角色磨刀动作的段数，保留更短路线。
 - `+0x17885c` AROUND 20 沿用原会心链。本机命中时处理弱点特效、超会心、精神抖擞、钢魂和痛恨。临时会心只在仍为本模块写入值时还原。
 - `+0x672b98`、`+0x67443c` AROUND 0 在本机配装生效时显示只读能力值和装备详情，Y 交还 GU。构建试点需要 `--planner` 和私有数据。
+
+[v1.4 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4) 双刀 2.5 从可选的 SbStatusSnapshot 读取攻势、状态异常必定累积。攻势按实际大型目标的毒、麻痹位生效。精准回避成功后在生成攻击时填补未抽中的异常手。单装时不启用。核心在原有近战输出记录毒来源，新增 `+0xa2388` AFTER 40 核对入队量与阈值，`+0xa2664` AFTER 40 只于原生毒跳后调整本次毒计时（状态块 +23720，4 字节浮点），不改怪物 HP、表或 GU 存档。多人及混合来源不作保证。
+
+Linux/Wine 任务 636，火龙原毒 30 跳、霞皮 Lv3 为 60 跳，每跳 5。训练目标精准回避后看到两手分别毒与爆破，麻痹命中触发攻势。Android ARM64 仅构建。
+
+DB 2.5 consumes the optional status tail on departure. The core uses two AFTER hooks to confirm local poison ownership and repeat a bounded number of whole intervals. GU still applies each tick. No new content IDs or save files.
 
 [v1.3 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4) 毒、麻痹、睡眠与爆破强化分手计入基础查询。沿用 `+0x178030` AROUND 40，按本次命中已确定的异常位和有效数值应用累积时攻击强化，与种类珠合并调整一次物理倍率。双刀保留动作和鬼人倍率。没有新增入口、内容 ID、怪物写入、存档字段或强制依赖。诊断版的怪物端观察不随包交付。
 

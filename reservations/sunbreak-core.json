@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sunbreak-core",
   "owner": "Akumi-xu",
-  "purpose": "v1.3-Relink 双刀异常强化与累积命中物理倍率，复用近战输出。Local gauge +0x2774/+0x2778, colour +0x13f0, sharpening action +7. RM colour AFTER 40, melee/gauge AROUND 40, sharpening AROUND -40. See sources/rise-db/relink/PILOT.md.",
+  "purpose": "v1.4-Relink 双刀异常与施毒归属。Poison AFTER 40, status+23720 elapsed float on attributable ticks. Local gauge +0x2774/+0x2778, colour +0x13f0, sharpening action +7. RM colour AFTER 40, melee/gauge AROUND 40, sharpening AROUND -40. See sources/rise-db/relink/PILOT.md.",
   "files": [
     "save_0/sunbreak_0_a.bin",
     "save_0/sunbreak_0_b.bin",
@@ -88,6 +88,20 @@
       "priority": 40,
       "size": 4,
       "writes": "result"
+    },
+    {
+      "offset": "0xa2388",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4
+    },
+    {
+      "offset": "0xa2664",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4
     },
     {
       "offset": "0x178030",

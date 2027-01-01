@@ -14,7 +14,7 @@ static struct DbOffenseWork {
 static struct {
     Word actor;
     unsigned hits;
-    float burst,adrenaline;
+    float burst,adrenaline,trigger;
 } db_offense;
 
 static unsigned db_offense_hit_count(void){return db_offense.hits;}
@@ -24,7 +24,7 @@ static void db_offense_reset(void){
     for(unsigned i=0;i<ARRAY_SIZE(db_roll);i++)db_roll[i].hit=0;
     db_offense.actor=0;
     db_offense.hits=0;
-    db_offense.burst=db_offense.adrenaline=0.f;
+    db_offense.trigger=db_offense.burst=db_offense.adrenaline=0.f;
 }
 static bool db_offense_local(Word a){
     if(!a||a!=owner||quest_ended||area_paused||(int16_t)H(a,0x13d6)<=0)return false;
@@ -36,6 +36,7 @@ static bool db_offense_local(Word a){
 }
 static void db_offense_step(Word a,float dt){
     if(!db_offense_local(a)||dt<=0.f)return;
+    if(db_offense.trigger>0.f&&(db_offense.trigger-=dt)<=0.f)db_offense.trigger=0.f;
     if(db_offense.burst>0.f&&(!db_level(DB_BURST)||(db_offense.burst-=dt)<=0.f)){
         db_offense.hits=0;
         db_offense.burst=0.f;
@@ -47,7 +48,13 @@ static void db_offense_step(Word a,float dt){
     }
 }
 static void db_offense_evade(Word a){
-    if(!db_offense_local(a)||!db_level(DB_ADRENALINE))return;
+    if(!db_offense_local(a))return;
+    if(db_external()&&!db_skills_inactive()){
+        unsigned rank=(db_policy>>24)&3u;
+        db_offense.trigger=(float)(unsigned[]){0,300,480,720}[rank];
+        TRACE("[db] status trigger rank=%u",rank);
+    }
+    if(!db_level(DB_ADRENALINE))return;
     db_offense.adrenaline=30.f*60.f;
     TRACE("[db] adrenaline lv=%u frames=1800",db_level(DB_ADRENALINE));
 }
@@ -96,6 +103,15 @@ static float db_offense_physical(Word a,Word hit,float rate){
     }
     bool hellion=demon(a)&&db_level(DB_HELLION);
     unsigned affinity=db_strife_affinity(a)+(hellion?20:0);
+    /* Hit-local, before the native affinity roll. Only the actual large
+       monster receiving this blade counts, never the hunter's own ailment. */
+    unsigned foray=db_external()&&!db_skills_inactive()?(db_policy>>22)&3u:0;
+    if(foray&&U(target,0)&&U(U(target,0),0x40c)==base+0x9d8b4&&
+       H(target,46576)<4096&&U(target,0x1428)&&(B(U(target,0x1428),24072)&6u)){
+        atk+=foray==3?15:10;
+        affinity+=(foray-1)*10;
+        TRACE("[db] foray id=%u level=%u atk=%u affinity=%u",c->id,foray,atk,affinity);
+    }
     unsigned element=H(hit,0x50);
     bool elemental=element&&(U(hit,0x48)&0x2f0u)&&!(U(hit,0x48)&0x2000fu);
     float strife=elemental?db_strife_element(a):1.f;
