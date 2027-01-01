@@ -1,6 +1,7 @@
 """Exercise only isolated release copies, including a failure after history was archived."""
 from pathlib import Path
 import argparse
+import json
 import shutil
 import sys
 from tempfile import TemporaryDirectory
@@ -16,7 +17,10 @@ def verify(ready,previous):
     with TemporaryDirectory(prefix='fz-dist-test-') as td:
         work=Path(td)
         dist=work/'dist'
-        history=dist/'history/2026.12.31'
+        release=json.loads((previous/'manifest.json').read_bytes())['release']
+        if release not in ('2026.12.31','2027.01.01'):
+            raise ValueError('Choose a previous integrated release')
+        history=dist/'history'/release
         shutil.copytree(previous,dist)
         sentinel=dist/'keep.txt'
         sentinel.write_bytes(b'not a release file')
@@ -66,6 +70,6 @@ if __name__=='__main__':
     if not __debug__:raise SystemExit('Enable assertions')
     args=argparse.ArgumentParser(description=__doc__)
     args.add_argument('--ready',type=Path,default=ROOT/'dist')
-    args.add_argument('--previous',type=Path,default=ROOT/'dist/history/2026.12.31')
+    args.add_argument('--previous',type=Path,default=ROOT/'dist/history/2027.01.01')
     opt=args.parse_args()
     verify(opt.ready,opt.previous)

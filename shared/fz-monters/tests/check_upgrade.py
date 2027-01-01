@@ -69,7 +69,31 @@ def balance_update(base, previous, current):
         print(f'PASS: {kind} previous six-hunt balance revision, 3 modules updated, custom TSV unchanged')
 
 
-def check(dist, original=None, previous=None, before_balance=None):
+def hunter_update(base, before, current):
+    """Only the Toa controller and resources change in this revision."""
+    for variant, target in current.items():
+        game=base/f'hunter-{variant}'
+        runtime=game/'runtime_mods'
+        shutil.copytree(before/f'FZ-Monters-{variant}/runtime_mods',runtime)
+        table=runtime/u.TABLE
+        personal=table.read_bytes()+b'# personal menu note\r\nother\t17000120\t902\tmh.legacy\t2\t3\r\n'
+        table.write_bytes(personal)
+        old={name:u.fingerprint(runtime/name) for name in u.MODULES}
+        assert old[u.TOA] in u.KNOWN[u.TOA] and old[u.TOA]!=u.CURRENT[variant][u.TOA]
+        assert u.install(game,target,False) is None
+        assert all(u.fingerprint(runtime/k)==v for k,v in old.items())
+        backup=u.install(game,target,True)
+        assert backup and {f.name for f in backup.iterdir()}=={u.TOA}
+        assert u.fingerprint(backup/u.TOA)==old[u.TOA]
+        assert u.fingerprint(runtime/u.TOA)==u.CURRENT[variant][u.TOA]
+        assert all(u.fingerprint(runtime/k)==v for k,v in old.items() if k!=u.TOA)
+        assert table.read_bytes()==personal
+        installed=u.fingerprint(game)
+        assert u.install(game,target,True) is None and u.fingerprint(game)==installed
+        print(f'PASS: {variant} em150 0.1.0 -> 0.2.0, only Toa updated, other modules and TSV unchanged')
+
+
+def check(dist, original=None, previous=None, before_balance=None, before_toa=None):
     wasm, = dist.glob('FZ-Monters-Integrated-WASM-*.zip')
     win, = dist.glob('FZ-Monters-Integrated-Windows-x64-*.zip')
     raw = b'\xef\xbb\xbf# keep this line\r\nexample\t17000001\t902\tmh.spinoff\t3'
@@ -102,6 +126,10 @@ def check(dist, original=None, previous=None, before_balance=None):
         if previous is None and (dist/'history/2026.12.31').exists():previous=dist/'history/2026.12.31'
         if previous is not None:
             migration(base,previous,{'WASM':wasm,'Windows-x64':win})
+        if before_toa is None and (dist/'history/2027.01.01').is_dir():
+            before_toa=dist/'history/2027.01.01'
+        if before_toa is not None:
+            hunter_update(base,before_toa,{'WASM':wasm,'Windows-x64':win})
         if before_balance is not None:
             balance_update(base,before_balance,{'WASM':wasm,'Windows-x64':win})
         game=base/'测试 01'
@@ -212,5 +240,6 @@ if __name__=='__main__':
     args.add_argument('--original',type=Path,help='optional parent of mod5 and mod6 for original-package migration tests')
     args.add_argument('--previous',type=Path,help='optional 2026.12.31 distribution folder')
     args.add_argument('--before-balance',type=Path,help='optional six-hunt distribution before GU balance changes')
+    args.add_argument('--before-toa',type=Path,help='optional 2027.01.01 distribution with em150 0.1.0')
     options=args.parse_args()
-    check(options.dist,options.original,options.previous,options.before_balance)
+    check(options.dist,options.original,options.previous,options.before_balance,options.before_toa)

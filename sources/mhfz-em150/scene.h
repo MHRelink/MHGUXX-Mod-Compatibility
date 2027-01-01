@@ -16,7 +16,7 @@ typedef struct {
     unsigned instance,move,slain,serial,ready;
     float last,elapsed;
     Ice pending[48],active[32];
-    Plume plumes[112];
+    Plume plumes[112],shell; // Hunter-owned, independent of the monster attack queue.
     RmMonsterPoseV1 view;
 } Field;
 static Field snow;
@@ -157,17 +157,16 @@ static void scene(const RmMonsterFrameV1 *f) {
         clear_field(flags);
     snow.slain=slain;
     if(stop || (slain&&move!=68))return;
-    // During a stagger the reported clip can still be the interrupted move.
-    if(flags&(RM_MONSTER_REACTION|RM_MONSTER_RIDING) && !slain) {
-        if(snow.move)clear_field(flags);
-        return;
-    }
+    // Even a staggered monster may have a frozen hunter in view.
+    unsigned interrupted=flags&(RM_MONSTER_REACTION|RM_MONSTER_RIDING) && !slain;
+    if(interrupted && snow.move)clear_field(flags);
     if(!textured && pose.flags&RM_POSE_CAMERA_V1) {
         textured=!rm_scene_atlas_v1(ATLAS_SIDE,ATLAS_SIDE,samples,ATLAS_BYTES);
         if(!textured)rm_log(1,RM_STR("em150: atlas rejected"));
     }
     snow.ready=textured && (pose.flags&RM_POSE_CAMERA_V1);
     if(snow.ready){snow.view=pose;snow.elapsed+=f->delta;}
+    if(interrupted)return;
     float now=f->sample;
     if(snow.move!=move || flags&RM_MONSTER_ENTRY || now<snow.last){snow.move=move;snow.last=-1;}
     float prev=snow.last;
@@ -237,6 +236,11 @@ RM_EXPORT("draw_frost") void draw_frost(int kind) {
     for(unsigned i=0;i<LENGTH(snow.plumes);i++) {
         Plume *h=&snow.plumes[i];
         if(!h->life||h->age<0)continue;
+        Basis m=heading(h->yaw);
+        enqueue(h->route,h->age,h->p,&m,h->seed,clamp((h->life-h->age)/6,0,1));
+    }
+    if(snow.shell.life) {
+        const Plume *h=&snow.shell;
         Basis m=heading(h->yaw);
         enqueue(h->route,h->age,h->p,&m,h->seed,clamp((h->life-h->age)/6,0,1));
     }

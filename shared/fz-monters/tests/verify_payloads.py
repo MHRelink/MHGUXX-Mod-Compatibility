@@ -16,8 +16,8 @@ import frontier_quest as quest
 import icon_tex
 from PIL import Image
 
-RELEASE = '2027.01.01'
-VERSIONS = {'hunt-collections': '1.3.0', 'hypnoc-forest': '0.4.0', 'mhfz-em140': '0.8.0', 'mhfz-em150': '0.1.0'}
+RELEASE = '2027.01.01-toa.1'
+VERSIONS = {'hunt-collections': '1.3.0', 'hypnoc-forest': '0.4.0', 'mhfz-em140': '0.8.0', 'mhfz-em150': '0.2.0'}
 ENTRIES = {
     'WASM': {'hypnoc-forest': 'mod.wasm', 'mhfz-em140': 'shiginryu.wasm', 'mhfz-em150': 'toa.wasm'},
     'Windows-x64': {'hypnoc-forest': 'hypnoc.dll', 'mhfz-em140': 'shiginryu.dll', 'mhfz-em150': 'toa.dll'},
@@ -153,6 +153,12 @@ def check_runtime(runtime, variant):
         blob = (folder / 'content.json').read_bytes()
         check(raw.count(blob) == 1, f'Embedded registration mismatch in {filename}')
         data = json.loads(blob)
+        if mod == 'mhfz-em150':
+            controller = data['monsters'][0]['controller']
+            clips = controller.get('reaction_tracks', [])
+            check(controller.get('reaction_frames') == 960 and
+                  [c['id'] for c in clips] == list(range(190, 196)) and
+                  sum(c['frames'] for c in clips) == 676, f'Missing hunter reactions in {filename}')
         for hunt, actor in zip(data['quests'], data['monsters'], strict=True):
             qid = hunt['quest_id']
             check(qid not in seen, qid)
@@ -178,6 +184,7 @@ def check_dist(dist):
         manifest = json.loads((base / 'manifest.json').read_bytes())
         check(manifest['variant'] == variant and manifest['release'] == RELEASE, variant)
         check(manifest['sha256'] == payload and manifest['modules'] == VERSIONS, variant)
+        check(manifest.get('requires') == ['controller.reaction_tracks', 'RM_ACTION_REACTION_TRACK'], variant)
         check(manifest['quest_ids'] == sorted(HUNTS), variant)
         path = dist / f'FZ-Monters-Integrated-{variant}-{RELEASE}.zip'
         contents = files(base)

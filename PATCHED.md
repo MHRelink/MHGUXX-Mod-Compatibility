@@ -147,7 +147,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | team | [hunt-collections](mods/hunt-collections/mod.json) | 怪猎任务合集 | 1.3.0 | native | 7 | 0 |
 | team | [hypnoc-forest](mods/hypnoc-forest/mod.json) | 树海眠鸟三种 · Hypnocatrice Trio | 0.4.0 | wasm / native (Win64) | 0 | 130 |
 | team | [mhfz-em140](mods/mhfz-em140/mod.json) | 司银龙 · 雪山流银 | 0.8.0 | wasm / native (Win64) | 0 | 24 |
-| team | [mhfz-em150](mods/mhfz-em150/mod.json) | 冻王龙 · 雪山冻王 | 0.1.0 | wasm / native (Win64) | 0 | 12 |
+| team | [mhfz-em150](mods/mhfz-em150/mod.json) | 冻王龙 · 雪山冻王 | 0.2.0 | wasm / native (Win64) | 0 | 12 |
 | team | [molten-tigrex](mods/molten-tigrex/mod.json) | 4G 大轰龙 | 0.4.0 | native | 0 | 12 |
 | team | [monster-corpses](mods/monster-corpses/mod.json) | 怪物尸体保留 | 0.4.0 | native | 2 | 0 |
 | team | [monster-hide](mods/monster-hide/mod.json) | 怪物显隐 | 0.3 | native | 2 | 1 |

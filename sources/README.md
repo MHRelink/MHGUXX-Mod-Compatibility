@@ -91,6 +91,6 @@ The [asong-hp source](asong-hp/) is maintained here with upstream MIT notices. Q
 |---|---|---|---|
 | [hypnoc-forest](hypnoc-forest/) | [0.4.0](../mods/hypnoc-forest/mod.json) | 眠鸟、苍眠鸟、苍白眠鸟 / Hypnocatrice trio | [控制器](hypnoc-forest/main.c) · [任务](hypnoc-forest/build.py) |
 | [mhfz-em140](mhfz-em140/) | [0.8.0](../mods/mhfz-em140/mod.json) | 司银龙与辿异种 / Harudomerugu and Zenith | [控制器](mhfz-em140/main.c) · [任务](mhfz-em140/build.py) |
-| [mhfz-em150](mhfz-em150/) | [0.1.0](../mods/mhfz-em150/mod.json) | 凍王龍 / Toa Tesukatora | [控制器](mhfz-em150/main.c) · [任务](mhfz-em150/build.py) |
+| [mhfz-em150](mhfz-em150/) | [0.2.0](../mods/mhfz-em150/mod.json) | 凍王龍 / Toa Tesukatora | [控制器](mhfz-em150/main.c) · [任务](mhfz-em150/build.py) |
 
-Each runtime has a WASM build and a Windows x64 ABI 17 build. Use one per installation. The source tree contains no client dumps, game assets or packaged mods.
+Each runtime has a WASM build and a Windows x64 ABI 17 build. Use one per installation. Both builds of [mhfz-em150](mhfz-em150/) include six solo hunter reactions. They need a Relink host with `reaction_tracks` and action 32. The source tree contains no client dumps, game assets or packaged mods.

@@ -1,8 +1,8 @@
-# 凍王龍 · 雪山冻王 · 0.1.0
+# 凍王龍 · 雪山冻王 · 0.2.0
 
 在旧时代怪物 G★4 接取，跟随任务 11408 开放。目标在雪山 8 区，图标 19850。可剥取四次、断尾剥取一次，破角和破翼另有部位报酬。登记 16 种素材，编号 23260–23275。
 
-[战斗控制器](main.c) · [任务构建](build.py) · [选招与动作](behavior.py) · [冰攻击与音效](frost.py) · [战斗测试](test_combat.js)
+[战斗控制器](main.c) · [任务构建](build.py) · [选招与动作](behavior.py) · [冰攻击与音效](frost.py) · [战斗测试](test_combat.js) · [冻结控制器](freeze.h) · [冻结测试](test_freeze.js)
 
 | 形态与登记 | 物种 | 星级 | 任务号 | 素材数 |
 |---|---:|---:|---:|---:|
@@ -14,14 +14,32 @@
 
 [正式登记](../../mods/mhfz-em150/mod.json) · [任务、权重与实测范围](../../docs/fz-monters/README.md) · [导出工具](../../shared/fz-monters/tools/item_export/README.md)
 
-## 可选猎人姿势轨道
+## 六段猎人受冻动作
 
-0.1.0 成品沿用原有动作。需要核对导入数据时，可在组装后的工程根目录单独构建测试版。使用带有 `sdk/runtime-mod/rmod_grip.py` 和 `grip_tracks` 支持的 Relink 源码，已核对提交 `991920ba`。本地需另备有权使用的未封装 em150 MOT，文件摘要见[导入器](hunter_tracks.py)。
+Windows x64 和 WASM 整合包默认包含六条轨道。安装其中一份即可。离线单人任务需要 [MHGUXX-Relink f937972f](https://github.com/a3905579045-alt/MHGUXX-Relink/commit/f937972f7d74fa47bf6d2605a903dc1b1f914beb) 或保留相同接口的版本。宿主须支持 `reaction_frames`、`reaction_tracks` 和 `RM_ACTION_REACTION_TRACK`（命令 32）。只有 ABI 17 或 `grip_tracks` 的旧宿主无法登记 0.2.0。
+
+[导入器](hunter_tracks.py)把下层 190–195 和上层 390–395 组合为 676 帧，驱动 19 个猎人关节。13 号关节沿用 GU 原姿势。轨道号只在本控制器内有效，不占用全局动作库、额外挂钩或物品编号。宿主允许连续播放最多 960 个场景帧。
+
+| 触发条件 | 轨道与效果 |
+|---|---|
+| 指定冰攻击命中、扣血并完成 GU 的受击与起身 | 190 入冻 → 191 颤抖 |
+| 深冻前累计 48 次有效输入 | 192 提前挣脱 |
+| 未及时挣脱 | 193 冰冻加深 → 194 深冻 → 195 恢复 |
+| 指定强力冰攻击 | 194 深冻 → 195 恢复 |
+
+普通冻结时可连按 A、B、X、Y 或改变左摇杆方向。深冻默认约 8 秒，挣扎可缩短时间。热饮阻止怒态冷气累积，直接命中仍可冻结。GU 耐寒保护可免疫这一状态。换区、再次受伤、失去目标或进入联机会中止当前反应。
+
+已核对原服攻击行 16、20、21、23、41、43 的命中效果。55、83 只有判定映射，尚无可靠的发射时机。本版没有为这两行补写出招。
+
+## 在组装目录核对
+
+构建默认读取通过摘要校验的本地 `assets/toa/hunter.curves` 和 `vendor/relink/rmod_grip.py`。仅在需要与有权使用的原始 em150 MOT 交叉核对时，才需在构建前设置 `FZ_TOA_HUNTER_MOT`。该变量不会开关成品中的轨道。
 
 ```bash
-FZ_BUILD="$PWD/build-tracks" FZ_RELINK="../MHGUXX-Relink" \
-  FZ_TOA_HUNTER_MOT="../inputs/mot.bin" python3 -B src/toa/build.py
-FZ_BUILD="$PWD/build-tracks" node src/toa/test_combat.cjs
+python3 -B build.py
+python3 -B tests/check_toa_tracks.py
+node src/toa/test_combat.cjs
+node src/toa/test_freeze.cjs
 ```
 
-导入器把下半身 190–195 和上半身 390–395 配成 6 条轨道，共 676 帧。每条轨道使用 19 个关节，保留 GU 的关节 13。编号只在本控制器内有效。它们不占用全局动作库、额外挂钩或物品编号。已核对生成内容和 WASM 战斗回归，尚未接入抓取触发或验证游戏内播放。正式构建请保持 `FZ_TOA_HUNTER_MOT` 未设置。
+可选的 `python3 -B tests/check_toa_tracks.py --relink ../MHGUXX-Relink` 使用 Cargo 离线调用宿主 Rust 采样器，需要预先准备依赖。另有独立的男女猎人骨架导出时可加 `--reference 目录`。原始曲线和骨架导出均由本地提供。

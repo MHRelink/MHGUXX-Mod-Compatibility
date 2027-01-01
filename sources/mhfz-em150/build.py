@@ -87,7 +87,7 @@ def build():
     shots=frost.patterns(rows,emd,data)
     assert all(s['clip'] in ids and 0<=s['frame']<data['clips'][s['clip']] and s['delay']>=0 for s in shots)
     cues,audio=frost.emit_sound(q,original,MOD,OUT,data,ids)
-    fx=frost.emit_scene(q,original,MOD,OUT,data,inputs,cues,shots)
+    fx=frost.emit_scene(q,original,MOD,OUT,data,inputs,cues,shots,rows)
     audit=dict(ai=ai,shots=shots,src=rows,particles=fx,audio=audio,cues=cues)
     (OUT/'combat.json').write_text(json.dumps(audit,separators=(',',':'),allow_nan=False)+'\n')
     # Retain GU's jump solver after an airborne kill. A separate terminal
@@ -98,14 +98,15 @@ def build():
              preserve_area=True,attack_rows=len(rows),directions=directions,moves=moves,
              encounter=dict(attack=4.6,defense=.88,enraged_attack=round(4.6*ai['multiplier'],2)),
              detachable_tail=True,rewards=materials.rewards(150))
-    # Optional data import for the new Relink host. Loading a track bank never
-    # starts a hold or selects a pose. Source gameplay triggers are unconfirmed.
+    from hunter_tracks import import_tracks, extract
+    curves = inputs['hunter.curves']
     if mot := os.environ.get('FZ_TOA_HUNTER_MOT'):
-        from hunter_tracks import import_tracks
-        relink = os.environ.get('FZ_RELINK', HERE.parents[2] / 'MHGUXX-Relink')
-        tracks = import_tracks(mot, relink)
-        cfg.update(grip_pose=True, grip_frames=180, watch_joints=[0], grip_tracks=tracks)
-        print('Imported', len(tracks), 'hunter tracks,', sum(t['frames'] for t in tracks), 'frames')
+        # Optional provenance check against the full local motion directory.
+        if extract(mot) != curves:
+            raise ValueError('Hunter curve source differs from the reviewed input')
+    tracks = import_tracks(curves)
+    cfg.update(reaction_frames=960, reaction_tracks=tracks)
+    print('Imported', len(tracks), 'hunter reactions,', sum(t['frames'] for t in tracks), 'frames')
     q.emit(NX,f'GUI/toa/{TAG}.tex',icon_tex.from_png(ASSETS/'icons'/f'{TAG}.png'))
     en='Toa Tesukatora'
     monster=dict(id=150,name=en,names=['トア・テスカトラ',en,None,None,None,None,None,'凍王龍','冻王龙'],
