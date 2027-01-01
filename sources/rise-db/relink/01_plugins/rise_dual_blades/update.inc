@@ -453,7 +453,7 @@ static void abandon_input(void){
    Book, gauges, buff and wire regeneration belong to the same quest. */
 static void leave_area(Word a){
     db_perks_reset();db_offense_reset();
-    if(quest_ended){db_berserk_reset();db_scroll_reset();}
+    if(quest_ended){db_berserk_reset();db_scroll_reset();db_vital_reset();}
     abandon_input();
     clear(a);
     forget_wires();reset_evades();reset_focus();
@@ -482,7 +482,7 @@ static void world_update(void){
     if(a&&a==owner&&(!options_ok||!H(a,0x13d6)||cur!=bank))clear(a);
     if(!options_ok||(a&&!H(a,0x13d6)))a=cur=0;
     if(cur!=bank||a!=owner){
-        db_perks_reset();db_offense_reset();db_berserk_reset();db_scroll_reset();
+        db_perks_reset();db_offense_reset();db_berserk_reset();db_scroll_reset();db_vital_reset();
         /* A scene may free the previous actor before the next update. */
         if(live!=owner)owner=0;
         else if(owner)stop_sound(owner);
@@ -573,6 +573,7 @@ static void world_update(void){
             }
             db_berserk_step(owner,dt);
             db_scroll_step(owner,dt);
+            db_vital_step(owner,dt);
             db_perks_step(owner,dt);
             db_offense_step(owner,dt);
             resource_step(owner,dt);

@@ -105,8 +105,10 @@ static float db_offense_physical(Word a,Word hit,float rate){
     unsigned stage=db_qurio_stage(a);
     if(page&&der)atk+=15+5*(der-1+stage);
     if(!page&&mail)atk+=15+10*(mail-1);
+    unsigned infection=db_infection(a);
+    if(infection)atk+=5+5*infection;
     bool hellion=demon(a)&&db_level(DB_HELLION);
-    unsigned affinity=db_strife_affinity(a)+(hellion?20:0);
+    unsigned affinity=db_cured_affinity(a)+db_strife_affinity(a)+(hellion?20:0);
     /* Hit-local, before the native affinity roll. Only the actual large
        monster receiving this blade counts, never the hunter's own ailment. */
     unsigned foray=db_external()&&!db_skills_inactive()?(db_policy>>22)&3u:0;
@@ -119,9 +121,11 @@ static float db_offense_physical(Word a,Word hit,float rate){
     unsigned element=H(hit,0x50);
     bool elemental=element&&(U(hit,0x48)&0x2f0u)&&!(U(hit,0x48)&0x2000fu);
     float strife=elemental?db_strife_element(a):1.f;
+    unsigned bonus=(unsigned[]){0,5,7,10}[infection];
+    if(elemental)add+=bonus;
     if(elemental&&page&&mail)strife*=(float[]){1.f,1.05f,1.10f,1.20f}[mail];
     if(elemental&&!page&&der)add+=db_qurio_element(der,stage);
-    unsigned status=!page&&der&&element&&(U(hit,0x48)&0x20007u)&&!elemental;
+    unsigned status=((!page&&der)||infection)&&element&&(U(hit,0x48)&0x20007u)&&!elemental;
     if(!level&&!atk&&!affinity&&strife==1.f&&!status)return rate;
     p->hit=hit;p->id=c->id;p->target=target;
     p->edge=U(a,0x2774);
@@ -145,7 +149,7 @@ static float db_offense_physical(Word a,Word hit,float rate){
         }
     }
     if(status&&p->element>0.f){
-        p->scaled=p->element*(1.f+.05f*(der+stage));
+        p->scaled=p->element*((!page&&der?1.f+.05f*(der+stage):1.f)+(float)bonus/element);
         F(hit,0x94)=p->scaled;
     }
     TRACE("[db] scroll contact id=%u blue=%u mail=%u der=%u stage=%u defense=%d fire=%d",c->id,page,mail,der,stage+1,(int16_t)H(U(a,0x13c4),0x34a),(int16_t)H(U(a,0x13c4),0x34c));

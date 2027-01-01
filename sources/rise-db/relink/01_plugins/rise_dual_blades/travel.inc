@@ -169,6 +169,9 @@ static void roll_clock(Word a,unsigned id){
         float native=F(a,0x2b40);
         if(native>=12.f)timer+=native-12.f;
         else if(native>0&&native<timer)timer=native;
+        /* GU supplies existing evasion frames. Keep the longer window. */
+        unsigned infection=db_infection(a);
+        if(infection&&timer<ESCAPE_INV+infection)timer=ESCAPE_INV+infection;
         TRACE("[db] dodge clock node=%u native=%u grant100=%u",id,(unsigned)native,(unsigned)(timer*100+.5f));
     }
     F(a,0x2b40)=prior>timer?prior:timer;

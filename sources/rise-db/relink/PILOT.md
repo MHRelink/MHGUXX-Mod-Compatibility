@@ -2,7 +2,17 @@
 
 ## 现行开发预留 / Current development reservation
 
-[`sunbreak-core` v1.5-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/16ab7e39a4d68bebf5a54ed90aa37720a5e26090/docs/planner.md) + `rise-db` v2.6-Relink
+双刀配装的生存技能（核心 1.6、双刀 2.7）
+钢壳的恩惠 3 级起每秒基础回复 1 点，普通红血、感染及伏魔期间暂停。回复速度只加快普通红血回复。体力回复量提升按 10%、20%、30% 修正，狂化再乘 75%，保留小数。气血（血气）按破坏部位实际失血的 3%、6%、10% 回复，间隔 0.2 秒。只认本机单次明确命中和已确认的破坏阶段，普通怯硬不触发。部分怪物的专用、延迟破坏标记及合并命中可能漏判。
+狂龙症【蚀】以首次可归属的大型怪物命中模拟进入战斗。感染每秒扣 1 点，调整攻击、属性、异常、双刀耐力消耗及回避窗口。累计动作值 600 起，后续每次加 100，上限 1000。克服后回复红血，狂化时回满，触发因祸得福，获得 20/25/25 点会心，持续 60/60/90 秒。120 秒未克服则重置，尚未模拟发病惩罚。钢壳 4 级的热伤害免疫未接入。
+
+Survival skills with core 1.6 and DB 2.7
+Kushala Blessing 3+ heals 1 base HP/s outside ordinary red recovery, infection and Dereliction. Recovery Speed accelerates ordinary red only. Recovery Up adds 10/20/30% before Berserk’s 0.75 multiplier. Blood Rite heals 3/6/10% of confirmed local damage on broken parts with a 0.2s cooldown. Ambiguous bundles, plain staggers and unverified species-specific breaks give no credit.
+Bloodlust starts on the first attributed large monster strike. Infection drains 1 HP/s and affects attack, element, status, DB stamina costs and dodge timing. Overcome at 600 cumulative motion value, rising by 100 per clear up to 1000. This restores red health, fills the Berserk pool, triggers Coalescence and grants 20/25/25 affinity for 60/60/90s. A 120s timeout resets progress. Failed Frenzy penalties and Kushala heat immunity remain unimplemented.
+
+Optional SbVitalSnapshot disables GU tiers 211, 213 and 214 for the linked client. RM game.hit.settle +0x97ddc BEFORE / AFTER 80 reads stage and confirmed motion / loss only. Shares the AFTER point with gu-levels (0). No monster writes. SB_VITAL_POLL drains a per-hunter queue and can signal a clear to Coalescence. The DB client owns temporary healing fractions, red recovery and infection. No save format changes.
+
+[`sunbreak-core` v1.6-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/f700ac722991e3036745686e46d3a93ba41d8a4a/docs/planner.md) + `rise-db` v2.7-Relink
 
 沿用六个角色槽方案文件。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
 

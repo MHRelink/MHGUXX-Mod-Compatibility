@@ -112,12 +112,19 @@ static Word db_berserk_damage(Call next,Word a,Word b,Word c,Word d){
  * through GU item and recovery skills. Carry fractional healing so
  * multiple small doses (e.g. moving medicine) are not rounded away. */
 static Word db_berserk_hp(Word a,Word amount,Word mode,Word d){
-    if(!db_berserk_active(a))return call(0x2a451c,a,amount,mode,d);
+    bool blue=db_berserk_active(a);
+    if((int32_t)amount>0&&db_internal_heal())return call(0x2a451c,a,amount,mode,d);
+    if(!blue){
+        if((int32_t)amount>0&&db_vital_up(a))amount=db_vital_scale(a,amount,false);
+        return call(0x2a451c,a,amount,mode,d);
+    }
     int32_t change=(int32_t)amount;
     if(change<0&&a==db_berserk_contact&&(mode==1||mode==2)){
         db_berserk_hit(a,0u-amount);
         if(mode==2)db_berserk_protect_guts(a,0u-amount);
         amount=0;
+    }else if(change>0&&db_vital_up(a)){
+        amount=db_vital_scale(a,amount,true);
     }else if(change>0){
         unsigned heal=amount*3+db_berserk.quarters;
         amount=heal/4;

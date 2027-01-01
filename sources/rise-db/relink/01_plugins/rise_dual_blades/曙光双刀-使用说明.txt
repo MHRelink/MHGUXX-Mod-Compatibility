@@ -1,6 +1,6 @@
-曙光双刀 · v2.6-Relink
+曙光双刀 · v2.7-Relink
 
-可单独安装。可选的曙光系统核心 v1.5-Relink 由村里的道具箱 → 更改·出售装备 → 首行「选择装备」按 X 进入。装备系统与战斗风格分开选。首次启用曙光装备领取初始套装，后续在加工店主菜单首行「生产武器」按 X 用工票制作。配置在出发时锁定。选择「全部 GU」恢复 GU 装备、风格与狩技，或「恢复独立管理」沿用个人设置。曙光动作需要公会双刀。其他风格可用曙光装备数值。
+可单独安装。可选的曙光系统核心 v1.6-Relink 由村里的道具箱 → 更改·出售装备 → 首行「选择装备」按 X 进入。装备系统与战斗风格分开选。首次启用曙光装备领取初始套装，后续在加工店主菜单首行「生产武器」按 X 用工票制作。配置在出发时锁定。选择「全部 GU」恢复 GU 装备、风格与狩技，或「恢复独立管理」沿用个人设置。曙光动作需要公会双刀。其他风格可用曙光装备数值。
 下文自选技能和常驻等级适用于独立管理及 GU 装备配曙光动作。使用曙光装备和曙光动作时，十项技能取配装等级，零级关闭。只有明确选择曙光战斗风格才应用核心中登记的朱书和苍书。GU 原生技能、属性、异常、斩味和外观仍保留。更新或卸载核心前备份 runtime_mods/sunbreak-core/data/。双刀偏好独立保存。
 MHGU 1.4.0 · Relink Runtime Mod
 
@@ -70,7 +70,7 @@ GU 防具、护石和装饰品发动的技能不占双刀技能槽。体术减�
 • GU fallback: w11 resource mismatch 表示双刀未接管，仍使用 GU 动作及狩技。检查两项是否同时启用、当前 Relink 是否合并差分 ARC，以及其他 MOD 是否也覆盖 w11.arc。
 
 
-Sunbreak Dual Blades · v2.6-Relink
+Sunbreak Dual Blades · v2.7-Relink
 
 Works standalone. With optional Sunbreak Core v0.2-Relink, press X on the first row under Item Box → Change/Sell Equipment in town. Choose gear and combat style separately. Claim the starter kit by enabling Sunbreak gear. Craft with tickets by pressing X on the first row of the smithy menu. Rules lock at departure. Choose All GU for GU gear, moves and Hunter Arts or Standalone Mods for personal choices. Sunbreak moves require Guild Dual Blades. Other Dual Blades styles can use the gear stats.
 Local skills and built-in levels below apply to standalone play and GU gear with Sunbreak moves. Sunbreak gear with Sunbreak moves uses ten loadout levels. Zero disables an effect. Only explicit Sunbreak style uses the core’s custom Red and Blue Scrolls. GU skills, elements, ailments, sharpness and appearance remain. Back up runtime_mods/sunbreak-core/data/ before upgrading or removing the core. Weapon preferences remain separate.
@@ -150,3 +150,11 @@ Core v1.5 adds Mail of Hellfire and Dereliction. Swapping consumes extra Qurio f
 曙光双刀接入配装时，狂化、奋斗沿用双刀已有判定。业铠【修罗】朱书加攻击并减防御，苍书加属性并减五耐。伏魔耗命每秒扣 1 点，最低留 1 点，狂化仍可致死。实际扣满 50、100 点分别升档，切书请求回复 50、100 点后重置，受体力上限和狂化治疗修正限制。朱书增加属性和异常积蓄，苍书增加攻击。动态修正随战斗结算，静态预览不含临时加成。没有独立的噬生虫模型，双刀未追加眩晕效果。
 
 With rise-db, planned builds reuse the existing Berserk and Strife checks. Mail of Hellfire trades defense for attack on Red and resistances for element on Blue. Dereliction drains 1 HP/s down to 1 HP. Berserk can still kill. At 50/100 actual HP drained, bonuses increase. Swapping resets the counter and requests 50/100 healing subject to the cap and Berserk. Red boosts element and status, Blue boosts attack. Static previews exclude transient changes. No Qurio models or extra stun on Dual Blades.
+
+双刀配装的生存技能（核心 1.6、双刀 2.7）
+钢壳的恩惠 3 级起每秒基础回复 1 点，普通红血、感染及伏魔期间暂停。回复速度只加快普通红血回复。体力回复量提升按 10%、20%、30% 修正，狂化再乘 75%，保留小数。气血（血气）按破坏部位实际失血的 3%、6%、10% 回复，间隔 0.2 秒。只认本机单次明确命中和已确认的破坏阶段，普通怯硬不触发。部分怪物的专用、延迟破坏标记及合并命中可能漏判。
+狂龙症【蚀】以首次可归属的大型怪物命中模拟进入战斗。感染每秒扣 1 点，调整攻击、属性、异常、双刀耐力消耗及回避窗口。累计动作值 600 起，后续每次加 100，上限 1000。克服后回复红血，狂化时回满，触发因祸得福，获得 20/25/25 点会心，持续 60/60/90 秒。120 秒未克服则重置，尚未模拟发病惩罚。钢壳 4 级的热伤害免疫未接入。
+
+Survival skills with core 1.6 and DB 2.7
+Kushala Blessing 3+ heals 1 base HP/s outside ordinary red recovery, infection and Dereliction. Recovery Speed accelerates ordinary red only. Recovery Up adds 10/20/30% before Berserk’s 0.75 multiplier. Blood Rite heals 3/6/10% of confirmed local damage on broken parts with a 0.2s cooldown. Ambiguous bundles, plain staggers and unverified species-specific breaks give no credit.
+Bloodlust starts on the first attributed large monster strike. Infection drains 1 HP/s and affects attack, element, status, DB stamina costs and dodge timing. Overcome at 600 cumulative motion value, rising by 100 per clear up to 1000. This restores red health, fills the Berserk pool, triggers Coalescence and grants 20/25/25 affinity for 60/60/90s. A 120s timeout resets progress. Failed Frenzy penalties and Kushala heat immunity remain unimplemented.

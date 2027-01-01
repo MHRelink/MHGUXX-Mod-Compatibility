@@ -53,12 +53,16 @@ static float delta(Word a){
     float dt=F(a,0x1c);
     return dt>0.f&&dt<=6.f?dt:0.f;
 }
+static bool db_internal_heal(void);
+static unsigned db_vital_up(Word a);
+static unsigned db_vital_scale(Word a,unsigned amount,bool blue);
 #include "db_berserk.inc"
+#include "db_vital.inc"
 #include "db_scroll.inc"
 #include "db_perks.inc"
 static bool db_berserk_available(void){return db_berserk_ready;}
 static bool db_can_spend(Word a,float cost){
-    return F(a,0x13e0)>=cost||db_strife_unlimited(a);
+    return F(a,0x13e0)>=cost*db_frenzy_cost(a)||db_strife_unlimited(a);
 }
 static bool db_has_stamina(Word a){
     return F(a,0x13e0)>0.f||db_strife_unlimited(a);
@@ -89,7 +93,7 @@ static void stamina(Word a,float x){
 static void db_fixed_cost(Word a,unsigned cost,bool automatic){
     if(automatic||!cost||!delta(a)||db_strife_unlimited(a))return;
     typedef void (__attribute__((pcs("aapcs-vfp"))) *FixedCost)(Word,Word,float);
-    ((FixedCost)(uintptr_t)(base+0x2a5ebc))(a,0,-.2f*cost);
+    ((FixedCost)(uintptr_t)(base+0x2a5ebc))(a,0,-.2f*cost*db_frenzy_cost(a));
 }
 static Word select_action(Word a,Word g,Word n,Word p){return call(0x11bace8,a,g,n,p);}
 static void toggle(Word a,bool open){
@@ -109,7 +113,7 @@ static Word resources(Word a,Word b,Word c,Word d){
     float dt=delta(a);
     if(!dt)return 0;
     if(demon(a)){
-        stamina(a,KIJIN_DRAIN);
+        stamina(a,KIJIN_DRAIN*db_frenzy_cost(a));
         unsigned g=H(a,0x2506),n=H(a,0x250a);
         if(!db_has_stamina(a)&&g!=16&&!(g==1&&(!n||(n>=198&&n<=200)))&&!(g==2&&!n))
             toggle(a,false);
