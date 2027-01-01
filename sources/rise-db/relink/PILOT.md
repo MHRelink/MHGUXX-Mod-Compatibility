@@ -2,7 +2,7 @@
 
 ## 现行开发预留 / Current development reservation
 
-[`sunbreak-core` v1.2-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/3825b37660a46687131d1552badc3a01b480d83c/docs/planner.md) + `rise-db` v2.4-Relink
+[`sunbreak-core` v1.3-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/507488ee23dcbf365bbd9c0aca90e152f8d07aff/docs/planner.md) + `rise-db` v2.4-Relink
 
 沿用六个角色槽方案文件。出发时冻结已确认配装，双刀上报本机所有权后生效。回村先释放快照。无有效记录、其他武器或关闭风格时放行。只读 GU 装备，不改位图、GU 存档或个人双刀技能。使用 `sunbreak.rules` ABI 1，继续不发布绝对数值服务。
 
@@ -14,6 +14,10 @@
 - `+0x2d6634` AROUND −40 在分段磨刀内部观察 GU 最终回复。仅完成磨刀后触发刚刃打磨。砥石使用高速化在初始化后设置角色磨刀动作的段数，保留更短路线。
 - `+0x17885c` AROUND 20 沿用原会心链。本机命中时处理弱点特效、超会心、精神抖擞、钢魂和痛恨。临时会心只在仍为本模块写入值时还原。
 - `+0x672b98`、`+0x67443c` AROUND 0 在本机配装生效时显示只读能力值和装备详情，Y 交还 GU。构建试点需要 `--planner` 和私有数据。
+
+[v1.3 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4) 毒、麻痹、睡眠与爆破强化分手计入基础查询。沿用 `+0x178030` AROUND 40，按本次命中已确定的异常位和有效数值应用累积时攻击强化，与种类珠合并调整一次物理倍率。双刀保留动作和鬼人倍率。没有新增入口、内容 ID、怪物写入、存档字段或强制依赖。诊断版的怪物端观察不随包交付。
+
+v1.3 computes Poison, Paralysis, Sleep and Blast Attack per blade. Buildup Boost reuses the melee output and GU status decision, leaving the weapon in charge of motion scaling. No new registration, save fields or dependency.
 
 [v1.2 开发 PR](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/4) 沿用原配装指纹。Linux/Wine 任务 636，刻银灭刃匠 0 为 350、匠 5 为 400。消耗 321→320 的一击按紫斩结算，下一击为白斩。回村切 GU 后同进程再出发，HUD 恢复 200/200。泥＝细切匠 4 为 390。分段磨刀 v0.4 默认三段，Lv1 可能没有额外提速。
 
