@@ -40,8 +40,15 @@ def build(d):
     assert [i for i,row in rows.items() if row[0]==41]==[58]
     instruments=con.execute('select cast(tone_set as int),tone0,tone1,tone2 from player_horn_tone_sets order by 1').fetchall()
     assert len(instruments)==len(PALETTES)*2==50
+    levels=con.execute('select weapon_level_key,tone_set,tone0,tone1,tone2,name from player_horn_weapon_tones').fetchall()
+    con.close()
+    for key,i,*colors,name in levels:
+        assert instruments[int(i)]==(int(i),*colors),(key,i,colors)
+    assert len({int(row[1]) for row in levels})==len(instruments)
+    print('Checked GU tone sets for',len(levels),'weapon levels')
     out=['#pragma once','static const uint8_t tone_table[][6]={']
     selected=set()
+    labels={}
     with (d/'scores.csv').open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f)
         w.writerow(['GU','tone X','tone A','tone XA','X','A','XA','X效果','A效果','XA效果'])
@@ -51,14 +58,25 @@ def build(d):
                 assert instruments[i-1][1:]==(x,z,y)
                 triple=(triple[0],triple[2],triple[1])
             selected.update(triple)
+            labels[i]=tuple(rows[s][1] for s in triple)
             assert len({rows[s][0] for s in triple})==3
             for s in triple:assert set(rows[s][2:])<={x,y,z,0},(i,s,rows[s])
             w.writerow([i,x,y,z,*triple,*(rows[s][1] for s in triple)])
             out.append('{'+','.join(map(str,(x,y,z,*triple)))+'},')
+    # Audit GU's full effect list separately from the three button assignments.
+    with (d/'horn_levels.csv').open('w',encoding='utf-8-sig',newline='') as f:
+        w=csv.writer(f)
+        w.writerow(['武器与等级','X','A','X+A','GU 另有的效果（未选入三键）','武器等级 ID','音色组'])
+        for key,i,*colors,name in sorted(levels,key=lambda row:tuple(map(int,row[0].split('/')[1:]))):
+            choices=labels[int(i)]
+            available={title for effect,title,*notes in rows.values()
+                       if effect and set(notes)<=set(colors)|{0}}
+            assert set(choices)<=available
+            w.writerow([name,*choices,'、'.join(sorted(available-set(choices))),key,i])
     out.append('};\nstatic const char *const title_by_song[75][2]={')
     for s in sorted(selected):
         effect,title=rows[s][:2]
-        title=title.replace('【','').replace('】','').replace('强化','').replace('体力回复','回复')
+        # Keep the exact GU equipment label, including grade and compound effects.
         out.append('[%d]={%s,"%s"},'%(s,json.dumps(title,ensure_ascii=False),EN[effect]))
     out.append('};\nstatic const uint8_t song_clock[75][2][2]={')
     for s in sorted(selected|{0,1}):

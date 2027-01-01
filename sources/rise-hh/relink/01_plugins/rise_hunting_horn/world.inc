@@ -176,6 +176,9 @@ static void world_update(void){
               tones[0],tones[1],tones[2],songs[0],songs[1],songs[2]);
             TRACE("[hh] probe node=%x score=%x page=%x wire=%x shock=%x infernal=%x",
                   (Word)&node,(Word)&score,(Word)&page,(Word)bug_left,(Word)&shock_time,(Word)&infernal);
+#ifdef HH_TRACE
+            TRACE("[hh] placement serial=%x",(Word)&place_serial);
+#endif
             TRACE("[hh] locomotion=%x",(Word)&pace);
             TRACE("[hh] ground mix=%x starts=1",(Word)&terrain);
             TRACE("[hh] isolated axis fixture [db] test tilt %x",(Word)&pace_tilt);

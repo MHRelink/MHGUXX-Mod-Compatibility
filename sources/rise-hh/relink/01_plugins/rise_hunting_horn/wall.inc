@@ -6,7 +6,7 @@ static struct WallState {
     const struct WallPhase *phase;
     unsigned area,cell,source,entry,next_sound;
     uint8_t variant[HH_SE_COUNT];
-    float prior,x,z,dx,dz,blocked;
+    float prior,x,z,dx,dz,blocked,base_y,rise_requested;
     bool kick;
 } wall;
 static Word let_go;
@@ -115,6 +115,7 @@ static bool wall_bind(Word a,unsigned next,unsigned start,unsigned mix){
         ++wall.next_sound;
     }
     wall.prior=start;wall.kick=false;
+    wall.base_y=F(a,0x44);wall.rise_requested=0.f;
     if(!wall_bound(a))return false;
     F(a,0x14b0)=F(a,0x14b4)=F(a,0x50c)=1.f;
     prevent_recovery(a,phase->cost!=0);
@@ -245,6 +246,21 @@ static bool wall_move(Word a,float f){
     if(wrap){
         along+=wall_sample(wall_x,base_idx,end,end);
         rise+=wall_sample(wall_y,base_idx,end,end);
+    }
+    /* The collision pass can cancel upward root motion while preserving
+       contact (for example under a low overhang). Compare a full span
+       of requested travel with actual progress, not a single plant.
+       The crest and buffered kick tests have already run. */
+    if(wall.phase->node==402){
+        if(wall.rise_requested>=90.f){
+            float y=F(a,0x44);
+            if(y-wall.base_y<wall.rise_requested*.15f){
+                TRACE("[hh] climb blocked rise=%d actual=%d",(int)wall.rise_requested,(int)(y-wall.base_y));
+                return false;
+            }
+            wall.base_y=y;wall.rise_requested=0.f;
+        }
+        wall.rise_requested+=rise;
     }
     wall.x=x;wall.z=z;wall.prior=f;
     wall.dx=-F(a,0x2e98)*along;wall.dz=F(a,0x2e90)*along;

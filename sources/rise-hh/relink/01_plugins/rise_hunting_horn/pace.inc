@@ -20,6 +20,7 @@ static struct Pace {
     unsigned start_angle;
     struct MotionStamp motion;
     float rate;
+    Word anim;
 } pace;
 static struct {
     Word bank,ptr[ARRAY_SIZE(field_aliases)];
@@ -43,7 +44,7 @@ static bool pace_owner(Word a){
 }
 static Word pace_ptr(unsigned cell){return U(bank,8+cell*4);}
 static unsigned pace_current(Word a){
-    if(!pace.mid||pace.actor!=a||pace.bank!=bank||!pace_owner(a)||
+    if(!pace.mid||pace.actor!=a||pace.bank!=bank||!pace_owner(a)||pace.anim!=U(a,0xf18)||
        pace.area!=B(a,0x1054)||H(a,0x4b4)!=0x500+pace.cell)return 0;
     unsigned clip=clip_for[pace.mid];
     if(!clip_ready(a,clip))return 0;
@@ -79,7 +80,7 @@ static void pace_leave(Word live){
     leave_terrain(live);
     if(!active&&pace.actor==live&&pace.mid&&pace.bank==bank&&local_body(live)&&
        (!U(live,0x13c4)||U(live,0x13c4)==verified.equipment)&&!drawn(live)&&
-       same_motion(live,pace.motion)){
+       pace.anim==U(live,0xf18)&&same_motion(live,pace.motion)){
         if(F(live,0x50c)==pace.rate)F(live,0x50c)=1.f;
         if(F(live,0x14b0)==pace.rate)F(live,0x14b0)=1.f;
         if(F(live,0x14b4)==pace.rate)F(live,0x14b4)=1.f;
@@ -190,6 +191,7 @@ static bool pace_select(Word a,unsigned n,unsigned mot,unsigned *mid,float *firs
     return true;
 }
 static bool pace_bind(Word a,unsigned mid,float first,unsigned mix,Word flags,Word *result,unsigned turn){
+    Word anim=U(a,0xf18);
     unsigned cell=pace_cell(a,mid);
     if(!cell)return false;
     unsigned n=H(a,0x250a),old=pace_current(a);
@@ -198,10 +200,10 @@ static bool pace_bind(Word a,unsigned mid,float first,unsigned mix,Word flags,Wo
     float rate=ground_rate(a,mid);
     PlayMotion native=(PlayMotion)(uintptr_t)(base+0x2a1d8c);
     Word rc=native(a,0,5000+cell,(flags&~0x81u)|(mix?0x81u:0u),mix>2?mix-2.f:0.f,first,rate);
-    if(H(a,0x4b4)!=0x500+cell)return false;
+    if(anim!=U(a,0xf18)||H(a,0x4b4)!=0x500+cell)return false;
     if(result)*result=rc;
     if(!pace_dash(mid)||!pace_dash(old))pace.dash=0;
-    pace.actor=a;pace.bank=bank;pace.area=B(a,0x1054);
+    pace.actor=a;pace.bank=bank;pace.anim=anim;pace.area=B(a,0x1054);
     pace.mid=mid;pace.cell=cell;pace.prior=first;
     pace.motion=motion_stamp(a);pace.rate=rate;
     pace.start_angle=turn;

@@ -182,6 +182,12 @@ static bool take_edge(Word a,const struct Move *m,float f,bool idle){
         }
     }
     if(read&&input.key!=KEY_NONE){
+        /* GU can select group 2 before it replaces the W12 idle clip.
+           Resolve the attack against the visible parent, including a
+           delayed single note. Keep walk stow and wire priority intact. */
+        if(idle&&m->id==232&&input.aim.moving&&
+           (input.key==KEY_X||input.key==KEY_A||input.key==KEY_BOTH)&&
+           (body_cell(a,1)||body_cell(a,137)))m=move(231);
         const struct Command *c=find_edge(m,start,input,skills);
         if(!c&&input.key==KEY_STOW&&!idle&&!reserve.edge&&drawn(a)&&!B(a,0x31e0))
             held_stow=pad_state.held&pad_state.edge&key;

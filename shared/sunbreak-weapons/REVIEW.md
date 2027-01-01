@@ -7,8 +7,16 @@
 | 模块及源码 / Module and source | GU 公会 / Guild | 函数 / Hooks | 虚表补丁 / Patches | 新预留 / Plan |
 | --- | --- | ---: | ---: | --- |
 | [rise-ig 0.1.0](../../sources/rise-ig/relink/BUILD.md) | W13 | 24 | 10 | [独立项及共用目标 / Own and shared targets](../../reservations/rise-ig.json) |
-| [rise-hh 0.1.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
+| [rise-hh 0.4.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
 | [rise-hammer 0.9](../../sources/rise-hammer/relink/BUILD.md) | W02 | 25 | 8 | [相对 0.8.9 的增量 / Delta over 0.8.9](../../reservations/rise-hammer.json) |
+
+## W12 0.4.0 开发预留复测 / W12 development retest
+
+本次只更新笛的开发预留与源码，不增加 Hook 或资源成员。按现行笛 0.4.0、棍 0.1.0、锤 0.9 普通包更新精确构建摘要，保留原检查范围。Linux 经 Wine 运行 Windows Relink 1.0-preview，目标 60 FPS，任务 636 隔离副本。笛→棍→锤和锤→棍→笛均加载三件并正常退出。持笛从待机、起步及跑动前推 X+A，击乐 MOT149 分别 750、760 个样本均挂左手，反序有 2 次外读世界矩阵超限，下一有效样本恢复。无写入冲突或压制日志。未重测持锤、持棍或村庄菜单操作，Android 只构建，未联机。
+
+七种语言各自的三份菜单解压后一致，21 对记为信息。只有上述三包在暂存检查时精确匹配，五处共写的 13 对才按既有规则转为人工复核。未提供暂存目录仍保留 34 对阻断。以下旧测试按其当时版本解读。
+
+This update changes the W12 development reservation, implementation and exact build pins only. Tested W12 on Windows Relink under Wine in HH → IG → Hammer and reverse order. All three loaded and exited normally. All 750 and 760 MOT149 samples used the correct wrist. Two external world-matrix outliers in reverse order cleared by the next valid sample. No new claim for active IG/Hammer, menu operation, Android gameplay or multiplayer. Staging confirms 21 identical menu pairs and leaves 13 conditional writes for review. All 34 still block without staged evidence.
 
 ## 两种检查 / Two checks
 

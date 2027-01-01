@@ -1,6 +1,6 @@
 """Relink native build. No standalone guest plugin. Only the given work.ps1 run is written."""
 from pathlib import Path
-import sys,subprocess,shutil,argparse
+import os,sys,subprocess,shutil,argparse
 from elftools.elf.elffile import ELFFile
 from source import HERE,ROOT,task
 
@@ -107,10 +107,11 @@ def build(d,trace=False,android=False):
     common=['-DCB_RUNTIME_ONLY','-shared','-O2','-Wall','-Werror','-I',SDK,'-I',d,'-I',HERE,HERE/'native.c']
     dest=d/('trace' if trace else 'data')/'runtime_mods/rise-hh'
     dest.mkdir(exist_ok=True,parents=True)
-    subprocess.run(['clang',*common,'-o',dest/'horn.dll'],check=True)
+    win=['clang'] if os.name=='nt' else [os.environ['MHGU_WINDOWS_CC'],'-static']
+    subprocess.run([*win,*common,'-o',dest/'horn.dll'],check=True)
     shutil.copyfile(HERE/'mod.ini',dest/'mod.ini')
     if android:
-        clang=ROOT/'.tools/android-ndk-r27c/toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe'
+        clang=os.environ.get('MHGU_ANDROID_CLANG') or ROOT/'.tools/android-ndk-r27c/toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe'
         subprocess.run([clang,*common,'--target=aarch64-linux-android29','-fPIC','-fvisibility=hidden',
               '-Wl,-z,defs,-z,relro,-z,now,-z,max-page-size=16384,-soname,librise_hh.so',
               '-ldl','-lm','-o',dest/'librise_hh.so'],check=True)
