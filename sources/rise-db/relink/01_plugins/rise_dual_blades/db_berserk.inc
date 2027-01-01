@@ -91,6 +91,13 @@ static void db_berserk_protect_guts(Word a,unsigned damage){
 /* The existing DB damage path opens this scope only after Redirection,
  * Vault and the queued dodge check have had a chance to consume the hit. */
 static Word db_berserk_damage(Call next,Word a,Word b,Word c,Word d){
+    if(!db_berserk_active(a)&&a&&a==owner&&(db_mantles&15)&&B(a,0x31e0)&&(int16_t)H(a,0x321c)>0){
+        Word prior=db_berserk_contact;
+        db_berserk_contact=a;
+        Word ret=next(a,b,c,d);
+        if(db_berserk_contact==a)db_berserk_contact=prior;
+        return ret;
+    }
     if(!db_berserk_active(a)||!B(a,0x31e0)||(int16_t)H(a,0x321c)<=0)return next(a,b,c,d);
     Word old=db_berserk_contact,equip=U(a,0x13c4);
     unsigned saved=db_berserk_guts,area=B(a,0x1054);
@@ -112,12 +119,21 @@ static Word db_berserk_damage(Call next,Word a,Word b,Word c,Word d){
  * through GU item and recovery skills. Carry fractional healing so
  * multiple small doses (e.g. moving medicine) are not rounded away. */
 static Word db_berserk_hp(Word a,Word amount,Word mode,Word d){
-    if(!db_berserk_active(a))return call(0x2a451c,a,amount,mode,d);
+    bool blue=db_berserk_active(a);
+    if(a&&a==db_berserk_contact&&(int32_t)amount<0&&(mode==1||mode==2))
+        amount=0u-db_mantle_damage(a,0u-amount);
+    if((int32_t)amount>0&&db_internal_heal())return call(0x2a451c,a,amount,mode,d);
+    if(!blue){
+        if((int32_t)amount>0&&db_vital_up(a))amount=db_vital_scale(a,amount,false);
+        return call(0x2a451c,a,amount,mode,d);
+    }
     int32_t change=(int32_t)amount;
     if(change<0&&a==db_berserk_contact&&(mode==1||mode==2)){
         db_berserk_hit(a,0u-amount);
         if(mode==2)db_berserk_protect_guts(a,0u-amount);
         amount=0;
+    }else if(change>0&&db_vital_up(a)){
+        amount=db_vital_scale(a,amount,true);
     }else if(change>0){
         unsigned heal=amount*3+db_berserk.quarters;
         amount=heal/4;

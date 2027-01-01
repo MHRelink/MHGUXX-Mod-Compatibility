@@ -5,6 +5,8 @@
 
 /* Private ARM values. The tables themselves never outlive one query.
  * A second word is enough for all five signed elemental resistances. */
+static uint32_t db_mantle_word;
+static uint32_t db_vital_word,db_vital_slot=3;
 static uint32_t db_gear_word,db_resist_word,db_gear_slot=3,db_action_word,db_action_slot=3;
 static void db_query_equipment(RmNativeQueryInterfaceFn lookup,const SbSnapshot *rules){
     const RmInterfaceQuery q={sizeof q,1,SB_MOD,SB_EQUIPMENT,SB_ABI,sizeof(SbEquipment)};
@@ -59,11 +61,24 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     if(phase==5)return db_action_slot==slot?db_action_word:0;
     if(phase==3||phase==4)
         return db_gear_slot==slot?(phase==3?db_gear_word:db_resist_word):0;
+    if(phase==6)return slot==db_vital_slot?db_vital_word:0;
+    if(phase==8)return slot==db_vital_slot?db_mantle_word:0;
+    if(phase==SB_VITAL_POLL||phase==SB_MANTLE_POLL){
+        if(!lookup||slot!=db_vital_slot)return 0;
+        const RmInterfaceQuery q={sizeof q,1,SB_MOD,SB_RULES,SB_ABI,sizeof(SbRules)};
+        const SbRules *svc=(const SbRules *)lookup(&q);
+        SbRequest req={sizeof req,slot,SB_DB,phase,local&SB_CLEANSE,SB_DB_MASK,"rise-db"};
+        SbVitalPulse result={.rules={.size=sizeof result}};
+        if(!svc||svc->header.abi!=SB_ABI||svc->header.size<sizeof *svc||!svc->resolve||
+           svc->resolve(&req,&result.rules)||result.rules.size<sizeof result||
+           result.rules.slot!=slot||result.rules.weapon!=SB_DB||result.rules.mode!=SB_LOADOUT)return 0;
+        return result.pulse;
+    }
     if(phase>SB_REPORT)return SB_LOCAL;
     if(phase!=SB_REPORT){
         db_gear_word=db_resist_word=0;
         db_gear_slot=db_action_slot=3;
-        db_action_word=0;
+        db_action_word=0;db_vital_slot=3;db_vital_word=db_mantle_word=0;
     }
     if(!checked){
         lookup=(RmNativeQueryInterfaceFn)sa_optional(api,"rm_native_query_interface");
@@ -73,8 +88,11 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     const SbRules *rules=lookup?(const SbRules *)lookup(&q):NULL;
     SbScrollRequest in={.request={sizeof(SbRequest),slot,SB_DB,phase,flags&31u,SB_DB_MASK,"rise-db"}};
     if(rules)db_share_scrolls(&in,flags);
-    SbScrollSnapshot response={.rules={.size=sizeof response}};
-    SbSnapshot *out=&response.rules;
+    SbMantleSnapshot mantle={0};
+
+    SbStatusSnapshot *response=&mantle.vital.swap.status;
+    SbSnapshot *out=&response->scroll.rules;
+    out->size=sizeof mantle;
     uint32_t packed=SB_LOCAL;
     if(rules && rules->header.size>=sizeof *rules && rules->header.abi==SB_ABI &&
        rules->resolve && !rules->resolve(&in.request,out) && out->size>=sizeof *out &&
@@ -88,7 +106,24 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
         if(phase==SB_DEPART&&(packed&3u)==out->mode&&
            (out->mode==SB_LOADOUT||out->mode==SB_GU))db_query_equipment(lookup,out);
         if(phase==SB_DEPART&&in.tag==SB_SCROLLS_TAG&&(packed&3u)==out->mode&&out->mode>=SB_STYLE)
-            db_consume_scrolls(&response);
+            db_consume_scrolls(&response->scroll);
+        if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof *response&&
+           response->status_tag==SB_STATUS_TAG&&response->foray<=3&&response->trigger<=3)
+            packed|=(response->foray<<22)|(response->trigger<<24);
+        if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof mantle.vital.swap&&
+           mantle.vital.swap.swap_tag==SB_SWAP_TAG&&mantle.vital.swap.mail<=3&&mantle.vital.swap.dereliction<=3)
+            packed|=(mantle.vital.swap.mail<<26)|(mantle.vital.swap.dereliction<<28);
+    }
+
+    if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof mantle.vital&&
+       mantle.vital.vital_tag==SB_VITAL_TAG&&mantle.vital.up<=3&&mantle.vital.speed<=3&&
+       mantle.vital.kushala<=4&&mantle.vital.rite<=3&&mantle.vital.lust<=3){
+        if(out->size>=sizeof mantle&&mantle.mantle_tag==SB_MANTLE_TAG&&
+           mantle.powder<=3&&mantle.heaven<=3&&mantle.extra_wire<=3&&
+           mantle.attack>=1&&mantle.attack<=4095)
+            db_mantle_word=mantle.powder|(mantle.heaven<<2)|(mantle.extra_wire<<4)|(mantle.attack<<6);
+        db_vital_slot=slot;
+        db_vital_word=mantle.vital.up|(mantle.vital.speed<<2)|(mantle.vital.kushala<<4)|(mantle.vital.rite<<7)|(mantle.vital.lust<<9);
     }
     if(phase!=SB_TOWN){
         char msg[200];

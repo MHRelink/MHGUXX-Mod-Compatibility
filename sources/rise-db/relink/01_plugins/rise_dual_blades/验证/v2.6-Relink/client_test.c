@@ -1,0 +1,171 @@
+/* Test the actual native consumer against a changing provider on one game thread. */
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "mod_native.h"
+#include "sunbreak_api.h"
+static unsigned queries, resolves, disabled;
+static int unavailable,provide_gear,scrolls;
+static uint32_t extra;
+static SbEquipmentSnapshot item;
+#define MOVE {{"Action", "Skill"},{"Help","Controls"}}
+#define TWO {MOVE,MOVE}
+static const SbAction db_actions[SB_ACTIONS][SB_OPTIONS]={TWO,TWO,TWO,{MOVE,MOVE,MOVE},TWO};
+static SbSnapshot answer;
+static unsigned mail,der,swap_tag;
+static unsigned trigger,foray,tag;
+static int resolve(const SbRequest *r,SbSnapshot *out){
+    assert(r->size>=sizeof *r && out->size>=sizeof *out && r->flags==(SB_GUILD|SB_EQUIPPED));
+    if(scrolls){
+        assert(r->size==sizeof(SbScrollRequest) && out->size>=sizeof(SbScrollSnapshot));
+        const SbScrollRequest *req=(const SbScrollRequest *)r;
+        assert(req->tag==SB_SCROLLS_TAG && req->catalog==db_actions && req->active==1);
+        assert(req->local[0][0]==1 && req->local[0][3]==2 && req->local[1][4]==1);
+    }else assert(r->size==sizeof *r);
+    assert(!strcmp(r->module,"rise-db") && r->slot==1 && r->weapon==SB_DB);
+    assert(r->phase==SB_DEPART && r->supported==SB_DB_MASK);
+    resolves++;
+    unsigned capacity=out->size;
+    *out=answer;
+    if(scrolls){
+        SbScrollSnapshot *moves=(SbScrollSnapshot *)out;
+        moves->tag=scrolls==2?0:SB_SCROLLS_TAG;
+        moves->choice[0][3]=2;moves->choice[1][0]=scrolls==3?2:1;
+        out->size=sizeof *moves;
+    }
+    if(tag){
+        assert(capacity>=sizeof(SbStatusSnapshot));
+        SbStatusSnapshot *s=(SbStatusSnapshot *)out;
+        s->status_tag=tag;s->trigger=trigger;s->foray=foray;
+        out->size=sizeof *s;
+    }
+    if(swap_tag){
+        assert(capacity>=sizeof(SbSwapSnapshot));
+        SbSwapSnapshot *s=(SbSwapSnapshot *)out;
+        s->swap_tag=swap_tag;s->mail=mail;s->dereliction=der;
+        out->size=sizeof *s;
+    }
+    return 0;
+}
+static SbRules provider={{sizeof(SbRules),SB_ABI},resolve};
+static int read_equipment(const SbSnapshot *in,SbEquipmentSnapshot *out){
+    assert(in->slot==1&&in->weapon==SB_DB&&out->size==sizeof *out);
+    *out=item;
+    return 0;
+}
+static SbEquipment equipment={{sizeof(SbEquipment),SB_ABI},read_equipment};
+static const RmInterfaceHeader *query(const RmInterfaceQuery *q){
+    assert(q->size==sizeof *q && q->version==1 && q->abi==1);
+    if(!strcmp(q->name,SB_EQUIPMENT)){
+        assert(!strcmp(q->mod_id,SB_MOD)&&q->min_size==sizeof(SbEquipment));
+        return provide_gear?&equipment.header:NULL;
+    }
+    assert(!strcmp(q->mod_id,"sunbreak-core") && !strcmp(q->name,"sunbreak.rules"));
+    assert(q->min_size==sizeof(SbRules));
+    queries++;
+    return unavailable?NULL:&provider.header;
+}
+static RmNativeQueryInterfaceFn sa_optional(const RmHostApi *api,const char *name){
+    assert(api && !strcmp(name,"rm_native_query_interface"));
+    return disabled?NULL:query;
+}
+static void log_msg(const RmHostApi *api,int level,const char *line){
+    assert(api && level==1 && strstr(line,"[db.rules]"));
+}
+#include "sunbreak_client.h"
+static uint32_t depart(void){
+    const RmHostApi api={.log=log_msg};
+    return db_query_rules(&api,1,SB_DEPART,0x2c20,SB_GUILD|SB_EQUIPPED|extra);
+}
+static uint32_t peek_word(unsigned slot,unsigned phase){
+    const RmHostApi api={.log=log_msg};
+    return db_query_rules(&api,slot,phase,0,0);
+}
+int main(int argc,char **argv){
+    (void)argv;
+    if(argc>1){
+        disabled=1;
+        assert(depart()==SB_LOCAL && !queries);
+        return 0;
+    }
+    unavailable=1;
+    assert(depart()==SB_LOCAL);
+    unavailable=0;
+    provider.header.abi++;
+    assert(depart()==SB_LOCAL);
+    provider.header.abi--;
+    provider.header.size--;
+    assert(depart()==SB_LOCAL && !resolves);
+    provider.header.size++;
+    answer=(SbSnapshot){.size=sizeof answer,.slot=1,.weapon=SB_DB,.mode=SB_LOADOUT,.valid=SB_DB_MASK};
+    assert(depart()==SB_LOCAL);
+    answer.departure=1;
+    assert(depart()==SB_LOADOUT);
+    answer.level[SB_BURST]=2;
+    answer.level[SB_WHISPERER]=3;
+    answer.level[SB_REDIRECTION]=2;
+    assert(depart()==(SB_LOADOUT|(2u<<6)|(3u<<18)|(2u<<20)));
+    answer.level[SB_REDIRECTION]=1;
+    assert(depart()==SB_GU);
+    answer.level[SB_REDIRECTION]=0;
+    answer.valid=0;
+    assert(depart()==SB_GU);
+    answer.mode=SB_STYLE;
+    assert(depart()==SB_STYLE);
+    answer.slot=0;
+    assert(depart()==SB_LOCAL);
+    unavailable=1;
+    assert(depart()==SB_LOCAL && queries==11 && resolves==7);
+    unavailable=0;answer.slot=1;
+    item=(SbEquipmentSnapshot){.size=sizeof item,.slot=1,.weapon=SB_DB,.departure=1,
+        .attack=317,.affinity=-15,.defense=450,.resist={-32,0,31,-12,5}};
+    provide_gear=1;
+    assert(depart()==SB_STYLE&&!peek_word(1,3));
+    answer.mode=SB_GU;
+    assert(depart()==SB_GU);
+    assert(peek_word(1,3)==(0x80000000u|317u|(85u<<10)|(450u<<18)));
+    assert(peek_word(1,4)==(0x80000000u|(32u<<6)|(63u<<12)|(20u<<18)|(37u<<24)));
+    assert(!peek_word(2,3)&&!peek_word(0,4)&&!peek_word(3,3));
+    SbEquipmentSnapshot good=item;
+    for(int i=0;i<11;i++){
+        item=good;
+        switch(i){
+        case 0:item.departure++;break;
+        case 1:item.slot=2;break;
+        case 2:item.weapon--;break;
+        case 3:item.revision++;break;
+        case 4:item.size--;break;
+        case 5:item.attack=1024;break;
+        case 6:item.defense=4096;break;
+        case 7:item.resist[3]=-33;break;
+        case 8:item.affinity=101;break;
+        case 9:item.resist[0]=32;break;
+        case 10:item.attack=0;break;
+        }
+        assert(depart()==SB_GU&&!peek_word(1,3)&&!peek_word(1,4));
+    }
+    item=good;answer.mode=SB_LOADOUT;answer.valid=SB_DB_MASK;
+    extra=0x4028c0;scrolls=1;
+    assert((depart()&3)==SB_LOADOUT&&peek_word(1,3)&&peek_word(1,5)==0x80000820u);
+    assert(!peek_word(2,5));
+    for(scrolls=2;scrolls<=3;scrolls++)
+        assert((depart()&3)==SB_LOADOUT&&!peek_word(1,5));
+    scrolls=0;extra=0x4030c0;
+    assert((depart()&3)==SB_LOADOUT&&!peek_word(1,5));
+    tag=SB_STATUS_TAG;
+    for(foray=0;foray<=3;foray++)for(trigger=0;trigger<=3;trigger++){
+        unsigned bits=depart();
+        assert((bits&3)==SB_LOADOUT&&(bits>>22)==(foray|(trigger<<2)));
+    }
+    assert(!(depart()>>22));
+    tag=1;foray=trigger=3;assert(!(depart()>>22));
+    tag=SB_STATUS_TAG;swap_tag=SB_SWAP_TAG;
+    for(mail=0;mail<=3;mail++)for(der=0;der<=3;der++)
+        assert((depart()>>22)==(15u|(mail<<4)|(der<<6)));
+    assert((depart()>>22)==15);
+    mail=der=3;swap_tag=1;assert((depart()>>22)==15);
+    unavailable=1;assert(depart()==SB_LOCAL&&!peek_word(1,3)&&!peek_word(1,4)&&!peek_word(1,5));
+    puts("PASS optional equipment, stale stamps, signed ranges, scroll choices and absent provider");
+    puts("PASS client lookup, changing provider, short table, slot, departure, empty and invalid levels");
+    return 0;
+}

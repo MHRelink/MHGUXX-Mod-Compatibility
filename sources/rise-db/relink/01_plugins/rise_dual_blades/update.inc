@@ -152,7 +152,7 @@ static void redirect_hit(Word a,Word hit){
     unsigned backstep=dodge(a,2,true),next=!page;
 #ifdef DB_TRACE
     unsigned incoming=node,frame=(unsigned)(F(a,0x500)*100.f+.5f);
-    float prior[3]={bug_left[0],bug_left[1],bug_left[2]};
+    float prior[4]={bug_left[0],bug_left[1],bug_left[2],bug_left[3]};
 #endif
     /* Bind the actual backward Swap Evade at F0 first. An unavailable
        motion must leave the native packet and both gauges untouched. */
@@ -160,10 +160,10 @@ static void redirect_hit(Word a,Word hit){
     if(node!=backstep||!bound(a)||!redirection.automatic)return;
     B(a,0x31e0)=0;
     apply_page(next);
-    db_berserk_step(a,0.f);
+    db_berserk_step(a,0.f);db_scroll_step(a,0.f);
     ++redirection.serial;
-    unsigned slot=refund_redirection_bug(bug_left,bug_max,ARRAY_SIZE(bug_left));
-    if(slot<ARRAY_SIZE(bug_left)){
+    unsigned slot=refund_redirection_bug(bug_left,bug_max,db_wire_count());
+    if(slot<db_wire_count()){
         fx.out.inbound[slot]=0;
         if(bug_left[slot]==0.f)fx_at(a,FX_RETURN,0,.39f);
         TRACE("[db] redirection refund slot=%u before100=%u max100=%u left100=%u",slot,
@@ -198,7 +198,7 @@ static void update(Word a){
     fx_range(a,f);
     camera_keys(f);
     if(swap_pending&&f>=30.f){
-        swap_pending=false;apply_page(!page);db_berserk_step(a,0.f);audible(a,SND_swap);
+        swap_pending=false;apply_page(!page);db_berserk_step(a,0.f);db_scroll_step(a,0.f);audible(a,SND_swap);
         fx_at(a,FX_GLINT,0,.85f);
         TRACE("[db] changed page=%u feral=%u flight=%u slide=%u x=%u a=%u",page,feral,flight,slide,silk_x,silk_a);
     }
@@ -453,7 +453,7 @@ static void abandon_input(void){
    Book, gauges, buff and wire regeneration belong to the same quest. */
 static void leave_area(Word a){
     db_perks_reset();db_offense_reset();
-    if(quest_ended)db_berserk_reset();
+    if(quest_ended){db_berserk_reset();db_scroll_reset();db_vital_reset();db_mantle_reset();}
     abandon_input();
     clear(a);
     forget_wires();reset_evades();reset_focus();
@@ -482,7 +482,7 @@ static void world_update(void){
     if(a&&a==owner&&(!options_ok||!H(a,0x13d6)||cur!=bank))clear(a);
     if(!options_ok||(a&&!H(a,0x13d6)))a=cur=0;
     if(cur!=bank||a!=owner){
-        db_perks_reset();db_offense_reset();db_berserk_reset();
+        db_perks_reset();db_offense_reset();db_berserk_reset();db_scroll_reset();db_vital_reset();db_mantle_reset();
         /* A scene may free the previous actor before the next update. */
         if(live!=owner)owner=0;
         else if(owner)stop_sound(owner);
@@ -557,7 +557,7 @@ static void world_update(void){
         bool pause=changing_area||B(owner,0x1054)==0xff||(g==1&&(n==112||n==113));
         if(pause!=area_paused){
             TRACE("[db] transfer=%u area=%u carrier=%u/%u page=%u",pause,B(owner,0x1054),g,n,page);
-            if(pause&&!quest_ended)leave_area(owner);
+            if(pause&&!quest_ended){db_mantle_reset();leave_area(owner);}
             area_paused=pause;
         }
         hud_visible=!area_paused&&!quest_ended&&g<512;
@@ -572,6 +572,9 @@ static void world_update(void){
                 else pair.remaining-=dt;
             }
             db_berserk_step(owner,dt);
+            db_scroll_step(owner,dt);
+            db_mantle_step(owner,dt);
+            db_vital_step(owner,dt);
             db_perks_step(owner,dt);
             db_offense_step(owner,dt);
             resource_step(owner,dt);

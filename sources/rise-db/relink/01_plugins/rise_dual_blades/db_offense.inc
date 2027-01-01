@@ -14,7 +14,7 @@ static struct DbOffenseWork {
 static struct {
     Word actor;
     unsigned hits;
-    float burst,adrenaline;
+    float burst,adrenaline,trigger;
 } db_offense;
 
 static unsigned db_offense_hit_count(void){return db_offense.hits;}
@@ -24,7 +24,7 @@ static void db_offense_reset(void){
     for(unsigned i=0;i<ARRAY_SIZE(db_roll);i++)db_roll[i].hit=0;
     db_offense.actor=0;
     db_offense.hits=0;
-    db_offense.burst=db_offense.adrenaline=0.f;
+    db_offense.trigger=db_offense.burst=db_offense.adrenaline=0.f;
 }
 static bool db_offense_local(Word a){
     if(!a||a!=owner||quest_ended||area_paused||(int16_t)H(a,0x13d6)<=0)return false;
@@ -36,6 +36,7 @@ static bool db_offense_local(Word a){
 }
 static void db_offense_step(Word a,float dt){
     if(!db_offense_local(a)||dt<=0.f)return;
+    if(db_offense.trigger>0.f&&(db_offense.trigger-=dt)<=0.f)db_offense.trigger=0.f;
     if(db_offense.burst>0.f&&(!db_level(DB_BURST)||(db_offense.burst-=dt)<=0.f)){
         db_offense.hits=0;
         db_offense.burst=0.f;
@@ -47,7 +48,13 @@ static void db_offense_step(Word a,float dt){
     }
 }
 static void db_offense_evade(Word a){
-    if(!db_offense_local(a)||!db_level(DB_ADRENALINE))return;
+    if(!db_offense_local(a))return;
+    if(db_external()&&!db_skills_inactive()){
+        unsigned rank=(db_policy>>24)&3u;
+        db_offense.trigger=(float)(unsigned[]){0,300,480,720}[rank];
+        TRACE("[db] status trigger rank=%u",rank);
+    }
+    if(!db_level(DB_ADRENALINE))return;
     db_offense.adrenaline=30.f*60.f;
     TRACE("[db] adrenaline lv=%u frames=1800",db_level(DB_ADRENALINE));
 }
@@ -94,12 +101,32 @@ static float db_offense_physical(Word a,Word hit,float rate){
         atk+=count>=DB_BURST_HITS?raw[level]:5;
         add=count>=DB_BURST_HITS?elm[level]:5;
     }
+    unsigned mail=db_scroll_level(DB_MAIL_SHIFT),der=db_scroll_level(DB_DERELICTION_SHIFT);
+    unsigned stage=db_qurio_stage(a);
+    if(page&&der)atk+=15+5*(der-1+stage);
+    if(!page&&mail)atk+=15+10*(mail-1);
+    unsigned infection=db_infection(a);
+    if(infection)atk+=5+5*infection;
     bool hellion=demon(a)&&db_level(DB_HELLION);
-    unsigned affinity=db_strife_affinity(a)+(hellion?20:0);
+    unsigned affinity=db_cured_affinity(a)+db_strife_affinity(a)+(hellion?20:0);
+    /* Hit-local, before the native affinity roll. Only the actual large
+       monster receiving this blade counts, never the hunter's own ailment. */
+    unsigned foray=db_external()&&!db_skills_inactive()?(db_policy>>22)&3u:0;
+    if(foray&&U(target,0)&&U(U(target,0),0x40c)==base+0x9d8b4&&
+       H(target,46576)<4096&&U(target,0x1428)&&(B(U(target,0x1428),24072)&6u)){
+        atk+=foray==3?15:10;
+        affinity+=(foray-1)*10;
+        TRACE("[db] foray id=%u level=%u atk=%u affinity=%u",c->id,foray,atk,affinity);
+    }
     unsigned element=H(hit,0x50);
     bool elemental=element&&(U(hit,0x48)&0x2f0u)&&!(U(hit,0x48)&0x2000fu);
     float strife=elemental?db_strife_element(a):1.f;
-    if(!level&&!atk&&!affinity&&strife==1.f)return rate;
+    unsigned bonus=(unsigned[]){0,5,7,10}[infection];
+    if(elemental)add+=bonus;
+    if(elemental&&page&&mail)strife*=(float[]){1.f,1.05f,1.10f,1.20f}[mail];
+    if(elemental&&!page&&der)add+=db_qurio_element(der,stage);
+    unsigned status=((!page&&der)||infection)&&element&&(U(hit,0x48)&0x20007u)&&!elemental;
+    if(!level&&!atk&&!affinity&&strife==1.f&&!status)return rate;
     p->hit=hit;p->id=c->id;p->target=target;
     p->edge=U(a,0x2774);
     p->double_edge=hellion&&!(U(hit,0x30)&NO_SHARP_COST);
@@ -121,6 +148,11 @@ static float db_offense_physical(Word a,Word hit,float rate){
             F(hit,0x94)=p->scaled;
         }
     }
+    if(status&&p->element>0.f){
+        p->scaled=p->element*((!page&&der?1.f+.05f*(der+stage):1.f)+(float)bonus/element);
+        F(hit,0x94)=p->scaled;
+    }
+    TRACE("[db] scroll contact id=%u blue=%u mail=%u der=%u stage=%u defense=%d fire=%d",c->id,page,mail,der,stage+1,(int16_t)H(U(a,0x13c4),0x34a),(int16_t)H(U(a,0x13c4),0x34c));
     TRACE("[db] offense id=%u hits=%u raw=%u attr=%x base=%u add=%u elem1000=%u->%u crit=%d->%d hellion=%u",
         c->id,count,atk,U(hit,0x48),element,elemental?add:0,(unsigned)(p->element*1000.f+.5f),
         (unsigned)(p->scaled*1000.f+.5f),(int16_t)p->affinity,(int16_t)p->adjusted,hellion);

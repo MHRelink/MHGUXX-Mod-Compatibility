@@ -174,7 +174,12 @@ def hud(run):
     v->guide=(v->allowed&TIP_STUN)?GUIDE_WEAPON:mod?(out?GUIDE_SILKBIND:GUIDE_FIELD):
         (hints>0.f||(v->allowed&(TIP_WIRE|TIP_PAGE))||(!v->ground&&out))?GUIDE_WEAPON:GUIDE_HIDDEN;
 '''+s[s.index('    for(unsigned i=0;i<HM_HUD_WIRES;i++){'):]
+    s=replace(s,'HM_HUD_WIRES=3','HM_HUD_WIRES=4')
+    s=replace(s,'float left=bug_left[i],total=bug_max[i];','if(i>=db_wire_count()){v->fill[i]=-1.f;continue;}float left=bug_left[i],total=bug_max[i];')
     g=hammer_hud.gauge_source()
+    g=replace(g,'== HM_HUD_WIRES','+ 1 == HM_HUD_WIRES')
+    g=replace(g,'float fill = hm_hud_fill[i];','float fill = hm_hud_fill[i];if(fill<0)continue;')
+    g=replace(g,'wire_centres[i]','(wire_centres[0]+(wire_centres[1]-wire_centres[0])*i-(hm_hud_fill[3]>=0?30.f:0.f))')
     g=replace(g,'{"A",hm_charge_chord,hm_spin_chord}','{hm_main_chord,hm_charge_chord,hm_spin_chord}')
     g=replace(g,'        Word color = alpha | (guide_ready[i]', '        if(!guide_names[i])continue;\n        Word color = alpha | (guide_ready[i]')
     g=replace(g,'static bool guide_ready[3];','static bool guide_ready[3],guide_buffered[3];')
