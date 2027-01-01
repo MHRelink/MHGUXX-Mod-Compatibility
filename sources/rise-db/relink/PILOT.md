@@ -1,54 +1,41 @@
-# 双刀规则接入 / Dual Blades rules pilot
+# 曙光双刀接入 / Dual Blades integration
 
-`rise-db` 2.3.0 · [sunbreak-core 0.1.0](https://github.com/MHRelink/MHGUXX-Sunbreak/tree/cb8966500d1292f00737ea03a6179aec02c55ab6) · [协议 / Contract](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/cb8966500d1292f00737ea03a6179aec02c55ab6/docs/pilot.md)
+`rise-db` 2.4.0 · [`sunbreak-core` 0.2.0](https://github.com/MHRelink/MHGUXX-Sunbreak/tree/4bf6e16faf541208c2e7e29e0b3f4d049f731da9) · [双语接口和验证 / Contract and verification](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/4bf6e16faf541208c2e7e29e0b3f4d049f731da9/docs/pilot.md)
 
-## 范围 / Scope
+## 同一份双刀如何工作 / One weapon build
 
-双刀保留 22 个 Hook 和 13 处补丁，核心没有战斗 Hook。新增的是可选原生服务查询和每场任务的有效规则。保留双刀的个人设置。只在玩家选用核心等级时读取全部十个值，零级不回填。未接入的武器沿用自己的选择。
+[原生客户端](01_plugins/rise_dual_blades/sunbreak_client.h) 在游戏线程查找可选的 `sunbreak.rules` 和 `sunbreak.equipment`。所需声明已固定在[公共头文件](01_plugins/rise_dual_blades/sunbreak_api.h)。查询失效则使用双刀设置，结果有效时按角色、武器、修订号和出发号核对装备。未知数据不进入命中结算。核心没有战斗 Hook。沿用双刀原有 22 个 Hook 和 13 处补丁，个人设置、替换技和动作实现仍由双刀维护。
 
-The weapon retains 22 hooks and 13 patches. The core has no gameplay hooks. The optional native query supplies rules for one hunt. The personal weapon settings remain separate. Explicit levels include zero. Other weapons retain control.
+The weapon looks up both optional ABI 1 services on the game thread. Its existing hooks, patches, private preferences and move implementations are shared by standalone and linked play. A missing provider restores personal behavior. An invalid gear snapshot leaves the GU stats in place. The core has no combat hooks.
 
-## 本地复验 / Local checks
-
-在此目录下运行，提供完整 SDK 和临时目录。完整工作区可直接使用 work.py 创建的目录。独立检出先创建空的临时目录及下述标记。测试不读玩家存档。
-
-Run here with the full SDK and a disposable directory. Full workspaces can reuse a work.py task. For an independent checkout, create a new scratch directory and marker as shown. Tests use synthetic records.
-
-```bash
-run="$(mktemp -d)"
-touch "$run/.mhgu-task"
-db=01_plugins/rise_dual_blades
-tests="$db/验证/v2.3-Relink"
-python3 -B "$tests/guest_rules.py" "$run"
-gcc -std=c11 -Wall -Wextra -Werror -I"$MHGU_RELINK_SDK/runtime" -I"$db" "$tests/client_test.c" -o "$run/client"
-"$run/client" no-export
-"$run/client"
-```
-
-[客机检查](01_plugins/rise_dual_blades/验证/v2.3-Relink/guest_rules.md)覆盖本地开关、角色切换、出发锁定、受击、技能、狩技与 SP 的链式放行。客户端检查缺少宿主导出、服务消失、结构过短、版本不兼容、角色不符、缺少出发序号、全零和非法等级。
-
-Guest checks cover local settings, hunter changes, snapshots, hit routing, skills and chained Art/SP queries. Client tests cover missing exports, changing providers, short tables, incompatible ABI, wrong slot, missing departure ID, explicit zero and invalid levels.
-
-## 隔离实测 / Isolated runs
-
-Linux + Wine，Windows x64 Relink 1.0-preview，MHGU 1.4.0，任务 636，辅助站位，目标 60 FPS。每场新建测试角色与独立加载表。双刀与核心两端编译和静态检查完成，Android 实机、联机和全部技能倍率待验。
-
-Windows x64 Relink 1.0-preview under Wine on Linux with MHGU 1.4.0, quest 636, assisted placement, 60 FPS target. Each run used a fresh hunter and private load order. Both targets built and passed static checks. Android devices, multiplayer and exhaustive skill scaling remain untested.
-
-| 场景 / Scenario | 结果 / Result |
+| 选择 / Selection | 行为 / Behavior |
 | --- | --- |
-| 单装开启、联动本地关 / Local on vs linked with local off | 11 次输入相对帧一致，两场目标 2940 → 2920，各 15 次掉血采样 / Same relative inputs, same HP endpoints and 15 HP drop samples each |
-| 单装关、GU 经典 / Local off vs Classic | 同一组 GU 动作槽 2、1、104、101，保留两个狩技绑定 / Same GU slots and two bound Arts |
-| 核心优先、武器优先 / Both orders | 两场疾替猎人体力 100 → 88，狂化 2 / Same HP endpoints with Berserk 2 |
-| 本地有狂化，外部全零 / Local Berserk, explicit zero | 曙光动作保留，体力 100 / Moves active, HP stayed at 100 |
-| 村里保存四次 / Four town saves | 双份记录均有效，个人技能 0x2c20 不变 / Both records valid, personal mask unchanged |
-| 重启后读取实际保存记录 / Relaunch with UI saves | 第 3 次保存为连击 3、合气 0，重启进入相同配置。第 4 次交还本地后恢复 GU / Revision 3 applied Burst 3 and Redirection 0, revision 4 restored local GU |
-| 五模块正、逆序 / Five modules in both orders | 两次各 59.9 FPS，目标 2940 → 2913、2914，斩味 200 → 167、165 / Both sampled 59.9 FPS, target and sharpness decreased |
+| 单装或恢复独立管理 / Standalone | GU 装备，动作与技能跟随双刀设置 / Local style and skills with GU gear |
+| 全部 GU / All GU | GU 装备、动作、狩技与 SP / Native gear, actions, Arts and SP |
+| 曙光装备 + GU 风格 / Gear only | 结算时应用攻击、会心、防御与五耐，保留 GU 动作 / Gear stats with GU actions |
+| GU 装备 + 曙光风格 / Style only | GU 装备，个人技能，公会双刀启用替换技 / GU stats and personal skills, scrolls for Guild Dual Blades |
+| 曙光装备 + 曙光风格 / Both | 十项专属技能按配装取值，零级关闭。出发时锁定 / All ten levels, including zero, frozen on departure |
 
-五模块顺序为 `rise-db`、`sunbreak-core`、`rise-hammer` 0.9、`rise-sharpness` 1.1.2、`asong-hp` 1.0.0，另场完全反转。双刀动作和血条可见，大锤初始化并放行双刀，未测试大锤招式。两场掉血采样次数不同，不能据此推断伤害完全一致。唯一短路为斩味条 0x00c4fc9c。对应[绘制代码](../../rise-sharpness/relink/01_plugins/sharpness_hud/runtime/sharp.c#L86-L132)仅在自身节点 0x5201–0x520a 调用跳过。日志未区分具体分支，未发现双方抢写。所有场次正常退出。
+[碰撞处理](01_plugins/rise_dual_blades/db_gear.inc)只作用于本机双刀，离开时仅恢复仍等于本次写入值的字段。装备数值可用于非公会双刀，曙光动作仍限公会。GU 原技能、属性、异常、战斗斩味和外观保留。其他武器不接管。
 
-The five modules above ran in the listed and reverse order. Dual Blades and the HP bar were visible. Hammer initialized and yielded to Dual Blades. Hammer moves were outside this test. Different HP drop counts preclude a damage parity claim. The only short-circuit came from the sharpness mod’s own HUD node filter. Logs do not distinguish the specific skip branch. No competing writes were reported. All runs exited normally.
+The local W11 collision path restores a field only if it still matches the value written for that call. Non-Guild Dual Blades retain their GU moves even when the new gear stats apply. Native skills, elements, ailments, combat sharpness and appearance remain.
 
-加载计划接受两种顺序。对正式登记运行 `compat --enabled --installed` 返回 2，原因是核心仅有开发预留，双刀和大锤的现场版本高于登记的 2.2.0、0.8.9。未为消除提示而改写正式记录。这里只记录抽测结果。
+## 验证 / Validation
 
-Both load plans succeeded. The installed-profile comparison with the release catalog returned 2. The core has a development reservation only. Dual Blades and Hammer differ from catalog versions 2.2.0 and 0.8.9. Release records remain unchanged. These results cover only the tested combinations.
+[构建与离线命令](01_plugins/rise_dual_blades/BUILD-LINUX.md) · [客机检查](01_plugins/rise_dual_blades/验证/v2.4-Relink/guest_rules.md) · [原生测试](01_plugins/rise_dual_blades/验证/v2.4-Relink/client_test.c)
+
+2027-01-01，MHGU 1.4.0，Linux/Wine 运行 Windows x64 Relink，隔离存档、离线单人、目标 60 FPS。Windows 和 Android 均以 ABI 17 构建，通过静态检查。无核心、核心单装、两者混装、上表各模式以及非公会双刀分别验证。受控命中时单装与恢复独立管理均为 `mode=0`、`skills=2c20`。同一受击动作的 GU 防御 731 扣 4，切入曙光防御 400 扣 8，离开后 GU 防御均为 731。生产及成功结算的工票从 5 变为 2，再回到 5。取证使用辅助摆位，通关测试在隔离副本中先把目标体力调为 1 再实际命中。测试全解锁后放弃任务、回村、退出试用、改回全部 GU。对照 GU `system` 与双刀偏好文件，字节一致。
+
+Offline solo on Linux/Wine with the Windows x64 executable, isolated saves and a 60 FPS target. Both native builds passed static checks. Tested all rows above and non-Guild Dual Blades. The same incoming hit took 4 HP at 731 defense and 8 HP at 400. GU defense was 731 again after either hit. The smithy charged three tickets and a clear paid three once. Target placement was assisted. The reward test set target HP to 1 before a real hit. Abandonment, trial discard and return to GU preserved the GU system file and weapon preferences.
+
+### 11 模块混装 / Eleven-module mix
+
+`rise-db` → `sunbreak-core` → `free-transmog` 2.1 → `hunter-wardrobe` 3.4 → `rise-hammer` 0.9 → `rise-hh` 0.1 → `rise-ig` 0.1 → `rise-ls` 3.8 → `rise-sa` 2.7 → `cb-combat` 4.1 → `gu-levels` 0.9.28
+
+正反启用顺序下分别检查加载、Hook、原菜单恢复及双刀出发。道具箱与加工店分别打开秘传珠的「纹章装备」和「纹章制作」，在页内先按 X，按一次 B 返回，再到「选择装备」或「生产武器」首行按 X 进入曙光，关闭后再进纹章。早先两例日志正常，实测却在纹章内误开曙光。修复后使用 `1604e8b9` 叠加两项宿主修复，正反序四例按键归属均正确，未写入配装。主动短路发生在所选页面。只测秘传珠点数制允许免素材版。未登记的预留保持退出码 2，使用 `tools/team.py check` 另查预留交叉。未更新正式版清单。
+
+The normal and reversed orders exercised the Dual Blades route. With both host fixes on `1604e8b9`, X stayed with the gu-levels equipment and crafting submenus in both orders. Back returned to the parent in one step. X opened Sunbreak once on the first native command, then both gu-levels pages remained reachable. The original two failures also exited cleanly, so check the active page as well as the log. The tested gu-levels build was the points variant with material bypass. Registration checks still exit 2 on development-only IDs. Review the reservations separately. No release entries were changed.
+
+**宿主条件 / Host requirements**　原版 1.0-preview 在只有核心与双刀时通过菜单回归。Wine 下秘传珠的 WASM 回调需要 [Relink #118](https://github.com/MHRelink/MHGUXX-Relink/pull/118)。曾有一次回村退出先报 0 再报 20，计为失败。加上 [Relink #126](https://github.com/MHRelink/MHGUXX-Relink/pull/126) 后正反序均一次正常退出。团队快照重新构建后，在 bca55020 加两项修复的宿主上再次验证逆序回村和正序命中。
+
+Stock 1.0-preview passed the two-module menu route. The 11-module run needed the WAMR fix above on Wine. One late failure logged code 0 followed by 20. Both orders closed normally with the additional exit change. Rebuilt this snapshot and repeated the reversed village route and forward hit test on bca55020 with both changes. Native Windows, Android hardware, online play, other gu-levels variants and the full move sets of other weapons remain untested.

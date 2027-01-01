@@ -1,6 +1,6 @@
 """Build the Relink-only DB module. Borrow the series HUD, equipment box and ABI bridge at source level."""
 from pathlib import Path
-import argparse, os, re, shutil, subprocess, sys
+import argparse, json, os, re, shutil, subprocess, sys
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 HAM=HERE.parent/'rise_hammer'
@@ -230,7 +230,19 @@ static int edited_register(uint32_t off){
     s=replace(s,'0x194ac20+0x2f8','0x194f2b4+0x2f8')
     s=replace(s,'signature!=0x13765e0','signature!=0x13bace8')
     decl='static uint32_t ui_service(unsigned op,Cpu *c);'
-    s=replace(s,decl,'#include "native_effects.inc"\n#include "sunbreak_client.h"\n'+decl)
+    # Share the two display languages with the optional status page. These
+    # strings come from the same rows as our standalone switch skill picker.
+    rows=['#include "sunbreak_api.h"', 'static const SbAction db_actions[SB_ACTIONS][SB_OPTIONS]={']
+    for options in SKILLS:
+        entries=[]
+        for zh,en,zh_help,en_help in options:
+            labels=[zh,en,zh_help.replace('\\n',''),en_help.replace('\\n',' ')]
+            assert all(len(s.encode('utf8'))<limit for s,limit in zip(labels,(48,48,168,168)))
+            texts=[json.dumps(label,ensure_ascii=False) for label in labels]
+            entries.append('{{'+','.join(texts[:2])+'},{'+','.join(texts[2:])+'}}')
+        rows.append('    {'+','.join(entries)+'},')
+    rows.append('};')
+    s=replace(s,decl,'#include "native_effects.inc"\n'+'\n'.join(rows)+'\n#include "sunbreak_client.h"\n'+decl)
     s=replace(s,'    switch(op){','''    switch(op){
     case svc_db_fx_frame:ret=db_fx_render(a,b);break;
     case svc_db_rules:ret=db_query_rules(api,a,b,d,e);break;''')

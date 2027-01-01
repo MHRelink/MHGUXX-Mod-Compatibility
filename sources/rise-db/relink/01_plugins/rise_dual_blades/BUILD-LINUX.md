@@ -6,7 +6,7 @@
 
 在 `gumod` 载入 `source ./linux-env.sh`。也可从团队源码的 `sources/rise-db/relink` 根目录单独构建。需 Python 3.11+、pyelftools、pefile、PATH 内的 `arm-none-eabi-gcc` 和三个环境变量。将 `MHGU_WINDOWS_CC` 指向 MinGW x64 GCC，`MHGU_ANDROID_CLANG` 指向 NDK r27c 的 Linux Clang，`MHGU_RELINK_SDK` 指向包含 `runtime/mod_native.h`、`mod_native_gameplay.h` 和 `mod_native_resources.h` 的 Relink 17 或 18 源码根目录。
 
-在完整工作区用 `run=$(python -B 00_env/work.py --new dualblades)` 创建隔离目录。团队源码独立构建时自行准备空的 `run` 目录。设 `inputs` 为下节生成的私有表目录，`resources` 为只读的匹配资源根目录，包含下面四份自备文件。
+在完整工作区用 `run=$(python -B 00_env/work.py --new dualblades)` 创建隔离目录。团队源码独立构建和离线测试时，可以用 `run=$(mktemp -d)` 创建空目录，再用 `touch "$run/.mhgu-task"` 标记该临时目录。设 `inputs` 为下节生成的私有表目录，`resources` 为只读的匹配资源根目录，包含下面四份自备文件。
 
 ```text
 mods/RiseDualBlades/romfs/nativeNX/arc/player/quest/w11.arc
@@ -45,3 +45,18 @@ Run the build command in the first section from a full workspace or the team’s
 The builder combines the current Dual Blades sources with the team’s pinned Dual Blades templates. The standalone checkout supplies its own templates. Use `--templates` to select a snapshot explicitly. Both targets embed identical ARM logic. Give each run a new output directory. The builder validates both libraries, the manifest and the bilingual guide before exposing the candidate. Reserve `--trace` for diagnostics. Package the exact verified non-tracing stage.
 
 The second command block regenerates private inputs in the full workspace. It needs the matching 2.2 overlays, GU and Sunbreak Switch 16.0.1 dumps, fonts, REasy, wwiser, texwrite, ASTC decoder source, the original project dependencies, a host C compiler and Linux mmh3. The local `.cache/rise-db-uv` cache supports offline installation of mmh3. Omit `--offline` for the first dependency download on a new machine. The script rebuilds motion, collision, camera, HUD and effects tables, checks sound request mapping and verifies the atlas, wire effect members and their order, and W11 hit data. Only float rounding on W11 translation tracks is tolerated. The candidate keeps all four existing resource files unchanged. For different media or motions, repeat the full resource build and ARC overlay validation. Keep generated tables, tool caches, game files and staging directories private.
+
+## v2.4-Relink 接入测试 / Integration tests
+
+使用 [Relink 源码](https://github.com/MHRelink/MHGUXX-Relink) 的 ABI 18 头文件构建，运行时请求 ABI 17。可选核心 v0.2-Relink 在独立仓库构建。双刀的公共接口声明与替换技目录在构建时确定，无需安装核心即可构建与运行。已有的 2.3 私有表可直接复用。构建器从当前双刀目录读取新版规则、装备和双书适配代码。
+
+For a separate checkout, create a fresh temporary directory with `run=$(mktemp -d)` and mark it for offline tests with `touch "$run/.mhgu-task"`. Build against the Relink ABI 18 headers and request ABI 17 at runtime. Sunbreak Core v0.2-Relink builds separately. The weapon carries the interface declarations and generates its own switch skill catalog. The same 2.3 private tables are reusable. Both builds and standalone play work without the core.
+
+```bash
+db=01_plugins/rise_dual_blades
+checks="$db/验证/v2.4-Relink"
+gcc -std=c11 -Wall -Wextra -Werror -I"$MHGU_RELINK_SDK/runtime" -I"$db" "$checks/client_test.c" -o "$run/db-client"
+"$run/db-client"
+"$run/db-client" offline
+python -B "$checks/guest_rules.py" "$run"
+```
