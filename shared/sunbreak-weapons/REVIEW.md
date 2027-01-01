@@ -7,8 +7,14 @@
 | 模块及源码 / Module and source | GU 公会 / Guild | 函数 / Hooks | 虚表补丁 / Patches | 新预留 / Plan |
 | --- | --- | ---: | ---: | --- |
 | [rise-ig 0.1.0](../../sources/rise-ig/relink/BUILD.md) | W13 | 24 | 10 | [独立项及共用目标 / Own and shared targets](../../reservations/rise-ig.json) |
-| [rise-hh 0.4.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
+| [rise-hh 0.5.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
 | [rise-hammer 0.9](../../sources/rise-hammer/relink/BUILD.md) | W02 | 25 | 8 | [相对 0.8.9 的增量 / Delta over 0.8.9](../../reservations/rise-hammer.json) |
+
+## W12 0.5.0 开发预留复测 / W12 development retest
+
+仅调整击乐首尾各六帧的左腕握点插值。无新增 Hook、写入目标或资源成员。Linux / Wine 运行 Windows Relink 1.0-preview，目标 60 fps，隔离任务 636。普通版笛→棍→锤和锤→棍→笛均正常退出，无写入冲突或压制日志。前推 X+A 待机、起步、跑动三条入口各测一次，正序 1,066 次、反序 1,081 次握点采样均符合预期。只操作狩猎笛，未测 Android 真机、联机或村庄菜单。
+
+Only the left wrist mount blend at the two ends of Melodic Slap changed. The hook and resource footprint is unchanged. In isolated quest 636 under Wine, both loading orders exited normally without write or suppression reports. All 2,147 sampled placements matched the transition and original motion curves across idle, starting and running entries. Only W12 was exercised. Android hardware, online play and village menus remain untested.
 
 ## W12 0.4.0 开发预留复测 / W12 development retest
 
