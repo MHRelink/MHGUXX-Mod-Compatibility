@@ -55,7 +55,8 @@ static float db_wire_speed(Word a,bool wirefall){
     static const float speed[][3]={
         {1.f,1.f,1.f},{1.05f,1.10f,1.20f},{1.07f,1.15f,1.30f},{1.10f,1.20f,1.40f}
     };
-    float base_speed=rise_wire_speed(!B(a,0x2505),wirefall);
+    unsigned whisper=db_whisper();
+    float base_speed=rise_wire_speed(whisper>=3&&!B(a,0x2505),whisper>=2&&wirefall);
     if(!db_perks.wind||db_perks.actor!=a||!drawn(a))return base_speed;
     return base_speed*speed[db_level(DB_WIND)][(db_perks.hits>=20)+(db_perks.hits>=40)];
 }

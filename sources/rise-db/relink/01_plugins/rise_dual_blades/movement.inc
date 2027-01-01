@@ -336,10 +336,10 @@ static Word roll_root(Word a,Word b,Word c,Word d){
 static void install_roll_root(void){
     Word site=base+0x954a68;
     if(U(base,0x951a24)==0xeb000c0f&&camera_site(site,0xe92d4ff0,0xe24dd004))
-        forge_hook_create((void*)site,(void*)roll_root,(void**)&native_roll_root);
+        db_add_hook((void*)site,(void*)roll_root,(void**)&native_roll_root);
     if(native_roll_root&&U(base,0xafe6d4)==0xe92d47f0&&U(base,0xafe6d8)==0xed2d8b02)
         db_sample=(DbSample)(uintptr_t)(base+0xafe6d4);
-    if(!db_sample)forge_log(2,"[db] using GU root timing for dodge transitions");
+    if(!db_sample)db_log(2,"[db] using GU root timing for dodge transitions");
 }
 static void follow_run_lever(Word a,float dt){
     if(H(a,0x1410)<50||B(a,0x2505)||blocked())return;

@@ -13,8 +13,8 @@ DATA=Path('mods/RiseDualBlades/romfs/nativeNX/arc')
 GUIDE=Path('曙光双刀-使用说明.txt')
 FILES=(BASE/'mod.ini',BASE/'dual.dll',BASE/'librise_db.so',DATA/'player/quest/w11.arc',
        DATA/'rise_db/actions.arc',DATA/'rise_db/silk.arc',BASE/'effects.rgba',GUIDE)
-VERSION='2.2.0'
-TAG='v'+VERSION.removesuffix('.0')+'-Recomp'
+VERSION='2.3.0'
+TAG='v'+VERSION.removesuffix('.0')+'-Relink'
 OUT=ROOT/'02_build/成品MOD/曙光双刀'/TAG/('曙光双刀_'+TAG+'.zip')
 
 def validate(stage):
@@ -45,8 +45,8 @@ def validate(stage):
     print('Windows x64 and Android ARM64, ABI 17, both exports present, 16K Android alignment')
 
 def stage_build(run,sdk,stage):
-    if not re.search(r'(?m)^#define RM_NATIVE_API_VERSION\s+17\s*$',
-                     (sdk/'runtime/mod_native.h').read_text('utf-8-sig')):raise ValueError('Relink API 17 required')
+    if not re.search(r'(?m)^#define RM_NATIVE_API_VERSION\s+1[78]\s*$',
+                     (sdk/'runtime/mod_native.h').read_text('utf-8-sig')):raise ValueError('Relink SDK v17 or v18 required')
     if stage.exists():raise FileExistsError(stage)
     # Always compile both libraries from the same non-trace ARM payload.
     subprocess.run([sys.executable,'-B',HERE/'port.py',run,sdk,'--android'],check=True)

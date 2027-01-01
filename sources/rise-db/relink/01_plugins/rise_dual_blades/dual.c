@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 typedef uint32_t Word;
-#include "forge.h"
+#include "db_guest.h"
 #define U(a,o) FIELD(Word,a,o)
 #define H(a,o) FIELD(uint16_t,a,o)
 #define B(a,o) FIELD(uint8_t,a,o)
@@ -16,7 +16,7 @@ struct Move {uint16_t mid,first,n,hit,count,cost,stamina,cut,exit,entry,blend;fl
 #include "grips.h"
 #include "../rise_shared_wire/wire_rules.h"
 #ifdef DB_TRACE
-#define TRACE(...) forge_log(1,__VA_ARGS__)
+#define TRACE(...) db_log(1,__VA_ARGS__)
 #else
 #define TRACE(...) ((void)0)
 #endif
@@ -48,7 +48,7 @@ static unsigned weapon_key(void){
     Word opts=U(base,0x1897f78);
     return split_keys||(opts&&B(opts,0x446e))?ZR:R;
 }
-static bool blocked(void){return quest_ended||area_paused||forge_graphics_isMenuOpen()||menu_open();}
+static bool blocked(void){return quest_ended||area_paused||db_menu_open()||menu_open();}
 static float delta(Word a){
     float dt=F(a,0x1c);
     return dt>0.f&&dt<=6.f?dt:0.f;
@@ -197,7 +197,7 @@ static void fx_at(Word a,unsigned kind,const float *pos,float scale);
 #include "fx.inc"
 #include "update.inc"
 EXPORT unsigned init(void){
-    base=forge_mem_getMainTextAddr();
+    base=db_game_base();
     if(!base||!install_hud())return 0;
     Word vt=base+VT;
     if(!camera_site(base+0x2a645c,0xe92d4830,0xed2d8b02)||
@@ -211,38 +211,38 @@ EXPORT unsigned init(void){
     if(U(vt,0x734)!=base+0x11c16a4||U(vt,0x738)!=base+0x11c1774||U(vt,0x474)!=base+0x11c1454)return 0;
     for(unsigned i=0;i<ARRAY_SIZE(offsets);i++)if(U(vt,offsets[i])!=base+originals[i])return 0;
     for(unsigned i=0;i<ARRAY_SIZE(offsets);i++){
-        table[i]=forge_patch_create((void*)(vt+offsets[i]),&callbacks[i],4,0);
-        if(table[i].address)forge_patch_enable(&table[i]);
+        table[i]=db_make_patch((void*)(vt+offsets[i]),&callbacks[i],4,0);
+        if(table[i].address)db_enable_patch(&table[i]);
         if(U(vt,offsets[i])!=(Word)callbacks[i]){
-            for(unsigned j=0;j<=i;j++)if(table[j].address)forge_patch_disable(&table[j]);
+            for(unsigned j=0;j<=i;j++)if(table[j].address)db_disable_patch(&table[j]);
             return 0;
         }
     }
     Word site=base+0x3078b8;
     if(!((U(site,0)==0xe92d4bf0&&U(site,4)==0xe28db018)||
          (U(site,0)==0xe51ff004&&U(site,4)&&!(U(site,4)&3))))return 0;
-    forge_hook_create((void*)site,(void*)place,(void**)&original_place);
+    db_add_hook((void*)site,(void*)place,(void**)&original_place);
     if(!original_place)return 0;
     site=base+0x2f4ee0;
     if(!camera_site(site,0xe92d4070,0xe1a04000))return 0;
-    forge_hook_create((void*)site,(void*)light_check,(void**)&native_flinch);
+    db_add_hook((void*)site,(void*)light_check,(void**)&native_flinch);
     if(!native_flinch)return 0;
     site=base+0x2ee508;
     if(!((U(site,0)==0xe92d4ff0&&U(site,4)==0xe28db01c)||
          (U(site,0)==0xe51ff004&&U(site,4)&&!(U(site,4)&3))))return 0;
-    forge_hook_create((void*)site,(void*)damage,(void**)&native_damage);
+    db_add_hook((void*)site,(void*)damage,(void**)&native_damage);
     if(!native_damage)return 0;
     site=base+0x16b15c;
     if(!((U(site,0)==0xe92d4ff0&&U(site,4)==0xe24dd00c)||
          (U(site,0)==0xe51ff004&&U(site,4)&&!(U(site,4)&3))))return 0;
-    forge_hook_create((void*)site,(void*)db_offense_collision,(void**)&native_collision);
+    db_add_hook((void*)site,(void*)db_offense_collision,(void**)&native_collision);
     if(!native_collision)return 0;
     site=base+0x169548;
     if(!camera_site(site,0xe92d4830,0xe1a04000))return 0;
-    forge_hook_create((void*)site,(void*)db_physical,(void**)&physical_original);
+    db_add_hook((void*)site,(void*)db_physical,(void**)&physical_original);
     if(!physical_original)return 0;
     site=base+0x17cf40;
-    forge_hook_create((void*)site,(void*)db_body_push,(void**)&native_body_push);
+    db_add_hook((void*)site,(void*)db_body_push,(void**)&native_body_push);
     if(!native_body_push)return 0;
     db_berserk_install();
     install_roll_root();
@@ -253,9 +253,9 @@ EXPORT unsigned init(void){
     if(!arts_ready)return 0;
     install_menu();
     install_status();
-    forge_log(1,"[db] v2.2 initialized");
+    db_log(1,"[db] v2.3 initialized");
     return installed;
 }
 EXPORT void hm_update(void){world_update();}
-EXPORT void render(void){forge_onImGuiFreeRender();}
-EXPORT void hm_editor(void){forge_onImGuiRender();}
+EXPORT void render(void){db_draw();}
+EXPORT void hm_editor(void){db_editor();}

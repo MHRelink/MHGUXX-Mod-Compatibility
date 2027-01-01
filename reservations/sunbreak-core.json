@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "sunbreak-core",
+  "owner": "Akumi-xu",
+  "purpose": "Optional Dual Blades preset selection and isolated per-hunter settings",
+  "files": [
+    "save_0/sunbreak_0_a.bin",
+    "save_0/sunbreak_0_b.bin",
+    "save_0/sunbreak_1_a.bin",
+    "save_0/sunbreak_1_b.bin",
+    "save_0/sunbreak_2_a.bin",
+    "save_0/sunbreak_2_b.bin"
+  ]
+}

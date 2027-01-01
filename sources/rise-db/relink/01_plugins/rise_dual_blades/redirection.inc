@@ -8,7 +8,7 @@ static bool evasive_damage(unsigned kind){
 }
 static bool redirect_window(Word a){
     float f=F(a,0x500);
-    return swap_pending&&swap_id(node)&&bound(a)&&f>=0.f&&f<17.f&&
+    return db_redirect()==2&&swap_pending&&swap_id(node)&&bound(a)&&f>=0.f&&f<17.f&&
            !B(a,0x2505)&&redirection.area==B(a,0x1054)&&redirection.area!=0xff&&
            (int16_t)H(a,0x13d6)>0&&!blocked();
 }
