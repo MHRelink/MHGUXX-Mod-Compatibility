@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sunbreak-core",
   "owner": "Akumi-xu",
-  "purpose": "曙光双刀村内预览与配装。v0.4 只跟随本机曙光双刀，SB03 独立记录，保留旧路径。Local DB only, GU equipment, RM query hooks and affinity chain. See sources/rise-db/relink/PILOT.md.",
+  "purpose": "v0.6-Relink 双刀村内毕业配装模拟，按槽保存私有方案。保留历史登记。Preview only, private RM data, no new hooks. See sources/rise-db/relink/PILOT.md.",
   "files": [
     "save_0/sunbreak_0_a.bin",
     "save_0/sunbreak_0_b.bin",
@@ -21,7 +21,13 @@
     "runtime_mods/sunbreak-core/data/loadout_1_a.bin",
     "runtime_mods/sunbreak-core/data/loadout_1_b.bin",
     "runtime_mods/sunbreak-core/data/loadout_2_a.bin",
-    "runtime_mods/sunbreak-core/data/loadout_2_b.bin"
+    "runtime_mods/sunbreak-core/data/loadout_2_b.bin",
+    "runtime_mods/sunbreak-core/data/plan_0_a.bin",
+    "runtime_mods/sunbreak-core/data/plan_0_b.bin",
+    "runtime_mods/sunbreak-core/data/plan_1_a.bin",
+    "runtime_mods/sunbreak-core/data/plan_1_b.bin",
+    "runtime_mods/sunbreak-core/data/plan_2_a.bin",
+    "runtime_mods/sunbreak-core/data/plan_2_b.bin"
   ],
   "hooks": [
     {

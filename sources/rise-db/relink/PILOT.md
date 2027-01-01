@@ -2,6 +2,14 @@
 
 ## 现行开发预留 / Current development reservation
 
+[`sunbreak-core` v0.6-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/7130def21b24e1a62401a04aa642a8d3c14f9304/docs/planner.md) + `rise-db` v2.4-Relink
+
+双刀风格控制村内配装预览。沿用 v0.5 的方案格式，在核心 `data/` 下为角色槽 0–2 各预留 `plan_N_a.bin` 和 `plan_N_b.bin`，保留既有路径。无新增共享 Hook，无 GU 存档写入。模拟不加入战斗。Linux + Wine 隔离测试中与自由幻化正反序混装，保存并重新读取组合。
+
+The existing Dual Blades client gates a village preview. The planner retains the v0.5 format and reserves two private files per slot (0–2), `plan_N_a.bin` and `plan_N_b.bin`, under the core’s `data/` directory. No new shared hook, GU save write or simulated combat effects. Tested preset persistence across both load orders with free-transmog under Wine.
+
+## 历史预留 / Earlier reservation
+
 `rise-db` v2.4-Relink + [`sunbreak-core` v0.4-Relink](https://github.com/MHRelink/MHGUXX-Sunbreak/tree/08f9aab8dd24ed3c449ad591f9e3d13b148d0ad6) · [接入设计与实测 / Integration and tests](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/08f9aab8dd24ed3c449ad591f9e3d13b148d0ad6/docs/pilot.md)
 
 同一双刀客户端单独工作。联动时由双刀原开关决定，核心只提供 `sunbreak.rules` ABI 1、十项等级和可选书页。选择 GU 风格或换武器后放行。旧的绝对数值服务保持缺席。核心读取当前 GU 装备，换装保留原生确认，外观由原模块管理。SB03 在模块目录按三个角色槽交替写入 loadout 文件，仅从有效 SB02 借用替换技。保留历史路径用于回退。
