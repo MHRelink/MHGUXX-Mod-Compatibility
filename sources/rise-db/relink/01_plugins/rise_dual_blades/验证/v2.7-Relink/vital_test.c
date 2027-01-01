@@ -1,0 +1,56 @@
+#include <stdbool.h>
+#include <stdint.h>
+#include <assert.h>
+#include <stdio.h>
+typedef uintptr_t Word;
+static Word owner=1,quest_slot,selected,db_vitals,pulse;
+static unsigned quest_ended,paused,blue,cleanses,der;
+static uint16_t data[0x3000/2];
+static float timer;
+#define H(a,i) data[((void)(a),(i)/2)]
+#define F(a,i) timer
+#define TRACE(...) ((void)0)
+#define db_scroll_level(x) der
+#define db_external() 1
+#define db_skills_inactive() 0
+#define db_berserk_local(a) (!paused&&(a)==owner)
+#define db_berserk_active(a) blue
+#define db_berserk_red(a) (H(a,0x13da)=H(a,0x13d6))
+#define DB_PULSE 7
+static Word db_rules(Word slot,unsigned phase,unsigned clean,unsigned extra){
+    assert(!slot&&phase==7&&!extra);
+    cleanses+=clean;
+    Word ret=pulse;pulse=0;return ret;
+}
+static void call(Word addr,Word a,unsigned amount,Word ptr,int mode){
+    assert(a==owner&&addr==0x2f0c9c&&ptr&&mode==4);
+    H(a,0x13d6)+=amount;
+}
+static void db_wire_grant(Word a){(void)a;}
+#include "../../db_vital.inc"
+static void tick(unsigned ticks){while(ticks--)db_vital_step(owner,1);}
+#define HP H(owner,0x13d6)
+int main(void){
+    H(owner,0x13d8)=100;HP=30;
+    db_vitals=3|(3<<2)|(3<<4)|(3<<7)|(2<<9);
+    assert(!db_internal_heal()&&db_vital_up(owner)==3);
+    assert(db_vital_scale(owner,20,false)==26);
+    blue=1;assert(db_vital_scale(owner,40,true)==39);
+    tick(2400);assert(HP==69);
+    der=1;tick(120);assert(HP==69);der=0;
+    pulse=(400u<<16)|40;tick(1);assert(HP==72&&db_infection(owner)==2);
+    assert(db_frenzy_cost(owner)==.8f);
+    pulse=40;tick(1);assert(HP==72);
+    tick(58);assert(HP==71);
+    pulse=200u<<16;tick(1);
+    assert(HP==100&&cleanses==1&&db_cured_affinity(owner)==25);
+    paused=1;tick(3600);assert(db_v.window==3600);paused=0;
+    tick(3600);assert(!db_cured_affinity(owner));
+    pulse=600u<<16;tick(1);assert(db_infection(owner)==2);
+    pulse=100u<<16;tick(1);assert(cleanses==2);
+    quest_ended=1;tick(1);assert(!db_v.actor);quest_ended=0;
+    blue=0;HP=50;H(owner,0x13da)=60;tick(120);assert(HP==54);
+    HP=1;pulse=20u<<16;tick(180);assert(HP==1);
+    db_vitals=0;tick(1);assert(!db_v.actor);
+    puts("PASS fractions, cooldown, pause, floor, red speed, stages, cure and reset");
+}

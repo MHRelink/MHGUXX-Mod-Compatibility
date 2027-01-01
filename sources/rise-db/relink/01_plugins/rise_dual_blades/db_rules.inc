@@ -4,8 +4,9 @@
  * Only db_talent_bits() and prefs are persistent, never the provider copy. */
 extern Word db_rules(Word slot,Word phase,Word local,Word status);
 enum { DB_INDEPENDENT, DB_GU, DB_LINK_LOCAL, DB_LINK_SKILLS };
-enum { DB_VILLAGE, DB_DEPART, DB_OWNER, DB_EQUIPMENT, DB_RESIST, DB_ACTIONS };
+enum { DB_VILLAGE, DB_DEPART, DB_OWNER, DB_EQUIPMENT, DB_RESIST, DB_ACTIONS, DB_VITAL, DB_PULSE };
 enum { DB_LOCAL_ON=1, DB_W11=2, DB_GUILD=4, DB_OWNED=8, DB_ENABLED=16 };
+static Word db_vitals,db_mantles;
 static Word db_policy,db_last_status,db_quest_bits;
 static struct DbGear {
     Word actor;
@@ -40,9 +41,15 @@ static unsigned db_effective_bits(void){
 static unsigned db_level(unsigned id){return db_talent_at(db_effective_bits(),id);}
 static unsigned db_whisper(void){return db_skills_inactive()?0:db_external()?(db_policy>>18)&3u:3u;}
 static unsigned db_redirect(void){return db_skills_inactive()?0:db_external()?(db_policy>>20)&3u:2u;}
+static unsigned db_scroll_level(unsigned shift){
+    return db_external()&&!db_skills_inactive()&&selected<3&&quest_slot==selected?
+           (db_policy>>shift)&3u:0;
+}
+enum { DB_MAIL_SHIFT=26, DB_DERELICTION_SHIFT=28 };
 static Word db_checked_policy(Word word){
     if((word&3u)!=DB_LINK_SKILLS)return word&3u;
-    unsigned bits=(word>>2)&0xffffu,redirect=word>>20;
+    unsigned bits=(word>>2)&0xffffu,redirect=(word>>20)&3u;
+    if(word>>30)return DB_GU;
     if((redirect!=0&&redirect!=2)||db_talent_at(bits,DB_HELLION)>1||
        db_talent_at(bits,DB_BERSERK)>2)return DB_GU;
     return word;
@@ -67,7 +74,7 @@ static bool use_quest_style(bool hunt,bool local,Word record){
         }
         quest_slot=3;
         quest_rise=false;
-        db_quest_bits=0;
+        db_quest_bits=0;db_vitals=db_mantles=0;
         db_gear=(struct DbGear){0};
         db_last_status=~0u;
     }
@@ -90,6 +97,10 @@ static bool use_quest_style(bool hunt,bool local,Word record){
          * become our carrier later. A missing actor during loading is
          * normal. The live actor and resources still gate every bind. */
         quest_rise=db_wants_style(local)&&(!record||(status&DB_GUILD));
+        db_vitals=quest_rise&&db_external()?db_rules(selected,DB_VITAL,0,0):0;
+        db_mantles=quest_rise&&db_external()?db_rules(selected,8,0,0):0;
+        if(db_mantles>>18||!(db_mantles>>6))db_mantles=0;
+        if(db_vitals>>11||((db_vitals>>4)&7)>4)db_vitals=0;
         db_link_books=0;
         if(quest_rise&&db_mode()>=DB_LINK_LOCAL){
             Word books=db_rules(selected,DB_ACTIONS,0,0);

@@ -41,7 +41,8 @@ static bool db_berserk_available(void){return true;}
 static float db_offense_physical(Word a,Word h,float rate){return rate+db_level(DB_BURST);}
 static Word rules,requests[6],flags,extra[3];
 Word db_rules(Word who,Word phase,Word local,Word status){
-    assert(who==selected&&who<3&&phase<6);
+    assert(who==selected&&who<3&&phase<=8);
+    if(phase>=DB_VITAL)return 0;
     if(phase>=DB_EQUIPMENT){requests[phase]++;return extra[phase-3];}
     assert(local==db_skills.skills[who]);
     requests[phase]++;

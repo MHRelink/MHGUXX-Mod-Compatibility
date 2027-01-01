@@ -8,10 +8,11 @@ static struct DbGearPass {
 } db_pass;
 
 static bool db_gear_enter(Word manager){
-    if(!db_gear.raw||db_pass.actor||selected>=3||quest_slot!=selected||
+    unsigned mail=db_scroll_level(DB_MAIL_SHIFT);
+    if((!db_gear.raw&&!mail)||db_pass.actor||selected>=3||quest_slot!=selected||
        !manager||manager!=U(base,0x1857830))return false;
     Word m=U(base,0x1885b58),a=m?call(0x2772c4,m,0,0,0):0;
-    if(!a||a!=db_gear.actor||U(a,0)!=base+VT||U(a,0x13c8)||(int16_t)H(a,0x13d6)<=0)return false;
+    if(!a||a!=(db_gear.raw?db_gear.actor:owner)||U(a,0)!=base+VT||U(a,0x13c8)||(int16_t)H(a,0x13d6)<=0)return false;
     Word info=U(a,0x13c4);
     if(!info||B(info,1236)!=11)return false;
     db_pass.actor=a;db_pass.info=info;
@@ -21,7 +22,13 @@ static bool db_gear_enter(Word manager){
     for(unsigned i=0;i<6;i++){
         unsigned at=0x34a+2*i;
         db_pass.old[i]=H(info,at);
-        db_pass.applied[i]=i?(uint16_t)db_gear.resist[i-1]:(uint16_t)db_gear.defense;
+        int v=(int16_t)db_pass.old[i];
+        if(db_gear.raw)v=i?db_gear.resist[i-1]:(int)db_gear.defense;
+        if(mail){
+            if(i&&page==1)v-=(int[]){0,10,25,50}[mail];
+            if(!i&&!page){v-=(int[]){0,50,75,100}[mail];if(v<1)v=1;}
+        }
+        db_pass.applied[i]=(uint16_t)v;
         H(info,at)=db_pass.applied[i];
     }
     return true;
@@ -43,7 +50,7 @@ static void db_gear_leave(void){
 }
 static float db_gear_physical(Word hit,float rate){
     Word a=db_pass.actor;
-    if(!a||!hit||U(hit,0xc)!=a||B(hit,0x10)||!(U(hit,0x30)&0x20u)||
+    if(!db_gear.raw||!a||!hit||U(hit,0xc)!=a||B(hit,0x10)||!(U(hit,0x30)&0x20u)||
        (U(hit,0x30)&0x100000u)||U(a,0x13c4)!=db_pass.info)return rate;
     const struct Contact *c=resolve_contact(a,hit);
     if(!c||(c==contacts+2&&(!c->live||a!=owner||H(hit,0x34)!=c->id)))return rate;
