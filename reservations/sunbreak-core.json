@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sunbreak-core",
   "owner": "Akumi-xu",
-  "purpose": "曙光双刀试接。道具箱与加工店村内入口，状态与装备详情只读。SB01 兼容导入，SB02 在模块目录独立保存。RM menus and per-slot gear, MHGU 1.4.0. See sources/rise-db/relink/PILOT.md.",
+  "purpose": "曙光双刀村内预览与配装。v0.4 只跟随本机曙光双刀，SB03 独立记录，保留旧路径。Local DB only, GU equipment, RM query hooks and affinity chain. See sources/rise-db/relink/PILOT.md.",
   "files": [
     "save_0/sunbreak_0_a.bin",
     "save_0/sunbreak_0_b.bin",
@@ -15,7 +15,13 @@
     "runtime_mods/sunbreak-core/data/box_1_a.bin",
     "runtime_mods/sunbreak-core/data/box_1_b.bin",
     "runtime_mods/sunbreak-core/data/box_2_a.bin",
-    "runtime_mods/sunbreak-core/data/box_2_b.bin"
+    "runtime_mods/sunbreak-core/data/box_2_b.bin",
+    "runtime_mods/sunbreak-core/data/loadout_0_a.bin",
+    "runtime_mods/sunbreak-core/data/loadout_0_b.bin",
+    "runtime_mods/sunbreak-core/data/loadout_1_a.bin",
+    "runtime_mods/sunbreak-core/data/loadout_1_b.bin",
+    "runtime_mods/sunbreak-core/data/loadout_2_a.bin",
+    "runtime_mods/sunbreak-core/data/loadout_2_b.bin"
   ],
   "hooks": [
     {
@@ -51,6 +57,29 @@
       "kind": "hook",
       "phase": "around",
       "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0xe0da0",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4,
+      "writes": "result"
+    },
+    {
+      "offset": "0xe0b54",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4,
+      "writes": "result"
+    },
+    {
+      "offset": "0x17885c",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 20,
       "size": 4
     }
   ]
