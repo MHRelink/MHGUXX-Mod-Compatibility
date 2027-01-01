@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sunbreak-core",
   "owner": "Akumi-xu",
-  "purpose": "v0.9-Relink 曙光双刀配装与本机条件技能、百龙珠结算，任务菜单只读，回村切回 GU。Existing RM hooks and files, no save writes. See sources/rise-db/relink/PILOT.md.",
+  "purpose": "v1.0-Relink 曙光双刀属性会心、属性弱特、属痛与种类珠。RM +0x178030 AFTER 40 scales local contact outputs. No save writes. See sources/rise-db/relink/PILOT.md.",
   "files": [
     "save_0/sunbreak_0_a.bin",
     "save_0/sunbreak_0_b.bin",
@@ -80,6 +80,13 @@
       "priority": 40,
       "size": 4,
       "writes": "result"
+    },
+    {
+      "offset": "0x178030",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4
     },
     {
       "offset": "0x17885c",
