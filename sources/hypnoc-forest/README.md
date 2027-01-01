@@ -1,0 +1,17 @@
+# 树海三种眠鸟 · 0.4.0
+
+眠鸟、苍眠鸟和苍白眠鸟在树海 7 区出现。从营地经 6 区前往。三种形态共用地图 78 和这一个运行目录，每种都有独立的任务、图标和完成记录。破嘴后可拾取一次落物，本体可剥取三次。共登记 53 种素材。
+
+[战斗控制器](main.c) · [任务构建](build.py) · [任务文本](birds.py) · [资源生成](assets.py) · [区域切换](routes.py)
+
+| 形态与登记 | 物种 | 星级 | 任务号 | 素材数 |
+|---|---:|---:|---:|---:|
+| [眠鸟 / Hypnocatrice](ports/hypnoc-forest/port.json) | 174 | G★1 | 11974001 | 30 |
+| [苍眠鸟 / Breeding Hypnocatrice](ports/mhfz-em078/port.json) | 430 | G★2 | 11974002 | 12 |
+| [苍白眠鸟 / Silver Hypnocatrice](ports/mhfz-em082/port.json) | 686 | G★3 | 11974003 | 11 |
+
+## 构建
+
+从兼容库根目录使用[共享工程的组装与构建命令](../../shared/fz-monters/README.md)。三个模块共用任务、报酬、原生适配器和部分战斗代码，需要按原工程的相对路径组装后编译。运行目录为 `runtime_mods/hypnoc-forest`。选择 [WASM](mod.ini) 或 [Windows x64 原生 ABI 17](windows/mod.ini) 中的一种。
+
+[正式登记](../../mods/hypnoc-forest/mod.json) · [任务、权重与实测范围](../../docs/fz-monters/README.md) · [导出工具](../../shared/fz-monters/tools/item_export/README.md)

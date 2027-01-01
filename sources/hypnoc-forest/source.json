@@ -1,9 +1,14 @@
 {
   "schema": 1,
   "id": "hypnoc-forest",
-  "entry": "ports/hypnoc-forest/main.c",
-  "build": "BUILD.md",
-  "repo": "MHRelink/MHGUXX-Monster-Ports",
-  "ref": "main",
-  "visibility": "public"
+  "entry": "main.c",
+  "build": "README.md",
+  "authors": [
+    "a3905579045-alt",
+    "MHGUXX-Monster-Ports contributors"
+  ],
+  "permission": "Owner-authorized source update from FZ Monters 2027.01.01 for this repository. Preserve project credits and the repository license. Game resources and third-party SDKs are excluded.",
+  "uses": [
+    "fz-monters"
+  ]
 }

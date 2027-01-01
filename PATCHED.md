@@ -2,7 +2,7 @@
 
 **补丁方案模拟 / Patch simulation** · gu-levels-shared, hammer-private · [说明 / Guide](docs/fixes.md)
 
-自制 30 · RM-API 12 · 合计 42 个 Runtime MOD。共 1079 条入口和补丁记录，541 条资源路径。
+自制 31 · RM-API 12 · 合计 43 个 Runtime MOD。共 1079 条入口和补丁记录，553 条资源路径。
 
 **0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 658 条复核提示、4 条分范围共享记录。
 
@@ -145,8 +145,9 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | team | [free-transmog](mods/free-transmog/mod.json) | 自由幻化 | 2.1 | native | 36 | 84 |
 | team | [guild-medal](mods/guild-medal/mod.json) | 公会奖章 · 救世的猎人 | 1.2.1 | native | 3 | 1 |
 | team | [hunt-collections](mods/hunt-collections/mod.json) | 怪猎任务合集 | 1.3.0 | native | 7 | 0 |
-| team | [hypnoc-forest](mods/hypnoc-forest/mod.json) | 眠鸟三种 | 0.3.0 | wasm | 0 | 130 |
-| team | [mhfz-em140](mods/mhfz-em140/mod.json) | 司银龙（标准型与辿异种） | 0.6.1 | wasm | 0 | 24 |
+| team | [hypnoc-forest](mods/hypnoc-forest/mod.json) | 树海眠鸟三种 · Hypnocatrice Trio | 0.4.0 | wasm / native (Win64) | 0 | 130 |
+| team | [mhfz-em140](mods/mhfz-em140/mod.json) | 司银龙 · 雪山流银 | 0.8.0 | wasm / native (Win64) | 0 | 24 |
+| team | [mhfz-em150](mods/mhfz-em150/mod.json) | 冻王龙 · 雪山冻王 | 0.1.0 | wasm / native (Win64) | 0 | 12 |
 | team | [molten-tigrex](mods/molten-tigrex/mod.json) | 4G 大轰龙 | 0.4.0 | native | 0 | 12 |
 | team | [monster-corpses](mods/monster-corpses/mod.json) | 怪物尸体保留 | 0.4.0 | native | 2 | 0 |
 | team | [monster-hide](mods/monster-hide/mod.json) | 怪物显隐 | 0.3 | native | 2 | 1 |

@@ -1,0 +1,46 @@
+{
+  "module": "mhfz-em082",
+  "name": "苍白眠鸟 / Silver Hypnocatrice",
+  "source": "MHF-Z",
+  "maintainer": "a3905579045-alt",
+  "state": "active",
+  "era": "spinoff",
+  "species": 686,
+  "icon": {
+    "code": 19782,
+    "path": "GUI/hypnoc/em174_02"
+  },
+  "quests": [
+    {
+      "id": 11974003,
+      "map": 78,
+      "stars": 3,
+      "rem": 74003,
+      "order": 11974003
+    }
+  ],
+  "items": [
+    23249,
+    23250,
+    23251,
+    23252,
+    23253,
+    23254,
+    23255,
+    23256,
+    23257,
+    23258,
+    23259
+  ],
+  "maps": [],
+  "ranks": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "paths": [],
+  "hooks": [],
+  "runtime_module": "hypnoc-forest"
+}
