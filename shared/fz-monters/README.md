@@ -30,6 +30,16 @@ python3 -B tools/package.py
 | Windows x64 | `b13a356df1893731c7ba66f0c81993c787a75ecf79248c3083c336b041a22638` |
 | WASM | `423c61576e7723b11e3d5702d1b6d973b7b4cb7326ec4d4861a02a06c300d182` |
 
+## 核对 ARC 成员
+
+打包后回到兼容库根目录执行。工具只读本地输入和两个解压版，校验文件摘要后逐项比对六个怪物 ARC 和六个任务 ARC。控制台只打印模块名和计数。
+
+```bash
+python3 -B shared/fz-monters/verify_archives.py ../fz-work
+```
+
+[凍王龍的可选轨道构建](../../sources/mhfz-em150/README.md#可选猎人姿势轨道)使用额外的本地输入。上表的正式版摘要对应默认构建。
+
 ## 调整材料
 
 修改 [GU 参照物](src/shared/gu_profiles.py) 和 [配重规则](src/shared/gu_balance.py)。修改后在新的组装目录使用 `tools/gu_reference.py --game` 读取自己的解包数据。用 [物品导出插件](tools/item_export/README.md) 和 `tools/item_export/materials.py` 生成素材选集。构建时按 [掉落表](src/shared/frontier_loot.py) 和 [任务生成器](src/shared/frontier_quest.py) 写入各途径。变更输入或发布版本时，请审阅对应摘要、登记、测试基线和升级指纹。

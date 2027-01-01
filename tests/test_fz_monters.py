@@ -13,9 +13,10 @@ from checks import scan
 from compat import check_install
 from diagnose import diagnose
 from observed import capture, preview
-from ports import attach, project
+from ports import attach, project, release_snapshot, snapshot
 from ports_diff import compare
 from registry import load, registry, validate_data
+from reservations import check_plans
 
 GROUPS = {"hypnoc-forest": (3, 53, 130), "mhfz-em140": (2, 32, 24), "mhfz-em150": (1, 16, 12)}
 
@@ -61,6 +62,94 @@ class FrontierHunts(unittest.TestCase):
         self.assertEqual(toa["quest_maps"], {"11915001": 3})
         self.assertEqual({c["first"] for c in toa["claims"] if c["type"] == "reward"},
                          {715001, 815001, 915001})
+
+    def test_changed_arc_members_follow_each_form(self):
+        for owner, expected in (("hypnoc-forest", 63), ("mhfz-em140", 50), ("mhfz-em150", 23)):
+            mod = self.hunts[owner]
+            arcs = mod["archives"]
+            self.assertEqual(len(arcs), 2 * len(mod["port_members"]))
+            self.assertEqual(sum(map(len, arcs.values())), expected)
+            for name in mod["port_members"]:
+                port = load(ROOT / "sources" / owner / "ports" / name / "port.json")
+                variant, species = divmod(port["species"], 256)
+                tag = f"em{species:03}_{variant:02}"
+                enemy = arcs[f"arc/enemy/{tag}.arc"]
+                self.assertIn(f"enemy/dt_base/{tag}_dtbparts", enemy)
+                for rank in port["ranks"]:
+                    self.assertIn(f"enemy/hagi/hagi_s{rank}_{tag}", enemy)
+                quest, = port["quests"]
+                members = arcs[f"loc/arc/quest/q{quest['id']}.arc"]
+                self.assertEqual(len(members), 14)
+                self.assertIn(f"quest/boss/setEmMain/b_m{quest['map']:02}{tag}", members)
+                self.assertEqual({p for p in members if p.startswith("quest/rem/")},
+                                 {f"quest/rem/rem_{n * 100000 + quest['rem']}" for n in (7, 8, 9)})
+
+    def test_arc_overlap_and_retired_form_ownership(self):
+        arc = "arc/enemy/em174_01.arc"
+        member = "enemy/hagi/hagi_s4_em174_01"
+        example = dict(schema=1, id="example", owner="team", purpose="test",
+                       files=[arc], archives={arc: [member.upper()]})
+        self.table["mhfz-em078"]["state"] = "retired"
+        mods = registry()
+        attach(mods, self.table)
+        birds = mods["hypnoc-forest"]
+        for name in (arc, "loc/arc/quest/q11974002.arc"):
+            self.assertNotIn(name, birds["files"])
+            self.assertNotIn(name, birds["archives"])
+        self.assertIn("arc/enemy/em174_02.arc", birds["archives"])
+        self.assertIn("arc/stage/m78d/a00.arc", birds["files"])
+        issues = check_plans({"example": example}, ports=self.table)
+        self.assertEqual([(i["rule"], i["target"]) for i in issues if i["level"] == "block"],
+                         [("arc-entry", f"{arc}#{member}")])
+
+    def release_records(self):
+        return {name: load(ROOT / "sources" / key / "ports" / name / "port.json")
+                for key, mod in self.hunts.items() for name in mod["port_members"]}
+
+    def test_sync_keeps_all_six_hunts_during_upstream_registration(self):
+        active = self.release_records()
+        before = deepcopy(active)
+        del before["mhfz-em150"]
+        before["mhfz-em140"]["items"] = list(range(23140, 23145))
+        before["mhfz-em140-zenith"]["items"] = [23145]
+        for key in ("hypnoc-forest", "mhfz-em078", "mhfz-em082"):
+            before[key].update(items=[], ranks=[])
+        reserved = {**before, "mhfz-em150": dict(active["mhfz-em150"], state="reserved")}
+        expected = {key: self.table[key] for key in active}
+        for previous, entries in ((None, before), (before, reserved), (reserved, active), (before, active)):
+            unchanged = deepcopy(entries)
+            self.assertEqual(release_snapshot(entries, base=previous), expected)
+            self.assertEqual(entries, unchanged)
+        for entries in (before, reserved):
+            with self.assertRaisesRegex(ValueError, "cannot revert"):
+                release_snapshot(entries, base=active)
+        retired = {**active, "mhfz-em150": dict(active["mhfz-em150"], state="retired")}
+        self.assertEqual(release_snapshot(retired)["mhfz-em150"]["state"], "retired")
+
+    def test_raw_projection_preserves_upstream_status_and_pr_deletion_fails(self):
+        active = self.release_records()
+        ident = "mhfz-em150"
+        path = self.folder / "ports" / ident / "port.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(dict(active[ident], state="reserved")), encoding="utf8")
+        raw = snapshot(self.folder)
+        self.assertEqual(set(raw), {ident})
+        self.assertEqual(raw[ident]["state"], "reserved")
+        missing = {key: value for key, value in active.items() if key != ident}
+        with self.assertRaisesRegex(ValueError, "cannot revert"):
+            release_snapshot(missing, base=active)
+
+    def test_sync_rejects_drift_and_does_not_mask_collisions(self):
+        rows = self.release_records()
+        for key, change in (("mhfz-em150", dict(maintainer="other")), ("mhfz-em150", dict(species=151)),
+                            ("mhfz-em078", dict(runtime_module="other")), ("mhfz-em140", dict(items=[23144]))):
+            with self.subTest(key=key, change=change), self.assertRaisesRegex(ValueError, "unrecognized"):
+                release_snapshot({**rows, key: dict(rows[key], **change)})
+        del rows["mhfz-em150"]
+        rows["example"] = dict(module="example", state="reserved", items=[23260])
+        candidate = {**self.table, **release_snapshot(rows)}
+        self.assertTrue(any(i["level"] == "block" and i["target"] == "item:23260"
+                            for i in compare(self.table, candidate)))
 
     def test_port_delta_from_before_toa_still_catches_new_conflicts(self):
         before = deepcopy(self.table)

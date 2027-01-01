@@ -114,6 +114,10 @@ python tools/ports_diff.py ../MHGUXX-Monster-Ports --base ../ports-base
 python tools/compat.py --patched --report PATCHED.md
 ```
 
+边境六项任务的交付早于移植库同步。[补充清单](catalog/port-supplements.json)按运行模块记录五份旧登记的物品号和报酬等级差异，`null` 表示新增凍王龍。仅当旧登记精确匹配且本库源码、负责人和既有快照一致时，检查器才采用[已交付的登记](docs/fz-monters/README.md)。看到 `SUPPLEMENT` 时，请核对来源。移植库合入后移除匹配的补充项并复查。请勿用此清单预留开发中的内容。
+
+The [supplements](catalog/port-supplements.json) cover the six released FZ hunts awaiting upstream sync. Each entry identifies an exact predecessor or a new port. Review each `SUPPLEMENT` line and remove the entry once the matching upstream declaration lands. Keep development plans in `reservations/`.
+
 [同步工作流](.github/workflows/ports-sync.yml)每六小时检查公开 main，也可手动运行。仅有登记差异时生成快照与两份报告的补丁。配置本仓库专用 Actions secret `PORTS_SYNC_TOKEN`（仅本仓库 Contents、Pull requests 读写）后会按来源提交创建 PR，交由维护者审核。未配置时在运行页面取补丁。同步不执行移植库代码，不自动合并，不修改人工登记。合并前确认来源仍是最新登记，关闭过期提案。新版本由维护者另行核对正式清单。
 
 The [sync job](.github/workflows/ports-sync.yml) reads public main every six hours or on manual dispatch. It generates a patch for the snapshot and both reports on drift. Set the Actions secret `PORTS_SYNC_TOKEN` with Contents and Pull requests read/write on this repository only to open a PR per source revision. Without it, review the workflow artifact. No port code runs in this job. Review current upstream ownership and close superseded proposals. Releases require separate manual review. No auto-merge.

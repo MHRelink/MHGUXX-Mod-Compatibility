@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from checks import scan
-from ports import attach, snapshot
+from ports import attach, declarations, release_snapshot
 from registry import ROOT, check_claim, ensure, load, registry, resource
 from reservations import check_plans, read_plans
 
@@ -67,8 +67,9 @@ def main():
     parser.add_argument("checkout", type=Path)
     parser.add_argument("--base", type=Path, help="PR base checkout (default: reviewed snapshot)")
     args = parser.parse_args()
-    base = snapshot(args.base) if args.base else load(ROOT / "catalog/monster-ports.json")
-    candidate = snapshot(args.checkout)
+    previous = declarations(args.base) if args.base else None
+    base = release_snapshot(previous) if previous is not None else load(ROOT / "catalog/monster-ports.json")
+    candidate = release_snapshot(declarations(args.checkout), base=previous, announce=True)
     changes = compare(base, candidate)
     for key, row in candidate.items():
         if row != base.get(key):

@@ -137,7 +137,7 @@ def args_for(argv):
                    help="compare two Relink exports, including actual order and rejected batches")
     p.add_argument("--diff-installed", type=Path, metavar="DIR",
                    help="preview local manifest and resource changes without a capture")
-    p.add_argument("--ports", type=Path, help="use a local Monster-Ports checkout instead of snapshot")
+    p.add_argument("--ports", type=Path, help="check a local Monster-Ports checkout with reviewed release supplements")
     p.add_argument("--game", default="1.4.0")
     p.add_argument("--api", type=int, default=1)
     p.add_argument("--abi", type=int, default=17)
@@ -236,7 +236,8 @@ def check_install(folder, selected):
 def run(argv=None):
     a = args_for(argv)
     mods = registry()
-    port_data = snapshot(a.ports) if a.ports else load(ROOT / "catalog/monster-ports.json")
+    port_data = (snapshot(a.ports, include_releases=True) if a.ports
+                 else load(ROOT / "catalog/monster-ports.json"))
     attach(mods, port_data)
     if (a.ci or a.check_report) and any(e.get("state") == "retired" for e in port_data.values()):
         from ports_diff import retired_conflicts

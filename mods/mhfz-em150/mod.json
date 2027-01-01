@@ -10,16 +10,48 @@
   "api": 1,
   "evidence": {
     "hooks": "No main-relative hooks. The controllers use Relink V2 services. The seven Pub hooks remain in hunt-collections.",
-    "resources": "12 RomFS paths checked against both 2027.01.01 builds. Quest ARC and loose files compared. Internal ARC ownership is not exhaustive.",
+    "resources": "12 RomFS paths. 23 changed member paths in the em150_00 and q11915001 ARCs. Both 2027.01.01 builds compared with their local build inputs. See shared/fz-monters/verify_archives.py.",
     "content": "Snowy Mountains hunt 11915001, species 150, icon 19850, 16 items, horn and wing rewards, tail carve. Local build and assisted offline reward tests. See docs/fz-monters/README.md."
   },
   "claims": [],
-  "archives": {},
+  "archives": {
+    "arc/enemy/em150_00.arc": [
+      "enemy/dt_base/em150_00_dtbparts",
+      "enemy/hagi/hagi_s0_em150_00",
+      "enemy/hagi/hagi_s1_em150_00",
+      "enemy/hagi/hagi_s2_em150_00",
+      "enemy/hagi/hagi_s3_em150_00",
+      "enemy/hagi/hagi_s4_em150_00",
+      "enemy/hit_data/em150_00_attackdata",
+      "enemy/hit_data/em150_00_bodydata",
+      "enemy/hit_data/em150_00_hitsize"
+    ],
+    "loc/arc/quest/q11915001.arc": [
+      "chS/quest/questData/questData_11915001_chS",
+      "chT/quest/questData/questData_11915001_chT",
+      "eng/quest/questData/questData_11915001_eng",
+      "fre/quest/questData/questData_11915001_fre",
+      "ger/quest/questData/questData_11915001_ger",
+      "ita/quest/questData/questData_11915001_ita",
+      "loc/quest/questData/questData_11915001",
+      "loc/quest/questLink/questLink_11915001",
+      "quest/boss/setEmMain/b_m03em150_00",
+      "quest/rem/rem_715001",
+      "quest/rem/rem_815001",
+      "quest/rem/rem_915001",
+      "quest/supp/supp_11915001",
+      "spa/quest/questData/questData_11915001_spa"
+    ]
+  },
   "port": "mhfz-em150",
-  "files": [],
+  "files": [
+    "arc/enemy/em150_00.arc",
+    "loc/arc/quest/q11915001.arc"
+  ],
   "notes": [
     "Choose either the WASM controller or its Windows x64 native ABI 17 build (toa.dll). Both use the same ID and content.",
-    "Keep the Pub catalog from the same build. No separate runtime directory for secondary forms."
+    "Keep the Pub catalog from the same build. No separate runtime directory for secondary forms.",
+    "The optional source importer embeds hunter pose tracks 190–195 in this controller only. The release omits them. No global motion bank, additional hook or gameplay trigger."
   ],
   "windows_native": {
     "entry": "toa.dll",
