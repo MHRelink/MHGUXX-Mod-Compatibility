@@ -20,7 +20,17 @@
 - 点数制珠子配方使用 `3501, 3502, 3504, 3505, 3507, 3508`
 - 等级制珠子配方使用 `3502, 3505, 3508`
 
-## 可复现构建
+## 后续维护与本体编译
+
+[秘传珠 WAT 维护工程](../sources/gu-levels/)只构建[点数制允许免素材](../sources/gu-levels/points-free/)和[等级制允许免素材](../sources/gu-levels/levels-free/)两个独立版。原先三份发行包的登记和历史验证记录保留。复编本体无需旧版 WASM。准备 Python 3.10+ 和 WABT 后，在仓库根目录执行以下命令。
+
+```sh
+python3 -B sources/gu-levels/build.py --out ../gu-levels-build
+```
+
+修改源码、打包和单独验证见[维护说明](../sources/gu-levels/README.md)。
+
+## 历史构建方式 · 从 0.9.27 迁移编号
 
 `tools/relocate_gu_levels.py` 使用固定输入 ZIP，输出到新的目录，不修改输入包。
 

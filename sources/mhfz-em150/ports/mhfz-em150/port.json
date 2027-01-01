@@ -1,0 +1,51 @@
+{
+  "module": "mhfz-em150",
+  "name": "凍王龍 / Toa Tesukatora",
+  "source": "MHF-Z",
+  "maintainer": "a3905579045-alt",
+  "state": "active",
+  "era": "spinoff",
+  "species": 150,
+  "icon": {
+    "code": 19850,
+    "path": "GUI/toa/em150_00"
+  },
+  "quests": [
+    {
+      "id": 11915001,
+      "map": 3,
+      "stars": 4,
+      "rem": 15001,
+      "order": 11915001,
+      "template": 11408
+    }
+  ],
+  "items": [
+    23260,
+    23261,
+    23262,
+    23263,
+    23264,
+    23265,
+    23266,
+    23267,
+    23268,
+    23269,
+    23270,
+    23271,
+    23272,
+    23273,
+    23274,
+    23275
+  ],
+  "maps": [],
+  "ranks": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "paths": [],
+  "hooks": []
+}

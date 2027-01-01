@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "mhfz-em150",
+  "entry": "main.c",
+  "build": "README.md",
+  "authors": [
+    "a3905579045-alt"
+  ],
+  "permission": "Owner-authorized source update from FZ Monters 2027.01.01 for this repository. Preserve project credits and the repository license. Game resources and third-party SDKs are excluded.",
+  "uses": [
+    "fz-monters"
+  ]
+}

@@ -6,13 +6,15 @@
 
 这是 MHRelink 团队共同开发 Relink Runtime MOD 和检查兼容性的公开仓库。团队成员可以预留编号、共享经授权的源码、修改其他成员的项目并提交 PR。玩家请按正式版本查看[登记表](REPORT.md)。崛起太刀请用 3.8。[边境极之型 2.0.1](sources/frontier-five/README.md) 保留 11 风格，使用独立大锤和狩猎笛动作库。升级前请备份完整存档并移出整套旧版。[秘传珠 0.9.28](docs/gu-levels-0.9.28.md) 已为蛮颚龙和司银龙素材留出编号。
 
-**秘传珠 0.9.28 三种独立包只选一份。** 使用支持单次登记 1 MiB 的 Relink。八颗复合珠改用 3501–3508，旧存档不会自动换号。先完整备份模组和存档，用新角色离线测试，遇到物品异常请退出且不要保存。
+**秘传珠 0.9.28 只装一份。** [本体工程](sources/gu-levels/)可构建点数制和等级制两个独立版，均允许免素材。使用支持单次登记 1 MiB 的 Relink。八颗复合珠改用 3501–3508，旧存档不会自动换号。先完整备份模组和存档，用新角色离线测试，遇到物品异常请退出且不要保存。
 
 This public repository supports team development, reservations, authorized source sharing and cross-author PRs. See the [release inventory](REPORT.md) for in-house and RM-API versions. Use Rise LS 3.8. [Frontier 2.0.1](sources/frontier-five/README.md) retains 11 styles with private hammer and horn banks. Back up saves and remove the previous package before upgrading. The [gu-levels 0.9.28 guide](docs/gu-levels-0.9.28.md) covers the shared item table with Anjanath and Harudomerugu.
 
-**Install one standalone gu-levels 0.9.28 variant.** Use a Relink host with 1 MiB content batches. Eight jewels now use 3501–3508. Existing saves are not migrated automatically. Back up your setup and saves, use a new offline character and exit without saving on item errors.
+**Install one standalone gu-levels 0.9.28 variant.** The [WAT project](sources/gu-levels/) builds the points and level variants with the material waiver. Use a Relink host with 1 MiB content batches. Eight jewels now use 3501–3508. Existing saves are not migrated automatically. Back up your setup and saves, use a new offline character and exit without saving on item errors.
 
 ## 团队开发 / Team development
+
+[边境六项任务与登记补丁](docs/fz-monters/README.md) · [眠鸟、司银龙和凍王龍源码](sources/README.md#边境六项任务--frontier-hunts) · [本地重建](shared/fz-monters/README.md)
 
 **[团队源码目录和构建说明 / Team sources and build guides](sources/README.md)** · [开发前预留 / Plan a reservation](docs/team.md#reserve)
 

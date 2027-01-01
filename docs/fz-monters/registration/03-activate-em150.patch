@@ -1,0 +1,13 @@
+diff --git a/ports/mhfz-em150/port.json b/ports/mhfz-em150/port.json
+index 0d6e7a5..626788e 100644
+--- a/ports/mhfz-em150/port.json
++++ b/ports/mhfz-em150/port.json
+@@ -3,7 +3,7 @@
+   "name": "凍王龍 / Toa Tesukatora",
+   "source": "MHF-Z",
+   "maintainer": "a3905579045-alt",
+-  "state": "reserved",
++  "state": "active",
+   "era": "spinoff",
+   "species": 150,
+   "icon": {

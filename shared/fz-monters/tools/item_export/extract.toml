@@ -1,0 +1,11 @@
+[mods."mhf.dat-redirect"]
+enabled = true
+[mods."mhf.login"]
+enabled = false
+[mods."mhf.workbench"]
+enabled = false
+[mods."mhf.base"]
+enabled = false
+[mods."fz.item-export"]
+enabled = true
+version = "1.1.0"

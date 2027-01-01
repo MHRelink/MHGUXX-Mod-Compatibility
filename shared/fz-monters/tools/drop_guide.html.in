@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>猎场素材手册 · FZ Monters</title>
+<style>
+:root{--ink:#193e39;--muted:#516b65;--deep:#103e39;--green:#086857;--pale:#eaf4ed;--brass:#805824;--border:#d2ded5;--cream:#f5f3eb;--paper:#fffefa;--n:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--cream);font:15px/1.62 var(--n);font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b87812;outline-offset:2px}
+.container{width:min(1240px,94%);margin:auto}
+header{background:var(--deep);color:#f4f6eb;border-bottom:3px double #c9a45f}
+header .container{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0 25px}
+.brand{display:flex;align-items:center;gap:20px}
+.mark{width:48px;height:48px;color:#e4be77;flex:none}
+h1{line-height:1.36;font-size:30px;letter-spacing:.08em}
+.eyebrow{font:bold 11px/1.4 system-ui,sans-serif;letter-spacing:.22em;color:#e8c98e;margin-bottom:4px}
+.scope{font-size:14px;text-align:right;color:#dfece4}
+#export{margin-top:5px;color:#ffda92;border-bottom:1px solid #998352;font-size:14px}
+nav{display:grid;grid-template-columns:.82fr repeat(4,1fr) 1.26fr .98fr;gap:9px;margin:22px 0 15px}
+nav button{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;padding:12px 8px;background:var(--paper);border:1px solid var(--border);border-radius:8px;line-height:1.55}
+nav button:first-child{justify-content:center}
+nav button:first-child span{text-align:center}
+nav span{font-weight:700;letter-spacing:.01em;white-space:nowrap}
+nav small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+nav img{width:clamp(32px,4.1vw,54px);height:auto;flex:none}
+nav [aria-pressed=true]{background:#d9eae1;border-color:var(--green);box-shadow:inset 0 -3px var(--green)}
+nav button:hover,.item:hover{background:var(--pale)}
+.filters{display:grid;grid-template-columns:1.8fr .8fr 1fr .9fr auto;gap:10px;margin:0 0 22px;align-items:end}
+.filters label{font-size:13px;display:grid;gap:5px;color:var(--muted);min-width:0}
+input,select{background:var(--paper);border-radius:6px;border:1px solid #b4c5bb;font-size:15px;min-width:0;color:var(--ink);padding:8px 12px;width:100%;height:44px}
+input::placeholder{color:#657970}
+#reset{font-weight:600;color:var(--green);padding:8px 12px;min-height:44px}
+.layout{display:grid;grid-template-columns:minmax(300px,32%) minmax(0,1fr);gap:22px;align-items:start}
+.side,article{background:var(--paper);border:1px solid var(--border);border-radius:10px;min-width:0}
+.side{position:sticky;top:12px;overflow:hidden}
+.totals{display:flex;justify-content:space-between;align-items:baseline;background:#e1e8df;padding:12px 17px;border-bottom:1px solid var(--border)}
+.totals span{font-size:13px;color:var(--muted)}
+#list{max-height:min(72vh,790px);overflow:auto;overscroll-behavior:contain;scrollbar-color:#a1b4a9 transparent}
+.item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 7px;text-align:left;width:100%;padding:13px 16px 14px;border-bottom:1px solid #e0e5de}
+.item b{font-size:16px}
+.item small{grid-column:1/-1;color:var(--muted);font-size:12px}
+.item[aria-pressed=true]{background:#e0f0e7;box-shadow:inset 4px 0 var(--green)}
+.grade{color:#236452;background:#e6f2e9;letter-spacing:.045em;font:bold 11px/1.55 system-ui,sans-serif;border:1px solid #aecebe;padding:2px 7px;border-radius:4px;white-space:nowrap;display:inline-block}
+.grade[data-r="9"],.grade[data-r="7"]{color:#714715;background:#fff1d3;border-color:#e6c990}
+.grade[data-r="6"],.grade[data-r="4"]{color:#405763;background:#edf1f1;border-color:#c9d5d9}
+article{padding:24px 26px 30px;scroll-margin-top:12px}
+#back{display:none}
+.title{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.title h2{font-size:26px;line-height:1.45}
+.title .grade{font-size:13px}
+.meta{color:var(--muted);font-size:14px;margin-top:5px}
+.ref{font-size:14px;margin:12px 0 0;display:flex;flex-wrap:wrap;column-gap:16px}
+.ref span{color:var(--brass)}
+.hunt{margin-top:22px;border-top:2px solid var(--deep)}
+.hunt-title{display:flex;align-items:center;gap:11px;padding:13px 0}
+.hunt-title img{width:50px}
+.hunt-title small{color:var(--muted);font-size:13px}
+h3{font-size:19px}
+.row,.head{display:grid;grid-template-columns:1.05fr .56fr minmax(150px,1.5fr) .82fr .85fr;align-items:center;gap:12px}
+.head{background:#eaf0e9;color:var(--muted);font-size:13px;padding:9px 12px}
+.row{padding:14px 12px 11px}
+.route{font-weight:700;overflow-wrap:anywhere}
+.old{color:var(--muted)}
+.now{display:flex;align-items:center;gap:10px}
+.now b{min-width:46px;color:var(--green);font-size:17px}
+.track{position:relative;background:#e3eae3;height:9px;border-radius:2px;flex:1}
+.bar{height:100%;background:#157460;border-radius:2px}
+.tick{width:2px;position:absolute;background:#876021;top:-4px;bottom:-4px;transform:translateX(-1px)}
+.delta{font-weight:600;font-size:14px}
+.up{color:#096453}.down{color:#954621}
+.roll{width:100%;max-width:90px;height:38px;padding:4px 8px}
+details{margin:0 12px 12px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+summary{cursor:pointer;color:#4d655e;padding:3px 0}
+details p{padding:3px 0}
+.method{border-bottom:1px solid #e1e7df}
+.calc{background:#e9f2ec;padding:15px 18px 16px;margin-top:14px;border-radius:7px}
+.result{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
+.result b{color:var(--green);font-size:26px;line-height:1.3}
+.result span{font-size:14px;font-weight:bold}
+.result small{font-size:14px}
+.hint,.key{color:var(--muted);font-size:13px}
+.calc .hint{margin-top:7px}
+.key{margin:13px 0 0}
+.note{margin-top:22px;padding-top:12px;border-top:1px solid var(--border)}
+.note summary{font-weight:bold}
+.empty{padding:28px 12px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 8px 30px}
+@media(max-width:1140px){
+  nav{grid-template-columns:repeat(7,minmax(0,1fr))}
+  nav button{flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-size:14px}
+  .layout{grid-template-columns:30% minmax(0,1fr);gap:15px}
+  article{padding:20px 16px}
+  .row,.head{grid-template-columns:1.1fr .55fr 1.45fr .84fr .78fr;gap:8px}
+  .now{gap:3px}
+  nav img{width:43px}
+  .item{padding:11px}
+}
+@media(max-width:900px){
+  .container{width:94%}
+  .layout{display:block}
+  .side{position:static;margin-bottom:14px;scroll-margin-top:10px}
+  #list{display:grid;grid-template-columns:1fr 1fr;max-height:246px}
+  .item{border-right:1px solid #e0e5de}
+  #back{display:block;font-size:14px;color:var(--green);padding:0 0 14px}
+  .filters{grid-template-columns:1fr 1fr 1fr auto}
+  .filters label:first-of-type{grid-column:1/-1}
+  nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+  nav button{flex-direction:row;gap:6px;padding:5px}
+  nav img{width:38px}
+  nav button:first-child{grid-row:1/3}
+}
+@media(max-width:670px){
+  header .container{display:block;padding:16px 0}
+  .scope{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;text-align:left;font-size:13px;margin-top:8px}
+  .brand{gap:12px}
+  h1{font-size:24px}.mark{width:38px;height:38px}
+  nav{gap:5px;margin:12px 0}
+  nav button{flex-direction:column;gap:3px;padding:6px 2px;font-size:clamp(11px,3.3vw,13px)}
+  nav img{width:34px}
+  .filters{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+  input,select{font-size:16px;padding:6px}
+  .item b{font-size:15px}
+  .row{grid-template-columns:1fr 1fr auto;gap:5px 8px;padding:13px 2px 6px}
+  .title h2{font-size:22px}
+  .old,.delta{font-size:13px;white-space:nowrap}
+  .route{grid-row:1;grid-column:1/3}
+  .now{grid-row:2;grid-column:1/3;gap:6px}
+  .now:before{content:"现为";font-size:13px;color:var(--muted)}
+  .old:before{content:"原 ";font-size:13px}
+  .delta:after{content:" 点"}
+  .roll{grid-row:2;grid-column:3;width:75px;font-size:15px}
+  .method{padding:0 3px}
+  .head{display:none}
+  .row:before{content:"抽取次数";grid-column:3;grid-row:1;font-size:13px;color:var(--muted)}
+  .hunt-title{border-bottom:1px solid var(--border)}
+  details{margin:0 0 10px}
+  .calc{padding:13px}
+  .title{gap:9px}
+  .meta,.ref{font-size:13px}
+}
+@media(max-width:540px){#list{grid-template-columns:1fr;max-height:225px}.item{padding:10px 13px}.hunt-title img{width:42px}}
+@media(max-width:375px){nav{gap:3px}nav span{letter-spacing:0}.container{width:95%}article{padding:16px 12px}.totals{padding:12px}.roll{width:67px}}
+@media print{nav,.side,.filters,#export,#back,footer{display:none!important}header,body{background:white;color:#000}.layout{display:block}.method,.calc{break-inside:avoid}.container{width:100%}article{border:0}.scope,.eyebrow{color:black}}
+</style>
+<header>
+  <div class="container">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M24 2 44 20 24 46 4 20Z M4 20H44 M16 20 24 3 32 20 24 45Z"/>
+        <path d="M1 9 10 11 3 15ZM47 9 38 11 45 15Z" fill="currentColor"/>
+      </svg>
+      <div><div class="eyebrow">FZ MONTERS　/　MHGU</div><h1>猎场素材手册</h1></div>
+    </div>
+    <div class="scope">6 条任务　101 种素材　31 组抽取表<br><button id="export">导出当前筛选结果 ↓</button></div>
+  </div>
+</header>
+<main class="container">
+  <nav id="targets" aria-label="按怪物筛选"></nav>
+  <div class="filters">
+    <label>查找素材<input id="query" type="search" placeholder="简繁名称、GU / FZ 编号或任务号" autocomplete="off"></label>
+    <label>GU 稀有度<select id="rare"><option value="">全部稀有度</option></select></label>
+    <label>获取方式<select id="route"><option value="">全部途径</option><option>本体</option><option>断尾</option><option>落物</option><option>部位破坏</option><option>基本报酬</option></select></label>
+    <label>素材排序<select id="sort"><option value="rare">稀有度从高到低</option><option value="id">GU 编号顺序</option><option value="rate">单次权重从高到低</option></select></label>
+    <button id="reset">清除筛选</button>
+  </div>
+  <div class="layout">
+    <aside class="side" id="side">
+      <div class="totals"><b id="count" aria-live="polite"></b><span id="records"></span></div>
+      <div id="list" aria-label="素材列表"></div>
+    </aside>
+    <article id="detail" aria-label="素材与获取途径"></article>
+  </div>
+  <noscript>请启用浏览器脚本，或用表格软件打开同目录的「素材获取.csv」。</noscript>
+</main>
+<footer>FZ Monters · 2027.01.01　　权重取自成品任务与怪物资源　　可离线使用</footer>
+<script type="application/json" id="source">@@HUNTS@@</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const {rows,portrait,counts}=JSON.parse(byId('source').textContent);
+const quests=[...new Map(rows.map(row=>[row.任务号,row])).values()];
+const f=Object.fromEntries(['query','rare','sort','route'].map(id=>[id,byId(id)]));
+const mobile=()=>matchMedia('(max-width:900px)').matches;
+const make=(parent,tag,text,cls)=>{
+  const e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(text!==undefined)e.textContent=text;
+  parent.append(e);
+  return e;
+};
+function picture(el,q){
+  const img=make(el,'img');
+  img.alt='';
+  img.src='data:image/png;base64,'+portrait[q];
+}
+function badge(parent,grade){
+  make(parent,'span','RARE '+grade,'grade').dataset.r=grade;
+}
+function normalize(text){
+  return String(text).normalize('NFKC').replace(/[\s#·]/g,'').toLowerCase()
+    .replaceAll('凍','冻').replaceAll('龍','龙').replaceAll('銀','银').replaceAll('鳥','鸟')
+    .replaceAll('異','异').replaceAll('種','种').replaceAll('蒼','苍');
+}
+let quest=0,chosen=23270,visible=[];
+for(const r of [9,8,7,6,5,4])f.rare.add(new Option('RARE '+r,r));
+for(const row of [null,...quests]){
+  const q=row?.任务号||0;
+  const button=make(byId('targets'),'button');
+  button.dataset.q=q;
+  if(row)picture(button,q);
+  const name=make(button,'span',q?row.目标:'全部怪物');
+  make(name,'small',q?'G★'+row.星级:'G★1 – 4');
+  button.onclick=()=>{quest=q;render()};
+}
+function render(){
+  const query=normalize(f.query.value);
+  document.querySelectorAll('nav button').forEach(button=>button.setAttribute('aria-pressed',+button.dataset.q===quest));
+  const route=f.route.value;
+  visible=rows.filter(r=>
+    (!quest||r.任务号===quest)&&(!f.rare.value||r.GU稀有度===+f.rare.value)&&
+    (!route||(route==='部位破坏'?r.获取方式.startsWith('破坏'):r.获取方式===route))&&
+    (!query||[r.素材,r.原名,r.目标,r.任务,r.任务号,r.GU_ID,r.FZ_ID,'gu'+r.GU_ID,'fz'+r.FZ_ID,r.原版参照]
+       .some(k=>normalize(k).includes(query))));
+  const items=new Map();
+  for(const r of visible){
+    if(!items.has(r.GU_ID))items.set(r.GU_ID,[]);
+    items.get(r.GU_ID).push(r);
+  }
+  const maxRate=group=>Math.max(...group.map(r=>r.单次权重));
+  const groups=[...items.values()].sort((a,b)=>{
+    if(f.sort.value==='rare')return b[0].GU稀有度-a[0].GU稀有度||b[0].GU_ID-a[0].GU_ID;
+    if(f.sort.value==='rate'&&maxRate(a)!==maxRate(b))return maxRate(b)-maxRate(a);
+    return a[0].GU_ID-b[0].GU_ID;
+  });
+  if(!items.has(chosen))chosen=groups[0]?.[0].GU_ID||0;
+  byId('count').textContent=items.size+' 种素材';
+  byId('records').textContent=visible.length+' 条获取记录';
+  byId('export').disabled=!visible.length;
+  const list=byId('list');
+  list.replaceChildren();
+  if(!chosen)make(list,'p','请调整筛选条件','empty');
+  for(const group of groups){
+    const r=group[0],el=make(list,'button',undefined,'item');
+    el.dataset.id=r.GU_ID;
+    el.setAttribute('aria-pressed',chosen===r.GU_ID);
+    make(el,'b',r.素材);
+    badge(el,r.GU稀有度);
+    make(el,'small','GU '+r.GU_ID+'　 FZ '+r.FZ_ID+'　 最高单次 '+maxRate(group)+'%');
+    el.onclick=()=>{
+      chosen=r.GU_ID;
+      list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed',false);
+      el.setAttribute('aria-pressed',true);
+      show(group);
+      if(mobile())byId('detail').scrollIntoView({block:'start'});
+    };
+  }
+  const active=list.querySelector('[aria-pressed=true]');
+  if(active)list.scrollTop=Math.max(0,active.offsetTop-list.offsetTop-list.clientHeight/3);
+  show(items.get(chosen)||[]);
+}
+function show(group){
+  const parent=byId('detail');
+  parent.replaceChildren();
+  const back=make(parent,'button','↑ 返回素材列表');
+  back.id='back';
+  back.onclick=()=>{byId('side').scrollIntoView({block:'start'});byId('list').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
+  if(!group.length){make(parent,'p','没有匹配的素材。可清除条件，或换一个名称和编号。','empty');return}
+  const first=group[0];
+  const title=make(parent,'div',undefined,'title');
+  make(title,'h2',first.素材);
+  badge(title,first.GU稀有度);
+  make(parent,'p','GU '+first.GU_ID+'　 FZ '+first.FZ_ID+'　 原名 '+first.原名,'meta');
+  const ref=make(parent,'div',undefined,'ref');
+  make(ref,'span','稀有度参照　'+first.原版参照+'（原版 '+first.原版参照编号+'）');
+  make(ref,'div','原服稀有度索引 '+first.原服稀有度索引);
+  make(parent,'p','每次抽中获得 1 个。绿条表示调整后的概率，竖线标出调整前的位置。','key');
+  for(const row of quests){
+    const sources=group.filter(s=>s.任务号===row.任务号);
+    if(!sources.length)continue;
+    const part=make(parent,'section',undefined,'hunt');
+    part.dataset.q=row.任务号;
+    const head=make(part,'div',undefined,'hunt-title');
+    picture(head,row.任务号);
+    const names=make(head,'div');
+    make(names,'h3',row.目标+'　G★'+row.星级);
+    make(names,'small',row.任务+'　'+row.任务号);
+    const legend=make(part,'div',undefined,'head');
+    for(const t of ['获取方式','调整前','当前单次权重','变化（百分点）','抽取次数'])make(legend,'div',t);
+    const inputs=[];
+    for(const r of sources){
+      const method=make(part,'div',undefined,'method');
+      const data=make(method,'div',undefined,'row');
+      make(data,'div',r.获取方式,'route');
+      make(data,'div',r.调整前权重+'%','old');
+      const now=make(data,'div',undefined,'now');
+      make(now,'b',r.单次权重+'%');
+      const track=make(now,'div',undefined,'track');
+      track.setAttribute('aria-hidden','true');
+      make(track,'div',undefined,'bar').style.width=r.单次权重+'%';
+      make(track,'div',undefined,'tick').style.left=r.调整前权重+'%';
+      const delta=r.差值百分点;
+      make(data,'span',(delta>0?'+':'')+delta,'delta '+(delta>0?'up':delta<0?'down':''));
+      const select=make(data,'select',undefined,'roll');
+      select.setAttribute('aria-label',r.目标+' '+r.获取方式+' 抽取次数');
+      select.dataset.route=r.获取方式;
+      const body=r.获取方式==='本体',base=r.获取方式==='基本报酬';
+      const n=body?counts[row.任务号]:base?20:1;
+      for(let i=0;i<=n;i++)select.add(new Option(i+' 次',i));
+      select.value=body?n:sources.length===1?1:0;
+      inputs.push([r,select]);
+      const details=make(method,'details');
+      const summary=r.样本键==='source'?'唯一破坏报酬　100%':r.原版权重样本+'　'+r.样本权重+'%';
+      make(details,'summary',summary);
+      const label=base?'GU 任务报酬表':'逍遥服来源表';
+      make(details,'p',r.计算方式+'。调整前取自'+r.调整前来源+'。'+label+' '+r.表号+'。');
+      if(r.样本键!=='source'&&!r.样本键.startsWith('median/'))
+        make(details,'p','权重参照物的原版编号 '+r.样本键.split('/').at(-1)+'。');
+    }
+    const calc=make(part,'div',undefined,'calc');
+    const result=make(calc,'div',undefined,'result');
+    make(result,'span','至少获得 1 个');
+    const prob=make(result,'b');
+    const before=make(result,'small');
+    result.setAttribute('aria-live','polite');
+    const hint=make(calc,'p',undefined,'hint');
+    const percent=n=>n>0&&n<.00005?'<0.01%':n<1&&n>.99995?'>99.99%':(n*100).toFixed(2)+'%';
+    function update(){
+      const atLeast=key=>1-inputs.reduce((miss,[r,el])=>miss*(1-r[key]/100)**Number(el.value),1);
+      prob.textContent=percent(atLeast('单次权重'));
+      before.textContent='同样次数下，调整前 '+percent(atLeast('调整前权重'));
+      const diagram=inputs.filter(([,el])=>Number(el.value)).map(([r,el])=>r.获取方式+' × '+el.value);
+      hint.textContent=(diagram.join('、')||'尚未选择抽取次数')+'。仅计算上方选中的次数，假定各次抽取相互独立。';
+    }
+    for(const [,el] of inputs)el.onchange=update;
+    update();
+  }
+  const note=make(parent,'details',undefined,'note');
+  make(note,'summary','抽取次数和稀有度如何理解');
+  make(note,'p','默认按本体全部剥取计算。只显示一种非本体途径时默认抽 1 次，多种途径可分别设置。切换筛选或素材后恢复默认。基本报酬次数可用 0 至 20 做估算，实际抽取次数由游戏决定。');
+  make(note,'p','每种途径都在满足条件后才抽取。例如先破角才有破角报酬。按「1 减去各次都未获得的概率」合并，结果按任务分开显示。');
+  make(note,'p','GU 稀有度取自原版同类素材。权重优先取同一获取方式下的同稀有度样本，两者所参照的原版物品有时不同。基本报酬的调整前数值来自旧整合包，其余来自逍遥服。');
+}
+for(const e of Object.values(f))e.addEventListener('input',()=>{if(e===f.sort)chosen=0;render()});
+byId('reset').onclick=()=>{
+  for(const e of Object.values(f))e.value=e===f.sort?'rare':'';
+  quest=0;chosen=23270;render();
+};
+byId('export').onclick=()=>{
+  if(!visible.length)return;
+  const keys=Object.keys(rows[0]);
+  const cell=s=>'"'+String(s).replaceAll('"','""')+'"';
+  const lines=[keys,...visible.map(r=>keys.map(k=>r[k]))].map(row=>row.map(cell).join(','));
+  const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+  const a=make(document.body,'a');
+  a.href=url;a.download='素材掉落_'+(quest||'全部任务')+'_'+visible.length+'条.csv';
+  a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+render();
+</script>
+</html>

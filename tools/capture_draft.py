@@ -6,8 +6,8 @@ from tempfile import TemporaryDirectory
 
 from observed import capture, compare
 from ports import attach
-from registry import (ROOT, ensure, load, registry, resource, same_field, save, validate_data,
-                      write_hooks)
+from registry import (ROOT, ensure, is_windows_build, load, registry, resource, same_field, save,
+                      validate_data, write_hooks)
 
 
 def extra_hooks(observed, existing):
@@ -66,7 +66,18 @@ def build(data, ident, registrations, ports, *, group=None, owner=None):
         if ident in ports:
             meta["port"] = ident
         warnings.append("新登记需补齐名称、依赖、资源归属及适用的 ABI 范围。")
+    # Preserve the canonical WASM registration only for an identified, matching release.
+    alternate = False
+    if "windows_native" in meta:
+        alternate = row["kind"] == "native" and is_windows_build(meta, row.get("_windows_entry"))
+        if (row["kind"] != "wasm" and not alternate) or any(
+                not same_field(k, meta[k], row[k]) for k in ("version", "game", "api")):
+            review["previous_windows_native"] = meta.pop("windows_native")
+            warnings.append("版本、入口或后端有变动，另行复核原 Windows 原生版登记。")
+            alternate = False
     for field in ("kind", "version", "game", "api"):
+        if field == "kind" and alternate:
+            continue
         if not same_field(field, meta.get(field), row[field]):
             meta[field] = row[field]
     if row["batch"] not in {"registered", "none"} or row.get("notes_incomplete") or row["hooks_disabled"]:
