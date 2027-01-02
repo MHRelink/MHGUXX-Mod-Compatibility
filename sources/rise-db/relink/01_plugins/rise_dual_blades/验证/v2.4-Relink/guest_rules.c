@@ -42,7 +42,7 @@ static unsigned rolls;
 static float db_offense_physical(Word a,Word h,float rate){rolls++;return rate+db_level(DB_BURST);}
 static Word rules,requests[6],flags,extra[3];
 Word db_rules(Word who,Word phase,Word local,Word status){
-    assert(who==selected&&who<3&&phase<=8);
+    assert(who==selected&&who<3&&phase<=11);
     if(phase>=DB_VITAL)return 0;
     if(phase>=DB_EQUIPMENT){requests[phase]++;return extra[phase-3];}
     assert(local==db_skills.skills[who]);
@@ -220,6 +220,19 @@ static void equipment(void){
     assert(H(HIT,0x90)==55&&H(GEAR,0x34a)==200);
     extra[1]=0;
     village(DB_LINK_SKILLS);assert(depart()&&!db_gear.raw);
+    owner=ACTOR;page=0;db_dragon=15;db_d.actor=ACTOR;
+    H(GEAR,0x34a)=500;
+    assert(db_gear_enter(99)&&H(GEAR,0x34a)==530);
+    for(unsigned i=0;i<5;i++)assert(!H(GEAR,0x34c+2*i));
+    assert(db_dragon_element(ACTOR)==37);
+    db_gear_leave();assert(H(GEAR,0x34a)==500);
+    page=1;assert(db_gear_enter(99)&&H(GEAR,0x34a)==500&&H(GEAR,0x34c)==10);
+    assert(!db_dragon_element(ACTOR));
+    db_gear_leave();page=0;
+    db_dragon|=5<<4;H(ACTOR,0x13d8)=100;H(ACTOR,0x13d6)=80;
+    assert(db_dragon_element(ACTOR)==62);
+    H(ACTOR,0x13d6)=81;assert(db_dragon_element(ACTOR)==37);
+    db_dragon=0;owner=0;db_dragon_reset();
     village(DB_INDEPENDENT);
     puts("PASS scroll overrides, local preferences, W11 collision guards, rate, affinity, defense, signed resistances and scoped restoration");
 }

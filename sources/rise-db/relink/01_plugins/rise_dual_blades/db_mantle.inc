@@ -10,9 +10,10 @@ static struct DbMantle {
 } db_m;
 static unsigned db_wire_count(void){return db_m.wire>0?4:3;}
 static bool db_mantle_local(Word a){
-    return (db_mantles&0x1c003f)&&db_berserk_local(a)&&db_external()&&!db_skills_inactive()&&db_m.actor==a;
+    return ((db_mantles&0x1c003f)||db_dragon)&&db_berserk_local(a)&&db_external()&&!db_skills_inactive()&&db_m.actor==a;
 }
 static void db_mantle_reset(void){
+    db_dragon_reset();
     volatile unsigned char *p=(volatile unsigned char *)&db_m;
     for(unsigned i=0;i<sizeof db_m;i++)p[i]=0;
     bug_left[3]=bug_max[3]=0;
@@ -25,11 +26,14 @@ static unsigned db_latent(Word a){
 }
 static float db_heaven_rate(Word a){
     unsigned level=db_heaven(a);
+    if(db_d.free>0&&page&&db_mantle_local(a))return 0.f;
     unsigned power=db_latent(a);
     return (level==3?0.f:level?.5f:1.f)*(power>=3?.5f:power?.7f:1.f);
 }
 static unsigned db_mantle_damage(Word a,unsigned damage){
     if(!damage||!db_mantle_local(a))return damage;
+    if((db_dragon&12)&&!page&&db_m.engaged&&db_d.anger<6000.f)
+        db_d.anger+=60.f; /* one second of credit per confirmed monster damage */
     db_m.contact=45;
     if(!db_m.shield)return damage;
     db_m.shield=false;
@@ -71,7 +75,7 @@ static void db_powder_burst(Word a,bool blue){
     TRACE("[db] powder burst blue=%u power=%u part=%u",blue,power,db_m.part);
 }
 static void db_mantle_step(Word a,float dt){
-    if(!(db_mantles&0x1c003f)||!a||a!=owner||quest_ended||(int16_t)H(a,0x13d6)<=0||
+    if(!((db_mantles&0x1c003f)||db_dragon)||!a||a!=owner||quest_ended||(int16_t)H(a,0x13d6)<=0||
        H(a,0x2506)==256||!db_external()||db_skills_inactive()){
         db_mantle_reset();return;
     }
@@ -82,13 +86,14 @@ static void db_mantle_step(Word a,float dt){
     }
     unsigned powder=db_mantles&3,heaven=(db_mantles>>2)&3;
     unsigned power=db_mantles>>18;
-    Word packet=(powder||heaven||power)?db_rules(selected,9,db_m.heaven,0):0;
+    Word packet=(powder||heaven||power||db_dragon)?db_rules(selected,9,db_m.heaven,0):0;
     unsigned hits=packet&255;
     if(hits){
         db_m.engaged=true;
         db_m.target=packet>>16;db_m.part=(packet>>8)&7;
     }
     bool near=db_m.engaged&&db_near_enemy(a,db_m.target,3000.f);
+    if(db_dragon)db_dragon_step(a,near,hits,dt);
     /* Approximate enrage attention with the last confirmed live large
        target. One attack credit per update, never per blade or pellet. */
     if(power){

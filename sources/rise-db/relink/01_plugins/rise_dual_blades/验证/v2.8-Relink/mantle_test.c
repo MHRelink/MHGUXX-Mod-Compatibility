@@ -4,7 +4,7 @@
 #include <stdio.h>
 typedef uint32_t Word;
 enum {owner=1,base=0,selected=0};
-static unsigned page,quest_ended,db_mantles,pulse,hp=100,edge,damage,invalid,falling,out=1,far;
+static unsigned page,quest_ended,db_mantles,pulse,test_hp=100,edge,damage,invalid,falling,out=1,far;
 static float bug_left[4],bug_max[4],stamina=100,zero;
 static Word flags;
 static Word *word(Word a,Word i){
@@ -14,11 +14,11 @@ static Word *word(Word a,Word i){
     return &ptr;
 }
 #define U(a,i) (*word(a,i))
-#define H(a,i) ((void)(a),(i)==0x13d6?hp:(i)==0x1b6?10:0)
+#define H(a,i) ((void)(a),(i)==0x13d6?test_hp:(i)==0x1b6?10:0)
 static unsigned char status[1600]={[416]=1};
 #define B(a,i) status[((void)(a),(i)%1600)]
-#define F(a,i) (*((i)==0x13e0?&stamina:(i)==0x13e4?&cap:((a)==3&&far)?&distant:&zero))
-static float cap=100,distant=4000;
+#define F(a,i) (*((i)==0x13e0?&stamina:(i)==0x13e4?&test_cap:((a)==3&&far)?&distant:&zero))
+static float test_cap=100,distant=4000;
 #define TRACE(...) ((void)0)
 #define db_external() (!invalid)
 #define db_skills_inactive() 0
@@ -31,6 +31,7 @@ static Word db_rules(unsigned slot,unsigned op,unsigned h,unsigned v){
 static void call(Word at,Word t,Word part,Word power,Word kind){
     assert(at==0x9d6f8&&t==3&&part==2&&kind==1);damage+=power;
 }
+#include "../../db_dragon.inc"
 #include "../../db_mantle.inc"
 static bool db_mantle_knockback(Word a){return a==owner&&falling;}
 static void tick(unsigned n){while(n--)db_mantle_step(owner,1);}
@@ -65,5 +66,34 @@ int main(void){
         tick(1);assert(!db_latent(owner));
         db_mantle_reset();
     }
+    db_mantles=310<<6;
+    for(unsigned lv=1;lv<=3;lv++){
+        db_mantle_reset();page=0;db_dragon=lv|(lv<<2);
+        tick(6500);assert(!db_d.anger);
+        hit(1);tick(2000);page=1;hit(39);assert(!db_d.free&&db_d.hits==39);
+        page=0;tick(1);assert(!db_d.hits);
+        tick(3998);assert(db_d.anger==6000);
+        unsigned bonus=(unsigned[]){0,6,11,37}[lv];
+        assert(db_dragon_element(owner)==bonus);
+        page=1;hit(39);assert(db_d.free==1800*lv-1&&db_heaven_rate(owner)==0.f);
+        hit(1);assert(db_d.hits==40&&!db_dragon_element(owner));
+        assert(db_dragon_resist(owner,0)==((int[]){0,13,20,25}[lv]));
+        page=0;tick(1);assert(!db_d.free&&db_heaven_rate(owner)==1.f);
+        assert(db_dragon_element(owner)==((unsigned[]){0,13,22,56}[lv]));
+        page=1;tick(1);assert(!db_d.hits&&!db_d.free);
+    }
+    db_mantle_reset();db_dragon=15;page=1;
+    hit(39);tick(599);assert(db_d.hits==39);tick(1);assert(!db_d.hits);
+    hit(40);tick(610);assert(db_d.hits==40);page=0;tick(1);
+    assert(db_dragon_element(owner)==56);
+    tick(5999);page=1;stamina=90;tick(1);stamina=60;tick(1);assert(stamina==90);
+    tick(5398);assert(db_heaven_rate(owner)==1.f);
+    page=0;db_dragon=3;db_resists=0x7f80ff00u;
+    assert(db_dragon_element(owner)==19);
+    db_dragon=15;db_resists=0x50505050;db_d.hits=40;
+    assert(db_dragon_element(owner)==61);
+    db_dragon|=50u<<8;assert(db_dragon_element(owner)==62);
+    invalid=1;tick(1);assert(!db_d.actor&&!db_dragon_element(owner));
+    puts("PASS Dragon Conversion and Furious, signed resistances, cap, both swaps and reset");
     puts("PASS ranks, shield once, swap, orange and blue, wire expiry, distance, ownership");
 }
