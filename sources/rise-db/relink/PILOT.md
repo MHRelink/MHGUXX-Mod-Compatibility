@@ -174,3 +174,9 @@ Stock 1.0-preview passed the two-module menu route. The 11-module run needed the
 Guts and bleeding in planner mode
 Guts requires 80/72/64 current HP at levels 1/2/3. The first qualifying lethal hit leaves 1 HP per life. Swapping scrolls does not refresh it. Blue Berserk takes priority and drain cannot trigger Guts.
 Bleeding starts at 15 and caps at 60. Add 1 per DB attack action, 5 per evade and 1 per two seconds of running. The next damaging contact consumes the total once. GU handles cures. Clearing removes any balance and boosts recovery for 60 seconds. A Heaven-Sent 3 swap can also trigger Coalescence. No buildup gauge yet.
+
+攻击与属性结算（配装 2.7 和双刀 3.5）
+鬼人化【兽】只放大武器攻击的倍率部分，固定攻击单独加入。鬼人化、鬼人强化、奋斗和苍书业铠按本次命中的属性计算，强化的固定值、连击、龙气转换和气血觉醒在倍率后加入。旧核心没有提供分项数据时保留旧算法。建议两包一起更新。
+
+Attack and element (Loadouts 2.7 with Dual Blades 3.5)
+Feral applies to the weapon component before flat attack. Demon and Archdemon modes, Strife and blue Mail apply before flat element, Burst, Dragon Conversion and Blood Awakening on the current hand. Older providers retain the previous calculation. Update both modules together.

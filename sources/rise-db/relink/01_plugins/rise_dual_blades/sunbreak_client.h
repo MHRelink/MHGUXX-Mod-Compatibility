@@ -6,6 +6,7 @@
 /* Private ARM values. The tables themselves never outlive one query.
  * A second word is enough for all five signed elemental resistances. */
 static uint32_t db_mantle_word,db_dragon_word,db_dragon_resists;
+static uint32_t db_bases[6];
 static uint32_t db_vital_word,db_vital_slot=3;
 static uint32_t db_gear_word,db_resist_word,db_gear_slot=3,db_action_word,db_action_slot=3;
 static void db_query_equipment(RmNativeQueryInterfaceFn lookup,const SbSnapshot *rules){
@@ -61,6 +62,7 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     if(phase==5)return db_action_slot==slot?db_action_word:0;
     if(phase==3||phase==4)
         return db_gear_slot==slot?(phase==3?db_gear_word:db_resist_word):0;
+    if(phase==12)return slot==db_vital_slot&&local<6?db_bases[local]:0;
     if(phase==6)return slot==db_vital_slot?db_vital_word:0;
     if(phase==10||phase==11)return slot==db_vital_slot?(phase==10?db_dragon_word:db_dragon_resists):0;
     if(phase==8)return slot==db_vital_slot?db_mantle_word:0;
@@ -77,6 +79,7 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     }
     if(phase>SB_REPORT)return SB_LOCAL;
     if(phase!=SB_REPORT){
+        for(unsigned k=0;k<6;k++)db_bases[k]=0;
         db_gear_word=db_resist_word=0;
         db_gear_slot=db_action_slot=3;
         db_action_word=0;db_vital_slot=3;db_vital_word=db_mantle_word=db_dragon_word=db_dragon_resists=0;
@@ -89,12 +92,12 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     const SbRules *rules=lookup?(const SbRules *)lookup(&q):NULL;
     SbScrollRequest in={.request={sizeof(SbRequest),slot,SB_DB,phase,flags&31u,SB_DB_MASK,"rise-db"}};
     if(rules)db_share_scrolls(&in,flags);
-    SbSurvivalSnapshot survival={0};
-    SbConditionSnapshot *ext=&survival.blood.dragon.condition;
+    SbBasesSnapshot package={0};
+    SbConditionSnapshot *ext=&package.survival.blood.dragon.condition;
 
     SbStatusSnapshot *response=&ext->mantle.vital.swap.status;
     SbSnapshot *out=&response->scroll.rules;
-    out->size=sizeof survival;
+    out->size=sizeof package;
     uint32_t packed=SB_LOCAL;
     if(rules && rules->header.size>=sizeof *rules && rules->header.abi==SB_ABI &&
        rules->resolve && !rules->resolve(&in.request,out) && out->size>=sizeof *out &&
@@ -127,7 +130,7 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
         db_vital_slot=slot;
         if(db_mantle_word&&out->size>=sizeof *ext&&ext->condition_tag==SB_CONDITION_TAG&&
            ext->latent<=5&&ext->redirect<=2){
-            const SbDragonSnapshot dragon=survival.blood.dragon;
+            const SbDragonSnapshot dragon=package.survival.blood.dragon;
             if(out->size>=sizeof dragon&&dragon.dragon_tag==SB_DRAGON_TAG&&
                dragon.conversion<=3&&dragon.furious<=3&&dragon.heart<=5&&
                (dragon.conversion||dragon.furious)){
@@ -143,7 +146,17 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
             if(ext->redirect==1&&!out->level[SB_REDIRECTION])packed|=1u<<20;
         }
         db_vital_word=ext->mantle.vital.up|(ext->mantle.vital.speed<<2)|(ext->mantle.vital.kushala<<4)|(ext->mantle.vital.rite<<7)|(ext->mantle.vital.lust<<9);
+        const SbSurvivalSnapshot survival=package.survival;
         const SbBloodSnapshot blood=survival.blood;
+        if(out->size>=sizeof package&&package.bases_tag==SB_BASES_TAG&&
+           survival.survival_tag==SB_SURVIVAL_TAG&&survival.guts<=3&&
+           package.base[0]&&package.base[0]<=409500){
+            db_bases[0]=package.base[0];
+            for(unsigned k=1;k<=5;k++){
+                unsigned word=package.base[k];
+                if((word>>24)<=4&&(word&0xffffffu)<=13800000u)db_bases[k]=word;
+            }
+        }
         if(out->size>=sizeof survival&&survival.survival_tag==SB_SURVIVAL_TAG&&survival.guts<=3)
             db_vital_word|=0x8000u|(survival.guts<<13);
         if(out->size>=sizeof blood&&blood.blood_tag==SB_BLOOD_TAG&&blood.awakening<=3&&

@@ -7,6 +7,7 @@ enum { DB_INDEPENDENT, DB_GU, DB_LINK_LOCAL, DB_LINK_SKILLS };
 enum { DB_VILLAGE, DB_DEPART, DB_OWNER, DB_EQUIPMENT, DB_RESIST, DB_ACTIONS, DB_VITAL, DB_PULSE };
 enum { DB_LOCAL_ON=1, DB_W11=2, DB_GUILD=4, DB_OWNED=8, DB_ENABLED=16 };
 static Word db_vitals,db_mantles;
+static Word db_base[6];
 static Word db_policy,db_last_status,db_quest_bits;
 static struct DbGear {
     Word actor;
@@ -75,6 +76,7 @@ static bool use_quest_style(bool hunt,bool local,Word record){
         }
         quest_slot=3;
         quest_rise=false;
+        for(unsigned i=0;i<6;i++)db_base[i]=0;
         db_quest_bits=0;db_vitals=db_mantles=db_dragon=db_resists=0;
         db_gear=(struct DbGear){0};
         db_last_status=~0u;
@@ -99,6 +101,8 @@ static bool use_quest_style(bool hunt,bool local,Word record){
          * normal. The live actor and resources still gate every bind. */
         quest_rise=db_wants_style(local)&&(!record||(status&DB_GUILD));
         db_vitals=quest_rise&&db_external()?db_rules(selected,DB_VITAL,0,0):0;
+        for(unsigned i=0;i<6;i++)
+            db_base[i]=quest_rise&&db_external()?db_rules(selected,12,i,0):0;
         db_mantles=quest_rise&&db_external()?db_rules(selected,8,0,0):0;
         if((db_mantles>>18)>5||!((db_mantles>>6)&4095))db_mantles=0;
         db_dragon=quest_rise&&db_external()?db_rules(selected,10,0,0):0;
