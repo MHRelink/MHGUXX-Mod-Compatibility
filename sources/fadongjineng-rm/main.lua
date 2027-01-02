@@ -1,6 +1,7 @@
 -- 发动技能显示 · RM (read-only Runtime Mods HUD)
 -- Port of the Forge NRO "发动技能显示 v1.0" to the current Runtime Mods API.
 -- No Forge, no old SDK frontend, no hooks and no guest writes are used.
+-- 署名：东，二次修改 艾欧迪奥
 --
 -- 仓库维护版：在 v2.3.0 原包上恢复 v2.1.0 的秘传珠显示规则（见 BUILD.md）。
 -- v2.3.0 原包修改补丁（基于原作者“东”的 v2.0.0，仅改 HUD 布局，不动技能读取/判定）：

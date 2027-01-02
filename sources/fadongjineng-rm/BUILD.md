@@ -1,5 +1,7 @@
 # 构建、安装与验证 / Build, installation and verification
 
+署名：东（原作），二次修改 艾欧迪奥。
+
 ## 环境 / Requirements
 
 - MHGUXX-Relink **1.0-preview**，Runtime Mods API v1，MHGU **1.4.0**。
