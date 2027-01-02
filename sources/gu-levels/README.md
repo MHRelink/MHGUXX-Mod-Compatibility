@@ -75,3 +75,23 @@ python3 -B sources/gu-levels/build.py --assets ../gu-levels-first/assets --out .
 ## English
 
 This is the editable WAT maintenance project for the two standalone gu-levels 0.9.28 builds with the material waiver. The original C sources were unavailable. Both modules build from text alone using Python 3.10+ and WABT. Use `--dev` for edits. Supply local resources with `--assets` only when building the two install ZIPs. Install one variant at a time.
+
+## 曙光配装联动 / Sunbreak integration
+
+可选 v1.0-Relink 构建沿用 `gu-levels` ID。原有的 `build.py` 和原版复现校验保持不变。使用 WABT 和 Python 3.10+ 在本目录执行以下命令。
+
+The optional v1.0-Relink build keeps the same module ID. Run from this directory with WABT and Python 3.10+.
+
+```sh
+python -B test_build.py
+python -B test_linked.py
+python -B linked.py ../linked-output --variant points-free
+```
+
+将输出中的 `points.wasm` 和 `mod.ini` 放到同版点数制免素材的独立暂存副本 `runtime_mods/gu-levels/`，保留原包资源及许可。不要把 WAT 或本地游戏资源提交到仓库。只启用一个同 ID 模块。回退时关闭游戏并恢复原配套目录。
+
+Replace both the WASM and manifest in a staged copy of the matching points edition. Keep the original resources and licenses. Only one build per ID can be active. Restore the original folder to roll back.
+
+- 曙光核心 v1.9 在本地双刀拥有任务配装时通过 RM 发布 `sunbreak.db.owner.v1`。WASM 在 frame 回调中检查提供方与标记。生效时让出技能和命中加成，AROUND 调用下一处理者，保留原帧逻辑、村内工房、内容登记与存档回调。切换在下一帧生效。仅测试单人，多个实例应分开数据目录。
+- Sunbreak Core v1.9 owns the shared marker for the active local Dual Blades loadout. The frame callback samples it only if the provider is loaded. Combat wrappers then pass through, explicitly continuing AROUND chains. Registry, inventory, crafting and save handlers remain intact. Use a separate data root per running instance.
+- Windows x64（Linux/Wine）实测点数制免素材双龙 20 点。等级制只编译验证，Android 与联机未实测。The points edition was exercised under Wine. Levels edition was compiled only. No Android or multiplayer gameplay test.
