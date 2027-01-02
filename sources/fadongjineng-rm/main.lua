@@ -2,7 +2,8 @@
 -- Port of the Forge NRO "发动技能显示 v1.0" to the current Runtime Mods API.
 -- No Forge, no old SDK frontend, no hooks and no guest writes are used.
 --
--- v2.3.0 修改补丁（基于原作者“东”的 v2.0.0，仅改 HUD 布局，不动技能读取/判定）：
+-- 仓库维护版：在 v2.3.0 原包上恢复 v2.1.0 的秘传珠显示规则（见 BUILD.md）。
+-- v2.3.0 原包修改补丁（基于原作者“东”的 v2.0.0，仅改 HUD 布局，不动技能读取/判定）：
 --   1) HUD 位置可调：F1 两个滑条 pos_x/pos_y（1440x766 参考画布），越界自动贴边；
 --   2) 字号可调：F1 滑条 font_scale（60~300%），行高/底框/留白/阴影同比缩放；
 --   3) 调整模式开关 adjust_mode（setting_bool）：开=单指拖动+双指捏合缩放且实时预览，
@@ -321,6 +322,11 @@ local function build_rows(base, pl, st)
                 text = "○ " .. label .. " 未发动"
                 color = OFF_COLOR
             end
+        elseif id >= 593 and id <= 643 then
+            -- The active row is the display signal for secret-bead effects (#2).
+            -- These IDs are outside the native bitmap. Never write effect bits.
+            text = "● " .. label
+            color = ON_COLOR
         elseif id < 352 then
             if bit_on(st, id) then
                 text = "● " .. label

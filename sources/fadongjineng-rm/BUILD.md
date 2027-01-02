@@ -19,7 +19,7 @@
 | `mod.ini` | `runtime_mods/fadongjineng-rm/mod.ini` |
 | `lib/skills.lua` | `runtime_mods/fadongjineng-rm/lib/skills.lua` |
 
-这三份文件就是完整的 v2.3.0 运行时 MOD，目录名必须与运行 ID
+这三份文件组成基于 v2.3.0 的仓库维护版（与原包差异见下文），目录名必须与运行 ID
 `fadongjineng-rm` 相同。`mod.ini` 指向 `main.lua`，`main.lua` 通过
 `rm.asset_read("lib/skills.lua")` 读取技能名称表；目录层级必须保留。
 仓库的 `.gitattributes` 将文本规范为 LF 换行，不改变 Lua 内容。
@@ -55,7 +55,13 @@ python tools/compat.py --ci --check-report
 
 ## 版本与未改动范围 / Version scope
 
-本目录对应 v2.3.0：在 v2.0.0 HUD 基础上增加位置/字号滑条、调整模式开关、
-单指拖动、双指缩放、持久化以及城镇 4 行预览。技能表读取、`guest_read_*`
-取数和 `build_rows()` 的发动判定保持原样。详细改动见 `CHANGES.md`；原始提交包
-的升级 diff 仅作辅助记录，未纳入本次源码登记。
+提交包 v2.3.0 基于 v2.0.0，新增位置/字号滑条、调整模式、单指拖动、双指缩放、
+持久化和城镇预览。`CHANGES.md` 描述的是提交包；上面的 Android 记录也仅针对原包。
+
+仓库维护版在此基础上恢复 [2.1.0 的显示规则](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/pull/2)：
+当技能列表中出现 593–643 的秘传珠效果时，显示为已发动，而非原包的“装备中”。
+只改 HUD 标记，不写入技能位、不使技能生效，也不替换已分发的安装包。
+保留原版本号与配置格式。维护版尚未在游戏内验证。
+
+在本目录用 Lua 5.4 运行 `lua tests/skill_rows.lua`，通过模拟控制器检查 51 个效果、
+相邻编号、未知技能和普通技能位图开关。测试脚本无需安装到运行目录。
