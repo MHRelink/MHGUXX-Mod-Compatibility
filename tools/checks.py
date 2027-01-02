@@ -111,7 +111,7 @@ def scan(mods, settings=None, *, game="1.4.0", api=1, abi=17, exports=None):
 
     for ident, m in mods.items():
         if m["group"] != "ports":
-            if m["game"] != game or m["api"] != api:
+            if m["game"] != game or (m.get("kind") != "engine-module" and m["api"] != api):
                 emit("block", "game", [ident], f"{game}/{api}", f"requires {m['game']}/API {m['api']}")
             if "abi" in m:
                 lo, hi = m["abi"]

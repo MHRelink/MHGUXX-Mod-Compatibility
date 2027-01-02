@@ -35,7 +35,7 @@ KINDS = {
 }
 FIELDS = ["offset", "kind", "phase", "priority", "size", "writes", "scope", "disabled_by"]
 PHASE = {"1": "before", "2": "around", "3": "after", "4": "replace"}
-GROUPS = {"team", "rm-api"}
+GROUPS = {"team", "rm-api", "engine"}
 EXTRA = {"notes", "abi", "exports", "requires", "conflicts", "port", "original_tables", "motion_banks",
          "windows_native", "unified_wasm"}
 NEEDED = {
@@ -323,8 +323,16 @@ def validate_data(meta):
     ensure(all(clean(meta[k]) for k in ("id", "name", "owner", "version", "game")), "empty field")
     ensure(MODULE_ID.fullmatch(meta["id"]) and VERSION.fullmatch(module_version(meta["version"])),
            "invalid ID/version")
-    ensure(meta["kind"] in {"native", "wasm", "lua"} and meta["group"] in GROUPS, "kind/group")
-    ensure(type(meta["api"]) is int and meta["api"] > 0 and VERSION.fullmatch(meta["game"]), "game/API")
+    is_engine = meta["kind"] == "engine-module"
+    ensure(meta["kind"] in {"native", "wasm", "lua", "engine-module"} and meta["group"] in GROUPS, "kind/group")
+    ensure(is_engine == (meta["group"] == "engine"), "engine group/kind mismatch")
+    ensure(
+        type(meta["api"]) is int
+        and (meta["api"] == 0 if is_engine else meta["api"] > 0)
+        and VERSION.fullmatch(meta["game"]),
+        "game/API",
+    )
+    ensure(not (is_engine and meta.get("exports")), "engine-module cannot declare RM host exports")
     ev = meta["evidence"]
     ensure(
         set(ev) == {"hooks", "resources", "content"} and all(clean(s) for s in ev.values()),

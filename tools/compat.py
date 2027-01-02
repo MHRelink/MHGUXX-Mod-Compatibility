@@ -30,11 +30,18 @@ def markdown(mods, issues, pending, overlays=(), installed=False, exclusive=()):
     counts = Counter(m["group"] for m in selected.values())
     severity = Counter(i["level"] for i in issues)
     pairs = {tuple(i["mods"]) for i in issues if i["level"] == "block"}
+    rm_total = len(selected) - counts["engine"]
+    engine_part = f" · 引擎模块 {counts['engine']}" if counts["engine"] else ""
+    total_label = (
+        f"合计 {len(selected)} 个项目（含 {rm_total} 个 Runtime MOD）"
+        if counts["engine"]
+        else f"合计 {len(selected)} 个 Runtime MOD"
+    )
     out = [
         "# MOD 兼容检查 / Compatibility report",
         "",
         (
-            f"自制 {counts['team']} · RM-API {counts['rm-api']} · 合计 {len(selected)} 个 Runtime MOD。"
+            f"自制 {counts['team']} · RM-API {counts['rm-api']}{engine_part} · {total_label}。"
             f"共 {sum(len(m['hooks']) for m in selected.values())} 条入口和补丁记录，"
             f"{sum(len(m['files']) for m in selected.values())} 条资源路径。"
         ),

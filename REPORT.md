@@ -2,7 +2,7 @@
 
 原包检查 / Base releases · [补丁方案 / Patches](docs/fixes.md) · [补丁后报告 / Patched report](PATCHED.md)
 
-自制 31 · RM-API 13 · 合计 44 个 Runtime MOD。共 1112 条入口和补丁记录，575 条资源路径。
+自制 31 · RM-API 13 · 引擎模块 1 · 合计 45 个项目（含 44 个 Runtime MOD）。共 1112 条入口和补丁记录，595 条资源路径。
 
 **0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 706 条复核提示、4 条分范围共享记录。
 
@@ -139,6 +139,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 
 | 来源 | 模块 | 名称 | 版本 | 后端 | Hook / 补丁 | 资源 |
 |---|---|---|---|---|---:|---:|
+| engine | [hd_world](mods/hd_world/mod.json) | HD World 古代林画面重制 | 1.0.3 | engine-module | 0 | 20 |
 | rm-api | [4002-Rise-Bow](mods/4002-Rise-Bow/mod.json) | 崛起弓箭 | 4.0.1 | native | 69 | 37 |
 | rm-api | [4100-Rise-GS](mods/4100-Rise-GS/mod.json) | 崛起大剑 | 4.18.0 | wasm | 59 | 52 |
 | rm-api | [4200-HS-Blade](mods/4200-HS-Blade/mod.json) | 黑伤·炽刃 | 0.54.0 | wasm | 40 | 6 |
