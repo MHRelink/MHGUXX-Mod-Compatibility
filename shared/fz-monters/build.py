@@ -11,6 +11,16 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parent
 
 
+def build_controllers(stage, env, *, unified=False):
+    """Generate the combat assets and compile standalone guests or linkable objects."""
+    env = dict(env, FZ_BUILD=str(stage), FZ_UNIFIED=str(int(unified)), PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
+    env.pop('TRACE', None)
+    for mod in ('hypnoc', 'shiginryu', 'toa'):
+        subprocess.run([sys.executable, '-B', ROOT / 'src' / mod / 'build.py'],
+                       cwd=ROOT, env=env, check=True)
+    return env
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', type=Path, default=ROOT / 'build')
@@ -28,10 +38,7 @@ def main():
     target.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='.fz-build-', dir=target.parent) as td:
         stage = Path(td) / 'stage'
-        env = dict(os.environ, FZ_BUILD=str(stage), PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
-        env.pop('TRACE', None)
-        for mod in ('hypnoc', 'shiginryu', 'toa'):
-            subprocess.run([sys.executable, '-B', ROOT / 'src' / mod / 'build.py'], cwd=ROOT, env=env, check=True)
+        env = build_controllers(stage, os.environ)
         runtime = stage / 'runtime_mods'
         menu = runtime / 'hunt-collections'
         menu.mkdir()

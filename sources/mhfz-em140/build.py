@@ -2,13 +2,12 @@
 from pathlib import Path
 from struct import pack, pack_into, unpack_from
 import json
-import shutil
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'shared'))
 from build_support import (ASSETS, BUILD, RUNTIME, NATIVE as GU,
-                           compile_guest, checked as verified)
+                           compile_controller, checked as verified)
 import frontier_quest as q
 import icon_tex
 import fz_ai, combat, effects
@@ -158,8 +157,7 @@ def build():
     for target in (OUT, MOD):
         (target/'content.json').write_bytes(text.encode())
     (OUT/'hunt.h').write_text('static const char content[]='+json.dumps(text,ensure_ascii=False)+';\n',encoding='utf8')
-    shutil.copyfile(HERE/'mod.ini',MOD/'mod.ini')
-    compile_guest(HERE/'main.c', OUT, MOD/'shiginryu.wasm')
+    compile_controller(HERE/'main.c', OUT, MOD/'shiginryu.wasm')
     print('Built', MOD.name)
 
 if __name__=='__main__':

@@ -4,7 +4,7 @@
 static int tracing;
 static RmMonsterPoseV1 pose;
 static RmMonsterWorldV1 world;
-static void trace_init(void) {
+static inline void trace_init(void) {
     rm_setting_bool(RM_STR("hunt_trace"),RM_STR("mods"),RM_STR("hunt_trace"),RM_STR("Hunt log"),RM_STR("Write combat and camera samples to the local host log"),0);
 }
 static void trace_hunt(const RmMonsterViewV2 *v) {

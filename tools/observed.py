@@ -12,8 +12,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from checks import scan
-from registry import (MODULE_ID, VERSION, check_claim, ensure, installed_build, load, module_version,
-                      parse_hook, read_manifest, resource, same_field, windows_entry)
+from registry import (MODULE_ID, VERSION, check_claim, ensure, installed_build, load, manifest_build,
+                      module_version, parse_hook, read_manifest, resource, same_field)
 
 HOST_KINDS = {
     "style_id": "style", "model_id": "model", "monster": "species",
@@ -50,15 +50,15 @@ def installed(folder, ident, *, include_files=True):
     ensure(stat.S_ISDIR(regular(path).st_mode), "invalid mod directory")
     ini = path / "mod.ini"
     ensure(stat.S_ISREG(regular(ini).st_mode), "invalid mod.ini")
-    m = read_manifest(ini)["mod"]
+    cfg = read_manifest(ini)
+    m = cfg["mod"]
     ensure(m["id"] == ident and VERSION.fullmatch(module_version(m["version"])),
            f"invalid manifest for {ident}")
     row = {"id": ident, "version": m["version"], "kind": m["kind"],
            "game": m["game"], "api": m.getint("api")}
     ensure(row["kind"] in {"native", "wasm", "lua"}, "bad installed mod kind")
     ensure(VERSION.fullmatch(row["game"]) and row["api"] > 0, "bad installed game/API")
-    if entry := windows_entry(m):
-        row["_windows_entry"] = entry
+    row.update(manifest_build(cfg))
     if not include_files:
         return row
     files = []
@@ -273,7 +273,7 @@ def delta(before, now):
 
 
 def compare(row, old):
-    old = installed_build(old, row.get("_windows_entry"))
+    old = installed_build(old, row)
     info = {k: row[k] for k in ("id", "kind", "version", "state", "order", "batch", "accepted_batches",
                                 "batch_rc", "notes_incomplete", "hooks_disabled", "native_abi",
                                 "other_sites", "observed") if k in row}
@@ -323,8 +323,9 @@ def capture(path, folder=None, ids=None):
             disk = installed(folder, ident)
             check_disk(row, disk)
             row["files"] = disk["files"]
-            if "_windows_entry" in disk:
-                row["_windows_entry"] = disk["_windows_entry"]
+            for key in ("_windows_entry", "_wasm_entry"):
+                if key in disk:
+                    row[key] = disk[key]
     return host, observed, events
 
 

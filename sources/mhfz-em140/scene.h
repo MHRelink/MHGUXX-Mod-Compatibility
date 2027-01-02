@@ -239,7 +239,7 @@ static void run_scene(unsigned zen,const RmMonsterFrameV1 *f,RmMonsterControlV2 
     if(terminal||flags&RM_MONSTER_AREA_CHANGED||(slain&&move!=68))return;
     if(!textured && (pose.flags&RM_POSE_CAMERA_V1)){
         static int warned;
-        textured=!rm_scene_atlas_v1(ATLAS_SIDE,ATLAS_SIDE,samples,ATLAS_BYTES);
+        textured=upload_atlas();
         if(!textured&&!warned){warned=1;rm_log(1,RM_STR("em140: atlas rejected"));}
     }
     sc->ready=textured && (pose.flags&RM_POSE_CAMERA_V1);
@@ -331,7 +331,7 @@ static void warnings(const Timeline *sc) {
 
 // The simulation can run more than once before presentation. Submit the
 // latest snapshot once, in the same host.frame as the renderer's queue.
-RM_EXPORT("draw_silver") void draw_silver(int kind) {
+FZ_FRAME("draw_silver") void draw_silver(int kind) {
     if(kind!=1)return;
     begin_draw();
     float elapsed=0;

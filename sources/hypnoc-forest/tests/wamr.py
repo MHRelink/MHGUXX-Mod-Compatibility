@@ -2,7 +2,7 @@
 from pathlib import Path
 import os, platform, subprocess, sys, tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from birds import MOD, OUT, ROOT
+from birds import MOD, OUT, ROOT, BUILD
 
 def run():
     if sys.platform!='linux' or platform.machine()!='x86_64':
@@ -16,6 +16,10 @@ def run():
            'WASM_ENABLE_INTERP=1','WASM_ENABLE_FAST_INTERP=1','WASM_ENABLE_BULK_MEMORY=1',
            'WASM_ENABLE_REF_TYPES=1','WASM_DISABLE_HW_BOUND_CHECK=1','WASM_DISABLE_STACK_HW_BOUND_CHECK=1',
            'APP_THREAD_STACK_SIZE_DEFAULT=1048576','APP_THREAD_STACK_SIZE_MIN=24576']
+    combined=BUILD/'runtime_mods/mhfz-em140'
+    unified=(combined/'fz-monters.wasm').is_file()
+    if unified:
+        flags.append('FZ_UNIFIED')
     folders=['shared/platform/common/libc-util','shared/platform/common/memory','shared/platform/linux',
              'shared/platform/common/posix','shared/mem-alloc','shared/mem-alloc/ems','shared/utils','iwasm/common']
     inc=['.','iwasm/include','iwasm/interpreter','shared/platform/include',*folders]
@@ -27,6 +31,6 @@ def run():
         subprocess.run([cc,'-O1','-std=gnu11',*('-D'+s for s in flags),*('-I'+k for k in inc),
                         '-I',relink/'runtime',*sources,ROOT/'tests/wamr.c','-pthread','-lm',
                         '-l:libdl.so.2','-o',exe],cwd=core,check=True)
-        subprocess.run([exe],cwd=MOD,check=True)
+        subprocess.run([exe],cwd=combined if unified else MOD,check=True)
 
 if __name__=='__main__':run()

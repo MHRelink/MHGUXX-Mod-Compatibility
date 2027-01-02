@@ -1,4 +1,4 @@
-"""Workspace layout and Clang driver shared by the three independent WASM guests."""
+"""Workspace layout and Clang driver shared by the Relink WASM controllers."""
 import json
 import os
 import shutil
@@ -12,8 +12,10 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'assets'
 NATIVE = ASSETS / 'templates'
 BUILD = Path(os.getenv('FZ_BUILD', ROOT / 'build')).resolve()
-RUNTIME = BUILD / 'runtime_mods'
+UNIFIED = os.getenv('FZ_UNIFIED') == '1'
+RUNTIME = BUILD / ('parts' if UNIFIED else 'runtime_mods')
 SDK = ROOT / 'vendor' / 'relink'
+RELINK = Path(os.environ['FZ_RELINK_SOURCE']).resolve() if os.getenv('FZ_RELINK_SOURCE') else None
 
 
 def checked(path, digest):
@@ -42,16 +44,43 @@ def find_clang():
     raise SystemExit('Set CLANG to a Clang installation with the wasm32 target and wasm-ld.')
 
 
-def compile_guest(source, out, wasm):
+CFLAGS = ['--target=wasm32', '-std=c17', '-Oz', '-ffreestanding', '-nostdlib',
+          '-Wall', '-Wextra', '-Werror']
+
+
+def includes(out, relink):
+    # Generated voice.h is a monster sound bank. Relink also has runtime/voice.h.
+    paths = [relink/'runtime', relink/'sdk/runtime-mod/wasm'] if relink else [SDK]
+    return ['-iquote', out, *(arg for path in paths for arg in ('-I', path))]
+
+
+def compile_object(source, out, relink):
+    obj = out/'controller.o'
+    subprocess.run([find_clang(), *CFLAGS, '-DFZ_UNIFIED', *includes(out, relink),
+                    '-c', source, '-o', obj], check=True)
+    return obj
+
+
+def compile_controller(source, out, wasm):
+    if UNIFIED:
+        compile_object(source, out, RELINK)
+    else:
+        shutil.copyfile(source.with_name('mod.ini'), wasm.with_name('mod.ini'))
+        compile_guest(source, out, wasm)
+
+
+def compile_guest(source, out, wasm, *, objects=(), relink=RELINK):
     clang = find_clang()
     version = subprocess.check_output([clang, '--version'], text=True).splitlines()[0]
     # Distro Clang may request a versioned wasm-ld outside a relocated SDK.
     bin_dir = Path(shutil.which(clang) or clang).absolute().parent
     linker = shutil.which('wasm-ld', path=str(bin_dir))
     link_flags = ['-fuse-ld=' + linker] if linker else []
-    flags = ['--target=wasm32', '-std=c17', '-Oz', '-ffreestanding', '-nostdlib',
-             '-Wall', '-Wextra', '-Werror', '-Wl,--no-entry,--export-memory,--strip-all']
-    subprocess.run([clang, *flags, *link_flags, '-I', SDK, '-I', out, source, '-o', wasm], check=True)
+    flags = [*CFLAGS, '-Wl,--no-entry,--export-memory,--strip-all']
+    if objects:
+        flags.append('-DFZ_UNIFIED')
+    subprocess.run([clang, *flags, *link_flags, *includes(out, relink),
+                    source, *objects, '-o', wasm], check=True)
     raw = wasm.read_bytes()
     if not raw.startswith(b'\0asm\x01\0\0\0') or raw.count((out/'content.json').read_bytes()) != 1:
         raise ValueError(f'Invalid WASM or wrong embedded content in {wasm.name}')

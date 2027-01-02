@@ -71,7 +71,8 @@ def inventory(mods, plans, catalog, selected=None):
         if mod:
             row.update(version=mod["version"], owner=mod.get("owner", "Monster-Ports"))
             if selected:
-                for key in ("claims", "files", "archives", "motion_banks", "requires", "conflicts", "port_members"):
+                for key in ("claims", "files", "archives", "motion_banks", "requires", "conflicts",
+                            "port_members", "unified_wasm"):
                     if key in mod:
                         row[key] = mod[key]
                 row["hooks"] = [dict(zip(FIELDS, h.record())) for h in mod["hooks"]]

@@ -10,6 +10,8 @@
 
 ## 构建
 
+**单 WASM 版 1.0.0** 将本控制器与另外两组怪物一起链接到 [mhfz-em140](../../shared/fz-monters/src/combat/mod.ini)。按[单包构建说明](../../shared/fz-monters/README.md)运行 `tools/package_wasm.py --test`，使用包内的 `mhfz-em140/` 和 `hunt-collections/`。下文版本号、目录和后端选择只适用于旧独立版。
+
 从兼容库根目录使用[共享工程的组装与构建命令](../../shared/fz-monters/README.md)。三个模块共用任务、报酬、原生适配器和部分战斗代码，需要按原工程的相对路径组装后编译。运行目录为 `runtime_mods/mhfz-em150`。选择 [WASM](mod.ini) 或 [Windows x64 原生 ABI 17](windows/mod.ini) 中的一种。
 
 [正式登记](../../mods/mhfz-em150/mod.json) · [任务、权重与实测范围](../../docs/fz-monters/README.md) · [导出工具](../../shared/fz-monters/tools/item_export/README.md)

@@ -79,8 +79,11 @@ def main():
     parser.add_argument('--relink', type=Path, help='Run Bank::sample with the locally cached Cargo dependencies')
     args = parser.parse_args()
     build = Path(os.getenv('FZ_BUILD', ROOT/'build')).resolve()
-    content = build/'runtime_mods/mhfz-em150/content.json'
-    clips = json.loads(content.read_bytes())['monsters'][0]['controller']['reaction_tracks']
+    content = build/'runtime_mods/mhfz-em140/content.json'
+    if not content.with_name('fz-monters.wasm').is_file():
+        content = build/'runtime_mods/mhfz-em150/content.json'
+    toa, = (m for m in json.loads(content.read_bytes())['monsters'] if m['id'] == 150)
+    clips = toa['controller']['reaction_tracks']
     curves = (ROOT/'assets/toa/hunter.curves').read_bytes()
     assert clips == json.loads(json.dumps(import_tracks(curves)))
     assert len(clips) == 6 and sum(c['frames'] for c in clips) == 676

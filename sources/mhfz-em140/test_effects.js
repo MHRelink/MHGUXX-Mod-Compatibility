@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const build = process.env.FZ_BUILD || path.resolve(__dirname,'../../build');
 const read = file => fs.readFileSync(path.join(build, file.startsWith('runtime_mods/') ? '' : 'shiginryu', file));
-const asset = file => read('runtime_mods/mhfz-em140/'+file);
+const {asset,wasm:code,unified,atlas:checkAtlas} = require('../../tests/wasm_fixture.cjs')(build,'silver');
 const combat = JSON.parse(read('combat.json'));
 const {routes,children,sequences} = combat.particles;
 const range = n => Array.from({length:n},(_,i)=>i);
@@ -43,7 +43,7 @@ for(const [m,first,n] of [[150,40,5],[156,2,3]]){
     assert.deepEqual(events.map(r=>[r[1],r[2],r[6]]),range(n).flatMap(i=>
         [[20,-100],[21,-100],[22,-50],[22,-250]].map(([j,z])=>[first+i*30,j,[0,0,z]])));
 }
-const wasm = new WebAssembly.Module(asset('shiginryu.wasm'));
+const wasm = new WebAssembly.Module(code);
 const spawn=512, entry=1, target=4, reaction=32, slain=64, retired=128, area=256, suspend=1024, seek=2048, caught=4096;
 let guest,ptr,handler,atlas=0,instance=0,zen=0,frame=0,clock=0,ready=true,roll=false;
 let captured=[],submitting=false,collect=false,legacy=false,attempts=0,failAtlas=false;
@@ -64,7 +64,13 @@ const rm={
         assert.equal(text(p,n),'host.frame');assert.equal(priority,0);
         handler=text(name,len);return 1;
     },
-    rm_pcm_v1:()=>0,rm_setting_bool:()=>1,rm_config_get_bool:()=>0,
+    rm_monster_combat_v1:()=>assert.fail('hypnoc dispatch'),
+    rm_pcm_v1(p) {
+        const command=uint(p,13);
+        if(command[1]===2) assert.equal(command[4],unified?1:0);
+        return 0;
+    },
+    rm_setting_bool:()=>1,rm_config_get_bool:()=>0,
     rm_monster_world_v1(p) {
         if (!hunters) return -1;
         const u=uint(p,35),f=float(p,35);
@@ -121,8 +127,7 @@ const rm={
         return 0;
     },
     rm_scene_atlas_v1(w,h,p,len) {
-        assert.equal(w,1024);assert.equal(h,1024);
-        assert(bytes(p,len).equals(asset('silver.rgba')));
+        checkAtlas(w,h,bytes(p,len));
         if(failAtlas)return -1;
         assert.equal(++atlas,1);return 0;
     },
@@ -141,6 +146,7 @@ const rm={
             if (!Number.isFinite(data[i]+data[i+1]+data[i+2]+data[i+3]) ||
                 !(data[i+4]>=0 && data[i+4]<=1 && data[i+5]>=0 && data[i+5]<=1))
                 assert.fail('invalid vertex at '+frame);
+            if(unified)assert(data[i+5]<.5 && !(data[i+4]>=.5 && data[i+5]>=.375));
             if (words[i+6]&255)opaque=true;
         }
         if(collect)captured.push({flags,opaque,buffer:Buffer.from(bytes(p,n*28))});
@@ -275,7 +281,7 @@ assert.deepEqual(captured,before);assert.equal(probes.length,6);
 function cuePosition() {
     const cue=[];
     for(const {flags,buffer:b} of captured)if(flags&1)
-        for(let i=0;i<b.length;i+=28)if(b.readFloatLE(i+16)<.125 && b.readFloatLE(i+20)>.875){
+        for(let i=0;i<b.length;i+=28)if(b.readFloatLE(i+16)<.125 && b.readFloatLE(i+20)>(unified ? .4375 : .875)){
             assert((b.readUInt32LE(i+24)&255)<=22);
             cue.push(b.readFloatLE(i+12)+cameraZ);
         }
@@ -316,7 +322,7 @@ function launchBounds(height) {
     const {buffer:b}=captured.find(c=>c.flags&1);
     const y=[];
     for(let i=0;i<b.length;i+=28){
-        const u=b.readFloatLE(i+16),v=b.readFloatLE(i+20);
+        const u=b.readFloatLE(i+16),v=b.readFloatLE(i+20)*(unified?2:1);
         if(u>=.5&&u<.75&&v>=.25&&v<.5)y.push(400+b.readFloatLE(i+4)*Math.tan(25*Math.PI/180));
     }
     assert(y.length>0);

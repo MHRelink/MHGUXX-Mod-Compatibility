@@ -3,10 +3,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const build=process.env.FZ_BUILD||path.resolve(__dirname,'../../build');
 const load=(name)=>fs.readFileSync(path.join(build,'toa',name));
-const asset=(name)=>fs.readFileSync(path.join(build,'runtime_mods/mhfz-em150',name));
+const {asset,wasm,unified,frame,atlas:checkAtlas}=require('../../tests/wasm_fixture.cjs')(build,'frost');
 const data=JSON.parse(load('combat.json')),info=JSON.parse(load('content.json'));
 const source=JSON.parse(fs.readFileSync(path.join(__dirname,'../../assets/toa/events.json')));
-const wasm=asset('toa.wasm'),ctrl=info.monsters[0].controller;
+const ctrl=info.monsters[0].controller;
 const moves=new Map(ctrl.moves.map(m=>[m.id,m]));
 const xflags={entry:1,end:2,target:4,rage:16,react:32,dead:64,retire:128,area:256,spawn:512,suspend:1024,seek:2048,caught:4096,ride:8192,replica:16384};
 const {entry,end,target,rage,react,dead,retire,area,spawn,suspend,seek,caught,ride,replica}=xflags;
@@ -50,9 +50,10 @@ const rm={
  rm_setting_bool:()=>1,rm_config_get_bool:()=>0,
  rm_log(level,p,n){const m=txt(p,n);if(level&&!(failAtlas&&m.endsWith('atlas rejected')))assert.fail(m);if(level)alerts.push(m)},
  rm_register_monsters_v2(p,n,x){assert(buf(p,n).equals(asset('content.json')));ptr=x;return 0},
- rm_monster_world_v1:()=>-1,
+ rm_monster_world_v1:()=>-1,rm_monster_combat_v1:()=>assert.fail('hypnoc dispatch'),
  rm_pcm_v1(p){
-    const u=U(p,13),f=F(p,13),page=u[4];
+    const u=U(p,13),f=F(p,13),page=u[4]-(unified?2:0);
+    if(u[1]===1 && page<0) return 0;
     assert.equal(u[0],52);
     if(u[1]===1){
         const raw=asset('em150_'+page+'.pcm');
@@ -99,7 +100,7 @@ const rm={
     return 0
  },
  rm_scene_atlas_v1(w,h,p,n){
-    assert.deepEqual([w,h,n],[1024,1024,4194304]);assert(buf(p,n).equals(asset('frost.rgba')));
+    checkAtlas(w,h,buf(p,n));
     if(failAtlas)return -1;
     assert.equal(++atlas,1);return 0
  },
@@ -108,14 +109,14 @@ const rm={
     assert.equal(kind&~1,132);assert(n>0&&n%3===0&&(vertices+=n)<=6144);assert(++blocks<=2);
     const f=F(p,n*7);
     for(let i=0;i<n*7;i+=7){
-        if(!Number.isFinite(f[i]+f[i+1]+f[i+2]+f[i+3])||!(f[i+4]>=0&&f[i+4]<=1&&f[i+5]>=0&&f[i+5]<=1))
+        if(!Number.isFinite(f[i]+f[i+1]+f[i+2]+f[i+3])||!(f[i+4]>=0&&f[i+4]<=1&&f[i+5]>=(unified ? .5 : 0)&&f[i+5]<=1))
             assert.fail('invalid vertex for move '+move+' at '+sample);
     }
     return 0
  }
 };
 g=new WebAssembly.Instance(new WebAssembly.Module(wasm),{rm}).exports;
-assert.equal(g.rmod_init(),0);assert.equal(handler,'draw_frost');
+assert.equal(g.rmod_init(),0);assert.equal(handler,frame);
 assert.deepEqual(pages,[4118957,263534]);
 const u=U(ptr,125),f=F(ptr,125),b=buf(ptr,500);
 function tick(m,at=0,fl=target,opts={}){
@@ -133,7 +134,7 @@ function tick(m,at=0,fl=target,opts={}){
     return res
 }
 function draw(){
-    vertices=blocks=0;hostFrame=true;g.draw_frost(1);hostFrame=false;
+    vertices=blocks=0;hostFrame=true;g[handler](1);hostFrame=false;
     if(vertices)visible++;frames++;peak=Math.max(peak,vertices);return vertices
 }
 const ids=[];

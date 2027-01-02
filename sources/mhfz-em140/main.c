@@ -2,13 +2,18 @@
 #include "mod_native_monster.h"
 #include "mod_native_pcm.h"
 #include "rmod_wasm.h"
+#include "../combat/controller.h"
+#ifndef FZ_UNIFIED
 #include "hunt.h"
+#endif
 #include "trace.h"
 #include "voice.h"
 #include "../shared/corpse.h"
 
+#ifndef FZ_UNIFIED
 static RmMonsterExchangeV2 exchange;
 static int16_t samples[SAMPLE_COUNT+1];
+#endif
 static int voiced;
 static void sound(const RmMonsterFrameV1 *,int);
 #include "scene.h"
@@ -22,22 +27,28 @@ typedef struct {
 } Dragon;
 static Dragon dragons[2];
 
-RM_EXPORT("rmod_init") int init(void) {
+FZ_INIT(silver, samples) {
     trace_init();
+#ifndef FZ_UNIFIED
     if (rm_event_add(RM_STR("host.frame"),0,RM_STR("draw_silver")) < 1) return 2;
-    if (rm_asset_read(RM_STR("em140.pcm"),samples,sizeof samples)!=SAMPLE_COUNT*2) return 1;
-    RmPcmV1 page={.size=sizeof page,.op=RM_PCM_STORE,.count=SAMPLE_COUNT,.samples=samples};
+#endif
+    if (rm_asset_read(RM_STR("em140.pcm"),samples,SAMPLE_COUNT*2+2)!=SAMPLE_COUNT*2) return 1;
+    RmPcmV1 page={.size=sizeof page,.op=RM_PCM_STORE,.count=SAMPLE_COUNT,.samples=samples,.page=FZ_SILVER_PAGE};
     voiced=rm_pcm_v1(&page)==0;
     if (!voiced) rm_log(1,RM_STR("em140: no PCM page"));
     if(!load_particles())return 1;
+#ifdef FZ_UNIFIED
+    return 0;
+#else
     return rm_register_monsters_v2(RM_STR(content),&exchange);
+#endif
 }
 
 static void sound(const RmMonsterFrameV1 *f,int cue) {
     if (!voiced) return;
     RmPcmV1 cmd={.size=sizeof cmd,.op=RM_PCM_STOP,.actor=f->instance};
     if (cue>=0) {
-        cmd.op=RM_PCM_PLAY; cmd.first=sounds[cue][0]; cmd.count=sounds[cue][1]; cmd.rate=sounds[cue][2];
+        cmd.op=RM_PCM_PLAY; cmd.page=FZ_SILVER_PAGE; cmd.first=sounds[cue][0]; cmd.count=sounds[cue][1]; cmd.rate=sounds[cue][2];
         cmd.left=cmd.right=(sounds[cue][3]/127.f)/(1+f->distance/3000.f);
     }
     if (rm_pcm_v1(&cmd)<0) rm_log(1,RM_STR("em140: rejected PCM cue"));
@@ -118,7 +129,7 @@ static unsigned select_move(Dragon *d,const RmMonsterViewV2 *v,unsigned zen) {
     return RM_MONSTER_DEFAULT;
 }
 
-RM_EXPORT("rmod_monster_think_v2") uint32_t think(RmMonsterExchangeV2 *exchange_data) {
+FZ_THINK(silver)(RmMonsterExchangeV2 *exchange_data) {
     const RmMonsterViewV2 *view=&exchange_data->view;
     const RmMonsterFrameV1 *f=&view->base;
     RmMonsterControlV2 *out=&exchange_data->control;
