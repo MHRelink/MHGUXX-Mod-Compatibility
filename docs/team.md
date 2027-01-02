@@ -1,13 +1,20 @@
 # 团队开发 / Team development
 
+[AI 登记提示词 / AI prompt](ai-registration.md#prompt) · [从登记到 PR / Registration workflow](ai-registration.md)
+
 使用 Python 3.10+ 标准库，在仓库根目录执行。所有命令默认只操作本地。提交前检查 Git 差异。示例中的模块名、编号、作者和授权说明请换成实际值。
 
 Run these commands from the repository root with Python 3.10+ and its standard library. They operate locally. Review the Git diff before submission. Replace the example IDs, authors and permission statements with real values.
 
 ```sh
+python tools/team.py plan rise-db
 python tools/team.py list
 python tools/team.py list anjanath-lab --json
 ```
+
+`plan ID` 只读检查当前工作树，新 ID 也可用。加 `--json` 供 AI 读取。查看正式版、增量预留、移植归属、源码和构建入口。公共库列出直接使用者。详见[结果说明](ai-registration.md#plan)。
+
+`plan ID` reads this checkout, even for a new ID. Use `--json` for automation. Review releases, plans, ports, source and build locations, or direct consumers for a shared library.
 
 `list` 按运行模块 ID 列出正式登记、Monster-Ports 快照和开发计划。`reserved` 表示仅来自快照。指定 ID 后可查看源码及构建入口、占用范围、Hook、依赖和开发增量。未收录源码的旧登记仍可用。项目入口可能跟随开发分支，核对发布版本请看 [REPORT.md](../REPORT.md)。
 
@@ -48,6 +55,10 @@ Reserve port-owned species, quests, weapons and styles in Monster-Ports and [syn
 
 <a id="source"></a>
 ## 2. 共享源码 / Share code
+
+首次创建时给以下任一 `source` 命令附加 `--dry-run --json`，先预览目标、公开字段和文件清单。确认后去掉 `--dry-run` 创建。已有项目按文件比对，在原处更新。
+
+Append `--dry-run --json` to any creation command below to preview its destination, public metadata and files. Omit `--dry-run` to create locally. Edit existing projects in place.
 
 ### 接收公开源码 / Import authorized code
 

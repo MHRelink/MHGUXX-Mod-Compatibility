@@ -72,7 +72,7 @@ def tree(folder, *, registered):
                 public_text(text)
             except ValueError as e:
                 raise ValueError(f"{name}: {e}") from e
-            ensure(key != "compatibility.json", f"remove local capture: {name}")
+            ensure(key not in {"compatibility.json", "review.json"}, f"remove local capture or draft: {name}")
             files[name] = data
 
     visit(folder)
@@ -149,7 +149,8 @@ def linked_to_owner(record, owners, shared):
     ensure(not missing, f"{ident}: unknown shared project(s): {sorted(missing)}")
 
 
-def register_source(record, owners, *, folder=None, shared=False, root=ROOT):
+def register_source(record, owners, *, folder=None, shared=False, root=ROOT, dry_run=False):
+    """Preview the validated public record and file list, or create the project."""
     catalog = projects(owners, root)
     group = "shared" if shared else "sources"
     ensure(("repo" in record) == (folder is None), "choose local code or an external repository")
@@ -160,6 +161,10 @@ def register_source(record, owners, *, folder=None, shared=False, root=ROOT):
     ident = record["id"]
     ensure(ident.casefold() not in {k.casefold() for k in catalog[group]}, f"{ident}: already registered")
     target = root / group / ident
+    if dry_run:
+        prefix = target.relative_to(root).as_posix()
+        return {"target": prefix, "record": record,
+                "files": [f"{prefix}/{name}" for name in sorted([*files, "source.json"])]}
     # Publish only a complete project. A failed write must not break subsequent catalog reads.
     with tempfile.TemporaryDirectory(dir=root, prefix=".source-") as tmp:
         stage = Path(tmp) / ident
