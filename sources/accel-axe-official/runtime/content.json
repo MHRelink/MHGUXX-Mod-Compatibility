@@ -1,0 +1,2183 @@
+{
+  "styles": [
+    {
+      "id": 18,
+      "weapon": 18,
+      "controller": "stock",
+      "name": "爆速斧",
+      "details": "官方 1.0-preview RM 模组：爆速斧核心战斗循环（近似移植）",
+      "art_slots": 3,
+      "weapon_type": {
+        "name": "爆速斧",
+        "icon": 253,
+        "ranged": false
+      },
+      "motion_banks": [
+        "player\\mot\\xr_ax\\4",
+        "player\\mot\\xr_ax\\0"
+      ],
+      "moves": [
+        {
+          "id": 3,
+          "motion": 8040,
+          "end": 22,
+          "blend": 4,
+          "next": 100,
+          "replace": 741
+        },
+        {
+          "id": 21,
+          "motion": 8041,
+          "end": 22,
+          "blend": 4,
+          "next": 101,
+          "replace": 742
+        },
+        {
+          "id": 80,
+          "motion": 8042,
+          "end": 16,
+          "blend": 4,
+          "next": 104,
+          "replace": 743
+        },
+        {
+          "id": 100,
+          "motion": 8001,
+          "start": 20,
+          "end": 106,
+          "blend": 0,
+          "hits": [
+            {
+              "frame": 26,
+              "duration": 12,
+              "power": 20,
+              "hitstop": 2,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 101,
+          "motion": 8004,
+          "start": 22,
+          "end": 190,
+          "blend": 0,
+          "hits": [
+            {
+              "frame": 26,
+              "duration": 10,
+              "power": 21,
+              "stun": 15,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            },
+            {
+              "frame": 34,
+              "duration": 14,
+              "power": 27,
+              "stun": 10,
+              "hitstop": 4,
+              "template": 0
+            },
+            {
+              "frame": 50,
+              "duration": 14,
+              "power": 25,
+              "stun": 15,
+              "hitstop": 4,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 104,
+          "motion": 9025,
+          "start": 8,
+          "end": 53,
+          "blend": 0
+        },
+        {
+          "id": 0,
+          "motion": 8001,
+          "end": 106,
+          "blend": 8,
+          "hits": [
+            {
+              "frame": 26,
+              "duration": 12,
+              "power": 18,
+              "hitstop": 2,
+              "template": 0
+            }
+          ],
+          "replace": 700
+        },
+        {
+          "id": 1,
+          "motion": 8002,
+          "end": 152,
+          "blend": 4,
+          "hits": [
+            {
+              "frame": 35,
+              "duration": 13,
+              "power": 21,
+              "hitstop": 3,
+              "template": 0
+            }
+          ],
+          "replace": 701
+        },
+        {
+          "id": 2,
+          "motion": 8003,
+          "end": 184,
+          "blend": 4,
+          "hits": [
+            {
+              "frame": 72,
+              "duration": 16,
+              "power": 48,
+              "stun": 15,
+              "hitstop": 5,
+              "template": 0
+            }
+          ],
+          "replace": 702
+        },
+        {
+          "id": 4,
+          "motion": 8004,
+          "end": 190,
+          "blend": 8,
+          "hits": [
+            {
+              "frame": 26,
+              "duration": 10,
+              "power": 21,
+              "stun": 15,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            },
+            {
+              "frame": 34,
+              "duration": 14,
+              "power": 27,
+              "stun": 10,
+              "hitstop": 4,
+              "template": 0
+            },
+            {
+              "frame": 50,
+              "duration": 14,
+              "power": 25,
+              "stun": 15,
+              "hitstop": 4,
+              "template": 0
+            }
+          ],
+          "replace": 703
+        },
+        {
+          "id": 5,
+          "motion": 8005,
+          "end": 176,
+          "blend": 4,
+          "hits": [
+            {
+              "frame": 16,
+              "duration": 14,
+              "power": 24,
+              "stun": 8,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 28,
+              "duration": 10,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ],
+          "replace": 704
+        },
+        {
+          "id": 10,
+          "motion": 8014,
+          "end": 124,
+          "blend": 4,
+          "hits": [
+            {
+              "frame": 18,
+              "duration": 10,
+              "power": 17,
+              "hitstop": 2,
+              "template": 0
+            },
+            {
+              "frame": 18,
+              "duration": 8,
+              "power": 14,
+              "stun": 8,
+              "hitstop": 2,
+              "secondary": true,
+              "template": 0
+            },
+            {
+              "frame": 38,
+              "duration": 10,
+              "power": 20,
+              "hitstop": 2,
+              "template": 0
+            },
+            {
+              "frame": 50,
+              "duration": 8,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 2,
+              "secondary": true,
+              "template": 0
+            },
+            {
+              "frame": 68,
+              "duration": 10,
+              "power": 22,
+              "hitstop": 2,
+              "template": 0
+            },
+            {
+              "frame": 88,
+              "duration": 14,
+              "power": 34,
+              "stun": 18,
+              "hitstop": 4,
+              "template": 0
+            }
+          ],
+          "replace": 705
+        },
+        {
+          "id": 13,
+          "motion": 8021,
+          "end": 100,
+          "blend": 4,
+          "replace": 706,
+          "hits": [
+            {
+              "frame": 14,
+              "duration": 12,
+              "power": 22,
+              "stun": 10,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 16,
+              "duration": 12,
+              "power": 18,
+              "stun": 10,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "motion": 9021,
+          "end": 30,
+          "blend": 6,
+          "replace": 722,
+          "next": 15
+        },
+        {
+          "id": 15,
+          "motion": 9022,
+          "end": 82,
+          "blend": 4,
+          "next": 16,
+          "air": {
+            "forward": 10.5,
+            "vertical": 31.305,
+            "gravity": 0.9
+          },
+          "branches": [
+            {
+              "from": 30,
+              "to": 81,
+              "button": "r",
+              "move_id": 26
+            },
+            {
+              "from": 30,
+              "to": 81,
+              "button": "x",
+              "move_id": 30
+            },
+            {
+              "from": 30,
+              "to": 81,
+              "button": "a",
+              "move_id": 115
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "motion": 9023,
+          "end": 20,
+          "blend": 4
+        },
+        {
+          "id": 18,
+          "motion": 8022,
+          "end": 90,
+          "blend": 4,
+          "hits": [
+            {
+              "frame": 24,
+              "duration": 12,
+              "power": 17,
+              "stun": 15,
+              "hitstop": 2,
+              "secondary": true,
+              "template": 0
+            }
+          ],
+          "replace": 707
+        },
+        {
+          "id": 20,
+          "motion": 8043,
+          "end": 18,
+          "blend": 4,
+          "next": 102,
+          "replace": 708
+        },
+        {
+          "id": 26,
+          "button": "r",
+          "motion": 8051,
+          "end": 76,
+          "blend": 4,
+          "next": 38,
+          "air": {
+            "from_air": true,
+            "forward": 6.0,
+            "vertical": 0.0,
+            "gravity": 0.2
+          },
+          "hits": [
+            {
+              "frame": 18,
+              "duration": 16,
+              "power": 27,
+              "stun": 10,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 24,
+              "duration": 12,
+              "power": 18,
+              "stun": 12,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 54,
+              "to": 75,
+              "button": "r",
+              "move_id": 110
+            },
+            {
+              "from": 38,
+              "to": 75,
+              "button": "a",
+              "move_id": 115
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "motion": 8053,
+          "end": 112,
+          "blend": 4,
+          "replace": 709,
+          "hits": [
+            {
+              "frame": 18,
+              "duration": 16,
+              "power": 27,
+              "stun": 10,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 24,
+              "duration": 12,
+              "power": 18,
+              "stun": 12,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "motion": 8054,
+          "end": 44,
+          "blend": 6,
+          "next": 103,
+          "replace": 710
+        },
+        {
+          "id": 29,
+          "motion": 8055,
+          "end": 184,
+          "blend": 6,
+          "hits": [
+            {
+              "frame": 72,
+              "duration": 16,
+              "power": 48,
+              "stun": 15,
+              "hitstop": 5,
+              "template": 0
+            }
+          ],
+          "replace": 711
+        },
+        {
+          "id": 30,
+          "button": "x",
+          "motion": 8007,
+          "end": 78,
+          "blend": 4,
+          "next": 32,
+          "air": {
+            "from_air": true,
+            "forward": 7.5,
+            "vertical": 0.0,
+            "gravity": 0.73
+          },
+          "hits": [
+            {
+              "frame": 18,
+              "duration": 16,
+              "power": 29,
+              "stun": 12,
+              "hitstop": 4,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "motion": 8001,
+          "start": 40,
+          "end": 106,
+          "blend": 6,
+          "replace": 740,
+          "hits": [
+            {
+              "frame": 40,
+              "duration": 14,
+              "power": 29,
+              "stun": 12,
+              "hitstop": 4,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "motion": 8001,
+          "start": 40,
+          "end": 106,
+          "blend": 6
+        },
+        {
+          "id": 38,
+          "motion": 9023,
+          "end": 20,
+          "blend": 6
+        },
+        {
+          "id": 40,
+          "motion": 9022,
+          "end": 82,
+          "blend": 4,
+          "next": 16,
+          "air": {
+            "forward": 10.5,
+            "vertical": 31.773,
+            "gravity": 0.9
+          },
+          "branches": [
+            {
+              "from": 30,
+              "to": 81,
+              "button": "r",
+              "move_id": 26
+            },
+            {
+              "from": 30,
+              "to": 81,
+              "button": "x",
+              "move_id": 30
+            },
+            {
+              "from": 30,
+              "to": 81,
+              "button": "a",
+              "move_id": 115
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "motion": 9022,
+          "end": 82,
+          "blend": 4,
+          "next": 16,
+          "air": {
+            "forward": 10.5,
+            "vertical": 32.382,
+            "gravity": 0.9
+          },
+          "branches": [
+            {
+              "from": 30,
+              "to": 81,
+              "button": "r",
+              "move_id": 26
+            },
+            {
+              "from": 30,
+              "to": 81,
+              "button": "x",
+              "move_id": 30
+            },
+            {
+              "from": 30,
+              "to": 81,
+              "button": "a",
+              "move_id": 115
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "motion": 9022,
+          "end": 82,
+          "blend": 4,
+          "next": 16,
+          "air": {
+            "forward": 10.5,
+            "vertical": 33.128,
+            "gravity": 0.9
+          },
+          "branches": [
+            {
+              "from": 30,
+              "to": 81,
+              "button": "r",
+              "move_id": 26
+            },
+            {
+              "from": 30,
+              "to": 81,
+              "button": "x",
+              "move_id": 30
+            },
+            {
+              "from": 30,
+              "to": 81,
+              "button": "a",
+              "move_id": 115
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "motion": 9022,
+          "end": 82,
+          "blend": 4,
+          "next": 16,
+          "air": {
+            "forward": 10.5,
+            "vertical": 34.58,
+            "gravity": 0.9
+          },
+          "branches": [
+            {
+              "from": 30,
+              "to": 81,
+              "button": "r",
+              "move_id": 26
+            },
+            {
+              "from": 30,
+              "to": 81,
+              "button": "x",
+              "move_id": 30
+            },
+            {
+              "from": 30,
+              "to": 81,
+              "button": "a",
+              "move_id": 115
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "motion": 9021,
+          "end": 30,
+          "blend": 6,
+          "next": 40,
+          "replace": 723
+        },
+        {
+          "id": 45,
+          "motion": 9021,
+          "end": 30,
+          "blend": 6,
+          "next": 41,
+          "replace": 724
+        },
+        {
+          "id": 46,
+          "motion": 9021,
+          "end": 30,
+          "blend": 6,
+          "next": 42,
+          "replace": 725
+        },
+        {
+          "id": 47,
+          "motion": 9021,
+          "end": 30,
+          "blend": 6,
+          "next": 43,
+          "replace": 726
+        },
+        {
+          "id": 51,
+          "motion": 8010,
+          "end": 12,
+          "blend": 2,
+          "next": 52,
+          "air": {
+            "from_air": true,
+            "forward": 11.5,
+            "vertical": -22.0,
+            "gravity": 1.0
+          },
+          "hits": [
+            {
+              "frame": 0,
+              "duration": 3,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 2,
+              "secondary": true,
+              "template": 0
+            },
+            {
+              "frame": 3,
+              "duration": 3,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 2,
+              "secondary": true,
+              "template": 0
+            },
+            {
+              "frame": 6,
+              "duration": 3,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 2,
+              "secondary": true,
+              "template": 0
+            }
+          ],
+          "rate": 25
+        },
+        {
+          "id": 52,
+          "motion": 8011,
+          "end": 100,
+          "blend": 2,
+          "hits": [
+            {
+              "frame": 4,
+              "duration": 14,
+              "power": 38,
+              "stun": 20,
+              "hitstop": 5,
+              "template": 0
+            },
+            {
+              "frame": 6,
+              "duration": 14,
+              "power": 50,
+              "stun": 30,
+              "hitstop": 6,
+              "secondary": true,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "motion": 8015,
+          "end": 68,
+          "blend": 8,
+          "next": 61,
+          "rate": 80,
+          "replace": 712
+        },
+        {
+          "id": 61,
+          "motion": 8019,
+          "end": 57,
+          "blend": 2,
+          "next": 113,
+          "rate": 80,
+          "replace": 713
+        },
+        {
+          "id": 62,
+          "motion": 8020,
+          "end": 275,
+          "blend": 2,
+          "hits": [
+            {
+              "frame": 18,
+              "duration": 14,
+              "power": 25,
+              "stun": 10,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 98,
+              "duration": 16,
+              "power": 50,
+              "stun": 25,
+              "hitstop": 6,
+              "template": 0
+            },
+            {
+              "frame": 104,
+              "duration": 18,
+              "power": 67,
+              "stun": 35,
+              "hitstop": 7,
+              "secondary": true,
+              "template": 0
+            }
+          ],
+          "replace": 714
+        },
+        {
+          "id": 64,
+          "motion": 8015,
+          "end": 68,
+          "blend": 10,
+          "next": 61,
+          "rate": 80,
+          "replace": 715
+        },
+        {
+          "id": 65,
+          "motion": 8018,
+          "end": 44,
+          "blend": 6,
+          "next": 125,
+          "rate": 120,
+          "replace": 716
+        },
+        {
+          "id": 66,
+          "motion": 8015,
+          "end": 68,
+          "blend": 4,
+          "next": 112,
+          "rate": 75,
+          "replace": 717
+        },
+        {
+          "id": 67,
+          "motion": 8003,
+          "start": 24,
+          "end": 184,
+          "blend": 8,
+          "hits": [
+            {
+              "frame": 72,
+              "duration": 16,
+              "power": 48,
+              "stun": 15,
+              "hitstop": 5,
+              "template": 0
+            }
+          ],
+          "replace": 744
+        },
+        {
+          "id": 68,
+          "motion": 8052,
+          "end": 305,
+          "blend": 4,
+          "hits": [
+            {
+              "frame": 22,
+              "duration": 8,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 61,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 66,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 72,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 78,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 85,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 91,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 97,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 105,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 111,
+              "duration": 3,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 114,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 120,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 125,
+              "duration": 5,
+              "power": 8,
+              "stun": 4,
+              "hitstop": 1,
+              "template": 0
+            },
+            {
+              "frame": 140,
+              "duration": 15,
+              "power": 36,
+              "stun": 25,
+              "hitstop": 5,
+              "template": 0
+            },
+            {
+              "frame": 143,
+              "duration": 16,
+              "power": 60,
+              "stun": 40,
+              "hitstop": 8,
+              "secondary": true,
+              "template": 0
+            }
+          ],
+          "replace": 718
+        },
+        {
+          "id": 70,
+          "motion": 9025,
+          "end": 53,
+          "blend": 6,
+          "replace": 727
+        },
+        {
+          "id": 71,
+          "motion": 9026,
+          "end": 22,
+          "blend": 2,
+          "rate": 85,
+          "replace": 728
+        },
+        {
+          "id": 72,
+          "motion": 9027,
+          "end": 59,
+          "blend": 4,
+          "replace": 729
+        },
+        {
+          "id": 73,
+          "motion": 9028,
+          "end": 73,
+          "blend": 6,
+          "replace": 730
+        },
+        {
+          "id": 74,
+          "motion": 8014,
+          "end": 124,
+          "blend": 4,
+          "replace": 732,
+          "hits": [
+            {
+              "frame": 18,
+              "duration": 10,
+              "power": 17,
+              "hitstop": 2,
+              "template": 0
+            },
+            {
+              "frame": 18,
+              "duration": 8,
+              "power": 14,
+              "stun": 8,
+              "hitstop": 2,
+              "secondary": true,
+              "template": 0
+            },
+            {
+              "frame": 38,
+              "duration": 10,
+              "power": 20,
+              "hitstop": 2,
+              "template": 0
+            },
+            {
+              "frame": 50,
+              "duration": 8,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 2,
+              "secondary": true,
+              "template": 0
+            },
+            {
+              "frame": 68,
+              "duration": 10,
+              "power": 22,
+              "hitstop": 2,
+              "template": 0
+            },
+            {
+              "frame": 88,
+              "duration": 14,
+              "power": 34,
+              "stun": 18,
+              "hitstop": 4,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "motion": 8006,
+          "end": 113,
+          "blend": 4,
+          "replace": 733,
+          "hits": [
+            {
+              "frame": 30,
+              "duration": 16,
+              "power": 25,
+              "hitstop": 3,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "motion": 8012,
+          "end": 63,
+          "blend": 4,
+          "steer": true,
+          "replace": 735
+        },
+        {
+          "id": 77,
+          "motion": 9028,
+          "end": 23,
+          "blend": 4,
+          "rate": 110,
+          "steer": true,
+          "replace": 736
+        },
+        {
+          "id": 78,
+          "motion": 8012,
+          "start": 12,
+          "end": 63,
+          "blend": 3,
+          "rate": 110,
+          "steer": true,
+          "replace": 737
+        },
+        {
+          "id": 79,
+          "motion": 8006,
+          "end": 113,
+          "blend": 4,
+          "replace": 734,
+          "hits": [
+            {
+              "frame": 30,
+              "duration": 16,
+              "power": 25,
+              "hitstop": 3,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "motion": 9026,
+          "end": 22,
+          "blend": 2,
+          "rate": 120,
+          "replace": 731
+        },
+        {
+          "id": 102,
+          "motion": 8002,
+          "start": 24,
+          "end": 152,
+          "blend": 0,
+          "hits": [
+            {
+              "frame": 35,
+              "duration": 13,
+              "power": 21,
+              "hitstop": 3,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 103,
+          "motion": 8002,
+          "start": 24,
+          "end": 152,
+          "blend": 0,
+          "hits": [
+            {
+              "frame": 35,
+              "duration": 13,
+              "power": 21,
+              "hitstop": 3,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 105,
+          "motion": 8006,
+          "end": 113,
+          "blend": 6,
+          "replace": 719,
+          "hits": [
+            {
+              "frame": 30,
+              "duration": 16,
+              "power": 25,
+              "hitstop": 3,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 106,
+          "motion": 8006,
+          "end": 113,
+          "blend": 6,
+          "replace": 720,
+          "hits": [
+            {
+              "frame": 30,
+              "duration": 16,
+              "power": 25,
+              "hitstop": 3,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 107,
+          "motion": 8043,
+          "end": 18,
+          "blend": 8,
+          "next": 102,
+          "replace": 721
+        },
+        {
+          "id": 108,
+          "motion": 8015,
+          "end": 68,
+          "blend": 6,
+          "next": 61,
+          "rate": 80,
+          "replace": 738
+        },
+        {
+          "id": 109,
+          "motion": 9028,
+          "end": 73,
+          "blend": 6,
+          "replace": 739
+        },
+        {
+          "id": 111,
+          "motion": 8004,
+          "end": 190,
+          "blend": 6,
+          "hits": [
+            {
+              "frame": 26,
+              "duration": 10,
+              "power": 21,
+              "stun": 15,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            },
+            {
+              "frame": 34,
+              "duration": 14,
+              "power": 27,
+              "stun": 10,
+              "hitstop": 4,
+              "template": 0
+            },
+            {
+              "frame": 50,
+              "duration": 14,
+              "power": 25,
+              "stun": 15,
+              "hitstop": 4,
+              "template": 0
+            }
+          ],
+          "replace": 752
+        },
+        {
+          "id": 112,
+          "motion": 8019,
+          "end": 57,
+          "blend": 2,
+          "next": 114,
+          "rate": 75,
+          "branches": [
+            {
+              "from": 6,
+              "to": 56,
+              "button": "a",
+              "move_id": 111
+            },
+            {
+              "from": 6,
+              "to": 56,
+              "button": "x",
+              "move_id": 67
+            },
+            {
+              "from": 6,
+              "to": 56,
+              "button": "r",
+              "move_id": 68
+            }
+          ],
+          "replace": 750
+        },
+        {
+          "id": 113,
+          "motion": 8019,
+          "end": 30,
+          "blend": 2,
+          "rate": 80,
+          "next": 62
+        },
+        {
+          "id": 114,
+          "motion": 8019,
+          "end": 30,
+          "blend": 2,
+          "rate": 75,
+          "next": 62,
+          "branches": [
+            {
+              "from": 6,
+              "to": 29,
+              "button": "a",
+              "move_id": 111
+            },
+            {
+              "from": 6,
+              "to": 29,
+              "button": "x",
+              "move_id": 67
+            },
+            {
+              "from": 13,
+              "to": 29,
+              "button": "r",
+              "move_id": 68
+            }
+          ],
+          "replace": 751
+        },
+        {
+          "id": 110,
+          "motion": 8051,
+          "end": 76,
+          "blend": 4,
+          "next": 38,
+          "air": {
+            "from_air": true,
+            "forward": 6.0,
+            "vertical": 0.0,
+            "gravity": 0.2
+          },
+          "hits": [
+            {
+              "frame": 18,
+              "duration": 16,
+              "power": 27,
+              "stun": 10,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 24,
+              "duration": 12,
+              "power": 18,
+              "stun": 12,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 54,
+              "to": 75,
+              "button": "r",
+              "move_id": 110
+            },
+            {
+              "from": 38,
+              "to": 75,
+              "button": "a",
+              "move_id": 115
+            }
+          ]
+        },
+        {
+          "id": 115,
+          "button": "a",
+          "motion": 8009,
+          "end": 22,
+          "blend": 4,
+          "rate": 145,
+          "air": {
+            "from_air": true,
+            "forward": 0.0,
+            "vertical": 0.0,
+            "gravity": 0.01
+          },
+          "hits": [
+            {
+              "frame": 14,
+              "duration": 8,
+              "power": 13,
+              "stun": 8,
+              "hitstop": 1,
+              "secondary": true,
+              "template": 0
+            }
+          ],
+          "branches": [
+            {
+              "from": 17,
+              "to": 21,
+              "button": "r",
+              "move_id": 51
+            }
+          ]
+        },
+        {
+          "id": 116,
+          "motion": 8005,
+          "end": 176,
+          "blend": 4,
+          "replace": 745,
+          "hits": [
+            {
+              "frame": 16,
+              "duration": 14,
+              "power": 24,
+              "stun": 8,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 28,
+              "duration": 10,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 117,
+          "motion": 8005,
+          "end": 176,
+          "blend": 4,
+          "replace": 746,
+          "hits": [
+            {
+              "frame": 16,
+              "duration": 14,
+              "power": 24,
+              "stun": 8,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 28,
+              "duration": 10,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 118,
+          "motion": 8005,
+          "end": 176,
+          "blend": 4,
+          "replace": 747,
+          "hits": [
+            {
+              "frame": 16,
+              "duration": 14,
+              "power": 24,
+              "stun": 8,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 28,
+              "duration": 10,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 119,
+          "motion": 8053,
+          "end": 112,
+          "blend": 4,
+          "replace": 748,
+          "hits": [
+            {
+              "frame": 18,
+              "duration": 16,
+              "power": 27,
+              "stun": 10,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 24,
+              "duration": 12,
+              "power": 18,
+              "stun": 12,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ]
+        },
+        {
+          "id": 120,
+          "motion": 8012,
+          "end": 63,
+          "blend": 4,
+          "steer": true,
+          "replace": 749
+        },
+        {
+          "id": 121,
+          "motion": 8003,
+          "start": 26,
+          "end": 184,
+          "blend": 10,
+          "hits": [
+            {
+              "frame": 72,
+              "duration": 16,
+              "power": 48,
+              "stun": 15,
+              "hitstop": 5,
+              "template": 0
+            }
+          ],
+          "replace": 753
+        },
+        {
+          "id": 122,
+          "motion": 8003,
+          "start": 26,
+          "end": 184,
+          "blend": 10,
+          "hits": [
+            {
+              "frame": 72,
+              "duration": 16,
+              "power": 48,
+              "stun": 15,
+              "hitstop": 5,
+              "template": 0
+            }
+          ],
+          "replace": 754,
+          "rate": 120
+        },
+        {
+          "id": 123,
+          "motion": 8005,
+          "end": 176,
+          "blend": 4,
+          "hits": [
+            {
+              "frame": 16,
+              "duration": 14,
+              "power": 24,
+              "stun": 8,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 28,
+              "duration": 10,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ],
+          "replace": 755,
+          "rate": 120
+        },
+        {
+          "id": 124,
+          "motion": 8005,
+          "end": 176,
+          "blend": 8,
+          "hits": [
+            {
+              "frame": 16,
+              "duration": 14,
+              "power": 24,
+              "stun": 8,
+              "hitstop": 3,
+              "template": 0
+            },
+            {
+              "frame": 28,
+              "duration": 10,
+              "power": 17,
+              "stun": 10,
+              "hitstop": 3,
+              "secondary": true,
+              "template": 0
+            }
+          ],
+          "replace": 756,
+          "rate": 120
+        },
+        {
+          "id": 125,
+          "motion": 8019,
+          "end": 57,
+          "blend": 2,
+          "next": 126,
+          "rate": 120,
+          "replace": 757
+        },
+        {
+          "id": 126,
+          "motion": 8019,
+          "end": 30,
+          "blend": 2,
+          "next": 62,
+          "rate": 120
+        }
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "slot": 253,
+      "path": "GUI\\xr_accel_axe\\icon"
+    }
+  ],
+  "weapons": [
+    {
+      "weapon": 18,
+      "archive": "arc\\xr\\accel_axe_resources",
+      "equipments": [
+        {
+          "id": 4609,
+          "rarity": 1,
+          "name": "试作型爆速斧",
+          "details": "搭载喷射推进机构的新型重斧。铁匠铺仅需1个回复药即可打造。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 110,
+              "sharpness_type": 12,
+              "sharpness_level": 0,
+              "slots": 1,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 140,
+              "sharpness_type": 17,
+              "sharpness_level": 5,
+              "slots": 1,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 180,
+              "sharpness_type": 13,
+              "sharpness_level": 7,
+              "slots": 2,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 220,
+              "sharpness_type": 16,
+              "sharpness_level": 9,
+              "slots": 2,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 260,
+              "sharpness_type": 18,
+              "sharpness_level": 9,
+              "slots": 2,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 300,
+              "sharpness_type": 14,
+              "sharpness_level": 10,
+              "slots": 3,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 330,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 3
+            }
+          ]
+        },
+        {
+          "id": 4610,
+          "rarity": 4,
+          "element": 1,
+          "name": "豪火爆速斧",
+          "details": "强化了高温燃烧室的火属性爆速斧，每次喷射都会卷起灼热气浪。",
+          "model": "weapon\\xr\\accel_axe\\acaxe002",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 170,
+              "element_value": 24,
+              "sharpness_type": 13,
+              "sharpness_level": 7,
+              "slots": 1,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 230,
+              "element_value": 32,
+              "sharpness_type": 18,
+              "sharpness_level": 9,
+              "slots": 2,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 310,
+              "element_value": 42,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 2
+            }
+          ]
+        },
+        {
+          "id": 4611,
+          "rarity": 6,
+          "element": 3,
+          "name": "迅雷爆速斧",
+          "details": "在推进回路中导入雷光能量的爆速斧，以疾风迅雷般的突进斩断猎物。",
+          "model": "weapon\\xr\\accel_axe\\acaxe003",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 200,
+              "affinity": 10,
+              "element_value": 28,
+              "sharpness_type": 16,
+              "sharpness_level": 9,
+              "slots": 2,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 270,
+              "affinity": 15,
+              "element_value": 36,
+              "sharpness_type": 14,
+              "sharpness_level": 10,
+              "slots": 2,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 320,
+              "affinity": 15,
+              "element_value": 45,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 3
+            }
+          ]
+        },
+        {
+          "id": 4613,
+          "rarity": 1,
+          "name": "骨质爆速斧",
+          "details": "以怪物之骨为素材的爆速斧。\r\n沿用GU骨质大剑（骨刃→斩骨大剑→断骨大剑）的11级攻击力、斩味与强化材料，\r\n可一路强化至G级。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 1100,
+          "price_change_level": 6,
+          "limit_level": 3,
+          "forge_recipe": {
+            "materials": [
+              [
+                407,
+                3
+              ],
+              [
+                589,
+                1
+              ],
+              [
+                2164,
+                2
+              ]
+            ]
+          },
+          "levels": [
+            {
+              "attack": 80,
+              "sharpness_type": 9,
+              "sharpness_level": 0,
+              "slots": 0,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    408,
+                    3
+                  ],
+                  [
+                    586,
+                    5
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 100,
+              "sharpness_type": 2,
+              "sharpness_level": 0,
+              "slots": 0,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    409,
+                    2
+                  ]
+                ]
+              },
+              "upgrade_points": [
+                38,
+                6
+              ]
+            },
+            {
+              "attack": 110,
+              "sharpness_type": 53,
+              "sharpness_level": 2,
+              "slots": 0,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    393,
+                    3
+                  ]
+                ]
+              },
+              "upgrade_points": [
+                10,
+                8
+              ]
+            },
+            {
+              "attack": 130,
+              "sharpness_type": 55,
+              "sharpness_level": 2,
+              "slots": 0,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    413,
+                    2
+                  ],
+                  [
+                    571,
+                    10
+                  ]
+                ]
+              },
+              "upgrade_points": [
+                10,
+                10
+              ]
+            },
+            {
+              "attack": 140,
+              "sharpness_type": 50,
+              "sharpness_level": 4,
+              "slots": 0,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    587,
+                    5
+                  ],
+                  [
+                    2181,
+                    2
+                  ]
+                ]
+              },
+              "upgrade_points": [
+                38,
+                12
+              ]
+            },
+            {
+              "attack": 170,
+              "sharpness_type": 77,
+              "sharpness_level": 4,
+              "slots": 0,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    415,
+                    2
+                  ],
+                  [
+                    420,
+                    6
+                  ]
+                ]
+              },
+              "upgrade_points": [
+                39,
+                10
+              ]
+            },
+            {
+              "attack": 210,
+              "sharpness_type": 4,
+              "sharpness_level": 4,
+              "slots": 0,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    1669,
+                    4
+                  ],
+                  [
+                    485,
+                    2
+                  ],
+                  [
+                    2495,
+                    2
+                  ]
+                ]
+              },
+              "upgrade_points": [
+                11,
+                10
+              ]
+            },
+            {
+              "attack": 240,
+              "sharpness_type": 37,
+              "sharpness_level": 6,
+              "slots": 0,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    416,
+                    3
+                  ],
+                  [
+                    420,
+                    8
+                  ],
+                  [
+                    2166,
+                    2
+                  ]
+                ]
+              },
+              "upgrade_points": [
+                39,
+                12
+              ]
+            },
+            {
+              "attack": 270,
+              "sharpness_type": 75,
+              "sharpness_level": 8,
+              "slots": 0,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    417,
+                    2
+                  ],
+                  [
+                    421,
+                    6
+                  ]
+                ]
+              },
+              "upgrade_points": [
+                40,
+                10
+              ]
+            },
+            {
+              "attack": 330,
+              "sharpness_type": 71,
+              "sharpness_level": 8,
+              "slots": 0,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    419,
+                    2
+                  ],
+                  [
+                    486,
+                    2
+                  ],
+                  [
+                    1779,
+                    1
+                  ]
+                ]
+              },
+              "upgrade_points": [
+                12,
+                10
+              ]
+            },
+            {
+              "attack": 360,
+              "sharpness_type": 127,
+              "sharpness_level": 8,
+              "slots": 2
+            }
+          ]
+        },
+        {
+          "id": 4865,
+          "rarity": 7,
+          "element": 5,
+          "name": "霸玉･冰牙爆速斧",
+          "details": "采用极寒冷却喷嘴的霸玉爆速斧。铁匠铺仅需1个回复药即可打造。",
+          "model": "weapon\\xr\\accel_axe\\acaxe007",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 220,
+              "affinity": 20,
+              "element_value": 30,
+              "sharpness_type": 18,
+              "sharpness_level": 9,
+              "slots": 2,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 310,
+              "affinity": 25,
+              "element_value": 42,
+              "sharpness_type": 131,
+              "sharpness_level": 10,
+              "slots": 2
+            }
+          ]
+        },
+        {
+          "id": 4866,
+          "rarity": 10,
+          "element": 1,
+          "name": "霸玉･极炎爆速斧",
+          "details": "解放了霸玉推进核心的终极火属性爆速斧，炽烈爆破与高速回旋焚尽强敌。",
+          "model": "weapon\\xr\\accel_axe\\acaxe006",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 300,
+              "affinity": 10,
+              "element_value": 40,
+              "sharpness_type": 131,
+              "sharpness_level": 10,
+              "slots": 3,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 340,
+              "affinity": 15,
+              "element_value": 48,
+              "sharpness_type": 131,
+              "sharpness_level": 12,
+              "slots": 3
+            }
+          ]
+        },
+        {
+          "id": 4867,
+          "rarity": 10,
+          "name": "霸玉･天翔爆速斧",
+          "details": "追求极致轻量化与物理输出的霸玉爆速斧，喷射滞空与俯冲斩击所向披靡。",
+          "model": "weapon\\xr\\accel_axe\\acaxe005",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 320,
+              "affinity": 20,
+              "sharpness_type": 131,
+              "sharpness_level": 10,
+              "slots": 3,
+              "upgrade_recipe": {
+                "materials": [
+                  [
+                    9,
+                    1
+                  ]
+                ]
+              }
+            },
+            {
+              "attack": 350,
+              "affinity": 25,
+              "sharpness_type": 131,
+              "sharpness_level": 12,
+              "slots": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -19,6 +19,16 @@ Choose an [authorized import or external pointer](../docs/team.md#source). Keep 
 
 [崛起弓箭、崛起大剑、黑伤·炽刃的源码入口、版本差异和共享位置 / Weapon sources and shared sites](../docs/slamacraft.md)
 
+## 艾欧迪奥 / MHRelink项目组 · 爆速斧 / Accel Axe
+
+| 模块 / Module | 版本 / Version | 源码 / Source | 构建 / Build |
+|---|---|---|---|
+| [`accel-axe-official`](accel-axe-official/) | [0.13.9](../mods/accel-axe-official/mod.json) | [Runtime Mods Lua](accel-axe-official/runtime/main.lua) · [前景能量槽](accel-axe-official/runtime/gauge.lua) | [构建与验证 / Guide](accel-axe-official/BUILD.md) |
+
+0.13.9 源码采用 MIT 许可，包含运行时 Lua、内容清单、手册文本、工具和许可声明。游戏资源、二进制、原始日志、截图和安装包不在本仓库；组装与验证所需的资源需从作者的 0.13.9 发布包按 [BUILD.md](accel-axe-official/BUILD.md) 补齐。
+
+The 0.13.9 source is MIT-licensed and contains the runtime Lua, content manifest, manual data, tools and notices. Game assets, binaries, raw logs, captures and release packages are excluded; supply the external resources from the author's 0.13.9 release as described in [BUILD.md](accel-axe-official/BUILD.md).
+
 ## Akumi-xu · 当前正式版 / Current releases
 
 **21 个项目在本仓库共同维护，7 个移植项目由 Monster-Ports 团队维护。** 选择模块 ID 浏览项目，点击源码名称查看实现。团队成员从本仓库最新主分支创建工作分支，直接修改 `sources/<id>/` 下的代码，提交 PR 并由另一名成员批准。个人仓库保留历史和发布入口，正式交付时再同步。这里的源码修改不会自动改变个人仓库或已发布的安装包。

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "accel-axe-official",
+  "entry": "runtime/main.lua",
+  "build": "BUILD.md",
+  "authors": [
+    "艾欧迪奥 / MHRelink项目组",
+    "loki427"
+  ],
+  "permission": "作者艾欧迪奥 / MHRelink项目组（GitHub loki427）同意在本仓库公开 0.13.9 源码并允许 MHRelink 团队共同维护。项目原创代码与文档采用 MIT 许可，上游 MIT 派生表和署名见 LICENSE、NOTICE 与 THIRD_PARTY_NOTICES.txt；游戏资源、二进制、存档、原始日志、截图和安装包不随本次源码提交。"
+}
