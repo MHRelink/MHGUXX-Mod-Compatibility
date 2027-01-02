@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "rise-hh",
   "owner": "Akumi-xu",
-  "purpose": "W12 0.8.0 开发预留。五处参数与七语菜单见 rise-ig。W12 动作成员与 frontier-five 2.0.0 争用，未申请独占。2.0.1 已分离。Development. Shared writes under rise-ig. W12 motion disputed with Frontier 2.0.0, separated in 2.0.1. See shared/sunbreak-weapons/REVIEW.md.",
+  "purpose": "W12 0.9.0 开发预留。五处参数与七语菜单见 rise-ig。W12 动作成员与 frontier-five 2.0.0 争用，未申请独占。2.0.1 已分离。Development. Shared writes under rise-ig. W12 motion disputed with Frontier 2.0.0, separated in 2.0.1. See shared/sunbreak-weapons/REVIEW.md.",
   "hooks": [
     {
       "offset": "0x21a90",

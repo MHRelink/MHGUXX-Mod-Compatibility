@@ -1,12 +1,12 @@
-# 曙光狩猎笛 / Sunbreak Hunting Horn · v0.8-Relink
+# 曙光狩猎笛 / Sunbreak Hunting Horn · v0.9-Relink
 
-`rise-hh` · `0.8.0` · MHGU 1.4.0 · Relink ABI 17 · Windows x64 `horn.dll` · Android ARM64 `librise_hh.so`
+`rise-hh` · `0.9.0` · MHGU 1.4.0 · Relink ABI 17 · Windows x64 `horn.dll` · Android ARM64 `librise_hh.so`
 
 [入口 / Entry](01_plugins/rise_hunting_horn/horn.c) · [宿主 / Host](01_plugins/rise_hunting_horn/native.c) · [mod.ini](01_plugins/rise_hunting_horn/mod.ini) · [hooks.csv](hooks.csv) · [资源 / Assets](footprint.json) · [预留 / Plan](../../../reservations/rise-hh.json)
 
-v0.8 从本地 Switch 转储构建 acc027 三维模型、纹理和悬浮循环。翼膜反光、近景构图、虫丝和拖尾由宿主实现。私有快照 64 字节，沿用 ABI 17。构建时将本库 sources/rise-db/relink/06_tools/re_efx 中的 scene.h 和 efx.h 放到工作区 06_tools/re_efx。重新运行 --assets 生成私有头文件。无新增 Hook、共享写入或全局 ID。缺少场景接口时回退到原有特效。源码不含游戏素材。
+v0.9 使用现有 W12 入口实现普通岩壁奔跑，读取 GU 当前碰撞与后方地面，沿用已登记的动作槽和耗耐调用。三维翔虫从本地 Switch 转储构建 acc027 三维模型、纹理和悬浮循环。翼膜反光、近景构图、虫丝和拖尾由宿主实现。私有快照 64 字节，沿用 ABI 17。构建时将本库 sources/rise-db/relink/06_tools/re_efx 中的 scene.h 和 efx.h 放到工作区 06_tools/re_efx。重新运行 --assets 生成私有头文件。无新增 Hook、共享写入或全局 ID。缺少场景接口时回退到原有特效。源码不含游戏素材。
 
-Version 0.8 builds the acc027 mesh, textures and hover loop from local Switch inputs. A private 64-byte snapshot drives silk, camera fitting, glints and trails on ABI 17. Copy scene.h and efx.h from sources/rise-db/relink/06_tools/re_efx to workspace 06_tools/re_efx before running --assets. Scene services are optional. No new hooks, shared writes or global IDs. No game assets included.
+Version 0.9 adds sprint and Wiredash entry on supported rock walls using existing hooks and slots. The toolchain builds the acc027 mesh, textures and hover loop from local Switch inputs. A private 64-byte snapshot drives silk, camera fitting, glints and trails on ABI 17. Copy scene.h and efx.h from sources/rise-db/relink/06_tools/re_efx to workspace 06_tools/re_efx before running --assets. Scene services are optional. No new hooks, shared writes or global IDs. No game assets included.
 
 ## 开发快照 / Development snapshot
 

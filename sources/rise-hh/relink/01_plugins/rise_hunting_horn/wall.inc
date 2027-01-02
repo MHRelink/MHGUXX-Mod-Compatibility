@@ -7,13 +7,14 @@ static struct WallState {
     unsigned area,cell,source,entry,next_sound;
     uint8_t variant[HH_SE_COUNT];
     float prior,x,z,dx,dz,blocked,base_y,rise_requested;
-    bool kick;
+    bool kick,rock;
+    float nx,nz,miss,top;
 } wall;
 static Word let_go;
 static bool off_face;
 static void reset_wall(void){
     crest.actor=0;
-    wall.actor=wall.row=let_go=0;wall.phase=0;off_face=false;
+    wall.actor=wall.row=let_go=0;wall.phase=0;wall.rock=false;off_face=false;
 }
 static bool wall_action(Word a,unsigned state){
     return H(a,0x2506)==1&&H(a,0x250a)==state;
@@ -44,29 +45,57 @@ static void wall_handoff(Word a){
         wall.actor=0;wall.kick=false;let_go=a;
     }
 }
+// Ordinary walls have a collision manifold, but no GU vine state.
+// Leave the native attached bit, normal, terrain and ledge decisions alone.
+static bool rock_contact(Word a,float x,float z,float threshold){
+    unsigned n=U(a,0x2bf4);
+    if(n>10)return false;
+    Word hit=0;
+    for(unsigned i=0;i<n;i++){
+        Word p=a+0x2c00+48*i;
+        if(!(B(p,8)&1)||(B(p,8)&8))continue;
+        float u=F(p,32),v=F(p,40),y=F(p,36);
+        float length=u*u+v*v,d=u*x+v*z;
+        if(y>-.18f&&y<.18f&&length>.96f&&length<1.04f&&d>threshold){
+            threshold=d;hit=p;
+        }
+    }
+    if(!hit)return false;
+    wall.nx=F(hit,32);wall.nz=F(hit,40);
+    return true;
+}
+static bool running_rock(Word a){return wall.rock&&wall.actor==a;}
+static bool run_action(Word a){
+    return running_rock(a)?H(a,0x2506)==16&&!H(a,0x250a):wall_action(a,30);
+}
+static bool run_surface(Word a){
+    return running_rock(a)?wall_local(a)&&wall.miss<3:vine_surface(a);
+}
+static float run_x(Word a){return running_rock(a)?wall.nx:F(a,0x2e90);}
+static float run_z(Word a){return running_rock(a)?wall.nz:F(a,0x2e98);}
 static bool wall_bound(Word a){
-    if(!wall_local(a)||!wall_action(a,30)||!wall.phase||!wall.row||
-       H(a,0x4b4)!=0x500+wall.cell||B(a,5)!=1)return false;
+    if(!wall_local(a)||!run_action(a)||!wall.phase||!wall.row||
+       H(a,0x4b4)!=0x500+wall.cell||(!wall.rock&&B(a,5)!=1))return false;
     unsigned clip=clip_for[wall.phase->mid];
     return clip_ready(a,clip)&&pace_ptr(slots[clip])==wall.row&&pace_ptr(wall.cell)==wall.row;
 }
 static bool wall_charging(Word a){
-    return wall_bound(a)&&wall.phase->cost&&vine_surface(a);
+    return wall_bound(a)&&wall.phase->cost&&run_surface(a);
 }
 /* GU +2e7d34 supplies the surface at +2e7d58 to +284. +2e8330
    appends at most ten 48-byte entries. Use only a climbable face with
    the current normal. A floor material or a prior wall cannot stand in. */
 static unsigned wall_texture(Word a){
     unsigned n=U(a,0x2bf4),best=0;
-    if(!n||n>10||!vine_surface(a))return 0;
+    if(!n||n>10||!run_surface(a))return 0;
     float align=.96f;
     for(unsigned i=0;i<n;i++){
         Word contact=a+0x2c00+48*i;
-        if(!(B(contact,8)&8))continue;
+        if(!(B(contact,8)&(running_rock(a)?1:8)))continue;
         float x=F(contact,32),y=F(contact,36),z=F(contact,40);
         float d=x*x+y*y+z*z;
         if(!(d>.95f&&d<1.05f))continue;
-        float dot=x*F(a,0x2e90)+y*F(a,0x2e94)+z*F(a,0x2e98);
+        float dot=x*run_x(a)+(running_rock(a)?0:y*F(a,0x2e94))+z*run_z(a);
         if(dot>align){align=dot;best=B(contact,0);}
     }
     return best<ARRAY_SIZE(wall_material)?best:0;
@@ -99,7 +128,7 @@ static const struct WallPhase *wall_phase(unsigned id){
 }
 static bool wall_bind(Word a,unsigned next,unsigned start,unsigned mix){
     const struct WallPhase *phase=wall_phase(next);
-    if(!phase||!wall_local(a)||!wall_action(a,30)||!vine_surface(a))return false;
+    if(!phase||!wall_local(a)||!run_action(a)||!run_surface(a))return false;
     unsigned clip=clip_for[phase->mid];
     if(!clip_ready(a,clip)||start+1>=lengths[clip])return false;
     unsigned cell=pace_cell(a,phase->mid);
@@ -141,7 +170,7 @@ static bool wall_stick(unsigned cmd,uint16_t rel){
     }
 }
 static float inward(Word a,unsigned yaw){
-    return F(a,0x2e90)*hm_hud_sine(yaw)+F(a,0x2e98)*hm_hud_sine(yaw+16384);
+    return run_x(a)*hm_hud_sine(yaw)+run_z(a)*hm_hud_sine(yaw+16384);
 }
 static bool wall_join(Word a,unsigned src){
     if(!vine_surface(a)||blocked()||!wall_native()||!bank||
@@ -163,15 +192,74 @@ static bool wall_join(Word a,unsigned src){
             F(a,0x1010)=F(a,0x1014)=F(a,0x1018)=0.f;
         }
     }
-    wall.actor=a;wall.bank=pool;wall.area=area;wall.anim=anim;wall.entry=first;wall.source=src;
+    wall.rock=false;wall.actor=a;wall.bank=pool;wall.area=area;wall.anim=anim;wall.entry=first;wall.source=src;
     wall.setup=old;wall.row=0;wall.phase=0;wall.kick=false;
     wall.dx=wall.dz=wall.blocked=0.f;
     let_go=0;
     TRACE("[hh] wall join=%u start=%u gu=%u/%u height=%d",src,first,g,n,(int)F(a,0x44));
     return true;
 }
+static void rock_leave(Word a){
+    bool own=wall_local(a)&&run_action(a);
+    wall.actor=0;wall.rock=false;let_go=a;
+    if(!own)return;
+    TRACE("[hh] rock leave y=%d floor=%d stamina=%u",(int)F(a,0x44),(int)F(a,0x10f0),(unsigned)F(a,0x13e0));
+    F(a,0x1010)=F(a,0x1018)=F(a,0x1014)=0;
+    if(F(a,0x44)>F(a,0x10f0)+1)finish(a,4,1);
+    else {B(a,0x2505)=B(a,0x2ed3)=0;finish(a,1,0);}
+}
+// A vertical blocker may extend far above a low fence. Ask GU for
+// supporting terrain behind the contact before granting a wall run.
+static bool rock_support(Word a){
+    Word world=U(base,0x21270e0),area=B(a,0x1054);
+    if(!world||(world&3))return false;
+    struct MotionStamp stamp=motion_stamp(a);
+    float x=F(a,0x40),y=F(a,0x44),z=F(a,0x48);
+    typedef float (__attribute__((pcs("aapcs-vfp"))) *Probe)(Word,Word,float*,float*,Word,uint8_t*,Word,Word,Word);
+    for(unsigned i=0;i<3;i++){
+        float reach=105.f+90.f*i;
+        float pos[4] __attribute__((aligned(16)))={x-wall.nx*reach,y+6000,z-wall.nz*reach,0};
+        uint8_t ok=0;
+        float top=((Probe)(uintptr_t)(base+0x1813bc))(world,a,pos,0,area,&ok,0,0,0);
+        if(a!=owner||action_locked(a)||area!=B(a,0x1054)||world!=U(base,0x21270e0)||
+           !same_motion(a,stamp)||x!=F(a,0x40)||y!=F(a,0x44)||z!=F(a,0x48))return false;
+        if(ok&&top>y+160&&top<=y+6000){
+            wall.top=top;
+            TRACE("[hh] rock support=%d reach=%d",(int)top,(int)reach);
+            return true;
+        }
+    }
+    return false;
+}
+static bool rock_start(Word a,unsigned src){
+    if(!a||a!=owner||wall.actor||let_go==a||!bank||drawn(a)||blocked()||action_locked(a)||
+       B(a,0x31e0)||!B(a,0x1054)||B(a,0x1054)>=32||!(F(a,0x13e0)>0)||
+       H(a,0x1410)<50||!clip_ready(a,clip_for[1030]))return false;
+    unsigned yaw=intent(a,false);
+    if(!rock_contact(a,-hm_hud_sine(yaw),-hm_hud_sine(yaw+16384),.58f))return false;
+    if(!rock_support(a)){let_go=a;return false;}
+    Word anim=U(a,0xf18),area=B(a,0x1054),pool=bank;
+    if(active)clear(a);
+    if(H(a,0x2506)!=16)raw_select(a,16,0,0);
+    if(owner!=a||action_locked(a)||pool!=bank||area!=B(a,0x1054)||anim!=U(a,0xf18)||
+       H(a,0x2506)!=16||H(a,0x250a))return false;
+    wall.actor=a;wall.rock=true;wall.area=area;wall.anim=anim;wall.bank=pool;
+    wall.miss=wall.dx=wall.dz=wall.blocked=0;wall.phase=0;wall.kick=false;
+    face(a,wire_aim_heading(-wall.nx,-wall.nz,yaw));
+    B(a,0x2505)=2;B(a,0x2ed3)=0;
+    TRACE("[hh] rock start=%u y=%d yaw=%u",src,(int)F(a,0x44),H(a,0xfec));
+    if(!wall_bind(a,128,0,6))rock_leave(a);
+    return true;
+}
 static bool wall_intercept(Word a,unsigned src,float f,Word keys){
-    if(!(U(a,0x2770)&0x40)){off_face=true;return false;}
+    if(!(U(a,0x2770)&0x40)){
+        off_face=true;
+        if(!bound(a)||!pad_state.read||field.pending||B(a,0x2505)!=2||
+           !(keys&R)||keys&(ROLL|X|A|Y|ZR|0x100))return false;
+        for(unsigned i=0;i<ARRAY_SIZE(wall_wire);i++)
+            if(src==wall_wire[i])return rock_start(a,src);
+        return false;
+    }
     if(B(a,0x2505)!=2||!vine_surface(a)||!(F(a,0x44)>F(a,0x10f0)+1.f)||
        !pad_state.read||((keys|pad_state.held|pad_state.edge)&0x100)||!pad()||field.pending)return false;
     if((src>=2271&&src<=2272)||(src>=2753&&src<=2760)||src==2814||src==2815){
@@ -190,6 +278,17 @@ static bool wall_intercept(Word a,unsigned src,float f,Word keys){
 static void wall_watch(Word a){
     if(crest.actor)crest_tick(a);
     wall_handoff(a);
+    if(running_rock(a)){
+        if(wall_local(a)&&run_action(a))return;
+        wall.actor=0;wall.rock=false;let_go=a;
+    }
+    if(!active&&!wall.actor&&!(U(a,0x2770)&0x40)){
+        Word held=wall_buttons();
+        if(!(held&R)||!U(a,0x2bf4))let_go=0;
+        if(!B(a,0x2505)&&H(a,0x2506)==2&&H(a,0x250a)==2&&
+           (held&R)&&!(held&(ZL|ZR|X|A|ROLL|Y)))rock_start(a,1844);
+        return;
+    }
     if(wall.actor&&(!wall_local(a)||(!wall_action(a,8)&&!wall_action(a,30))))wall.actor=0;
     if(active||(!wall.actor&&!let_go&&!(U(a,0x2770)&0x40)))return;
     Word keys=wall_buttons();
@@ -215,6 +314,7 @@ static void wall_watch(Word a){
     if(wall_local(a)&&wall_action(a,8)&&H(a,0x4b4)==36)raw_select(a,1,30,0);
 }
 static void wall_drop(Word a){
+    if(running_rock(a)){rock_leave(a);return;}
     bool own=wall_local(a)&&wall_action(a,30);
     wall.actor=0;let_go=a;
     if(!own)return;
@@ -263,7 +363,7 @@ static bool wall_move(Word a,float f){
         wall.rise_requested+=rise;
     }
     wall.x=x;wall.z=z;wall.prior=f;
-    wall.dx=-F(a,0x2e98)*along;wall.dz=F(a,0x2e90)*along;
+    wall.dx=-run_z(a)*along;wall.dz=run_x(a)*along;
     F(a,0x40)=x+wall.dx;F(a,0x48)=z+wall.dz;F(a,0x44)+=rise;
     wall_footfall(a,wall.phase->mid,f);
     return true;
@@ -275,7 +375,7 @@ static void wall_kick(Word a,unsigned request){
     uint16_t home=H(a,0xfec);
     uint16_t yaw=home+(request==418?32768:request==419?40960:24576);
     release_recovery(a);
-    wall.actor=0;off_face=false;let_go=a;
+    wall.actor=0;wall.rock=false;off_face=false;let_go=a;
     if(!start_field(a,id,10,false,true,yaw)){
         if(a==owner&&!action_locked(a)&&wall_action(a,30)){
             raw_select(a,1,9,0);
@@ -338,30 +438,7 @@ static unsigned wall_successor(Word a,unsigned n,uint16_t rel){
     if(inward(a,yaw)<=-.96592583f)return 388;
     return wall_stick(26,rel)?423:428;
 }
-static bool wall_advance(Word a,Word b,Word c,Word d,Word *out){
-    wall_handoff(a);
-    if(wall.actor!=a||!wall_action(a,30))return false;
-    if(!wall_local(a)||!vine_surface(a)||!wall_native()){wall.actor=0;return false;}
-    if(!wall.phase){
-        *out=call(0x2cbfcc,a,b,c,d);
-        if(!wall_local(a)||!wall_action(a,30)||!vine_surface(a)||B(a,5)!=1||
-           !wall_bind(a,wall.entry,0,6)){
-            let_go=a;wall.actor=0;
-        }
-        return true;
-    }
-    if(!wall_bound(a)){wall.actor=0;let_go=a;return false;}
-    call(0x2a302c,a,0x20000000,0,0);
-    wall_handoff(a);
-    if(!wall_bound(a))return false;
-    typedef Word (__attribute__((pcs("aapcs-vfp"))) *Top)(Word,Word,Word,float,float);
-    if(((Top)(uintptr_t)(base+0x2a8384))(a,0,0,180.f,60.f)==1){
-        TRACE("[hh] wall crest=%u",wall.phase->node);
-        if(wall_bound(a))start_crest(a);
-        wall.actor=0;let_go=a;return false;
-    }
-    wall_handoff(a);
-    if(!wall_bound(a)||!vine_surface(a)){wall.actor=0;return false;}
+static bool run_step(Word a,Word *out){
     *out=0;
     float f=F(a,0x500);
     const struct WallPhase *p=wall.phase;
@@ -397,4 +474,55 @@ static bool wall_advance(Word a,Word b,Word c,Word d,Word *out){
         }
     }
     return true;
+}
+
+
+static bool rock_tick(Word a){
+    if(!running_rock(a)||!run_action(a)||!wall_local(a))return false;
+    if(!wall_bound(a)){rock_leave(a);return true;}
+    float dt=delta(a);
+    if(!dt)return true;
+    if(F(a,0x44)>wall.top+10){rock_leave(a);return true;}
+    if(rock_contact(a,wall.nx,wall.nz,.8f))wall.miss=0;
+    else if((wall.miss+=dt)>=3){rock_leave(a);return true;}
+    face(a,wire_aim_heading(-wall.nx,-wall.nz,H(a,0xfec)));
+    // Small inward bias refreshes the collision list. GU floor_check
+    // treats +2ed3 as a cliff jump and forces 64/33 after 350 cm.
+    // A lateral stride on a convex bend can outrun a fixed 1.5 cm bias.
+    // Follow only the previous verified normal, never bridge a missing face.
+    float side=wall.dx*wall.dx+wall.dz*wall.dz;
+    float press=side>4.f?1.5f+.5f*wire_length(wall.dx,0,wall.dz):1.5f;
+    if(press>7.5f)press=7.5f;
+    F(a,0x40)-=press*wall.nx;F(a,0x48)-=press*wall.nz;
+    F(a,0x1010)=F(a,0x1018)=0;
+    B(a,0x2505)=2;B(a,0x2ed3)=0;
+    F(a,0x1014)=-F(a,0x1024)*dt;
+    Word out;
+    return run_step(a,&out);
+}
+static bool wall_advance(Word a,Word b,Word c,Word d,Word *out){
+    wall_handoff(a);
+    if(wall.actor!=a||!wall_action(a,30))return false;
+    if(!wall_local(a)||!vine_surface(a)||!wall_native()){wall.actor=0;return false;}
+    if(!wall.phase){
+        *out=call(0x2cbfcc,a,b,c,d);
+        if(!wall_local(a)||!wall_action(a,30)||!vine_surface(a)||B(a,5)!=1||
+           !wall_bind(a,wall.entry,0,6)){
+            let_go=a;wall.actor=0;
+        }
+        return true;
+    }
+    if(!wall_bound(a)){wall.actor=0;let_go=a;return false;}
+    call(0x2a302c,a,0x20000000,0,0);
+    wall_handoff(a);
+    if(!wall_bound(a))return false;
+    typedef Word (__attribute__((pcs("aapcs-vfp"))) *Top)(Word,Word,Word,float,float);
+    if(((Top)(uintptr_t)(base+0x2a8384))(a,0,0,180.f,60.f)==1){
+        TRACE("[hh] wall crest=%u",wall.phase->node);
+        if(wall_bound(a))start_crest(a);
+        wall.actor=0;let_go=a;return false;
+    }
+    wall_handoff(a);
+    if(!wall_bound(a)||!vine_surface(a)){wall.actor=0;return false;}
+    return run_step(a,out);
 }

@@ -325,6 +325,7 @@ static bool stand(Word a){
 }
 static Word tick(Word a,Word b,Word c,Word d){
     if(a&&a==owner&&!action_locked(a)){
+        if(rock_tick(a))return 0;
         if(bound(a)){update(a);return 0;}
         if(owns_pose(a)){missing_clip(a,false);return 0;}
         if(active)clear(a);

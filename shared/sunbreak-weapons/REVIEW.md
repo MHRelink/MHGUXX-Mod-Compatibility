@@ -7,8 +7,14 @@
 | 模块及源码 / Module and source | GU 公会 / Guild | 函数 / Hooks | 虚表补丁 / Patches | 新预留 / Plan |
 | --- | --- | ---: | ---: | --- |
 | [rise-ig 1.0.0](../../sources/rise-ig/relink/BUILD.md) | W13 | 26 | 11 | [独立项及共用目标 / Own and shared targets](../../reservations/rise-ig.json) |
-| [rise-hh 0.8.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
+| [rise-hh 0.9.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
 | [rise-hammer 0.9](../../sources/rise-hammer/relink/BUILD.md) | W02 | 25 | 8 | [相对 0.8.9 的增量 / Delta over 0.8.9](../../reservations/rise-hammer.json) |
+
+## W12 0.9.0 岩壁奔跑 / Wall running
+
+沿用 W12 动作入口和墙面资源，无新增 Hook、登记目标或共享写入。Linux Wine 下用 Windows x64 三武器混装，只操作笛。任务 206 区 8 正序笛、虫棍、锤左跑 h750，反序右跑 h751–753，均蹬离、空中拔刀、落地回待机，三模块加载且退出码 0。h751 在退出行后报告 rise-hammer 00221a90 AROUND 短路，原序原输入重测两次未复现，归因未定。虫棍登记与实测构建仍不一致，共享项待核对。Android ARM64 仅构建和离线验证。
+
+W12 reuses existing hooks, targets, assets and shared writes. Wine x64, HH controlled only. Left and right runs reached kick, draw and idle in both load orders. One hammer camera short-circuit logged after exit in h751, absent on two identical retries. Compatibility remains open pending this warning, IG build reconciliation and shared ownership review. No Android device run.
 
 ## W12 0.8.0 近景翔虫 / Close camera
 
