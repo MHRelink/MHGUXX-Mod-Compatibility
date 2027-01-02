@@ -32,6 +32,13 @@ static void tick(unsigned ticks){while(ticks--)db_vital_step(owner,1);}
 #define HP H(owner,0x13d6)
 int main(void){
     H(owner,0x13d8)=100;HP=30;
+    db_vitals=(3<<2)|(4<<4);
+    tick(59);assert(HP==30);
+    H(owner,0x13da)=32;tick(29);assert(HP==30);
+    tick(1);assert(HP==31);
+    H(owner,0x13da)=31;tick(59);assert(HP==31);
+    tick(1);assert(HP==32);
+    db_vital_reset();HP=30;H(owner,0x13da)=0;
     db_vitals=3|(3<<2)|(3<<4)|(3<<7)|(2<<9);
     assert(!db_internal_heal()&&db_vital_up(owner)==3);
     assert(db_vital_scale(owner,20,false)==26);

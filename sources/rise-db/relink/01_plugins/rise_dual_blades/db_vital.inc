@@ -3,6 +3,7 @@
 static struct DbVital {
     Word actor;
     unsigned failed,progress,clears,infected,rem,internal;
+    bool red_phase;
     float regen,drain,window,cooldown;
 } db_v;
 static bool db_internal_heal(void){return db_v.internal;}
@@ -114,6 +115,12 @@ static void db_vital_step(Word a,float dt){
     if(red&&(blocked||speed)&&F(a,0x279c)>=0&&F(a,0x279c)<7)F(a,0x279c)=7;
     /* Recovery Speed affects only ordinary recoverable red. It cannot
      * multiply Kushala ticks or turn the Berserk pool into free HP. */
+    /* Red recovery and Kushala have independent cadences. Neither may
+       spend a partial tick earned by the other. */
+    if(red!=db_v.red_phase){
+        db_v.red_phase=red;
+        db_v.regen=0;
+    }
     float interval=red&&speed&&!blocked?120.f/(speed+1):
                    (!red&&!blocked&&kush>=3?60.f:0.f);
     if(!interval||hp>=H(a,0x13d8)){
