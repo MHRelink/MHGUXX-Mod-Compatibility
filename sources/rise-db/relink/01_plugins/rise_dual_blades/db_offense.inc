@@ -122,11 +122,18 @@ static float db_offense_physical(Word a,Word hit,float rate){
     bool elemental=element&&(U(hit,0x48)&0x2f0u)&&!(U(hit,0x48)&0x2000fu);
     float strife=elemental?db_strife_element(a):1.f;
     unsigned bonus=(unsigned[]){0,5,7,10}[infection];
-    if(elemental)add+=bonus;
+    if(elemental){
+        unsigned converted=db_dragon_element(a);
+        add+=bonus+converted;
+        if(db_dragon)TRACE("[db] dragon blue=%u hits=%u converted=%u def=%u res=%d,%d,%d,%d,%d free=%u",
+            page,db_d.hits,converted,H(U(a,0x13c4),0x34a),(int16_t)H(U(a,0x13c4),0x34c),
+            (int16_t)H(U(a,0x13c4),0x34e),(int16_t)H(U(a,0x13c4),0x350),
+            (int16_t)H(U(a,0x13c4),0x352),(int16_t)H(U(a,0x13c4),0x354),(unsigned)db_d.free);
+    }
     if(elemental&&page&&mail)strife*=(float[]){1.f,1.05f,1.10f,1.20f}[mail];
     if(elemental&&!page&&der)add+=db_qurio_element(der,stage);
     unsigned status=((!page&&der)||infection)&&element&&(U(hit,0x48)&0x20007u)&&!elemental;
-    if(!level&&!atk&&!affinity&&strife==1.f&&!status)return rate;
+    if(!level&&!atk&&!add&&!affinity&&strife==1.f&&!status)return rate;
     p->hit=hit;p->id=c->id;p->target=target;
     p->edge=U(a,0x2774);
     p->double_edge=hellion&&!(U(hit,0x30)&NO_SHARP_COST);

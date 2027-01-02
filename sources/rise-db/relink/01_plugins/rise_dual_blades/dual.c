@@ -266,7 +266,7 @@ EXPORT unsigned init(void){
     if(!arts_ready)return 0;
     install_menu();
     install_status();
-    db_log(1,"[db] v2.9 initialized");
+    db_log(1,"[db] v3.0 initialized");
     return installed;
 }
 EXPORT void hm_update(void){world_update();}
