@@ -74,10 +74,17 @@ def media(run):
         if not all(p.is_file() for p in products):raise RuntimeError(('incomplete W13 resource set',products))
     if not se.exists():shutil.copyfile(run/'sound/arc/forge/rise_ig_se.arc',se)
 
-def build(run,trace=False,android=True):
+def build(run,trace=False,android=True,aim_trace=False):
+    trace=trace or aim_trace
     if not re.search(r'(?m)^#define RM_NATIVE_API_VERSION\s+17\s*$',
             (SDK/'mod_native.h').read_text('utf-8-sig')):raise ValueError('Relink API 17 required')
     settings(run);hud(run)
+    # Same GU hurt-volume transforms as the charge blade and dual blades.
+    pin=(HERE.parent/'rise_charge_blade/pin.inc').read_text(encoding='utf-8-sig')
+    pin=pin[pin.index('static Word pin_joint_matrix'):pin.index('static float pin_distance_squared')]
+    anchor=run/'ig_part.h'
+    if anchor.resolve()!=anchor:raise ValueError('redirected part header')
+    anchor.write_text(pin.replace('struct FiringPin','struct IgPart'),encoding='utf-8')
     wrist=run/'ig_wrist_assets.h'
     if wrist.resolve()!=wrist:raise ValueError('redirected W13 effect header')
     if not wrist.is_file():
@@ -85,6 +92,7 @@ def build(run,trace=False,android=True):
     cc=shutil.which('arm-none-eabi-gcc') or next((ROOT/'.tools/arm-embedded-gcc').glob('*/bin/arm-none-eabi-gcc.exe'))
     elf=run/'glaive.elf'
     flags='-mcpu=cortex-a15 -marm -mfloat-abi=softfp -mfpu=vfpv3-d16 -O2 -fPIC -ffreestanding -fno-builtin -fno-common -fvisibility=hidden -fdata-sections -ffunction-sections -nostdlib -shared -Wl,-Bsymbolic,--gc-sections,--build-id=none -Wall -Werror=implicit-function-declaration'.split()
+    if aim_trace:flags+=['-DIG_AIM_TRACE=1']
     if trace:flags+=['-DIG_TRACE=1','-DIG_SE_TRACE=1','-DIG_FX_TRACE=1']
     subprocess.run([cc,*flags,'-include',ABI/'names.h','-I',run,'-I',HERE.parent/'rise_common','-I',HERE,HERE/'glaive.c','-o',elf],check=True)
     image(elf,run)
@@ -94,9 +102,12 @@ def build(run,trace=False,android=True):
     out=run/('trace' if trace else 'stage')/'runtime_mods/rise-ig'
     out.mkdir(parents=True,exist_ok=True)
     if out.resolve()!=out:raise ValueError(out)
-    subprocess.run(['clang',*opts,'-o',out/'glaive.dll'],check=True)
+    win_cc=os.environ.get('MHGU_WINDOWS_CC') or shutil.which('clang') or 'clang'
+    # Keep MinGW runtime dependencies inside the DLL.
+    win_link=['-static'] if 'gcc' in Path(win_cc).name else []
+    subprocess.run([win_cc,*opts,*win_link,'-o',out/'glaive.dll'],check=True)
     if android:
-        clang=ROOT/'.tools/android-ndk-r27c/toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe'
+        clang=os.environ.get('MHGU_ANDROID_CLANG') or ROOT/'.tools/android-ndk-r27c/toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe'
         subprocess.run([clang,*opts,'--target=aarch64-linux-android29','-fPIC','-fvisibility=hidden',
             '-Wl,-z,defs,-z,relro,-z,now,-z,max-page-size=16384,-soname,librise_ig.so','-ldl','-lm','-o',out/'librise_ig.so'],check=True)
     shutil.copyfile(HERE/'mod.ini',out/'mod.ini')
@@ -104,7 +115,7 @@ def build(run,trace=False,android=True):
     # Keep this expectation with its own build, outside the deliverable.
     contract=run/('trace_contract.txt' if trace else 'stage_contract.txt')
     if contract.resolve()!=contract:raise ValueError(contract)
-    contract.write_text('hooks=24 patches=10',encoding='ascii')
+    contract.write_text('hooks=26 patches=11',encoding='ascii')
     print('Relink ABI 17',out)
 def trim(run,key):
     from arc_tool import read_entries
@@ -129,7 +140,7 @@ def trim(run,key):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('run',type=Path)
-    for flag in ('assets','menu','routes','media','trace','no-native','win-only'):
+    for flag in ('assets','menu','routes','media','trace','aim-trace','no-native','win-only'):
         p.add_argument('--'+flag,action='store_true')
     p.add_argument('--trim',metavar='NEW_STAGE')
     args=p.parse_args()
@@ -145,4 +156,4 @@ if __name__=='__main__':
         emit(r)
     if args.trim:trim(r,args.trim)
     if args.media:media(r)
-    if not args.no_native:build(r,args.trace,not args.win_only)
+    if not args.no_native:build(r,args.trace,not args.win_only,args.aim_trace)
