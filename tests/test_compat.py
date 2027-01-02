@@ -287,3 +287,40 @@ class Catalog(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 run(args)
+
+    def test_engine_module_validation_and_scan(self):
+        eng = mod(
+            "eng-visual",
+            group="engine",
+            kind="engine-module",
+            api=0,
+            files=["romfs/nativeNX/arc/stage/m01d/a00.arc"],
+            archives={"romfs/nativeNX/arc/stage/m01d/a00.arc": ["stage/m01d/m01a00d/m01a00d"]},
+        )
+        eng_raw = {k: v for k, v in eng.items() if k != "hooks"}
+        validate_data(eng_raw)
+        other = mod(
+            "stage-mod",
+            files=["romfs/nativeNX/arc/stage/m01d/a00.arc"],
+            archives={"romfs/nativeNX/arc/stage/m01d/a00.arc": ["stage/m01d/m01a00d/m01a00d"]},
+        )
+        issues = scan({"eng-visual": eng, "stage-mod": other})
+        self.assertFalse(any(i["rule"] == "game" for i in issues))
+        self.assertTrue(any(i["rule"] == "arc-entry" for i in issues))
+        # Game version mismatch still blocks engine-module
+        wrong_game = scan({"eng-visual": eng}, game="1.3.0")
+        self.assertTrue(any(i["rule"] == "game" for i in wrong_game))
+        # Markdown summary separates engine modules from Runtime MODs
+        from compat import markdown
+        report = markdown({"eng-visual": eng, "stage-mod": other}, issues, [])
+        self.assertIn("引擎模块 1", report)
+        self.assertIn("含 1 个 Runtime MOD", report)
+        # Reject invalid combinations
+        for bad in [
+            dict(eng_raw, api=1),
+            dict(eng_raw, group="team"),
+            dict(eng_raw, kind="native"),
+            dict(eng_raw, exports=["rm_host_x"]),
+        ]:
+            with self.assertRaises(ValueError):
+                validate_data(bad)
