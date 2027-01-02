@@ -58,6 +58,8 @@ static const struct ThrowSpec *throw_profile(Word a,unsigned colors){
     if(!equip||(!H(equip,856)&&!species))blunt=0;
     return &throw_specs[(insect_family[species]*4+count)*2+blunt];
 }
+static void throw_light(Word a,float x,float y,float z,bool impact);
+static bool silk_hit(Word,float,float,float,unsigned);
 static bool release_throw(Word a){
     Word k=U(a,0x3338);
     if(!same_kin_link(a,&windup)||!at_arm(a)||node!=4215||!bound(a)||
@@ -116,12 +118,16 @@ static void throw_contact(Word a){
     TRACE("[ig] throw hit id=%u target=%x part=%u count=%u/%u point=%d,%d,%d",awake.id,
         awake.target,B(U(h,0xac),8),awake.hits,awake.spec->hits,(int)awake.x,(int)awake.y,(int)awake.z);
     bool first=awake.hits==1;
+    silk_hit(a,awake.x,awake.y,awake.z,awake.hits);
     unsigned req=awake.spec->req;
     if(awake.hits>=awake.spec->hits){
         untune(a);awake.finished=true;
         call(0x4a24b8,k,0,0,0);
     }
-    if(first)ig_pad_throw(a,req);
+    if(first){
+        throw_light(a,awake.x,awake.y,awake.z,true);
+        ig_pad_throw(a,req);
+    }
 }
 static void throw_step(Word a,float dt){
     if(!tracking_throw(a)||!awake.armed)return;
@@ -148,6 +154,7 @@ static void throw_step(Word a,float dt){
     float square=dx*dx+dy*dy+dz*dz;
     __asm__("vsqrt.f32 %0, %1" : "=t"(dist) : "t"(square));
     if(!(dist>=0&&dist<500)){untune(a);awake.finished=true;return;}
+    float before=awake.path;
     awake.path+=dist;
     float extra=clampf(THROW_SPEED*step-dist,0,THROW_LENGTH-awake.path>0?THROW_LENGTH-awake.path:0);
     if(extra>0&&dist>.01f){
@@ -158,6 +165,10 @@ static void throw_step(Word a,float dt){
         awake.path+=extra;
     }
     awake.ox=F(k,0x40);awake.oy=F(k,0x44);awake.oz=F(k,0x48);
+    /* Sample actual travel once per 55 cm, after terrain correction. */
+    if(dt>0.f&&before<THROW_LENGTH&&awake.path<=THROW_LENGTH&&
+       ((before==0.f&&awake.path>0.f)||(unsigned)(before/55)!=(unsigned)(awake.path/55)))
+        throw_light(a,awake.ox,awake.oy,awake.oz,false);
     if(awake.path>=THROW_LENGTH){
         untune(a);awake.finished=true;
         call(0x4a24b8,k,0,0,0);

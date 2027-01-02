@@ -286,7 +286,7 @@ EXPORT unsigned init(void){
     forge_log(1,"[hh] W12 initialized");
     return 1;
 }
-EXPORT void hh_update(void){world_update();}
+EXPORT void hh_update(void){insect.actor=0;world_update();}
 EXPORT void render(void){forge_onImGuiFreeRender();}
 EXPORT void hh_editor(Word opening){
     /* Closing only this panel can leave the main Relink UI open.

@@ -179,11 +179,32 @@ static void chest_light(Word a,unsigned id){
 }
 static void wave_light(Word a,unsigned row,const float pos[3]){
     if(!fx.bank)return;
-    if(row>=13&&row<=16)light(a,FX_BLAST0+row-13,pos);
+    if(row>=13&&row<=16){light(a,FX_BLAST0+row-13,pos);light(a,FX_FLASH,pos);}
     else if(row==emitters[10].index){light(a,FX_QUAKE,pos);light(a,FX_QUAKE_WAVE,pos);}
     else if(row==emitters[8].index)light(a,FX_RAGE,pos);
     else if(row==12||row==10)light(a,FX_REPEAT,pos);
     else if(row==9)light(a,FX_TRIO,pos);
     else if(row==0)light(a,FX_IMPACT,pos);
-    else light(a,FX_SOUND,pos);
+    else {light(a,FX_SOUND,pos);light(a,FX_NOTE,pos);}
+}
+
+// Common EPV 100/4500. Follow the current swap only, including skipped frames.
+static unsigned book_stage;
+static void book_layers(Word a,float f){
+    if(!book_stage||swap_area!=B(a,0x1054))return;
+    if(book_stage==1&&f>=40){
+        chest_light(a,page?FX_SIGN_BLUE:FX_SIGN_RED);
+        book_stage=2;
+    }
+    if(book_stage==2&&f>=48){chest_light(a,FX_BOOK_LINE);book_stage=3;}
+    if(book_stage==3&&f>=50){chest_light(a,FX_BOOK_CORE);book_stage=0;}
+}
+static void side_glints(Word a,unsigned id){
+    unsigned yaw=H(a,0xfec);
+    float spread=id==FX_SHARD?92.f:48.f;
+    for(int i=-1;i<=1;i+=2){
+        float pos[]={F(a,0x40)+i*spread*hm_hud_sine(yaw+16384),
+                     F(a,0x44)+94+i*23,F(a,0x48)-i*spread*hm_hud_sine(yaw)};
+        light(a,id,pos);
+    }
 }

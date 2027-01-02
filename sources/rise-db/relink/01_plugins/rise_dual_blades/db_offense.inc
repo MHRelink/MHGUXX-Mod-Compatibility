@@ -81,6 +81,15 @@ static Word db_offense_collision(Word manager){
     return result;
 }
 
+/* Keep the +0.1 cutoff exact for decimal stance and skill rates.
+ * The weapon term and the two rates each use units of 1/10000.
+ * VFP double keeps the bounded products exact without a 64-bit divide. */
+static unsigned db_scaled_element(unsigned weapon,float mode,float skills){
+    unsigned stance=(unsigned)(mode*10000.f+.5f);
+    unsigned bonus=(unsigned)(skills*10000.f+.5f);
+    return (unsigned)(((double)weapon*stance*bonus+1.0e11)/1.0e12);
+}
+
 /* 176da8 reads the native raw / 100, before 178030 takes the element
  * multiplier and sharpness and 17885c rolls affinity. GU has already
  * copied +50 by then. Adjust +94 on this hand only, not the cached value. */
@@ -134,7 +143,13 @@ static float db_offense_physical(Word a,Word hit,float rate){
     if(elemental&&page&&mail)strife*=(float[]){1.f,1.05f,1.10f,1.20f}[mail];
     if(elemental&&!page&&der)add+=db_qurio_element(der,stage);
     unsigned status=((!page&&der)||infection)&&element&&(U(hit,0x48)&0x20007u)&&!elemental;
-    if(!level&&!atk&&!add&&!affinity&&strife==1.f&&!status)return rate;
+    unsigned basis=0;
+    if(elemental&&db_external()&&!db_skills_inactive()){
+        unsigned flag=U(hit,0x48)&0x2f0u;
+        unsigned type=flag==16?1:flag==32?2:flag==64?3:flag==512?4:flag==128?5:0;
+        if(type)basis=db_base[type];
+    }
+    if(!level&&!atk&&!add&&!affinity&&strife==1.f&&!status&&!basis)return rate;
     p->hit=hit;p->id=c->id;p->target=target;
     p->edge=U(a,0x2774);
     p->double_edge=hellion&&!(U(hit,0x30)&NO_SHARP_COST);
@@ -147,12 +162,20 @@ static float db_offense_physical(Word a,Word hit,float rate){
         p->adjusted=(uint16_t)(value>INT16_MAX?INT16_MAX:value);
         H(hit,0x90)=p->adjusted;
     }
-    if(elemental&&p->element>0.f&&(add||strife!=1.f)){
+    if(elemental&&p->element>0.f&&(add||strife!=1.f||basis)){
         /* The registered +94 already includes this cut's Demon Mode.
            Burst is flat, after the stance and Strife multipliers. */
         float mode=c->element_mode;
         if(mode>0.f){
-            p->scaled=p->element*(strife+(float)add/(element*mode));
+            unsigned base=basis&0xffffffu;
+            unsigned sheet=(base+1000)/10000+(basis>>24);
+            if(base&&element>=sheet&&element<=sheet+4){
+                /* The hand already carries its motion and stance. Replace
+                   the latter once. Preserve Coalescence as a flat delta. */
+                unsigned value=db_scaled_element(base,mode,strife)
+                    +(basis>>24)+(element-sheet)+add;
+                p->scaled=p->element*((float)value/(element*mode));
+            }else p->scaled=p->element*(strife+(float)add/(element*mode));
             F(hit,0x94)=p->scaled;
         }
     }

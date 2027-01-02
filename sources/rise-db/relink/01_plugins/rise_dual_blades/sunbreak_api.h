@@ -5,6 +5,24 @@
 #include "mod_native_resources.h"
 
 #define SB_MOD "sunbreak-core"
+/* Optional monster -> local hunter, game thread only. Cache token on
+ * infliction, never across hunts or faints. Zero ticks cures the status.
+ * apply delegates drain only (original ABI). inflict delegates both drain
+ * and the ailment. Check header.size for the tail and never use both. */
+#define SB_BLIGHT "sunbreak.bloodblight"
+enum { SB_BLIGHT_POLL=13, SB_BLIGHT_CONTACT=14, SB_BLIGHT_RELIEF=15 };
+/* Plain phase 13 returns only loss. Opt-in detail adds remaining full
+ * ailment ticks (bits 16..26), Silver Slicers (27) and challenge (28).
+ * Phase 14 accepts the roster actor of a confirmed damaging contact.
+ * Phase 15 is a level-three Heaven-Sent swap, returning remaining
+ * ticks. Neither 14 nor 15 consumes the independent hit poll. */
+enum { SB_BLIGHT_DETAIL=2, SB_SILVER_SLICERS=1u<<27, SB_LUNA_CHALLENGE=1u<<28 };
+typedef struct {
+    RmInterfaceHeader header;
+    uint32_t (*token)(uint32_t actor);
+    int (*apply)(uint32_t actor,uint32_t token,uint32_t ticks);
+    int (*inflict)(uint32_t actor,uint32_t token,uint32_t ticks);
+} SbBloodblight;
 #define SB_RULES "sunbreak.rules"
 #define SB_ABI 1u
 enum { SB_LOCAL, SB_GU, SB_STYLE, SB_LOADOUT };
@@ -94,6 +112,14 @@ typedef struct {
     SbBloodSnapshot blood;
     uint32_t survival_tag,guts;
 } SbSurvivalSnapshot;
+/* Multiply only the weapon component. Entry 0 is attack in hundredths.
+ * Entries 1..5 use Sunbreak element IDs, low 24 bits in ten-thousandths,
+ * high byte = fixed element attack. Zero keeps the legacy hand path. */
+enum { SB_BASES_TAG=0x53424232 };
+typedef struct {
+    SbSurvivalSnapshot survival;
+    uint32_t bases_tag,base[6];
+} SbBasesSnapshot;
 /* pulse: count in low byte, hit part in 8..10, GU enemy ID in 16..31.
  * No guest addresses cross the service boundary. */
 

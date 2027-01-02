@@ -27,7 +27,10 @@ static float test_cap=100,distant=4000;
 #define db_berserk_local(a) ((a)==owner)
 #define drawn(a) out
 static void heal_edge(Word a,unsigned amount){assert(a==owner);edge+=amount;}
+static struct {unsigned blight;} db_v;
+static unsigned relief;
 static Word db_rules(unsigned slot,unsigned op,unsigned h,unsigned v){
+    if(op==15){assert(slot==selected&&!h&&!v);relief++;return 960;}
     assert(slot==selected&&op==9&&h<=1&&!v);Word p=pulse;pulse=0;return p;
 }
 static void call(Word at,Word t,Word part,Word power,Word kind){
@@ -69,6 +72,16 @@ int main(void){
         assert(db_m.dust==2);hit(1);assert(damage==388&&!db_m.dust);hit(1);assert(damage==388);
         far=1;tick(1);assert(!db_heaven(owner));far=0;
         invalid=1;tick(1);assert(!db_m.actor);invalid=0;
+        if(i==3){
+            db_mantles=3u<<2;page=0;edge=0;hit(1);tick(900);
+            db_v.blight=1200;page=1;tick(1);
+            assert(edge==50&&relief==1&&!H(owner,0x288c));
+            H(owner,0x288c)=32;page=0;tick(1);
+            assert(edge==100&&relief==1&&H(owner,0x288c)==32);
+            tick(598);page=1;tick(1);
+            assert(edge==150&&relief==2&&!H(owner,0x288c));
+            db_v.blight=0;db_mantle_reset();
+        }
     }
     for(unsigned lv=1;lv<=5;lv++){
         db_mantles=(lv<<18)|(310<<6);

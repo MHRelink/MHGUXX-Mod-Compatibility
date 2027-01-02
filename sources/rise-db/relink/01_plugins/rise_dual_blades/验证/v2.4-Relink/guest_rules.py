@@ -32,6 +32,7 @@ with tempfile.TemporaryDirectory(dir=root, prefix='db-guest-') as tmp:
         port.part(style, '#include "db_talent_menu.inc"', '#include "hm_menu_draw.h"'),
         port.part(port.code(db / 'redirection.inc'), 'static bool redirect_window(', 'static Word redirect_source('),
         port.code(db / 'db_gear.inc'),
+        port.part(port.code(db / 'db_offense.inc'), 'static unsigned db_scaled_element(', '/* 176da8'),
         port.part(port.code(db / 'combat.inc'), 'static float __attribute__', 'static unsigned next_strike;')
             .replace('__attribute__((pcs("aapcs-vfp"))) ', ''),
     ]), encoding='utf-8')

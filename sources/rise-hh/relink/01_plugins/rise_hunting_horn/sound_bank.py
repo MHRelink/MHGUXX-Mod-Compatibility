@@ -30,6 +30,14 @@ EVENTS={
 BANKS=('pl_wire_action','buff','ui_com','init')
 MEDIA=('pl_wire_action','pl_wire_action_khk','buff_khk','ui_com')
 
+# Relative to the calibrated 0.5 bank. Redirect starts AIKI and REFUND
+# together and adds CONFIRM on the next tick. Keep their gains below CAST.
+BOOST=dict(CAST=4.5,SWING=4,PULL=4.5,HOLD=4,TAIL=4,LOOP=1.5,SWAP=3.5,
+           RETURN=3,AIKI=2.5,REFUND=2,CONFIRM=2)
+def mix_gain(label,gain,crest):
+    extra=2.5 if label.startswith('WALL_') else BOOST[label]
+    return min(gain+extra,-7.-crest)
+
 def assets(work):
     names=['sound/wwise/'+name+'.bnk.2.nsw' for name in (*BANKS,*(s+'_media' for s in MEDIA))]
     missing=[name for name in names if not (work/Path(name).name).is_file()]
@@ -144,6 +152,7 @@ def build(d,out,headers=None):
             gain=min(trim+terrain[i-stop_id][3],-12.-crest)
             struct.pack_into('<H',req,52+132*i,i+1)
             struct.pack_into('<h',req,52+132*i+14,0x500+i+1)
+        gain=mix_gain(label,gain,crest)
         struct.pack_into('<2f',req,52+132*i+36,gain,gain)
         audit.append((i+(i>=stop_id),label,event,wem,pitch[wem],round(gain,2),
                       round(rms+gain,2),round(crest+gain,2)))

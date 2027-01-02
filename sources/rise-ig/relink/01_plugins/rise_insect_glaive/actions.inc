@@ -162,6 +162,10 @@ static bool play(Word a,unsigned id,unsigned entry,unsigned blend,bool command){
     begin_roll(a,id,command,entry);
     field_started(prev,id);
     air_start(a,id,prev);
+    if(id==4134&&aerial_count==1&&return_path.valid){
+        Word p=pad();
+        return_up=p&&!blocked()&&!((U(p,0x1d0)|U(p,0x1e0))&(A|X|Y|ROLL|ZL|ZR|R|0x100));
+    }
     kin_transition(a,prev,id,first);
     start_kinsect(a,id,manual,buttons.hold>6.f);
     igv_start(a,mid,entry,first);
@@ -241,11 +245,13 @@ static void advance(Word a,float dt){
         ig_se.committed=true;
         swap_pending=false;
         apply_page(!page);
-        igv_flash(a,page?IGV_BOOK_BLUE:IGV_BOOK_RED,0,105,0);
+        scroll_light(a,false);
         TRACE("[ig] swap f=%u page=%u x=%u a=%u",(unsigned)f,page,silk_x,silk_a);
     }
     if(dive_id(node)){dive_advance(a,f,dt);return;}
     if(field_id(node)){field_advance(a,f,dt);return;}
+    settle_impact(a,f,dt);
+    impact_step(a,f,dt);
     fly(a,f,dt);
     insect_step(a,f,dt);
     if(wall_step(a,f))return;

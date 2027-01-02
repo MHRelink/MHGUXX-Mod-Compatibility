@@ -92,7 +92,13 @@ static void around_arm(RmCallHandle *call,const RmHostApi *api,void *user) {
     }
     active=&frame;
     RmArmEntry spec={sizeof spec,1,frame.b->entry};
-    if(arm(api,call,&spec)&&!frame.called) api->call_next(api,call);
+    /* Both camera callbacks always chain. A completed interpreter
+       call does not prove that the guest continuation was reached.
+       Other sites may intentionally handle the action themselves. */
+    int failed_entry=arm(api,call,&spec);
+    uint32_t site=frame.b->site;
+    if(!frame.called&&(failed_entry||site==0x21a90||site==0x22350))
+        api->call_next(api,call);
     active=frame.parent;
 }
 static int next_arm(const RmHostApi *api,void *user,Cpu *c) {
@@ -240,6 +246,8 @@ static int service(const RmHostApi *api,void *user,Cpu *c){
     c->r[0]=ret;return RM_GUEST_RETURN;
 }
 #include "wrist_scene.inc"
+#include "wire_scene.inc"
+#include "silk_scene.inc"
 static void frame_arm(const RmHostApi *api,void *user,const char *name,double dt){
     static int started;
     if(!started){
@@ -263,7 +271,7 @@ static void frame_arm(const RmHostApi *api,void *user,const char *name,double dt
         if(api->guest_exec(api,base_arm+ENTRY_hm_update,NULL,0,NULL)){
             ig_scene.clock.actor=0;
             api->log(api,3,api->last_error(api));
-        }else wrist_draw(api,base_arm+ENTRY_ig_wrist);
+        }else {wrist_draw(api,base_arm+ENTRY_ig_wrist);bug_draw(api);silk_draw(api);}
     }
 }
 #include "hud.inc"
@@ -287,6 +295,7 @@ RM_NATIVE_EXPORT int rmod_init(const RmHostApi *api) {
         image[ENTRY_ig_wrist]=1;
         api->log(api,1,"[ig] wrist scene ready");
     }
+    wire_open(api);
     for(unsigned i=0;i<sizeof reloc/sizeof reloc[0];i++){
         uint32_t word;
         memcpy(&word,image+reloc[i],4);

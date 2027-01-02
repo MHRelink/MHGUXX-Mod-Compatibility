@@ -225,16 +225,19 @@ static void dust_vortex(Word a,Word k,float dt){
     }
     if(dust.swirl<CLOUD_GATHER){
         if((unsigned)(dust.swirl/15)!=(unsigned)(last/15))dust_fx(a,dust.center,7,1);
-        if((unsigned)(dust.swirl/8)!=(unsigned)(last/8)){
+        /* Separate nearby clouds even when all contacts share one point.
+           Bound the spawn rate for a full seven-cloud gather. */
+        float interval=dust.trails_used<=3?4.f:7.f;
+        if((unsigned)(dust.swirl/interval)!=(unsigned)(last/interval)){
             float t=dust.swirl/CLOUD_GATHER,v=t*(2.f-t);
             for(unsigned i=0;i<dust.trails_used;i++){
                 float p[3];
                 for(unsigned j=0;j<3;j++)
                     p[j]=(1.f-v)*dust.trails[i].from[j]+v*dust.center[j];
-                float radius=t*(1.f-t)*184.f;
-                unsigned angle=i*25033+(unsigned)(t*65536.f);
+                float radius=4.f*t*(1.f-t)*(121.f+14.f*(i%3));
+                unsigned angle=i*25033+(unsigned)((t+t*t*.6f)*65536.f);
                 p[0]+=radius*hm_hud_sine(angle);
-                p[1]+=radius*.7f;
+                p[1]+=radius*(.32f+.66f*hm_hud_sine(angle+16384));
                 p[2]+=radius*hm_hud_sine(angle+16384);
                 dust_fx(a,p,dust.trails[i].req,1);
             }

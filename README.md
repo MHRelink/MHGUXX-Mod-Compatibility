@@ -4,6 +4,19 @@
 
 **[三组修复 / Fixes](docs/fixes.md) · [补丁后 / Patched](PATCHED.md) · [原包 / Base](REPORT.md) · [登记与修改 / Contributing](CONTRIBUTING.md) · [证据和限制 / Evidence](docs/evidence.md) · [自动检查 / Actions](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/actions)**
 
+## 从这里开始 / Start here
+
+| 要做什么 / Task | 第一步 / First step |
+|---|---|
+| 让 AI 登记或更新 MOD / Register with AI | [复制提示词 / Copy prompt](docs/ai-registration.md#prompt) · [AI 工作说明 / Agent instructions](AGENTS.md) |
+| 上传授权源码或只关联 GitHub / Import or link code | [预览要公开的文件或链接 / Preview before sharing](docs/ai-registration.md#source) |
+| 查已安装的 MOD / Check installed mods | [组合检查 / Check a selection](#查自己的组合--check-a-selection) · [运行时排查 / Diagnose](#运行时诊断--runtime-diagnostics) |
+| 查开发占用和关联项目 / Review ownership and related modules | 在仓库根目录用 Python 3.10+ 运行 `python tools/team.py plan rise-db`，换成实际运行 ID。Use your runtime ID. |
+
+**可直接发给 AI**　请读 https://github.com/MHRelink/MHGUXX-Mod-Compatibility 的 AGENTS.md 和 docs/ai-registration.md。从我的项目清单确认运行 ID，查已有版本、预留和关联源码，按实际交付状态准备登记。先列出拟公开的文件或外链字段，缺少授权时保留在本地。
+
+## 安装提醒 / Installation notes
+
 这是 MHRelink 团队共同开发 Relink Runtime MOD 和检查兼容性的公开仓库。团队成员可以预留编号、共享经授权的源码、修改其他成员的项目并提交 PR。玩家请按正式版本查看[登记表](REPORT.md)。崛起太刀请用 3.8。[边境极之型 2.2.1](sources/frontier-five/README.md) 将 11 个风格、武器和辿异司银龙 ZX 防具合为一个 WASM，沿用独立的大锤与狩猎笛动作库。升级前请备份完整存档，移出旧武器包和独立防具包，保留外部怪物与任务包。[秘传珠 0.9.28](docs/gu-levels-0.9.28.md) 已为蛮颚龙和司银龙素材留出编号。
 
 **秘传珠 0.9.28 只装一份。** [本体工程](sources/gu-levels/)可构建点数制和等级制两个独立版，均允许免素材。使用支持单次登记 1 MiB 的 Relink。八颗复合珠改用 3501–3508，旧存档不会自动换号。先完整备份模组和存档，用新角色离线测试，遇到物品异常请退出且不要保存。

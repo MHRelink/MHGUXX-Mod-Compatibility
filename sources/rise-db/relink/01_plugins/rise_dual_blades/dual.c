@@ -55,8 +55,10 @@ static float delta(Word a){
     return dt>0.f&&dt<=6.f?dt:0.f;
 }
 static bool db_internal_heal(void);
+static bool db_blight_contact(Word a);
+static void db_blight_keep(Word a,unsigned hp);
 static unsigned db_vital_up(Word a);
-static unsigned db_vital_scale(Word a,unsigned amount,bool blue);
+static unsigned db_vital_scale(Word a,unsigned amount,bool blue,Word mode);
 static unsigned db_mantle_damage(Word a,unsigned damage);
 static void db_wire_grant(Word a);
 #include "db_berserk.inc"
@@ -266,7 +268,7 @@ EXPORT unsigned init(void){
     if(!arts_ready)return 0;
     install_menu();
     install_status();
-    db_log(1,"[db] v3.4 initialized");
+    db_log(1,"[db] v3.7 initialized");
     return installed;
 }
 EXPORT void hm_update(void){world_update();}

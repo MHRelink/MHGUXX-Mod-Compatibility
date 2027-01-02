@@ -1,5 +1,7 @@
 # 登记与修改 / Contributing
 
+[让 AI 协助登记或关联源码 / Register with AI](docs/ai-registration.md) · [检查与提交 / Preflight](docs/ai-registration.md#verify)
+
 ## 开发和共同维护 / Team development
 
 新项目先读[团队指南](docs/team.md)，预留开发中需要的内容。任何有写权限的成员都可用自己的分支修改本仓库已获授权的代码。保留作者署名，在 PR 中写明影响、实测和未测范围。正式版本的兼容登记按下文维护。
@@ -129,9 +131,9 @@ Use `team.py list ID` for member states and quest maps. Planning retains retired
 
 ## PR 和复核 / Pull requests
 
-提交 mod.json、hooks.csv、更新后的 REPORT.md 和必要的测试。解决阻断后同步移除失效记录。`conflicts/known.json` 逐条绑定规则、模块 ID、版本、目标范围，必须有证据和处置办法。已知冲突在普通检查中仍然失败。PR 删除旧登记或自行增加豁免时，基线检查会要求维护者处理。复核项应附两种加载顺序、对照输入、回调或实际效果和退出结果，注明未测平台。
+正式登记变化时提交 mod.json、hooks.csv、更新后的 REPORT.md 和 PATCHED.md，以及必要的测试。解决阻断后同步移除失效记录。`conflicts/known.json` 逐条绑定规则、模块 ID、版本、目标范围，必须有证据和处置办法。已知冲突在普通检查中仍然失败。PR 删除旧登记或自行增加豁免时，基线检查会要求维护者处理。复核项应附两种加载顺序、对照输入、回调或实际效果和退出结果，注明未测平台。
 
-Commit the two metadata files, regenerated report and relevant tests. Known findings are version-specific. The PR guard flags dropped IDs and new acknowledgements. Report both load orders, observed behavior, shutdown and untested platforms. Removing an acknowledgement requires the corresponding conflict to be resolved.
+For release changes submit the two metadata files, both regenerated reports and relevant tests. Known findings are version-specific. The PR guard flags dropped IDs and new acknowledgements. Report both load orders, observed behavior, shutdown and untested platforms. Removing an acknowledgement requires the corresponding conflict to be resolved.
 
 ## 补丁报告 / Overlay report
 

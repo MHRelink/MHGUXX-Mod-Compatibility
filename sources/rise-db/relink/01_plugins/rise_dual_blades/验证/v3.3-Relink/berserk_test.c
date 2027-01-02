@@ -51,7 +51,9 @@ static void db_disable_patch(Patch *p){p->enabled=false;patch_slot=base+0x2a451c
 static Word call(Word,Word,Word,Word,Word);
 static bool db_internal_heal(void){return false;}
 static unsigned db_vital_up(Word a){(void)a;return 0;}
-static unsigned db_vital_scale(Word a,unsigned n,bool blue){(void)a;(void)blue;return n;}
+static bool db_blight_contact(Word a){(void)a;return false;}
+static void db_blight_keep(Word a,unsigned hp){(void)a;(void)hp;}
+static unsigned db_vital_scale(Word a,unsigned n,bool blue,Word mode){(void)mode;(void)a;(void)blue;return n;}
 static unsigned db_mantles,db_dragon;
 static unsigned db_mantle_damage(Word a,unsigned n){(void)a;return n;}
 static Word db_vitals,quest_slot,selected;

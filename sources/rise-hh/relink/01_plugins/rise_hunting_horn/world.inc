@@ -15,6 +15,8 @@ static void forget_contacts(bool keep_stop){
     reset_wall();
     forget_audio(keep_stop);
     view_clear();
+    departing.actor=0;
+    book_stage=0;
     cord.actor=cord.child=cord.proof=0;
     fx.seed[0]=fx.seed[1]=0;
     /* Retire our detached copies only. GU's second embedded work may

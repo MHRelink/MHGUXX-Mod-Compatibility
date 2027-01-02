@@ -55,12 +55,17 @@ static float __attribute__((pcs("aapcs-vfp"))) db_physical(Word hit){
     if(!c)return rate;
     if(!c->live||H(hit,0x34)!=c->id||U(hit,0xc)!=a||!bound(a))return rate;
     if(c->beast){
+        /* GU returns attack / 100 with flat bonuses already included.
+           Only the multiplicative weapon term receives Feral's bonus. */
+        float basis=db_base[0]&&db_external()&&!db_skills_inactive()?
+            (float)db_base[0]*.0001f:rate;
+        float adjusted=rate+basis*(DB_KijinJyuAttackRate-1.f);
         TRACE("[db] beast raw id=%u in1000=%u out1000=%u",c->id,(unsigned)(rate*1000.f+.5f),
-            (unsigned)(rate*DB_KijinJyuAttackRate*1000.f+.5f));
-        rate*=DB_KijinJyuAttackRate;
+            (unsigned)(adjusted*1000.f+.5f));
+        rate=adjusted;
     }
     if(db_effective_bits()||(db_external()&&!db_skills_inactive()&&
-       ((db_policy&((3u<<22)|(15u<<26)))||((db_vitals>>9)&15u)||(db_mantles>>18)||db_dragon)))
+       (db_base[0]||(db_policy&((3u<<22)|(15u<<26)))||((db_vitals>>9)&15u)||(db_mantles>>18)||db_dragon)))
         rate=db_offense_physical(a,hit,rate);
     if(c->aerial&&!db_native_air(hit)&&call(0x2864c4,a,199,0,0)==1){
         TRACE("[db] airborne node=%u id=%u channel=%u raw1000=%u->%u",node,c->id,

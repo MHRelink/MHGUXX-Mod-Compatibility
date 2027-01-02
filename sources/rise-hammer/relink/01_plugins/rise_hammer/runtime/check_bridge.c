@@ -261,7 +261,36 @@ static int remove_patch(const RmHostApi *api,int handle){
     removed|=1u<<handle;
     return 0;
 }
+
+// The camera calls never replace GU. A successful ARM entry that
+// returns before invoking its continuation must not strand the chain.
+static int camera_arm(const RmHostApi *api,RmCallHandle *call,const RmArmEntry *spec){
+    assert(active&&active->call==call&&!active->called);
+    unsigned mode=call->fault;
+    if(mode&1){
+        Cpu c={0};
+        assert(next_arm(api,active->b,&c)==RM_GUEST_RETURN);
+        assert(c.r[0]==42);
+    }
+    return (mode&2)?-1:0;
+}
+static void camera_chain(void){
+    const RmHostApi host_api={.call_next=forward,.call_result=result};
+    RmCallArmFn saved=arm;
+    arm=camera_arm;
+    const uint32_t sites[]={0x21a90,0x22350,0x2e846c};
+    for(unsigned i=0;i<3;i++)for(int mode=0;mode<4;mode++){
+        Binding b={.site=sites[i],.entry=37,.edit=edited_register(sites[i])};
+        RmCallHandle call={0};
+        call.fault=mode;
+        around_arm(&call,&host_api,&b);
+        assert(!active&&call.continuations==(i<2||mode!=0));
+    }
+    arm=saved;
+    puts("Camera start/end forwarded once with and without guest continuation or entry failure. Explicit floor handling preserved.");
+}
 int main(void){
+    camera_chain();
     const RmHostApi api={.call_arg=get_arg,.call_set_arg=set_arg,.call_next=forward,.call_result=result,
         .guest_write_bytes=write_mem,.save_exists=exists,.save_read=read_file,.asset_free=free,
         .patch_remove=remove_patch,.guest_read_bytes=read_mem,.save_write=write_settings,

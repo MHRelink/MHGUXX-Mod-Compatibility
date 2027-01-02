@@ -44,6 +44,7 @@ static Word contact_pass(Word manager,Word a){
     redirect_audio(a);
     B(a,0x31e0)=0;
     apply_page(!page);
+    book_stage=4;
     chest_light(a,FX_AIKI);
     chest_light(a,FX_AIKI_WAVE);
     unsigned slot=refund_redirection_bug(bug_left,bug_max,ARRAY_SIZE(bug_left));
