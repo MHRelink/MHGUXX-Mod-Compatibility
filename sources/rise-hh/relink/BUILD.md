@@ -1,12 +1,12 @@
-# 曙光狩猎笛 / Sunbreak Hunting Horn · v0.6-Relink
+# 曙光狩猎笛 / Sunbreak Hunting Horn · v0.7-Relink
 
-`rise-hh` · `0.6.0` · MHGU 1.4.0 · Relink ABI 17 · Windows x64 `horn.dll` · Android ARM64 `librise_hh.so`
+`rise-hh` · `0.7.0` · MHGU 1.4.0 · Relink ABI 17 · Windows x64 `horn.dll` · Android ARM64 `librise_hh.so`
 
 [入口 / Entry](01_plugins/rise_hunting_horn/horn.c) · [宿主 / Host](01_plugins/rise_hunting_horn/native.c) · [mod.ini](01_plugins/rise_hunting_horn/mod.ini) · [hooks.csv](hooks.csv) · [资源 / Assets](footprint.json) · [预留 / Plan](../../../reservations/rise-hh.json)
 
-v0.6 仅更新笛的私有特效表、非音乐请求增益、动作内触发和菜单异常诊断。私有组 2 共 48 项，0x4c00–0x4c2f，旧编号不变。无新增 Hook、共享写入或全局 ID。需要本地 Switch 转储、texture2ddecoder 和现有转换工具。源码不含游戏素材。
+v0.7 从本地 Switch 转储构建 acc027 三维模型、纹理和悬浮循环。振翅和拖尾由宿主实现。构建时将本库 sources/rise-db/relink/06_tools/re_efx 中的 scene.h 和 efx.h 放到工作区 06_tools/re_efx。重新运行 --assets 生成私有头文件。无新增 Hook、共享写入或全局 ID。缺少场景接口时回退到原有特效。源码不含游戏素材。
 
-Version 0.6 revises private W12 visual effects, non-musical request gains, action cues and menu diagnostics. Group 2 contains 48 local requests, 0x4c00–0x4c2f. Existing IDs, hooks and shared writes are unchanged. Asset generation needs local Switch data, texture2ddecoder and the existing toolchain. No game assets are included.
+Version 0.7 builds the acc027 mesh, textures and hover loop from local Switch inputs. Wing beats and trails are procedural. Copy scene.h and efx.h from sources/rise-db/relink/06_tools/re_efx to workspace 06_tools/re_efx before running --assets. Scene services are optional. No new hooks, shared writes or global IDs. No game assets included.
 
 ## 开发快照 / Development snapshot
 

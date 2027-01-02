@@ -64,6 +64,9 @@ def embed(d):
         # Escape advance tail-calls into +28015c. Only the return into
         # the local movement dispatch is a valid LR for that branch.
         callsite,=elf.get_section_by_name('.symtab').get_symbol_by_name('hh_walk_back')
+        wing,=elf.get_section_by_name('.symtab').get_symbol_by_name('insect')
+        wing_offset=wing['st_value']
+        assert wing['st_size']==52 and wing_offset+52<=len(blob)
         walk_lr=callsite['st_value']
         reloc=[];imports=[]
         for section in elf.iter_sections():
@@ -83,6 +86,7 @@ def embed(d):
     with (d/'logic.h').open('w',encoding='ascii') as f:
         for n in ('init','render','hh_editor','hh_update'):
             print('#define ENTRY_'+n,symbols[n],file=f)
+        print('#define ENTRY_insect',wing_offset,file=f)
         print('#define ENTRY_hh_walk_back',walk_lr,file=f)
         print('static unsigned char image[%d] = '%len(blob),file=f)
         raw=blob.rstrip(b'\0')
@@ -94,6 +98,9 @@ def embed(d):
 
 def compile_guest(d,trace=False,replay=False):
     import pad_tracks,gate_frames
+    if not (d/'bug_motion.h').exists() or not (d/'bug_data.h').exists():
+        import wire_model
+        wire_model.bake(d)
     pad_tracks.emit(d)
     gate_frames.emit(d)
     cc=shutil.which('arm-none-eabi-gcc') or next((ROOT/'.tools/arm-embedded-gcc').glob('*/bin/arm-none-eabi-gcc.exe'))
@@ -107,7 +114,8 @@ def compile_guest(d,trace=False,replay=False):
 def build(d,trace=False,android=False):
     compile_guest(d,trace)
     embed(d)
-    common=['-DCB_RUNTIME_ONLY','-shared','-O2','-Wall','-Werror','-I',SDK,'-I',d,'-I',HERE,HERE/'native.c']
+    common=['-DCB_RUNTIME_ONLY','-shared','-O2','-Wall','-Werror','-I',SDK,'-I',ROOT/'06_tools','-I',d,'-I',HERE,HERE/'native.c']
+    if trace:common.append('-DHH_TRACE=1')
     dest=d/('trace' if trace else 'data')/'runtime_mods/rise-hh'
     dest.mkdir(exist_ok=True,parents=True)
     win=['clang'] if os.name=='nt' else [os.environ['MHGU_WINDOWS_CC'],'-static']
@@ -143,6 +151,8 @@ if __name__=='__main__':
         routes.build(args.run)
     if args.assets or args.prepare:prepare(args.run)
     if args.assets or args.lights:
+        import wire_model
+        wire_model.bake(args.run)
         import lights
         lights.build(args.run,args.run/'data/mods/RiseHuntingHorn/romfs/nativeNX/arc/forge')
     if args.assets or args.audio:

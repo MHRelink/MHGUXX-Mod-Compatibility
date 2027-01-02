@@ -26,7 +26,7 @@ def texture(data):
     linear=raw[(gob*32+inner)[...,None]*16+np.arange(16)].tobytes()
     return Image.frombytes('RGBA',(256,256),codec.decode_bc1(linear,256,256),'raw','BGRA')
 
-def bug(d):
+def insect_source(d):
     base='item/acc/acc027/mod/acc027'
     other='item/acc/acc032/mod/acc032'
     files=['player/prefab/hunterwirebase.pfb.17',base+'.mesh.2008058288',base+'.mdf2.19',
@@ -55,6 +55,10 @@ def bug(d):
         groups.append(faces+first)
     assert sum(len(g) for g in groups)==958
     emi,albedo,normal=[np.asarray(texture(d.joinpath(s.split('/')[-1]).read_bytes()),float)/255 for s in files[3:]]
+    return xyz,uv,groups,emi,albedo,normal
+
+def bug(d):
+    xyz,uv,groups,emi,albedo,normal=insect_source(d)
     # Bake the bind pose into a camera-facing card for GU. The two outer
     # mesh groups are the wings. Change their elevation around the roots.
     for phase in (0,1):

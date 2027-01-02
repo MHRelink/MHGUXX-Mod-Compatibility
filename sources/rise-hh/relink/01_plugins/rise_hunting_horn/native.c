@@ -238,6 +238,7 @@ static int service(const RmHostApi *api,void *user,Cpu *c){
     }
     c->r[0]=ret;return RM_GUEST_RETURN;
 }
+#include "insect_scene.inc"
 static void frame_arm(const RmHostApi *api,void *user,const char *name,double dt){
     static int started;
     if(!started){
@@ -258,7 +259,10 @@ static void frame_arm(const RmHostApi *api,void *user,const char *name,double dt
         char info[96];snprintf(info,sizeof info,"Sunbreak Hunting Horn initialized hooks=%u patches=%u",used,npatch);
         api->log(api,1,info);
     }
-    if(ready && api->guest_exec(api,base_arm+ENTRY_hh_update,NULL,0,NULL))api->log(api,3,api->last_error(api));
+    if(ready){
+        if(api->guest_exec(api,base_arm+ENTRY_hh_update,NULL,0,NULL))api->log(api,3,api->last_error(api));
+        else bug_draw(api);
+    }
 }
 #include "native_hud.inc"
 RM_NATIVE_EXPORT int rmod_init(const RmHostApi *api) {
@@ -274,6 +278,7 @@ RM_NATIVE_EXPORT int rmod_init(const RmHostApi *api) {
     uint32_t signature;
     if(api->guest_read_u32(api,0x194fb80+0x324,&signature)||signature!=0x13c307c)return -1;
     host=api;
+    bug_open(api);
     base_arm=api->guest_alloc(api,sizeof image);
     if(!base_arm)return -1;
     for(unsigned i=0;i<sizeof reloc/sizeof reloc[0];i++){

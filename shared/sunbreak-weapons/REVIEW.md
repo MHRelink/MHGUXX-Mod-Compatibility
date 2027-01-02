@@ -7,8 +7,14 @@
 | 模块及源码 / Module and source | GU 公会 / Guild | 函数 / Hooks | 虚表补丁 / Patches | 新预留 / Plan |
 | --- | --- | ---: | ---: | --- |
 | [rise-ig 1.0.0](../../sources/rise-ig/relink/BUILD.md) | W13 | 26 | 11 | [独立项及共用目标 / Own and shared targets](../../reservations/rise-ig.json) |
-| [rise-hh 0.6.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
+| [rise-hh 0.7.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
 | [rise-hammer 0.9](../../sources/rise-hammer/relink/BUILD.md) | W02 | 25 | 8 | [相对 0.8.9 的增量 / Delta over 0.8.9](../../reservations/rise-hammer.json) |
+
+## W12 0.7.0 三维翔虫 / Wirebug rendering
+
+可选场景接口 rm_native_scene_submit_v1 与 rm_native_scene_atlas_v1 读取笛的私有快照。共享入口、动作判定、内容 ID 和资源路径无新增。Linux 经 Wine 运行 Windows Relink，持笛与 rise-ig 2.1.0、rise-hammer 0.9 正反序隔离加载，两次各加载三个模块，场景首批 2880 顶点，退出码均为 0。仅覆盖持笛流程。登记版本差异与既有共写仍需核对。Android 仅编译。
+
+Optional scene services consume a private W12 snapshot. Two isolated Windows Relink runs under Wine loaded all three modules in opposite orders and exited normally. Only Hunting Horn paths were exercised. Registry differences and shared writes remain open. Android build only.
 
 ## W12 0.6.0 开发预留复测 / W12 development retest
 
