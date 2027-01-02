@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync as read} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const build=process.env.FZ_BUILD || fileURLToPath(new URL('../../../build',import.meta.url));
-const dir=build+'/hypnoc/', root=build+'/runtime_mods/hypnoc-forest/';
-const ai=JSON.parse(read(dir+'ai-source.json')), content=read(dir+'content.json'), pcm=read(root+'voice.pcm');
-const wasm=new WebAssembly.Module(read(root+'mod.wasm'));
+import fixture from '../../../tests/wasm_fixture.cjs';
+const {unified,asset,frame,wasm:code,atlas:checkAtlas}=fixture(build,'hypnoc');
+const dir=build+'/hypnoc/';
+const ai=JSON.parse(read(dir+'ai-source.json')), content=read(dir+'content.json'), pcm=asset('voice.pcm');
+const wasm=new WebAssembly.Module(code);
 let species=174,signals=0,channels=0,soundCalls=[],mem,x,cmd=[],submitted=0,plays=0,stop=0,pose=true,bank=true,status=0;
 let combat=null, action=0, part=0, stagger=0, trap=0, broken=0, gains=[];
 let beak=0,jointReady=1;
@@ -13,14 +15,18 @@ let area=7,hp=10000,world=null,routeLogs=[],denied=false,worldReads=0;
 let atlas,vertices=[],textured=true,eye=-500,life=86,position=[0,0,180],poseId=0,farZ=5000;
 const u=a=>mem.readUInt32LE(a), w=(a,v)=>mem.writeUInt32LE(v,a), f=a=>mem.readFloatLE(a), put=(a,v)=>mem.writeFloatLE(v,a);
 const rm={
-  rm_asset_read(p,n,q,m){assert.equal(mem.toString('ascii',p,p+n),'voice.pcm'); assert(m>pcm.length); return bank?pcm.copy(mem,q):-1},
+  rm_asset_read(p,n,q,m){
+    const name=mem.toString('ascii',p,p+n);
+    if(name==='voice.pcm'){assert(m>pcm.length);return bank?pcm.copy(mem,q):-1}
+    assert(unified);const raw=asset(name);assert(raw.length<=m);return raw.copy(mem,q)
+  },
   rm_pcm_v1(p){switch(u(p+4)){
-    case 1:assert.equal(u(p+24)*2,pcm.length);break;
-    case 2:soundCalls.push([u(p+8),u(p+20),u(p+24)]);assert((u(p+20)+u(p+24))*2<=pcm.length);assert.equal(u(p+28),48000);
+    case 1:if(!u(p+16))assert.equal(u(p+24)*2,pcm.length);else assert(unified);break;
+    case 2:assert.equal(u(p+16),0);soundCalls.push([u(p+8),u(p+20),u(p+24)]);assert((u(p+20)+u(p+24))*2<=pcm.length);assert.equal(u(p+28),48000);
       assert.equal(f(p+32),f(p+36));assert(f(p+32)>0 && f(p+32)<=.311);gains.push(f(p+32));plays++;break;
     case 3:stop++;break; default:assert.fail('unknown PCM op');}return 0},
-  rm_event_add(p,n,_,q,m){assert.equal(mem.toString('ascii',p,p+n),'host.frame');assert.equal(mem.toString('ascii',q,q+m),'draw_mist');return 1},
-  rm_register_monsters_v2(p,n,q){assert.deepEqual(mem.subarray(p,p+n),content);x=q;return 0},
+  rm_event_add(p,n,_,q,m){assert.equal(mem.toString('ascii',p,p+n),'host.frame');assert.equal(mem.toString('ascii',q,q+m),frame);return 1},
+  rm_register_monsters_v2(p,n,q){assert.deepEqual(mem.subarray(p,p+n),asset('content.json'));x=q;return 0},
   rm_log(l,p,n){
     assert.equal(l,0);const msg=mem.toString('ascii',p,p+n);
     if(msg.startsWith('forest:'))routeLogs.push(msg);
@@ -58,8 +64,7 @@ const rm={
   rm_monster_trace_v1(ray,out){assert.equal(f(ray+16),100);assert.equal(f(ray+36),150);w(out+8,1);put(out+24,42);return 0},
   rm_monster_action_v1(p){assert.equal(u(p+4),1);cmd.push(Buffer.from(mem.subarray(p,p+80)));return denied && u(p+8)===22?-1:0},
   rm_scene_atlas_v1(width,height,p,bytes){
-    assert.deepEqual([width,height,bytes],[256,256,262144]);
-    atlas=Buffer.from(mem.subarray(p,p+bytes));
+    atlas=checkAtlas(width,height,mem.subarray(p,p+bytes));
     const densities=new Set();
     for(let i=0;i<65536;i++){
       assert.equal(atlas.readUInt32LE(4*i)&0xffffff,0xffffff);
@@ -78,12 +83,14 @@ const rm={
       assert(vs.every(Number.isFinite));
       assert(vs[2]>0 && vs[2]<=vs[3],JSON.stringify({i,vs,color,p,n}));
       for(const uv of vs.slice(4))assert(textured?uv>0 && uv<1:Math.abs(uv)===1);
+      if(unified&&textured)assert(vs[4]>.5 && vs[4]<.75 && vs[5]>.375 && vs[5]<.5);
       assert((color&255)>0 && (color&255)<=113);
       vertices.push([...vs,color]);
     }
     submitted+=n;return 0;
   }
 };
+if(unified)Object.assign(rm,{rm_config_get_bool:()=>0,rm_setting_bool:()=>1});
 assert.deepEqual(WebAssembly.Module.imports(wasm).map(i=>`${i.module}.${i.name}`).sort(),Object.keys(rm).map(k=>'rm.'+k).sort());
 let api=new WebAssembly.Instance(wasm,{rm}).exports;mem=Buffer.from(api.memory.buffer);
 bank=false;assert.equal(api.rmod_init(),1);bank=true;assert.equal(api.rmod_init(),0);
@@ -268,7 +275,7 @@ for(const [move,count] of [[17,2],[105,3],[108,1],[52,1]]){
   shots.forEach((b,i)=>{assert.equal(b.readUInt32LE(12),i);assert.equal(b.readUInt32LE(20),move===52?15:14);
     assert.equal(b.readFloatLE(40),130);assert.equal(b.readFloatLE(68),move===52?300:150);
     assert(Math.abs(Math.hypot(...[56,60,64].map(j=>b.readFloatLE(j)))-30)<0.01)});
-  api.draw_mist(1);api.draw_mist(1);assert.equal(submitted,count*36);
+  api[frame](1);api[frame](1);assert.equal(submitted,count*36);
   status=1;tick(3,move,4,100,500,0,1);assert(cmd.every(b=>b.readUInt32LE(8)!==1));status=2;tick(3,1,128);status=0;
 }
 for(const [distance,angle] of [...ai.aim,[701,35],[3000,-10]]){
@@ -353,7 +360,7 @@ for(const [i,m] of monsters.entries()){
   assert.equal(tick(30+i,6,6,70),-1);
   tick(30+i,1,128);
 }
-for(const bad of [0,74,78,82,330,586,942,4095]){
+for(const bad of [0,74,78,82,331,587,942,4095,...(unified?[]:[330,586,150])]){
   species=bad;const n=plays;assert.equal(tick(5,1,516),-1);
   assert.equal(plays,n);assert.equal(cmd.length,0);assert.equal(u(o),0);
 }
@@ -463,7 +470,7 @@ travelTick(1,128);world=null;area=7;hp=10000;action=0;
 console.log('PASS: forest 7 -> 4 -> 5 -> 7, early retreat once, roster identity, conditions, denied/late requests, timeout, same-area resume');
 function drawOnce(){
   vertices=[];submitted=0;
-  api.draw_mist(0);assert(!submitted);api.draw_mist(1);api.draw_mist(1);
+  api[frame](0);assert(!submitted);api[frame](1);api[frame](1);
   assert.equal(submitted,vertices.length);
   return vertices;
 }

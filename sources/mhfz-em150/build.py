@@ -1,11 +1,11 @@
 """Build the Snowy Mountains Toa Tesukatora hunt entirely from local reviewed inputs."""
 from pathlib import Path
 from struct import unpack_from
-import json,os,shutil,sys
+import json,os,sys
 
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE.parent/'shared'),str(HERE.parent/'shiginryu')]
-from build_support import ASSETS,BUILD,RUNTIME,NATIVE,checked,int_keys,compile_guest
+from build_support import ASSETS,BUILD,RUNTIME,NATIVE,checked,int_keys,compile_controller
 import frontier_quest as q
 import frontier_loot as materials
 import icon_tex,combat,fz_ai,behavior,frost
@@ -118,8 +118,7 @@ def build():
         raise ValueError('Relink controller registration exceeds 1 MiB')
     for target in (MOD,OUT):(target/'content.json').write_bytes(text.encode())
     (OUT/'hunt.h').write_text('static const char content[]='+json.dumps(text,ensure_ascii=False)+';\n',encoding='utf8')
-    shutil.copyfile(HERE/'mod.ini',MOD/'mod.ini')
-    compile_guest(HERE/'main.c',OUT,MOD/'toa.wasm')
+    compile_controller(HERE/'main.c',OUT,MOD/'toa.wasm')
     print('Built',MOD.name)
 
 if __name__=='__main__':build()

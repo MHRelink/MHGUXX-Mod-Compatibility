@@ -75,6 +75,21 @@
     ]
   },
   "port": "mhfz-em140",
+  "unified_wasm": {
+    "version": "1.0.0",
+    "name": "FZ 狩猎 · 眠鸟、司银龙、冻王龙",
+    "entry": "fz-monters.wasm",
+    "components": {
+      "hypnoc-forest": "0.4.0",
+      "mhfz-em140": "0.8.0",
+      "mhfz-em150": "0.2.0"
+    },
+    "conflicts": [
+      "hypnoc-forest",
+      "fz-monters",
+      "mhfz-em150"
+    ]
+  },
   "files": [
     "arc/enemy/em074_01.arc",
     "loc/arc/quest/q11914001.arc",
@@ -82,7 +97,8 @@
     "loc/arc/quest/q11914002.arc"
   ],
   "notes": [
-    "Choose either the WASM controller or its Windows x64 native ABI 17 build (shiginryu.dll). Both use the same ID and content.",
+    "1.0.0 links the three controllers in one WASM. Six hunts, 101 materials, 166 RomFS paths and 136 changed member paths across 12 ARCs. No extra main hooks. See docs/fz-monters/README.md for combined build checks.",
+    "Replace the entire 0.8.0 folder. The shared mhfz-em140 ID lets frontier-five 2.2.1 use the existing ZX armor recipes. The native alternate applies only to standalone 0.8.0.",
     "Keep the Pub catalog from the same build. No separate runtime directory for secondary forms."
   ],
   "windows_native": {

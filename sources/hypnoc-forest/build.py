@@ -2,12 +2,11 @@
 from struct import unpack_from
 import json
 import os
-import shutil
 import assets, routes, mist
 import frontier_loot as loot
 from assets import u32
 from birds import BIRDS, ROOT, NX, MOD, OUT, MAP, VERSION, translated
-from build_support import compile_guest
+from build_support import compile_controller
 
 def controller(bird,ai,hde,lmt):
     extra=ai['extra']
@@ -147,8 +146,7 @@ def build():
         (target/'content.json').write_bytes(blob.encode())
     sounds,count=assets.voices()
     (OUT/'hunt.h').write_bytes(header(blob,programs,sounds,count).encode())
-    shutil.copyfile(ROOT/'mod.ini', MOD/'mod.ini')
-    compile_guest(ROOT/'main.c',OUT,MOD/'mod.wasm')
+    compile_controller(ROOT/'main.c',OUT,MOD/'mod.wasm')
     print('Built',MOD.name,VERSION)
 
 if __name__=='__main__':

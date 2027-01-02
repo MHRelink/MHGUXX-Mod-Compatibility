@@ -36,7 +36,7 @@ def catalog_findings(catalog, pairs, known, host, active, emit):
     exact = {}
     for k, m in active.items():
         if k in catalog and catalog[k]["group"] != "ports":
-            build = installed_build(catalog[k], m.get("_windows_entry"))
+            build = installed_build(catalog[k], m)
             if all(same_field(field, m[field], build[field]) for field in ("version", "kind")):
                 exact[k] = build
     for pair, row in pairs.items():

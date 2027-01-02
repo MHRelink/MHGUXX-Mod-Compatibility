@@ -3,14 +3,24 @@
 #include "mod_native_pcm.h"
 #include "rmod_wasm.h"
 #include "hunt.h"
+#include "../combat/controller.h"
 
 #define COUNT(a) (sizeof(a)/sizeof((a)[0]))
 #define DEG (360.f / 65536.f)
-static RmMonsterExchangeV2 exchange;
 static RmMonsterPoseV1 pose = {.size=sizeof pose, .version=1};
-static int16_t pcm[SAMPLES+1];
 static int voiced, textured;
+#ifndef FZ_UNIFIED
+static RmMonsterExchangeV2 exchange;
+static int16_t pcm[SAMPLES+1];
 static uint32_t atlas[MIST_SIDE*MIST_SIDE];
+#else
+_Static_assert(SAMPLES <= FZ_MAX_SAMPLES, "Hypnocatrice PCM page exceeds shared buffer");
+void hypnoc_write_mist(uint32_t *pixels) {
+    _Static_assert(MIST_SIDE==256, "Reserved silver atlas tile");
+    for (unsigned y=0;y<MIST_SIDE;y++) for (unsigned x=0;x<MIST_SIDE;x++)
+        pixels[(FZ_MIST_Y+y)*FZ_SIDE+FZ_MIST_X+x]=0xffffffu|((uint32_t)vapor[y*MIST_SIDE+x]<<24);
+}
+#endif
 
 typedef struct {
     uint32_t area, dest, set_id, revision;
@@ -31,17 +41,21 @@ typedef struct {
 } Bird;
 static Bird birds[8];
 
-RM_EXPORT("rmod_init") int init(void) {
+FZ_INIT(hypnoc, pcm) {
     unsigned count = SAMPLES;
     RmPcmV1 page = {.size=sizeof page, .op=RM_PCM_STORE, .count=count, .samples=pcm};
-    if (count*2+2 != sizeof pcm || rm_asset_read(RM_STR("voice.pcm"),pcm,sizeof pcm) != (int)(count*2)) return 1;
+    if (rm_asset_read(RM_STR("voice.pcm"),pcm,count*2+2) != (int)(count*2)) return 1;
     voiced = !rm_pcm_v1(&page);
     if (!voiced) rm_log(1,RM_STR("voice bank unavailable"));
+#ifdef FZ_UNIFIED
+    return 0;
+#else
     // RGBA8 in little-endian WASM. The renderer copies the atlas once.
     for (unsigned i=0;i<COUNT(atlas);i++) atlas[i]=0xffffffu|((uint32_t)vapor[i]<<24);
     textured=!rm_scene_atlas_v1(MIST_SIDE,MIST_SIDE,atlas,sizeof atlas);
     if (rm_event_add(RM_STR("host.frame"),0,RM_STR("draw_mist")) < 1) return 2;
     return rm_register_monsters_v2(RM_STR(content), &exchange);
+#endif
 }
 
 static unsigned form(uint32_t species) {
@@ -122,6 +136,12 @@ static void tuft(Bird *b,const Camera *c,const float pos[3],float sx,float sy,
         float dx=corner[k][0],dy=corner[k][1];
         float u=textured ? .5f*(mask&1)+.25f+dx*.248f : dx;
         float v=textured ? .5f*(mask>>1)+.25f-dy*.248f : dy;
+#ifdef FZ_UNIFIED
+        if (textured) {
+            u=(FZ_MIST_X+MIST_SIDE*u)/FZ_SIDE;
+            v=(FZ_MIST_Y+MIST_SIDE*v)/(2*FZ_SIDE);
+        }
+#endif
         b->mist[b->n++]=(RmSceneVertexV1){
             {(x+w0*dx*cs-h0*dy*sn)*c->zoom/pose.aspect,
              (y+w0*dx*sn+h0*dy*cs)*c->zoom,z,w},{u,v},tint[mask]|a};
@@ -181,7 +201,7 @@ static void mist(Bird *b,const Camera *c,unsigned slot,const float pos[3],float 
     }
 }
 
-RM_EXPORT("draw_mist") void draw(int kind) {
+FZ_FRAME("draw_mist") void draw(int kind) {
     if (kind!=1) return;
     for (int i=0;i<8;i++) {
         Bird *b=&birds[i];
@@ -224,6 +244,9 @@ static void breath(Bird *b, const RmMonsterViewV2 *v) {
     int posed=!rm_monster_pose_v1(&pose) && pose.instance==f->instance;
     Camera view;
     int drawing=posed && camera(&view);
+#ifdef FZ_UNIFIED
+    if (drawing && !textured) textured=fz_atlas_ready();
+#endif
     const float (*mouth)[3]=posed?rm_monster_pose_joint(&pose,0):NULL;
     int launched=0;
     for (unsigned i=0;i<4;i++) {
@@ -554,7 +577,7 @@ static float reaction_speed(unsigned move) {
     return (move>=60 && move<=64) ? 1.75f : move==66 ? 1.4f : 1.f;
 }
 
-RM_EXPORT("rmod_monster_think_v2") uint32_t think(RmMonsterExchangeV2 *x) {
+FZ_THINK(hypnoc)(RmMonsterExchangeV2 *x) {
     const RmMonsterViewV2 *v=&x->view;
     const RmMonsterFrameV1 *f=&v->base;
     RmMonsterControlV2 *o=&x->control;

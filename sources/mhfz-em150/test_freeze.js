@@ -3,8 +3,8 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const build=process.env.FZ_BUILD||path.resolve(__dirname,'../../build');
-const file=name=>fs.readFileSync(path.join(build,'runtime_mods/mhfz-em150',name));
-const ctrl=JSON.parse(file('content.json')).monsters[0].controller;
+const {asset:file,wasm}=require('../../tests/wasm_fixture.cjs')(build,'frost');
+const ctrl=JSON.parse(file('content.json')).monsters.find(m=>m.id===150).controller;
 const combat=JSON.parse(fs.readFileSync(path.join(build,'toa/combat.json')));
 const lengths=[79,179,113,177,11,117];
 const states=ctrl.reaction_tracks;
@@ -23,7 +23,7 @@ const host={
  rm_asset_read(p,n,d,c){const a=file(buffer(p,n).toString());assert(a.length<=c);a.copy(buffer(d,c));return a.length},
  rm_setting_bool:()=>1,rm_config_get_bool:()=>0,rm_event_add:()=>1,rm_pcm_v1:()=>0,
  rm_scene_atlas_v1:()=>0,rm_scene_submit_v1:()=>0,rm_monster_pose_v1:()=>-1,rm_monster_trace_v1:()=>-1,
- rm_monster_action_state_v1:()=>-1,
+ rm_monster_combat_v1:()=>assert.fail('hypnoc dispatch'),rm_monster_action_state_v1:()=>-1,
  rm_log(l,p,n){if(l){assert(opts?.reject,buffer(p,n).toString());errors++}},
  rm_register_monsters_v2(p,n,x){assert(buffer(p,n).equals(file('content.json')));ptr=x;return 0},
  rm_monster_world_v1(p){
@@ -47,7 +47,7 @@ const host={
     submitted={id:u[4],sample:v[5],weight:v[7]};return 0;
  }
 };
-api=new WebAssembly.Instance(new WebAssembly.Module(file('toa.wasm')),{rm:host}).exports;
+api=new WebAssembly.Instance(new WebAssembly.Module(wasm),{rm:host}).exports;
 assert.equal(api.rmod_init(),0);
 let hp,steps=0;
 const SOLO=1<<19,READY=1<<20,ACTIVE=1<<21,INPUT=1<<22,IMMUNE=1<<23,HOT=1<<24;

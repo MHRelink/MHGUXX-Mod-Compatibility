@@ -9,6 +9,15 @@
 #include "mod_native_monster.h"
 #include "wasm_export.h"
 
+#ifdef FZ_UNIFIED
+#define MODULE_FILE "fz-monters.wasm"
+#define DRAW_CALLBACK "draw_combat"
+static uint32_t pcm_pages[4], stored;
+#else
+#define MODULE_FILE "mod.wasm"
+#define DRAW_CALLBACK "draw_mist"
+#endif
+
 static wasm_module_inst_t inst;
 static wasm_exec_env_t env;
 static wasm_function_inst_t think;
@@ -35,16 +44,42 @@ static int matches(uint64_t p,uint64_t n,const char *text) {
     return n==strlen(text) && !memcmp(memory(p,n),text,n);
 }
 static void asset(wasm_exec_env_t e,uint64_t *a) {
+#ifdef FZ_UNIFIED
+    const char *names[]={"voice.pcm","em140.pcm","em150_0.pcm","em150_1.pcm",
+                         "silver.bin","frost.bin","silver.rgba","frost.rgba"};
+    for(unsigned i=0;i<sizeof names/sizeof *names;i++) {
+        if(!matches(a[0],a[1],names[i]))continue;
+        uint32_t n;
+        uint8_t *raw=read_all(names[i],&n);
+        assert(n<a[3]);
+        memcpy(memory(a[2],a[3]),raw,n);free(raw);
+        if(i<4)pcm_pages[i]=n/2;
+        if(i==0)samples=n/2;
+        a[0]=n;
+        return;
+    }
+    assert(0 && "unexpected asset");
+#else
     assert(matches(a[0],a[1],"voice.pcm"));
     uint32_t n;uint8_t *raw=read_all("voice.pcm",&n);
     assert(a[3]==n+2 && n%2==0);
     memcpy(memory(a[2],n+2),raw,n);free(raw);
     samples=n/2;a[0]=n;
+#endif
 }
 static void pcm(wasm_exec_env_t e,uint64_t *a) {
     uint32_t *p=memory(a[0],52);assert(p[0]==52);
+#ifdef FZ_UNIFIED
+    if (p[1]==1) {
+        assert(p[4]<4 && !(stored&(1u<<p[4])) && p[6] && p[6]==pcm_pages[p[4]]);
+        memory(p[12],p[6]*2);
+        stored|=1u<<p[4];
+    }
+#else
     if (p[1]==1) {assert(p[6]==samples);memory(p[12],samples*2);}
+#endif
     else if(p[1]==2){
+        assert(!p[4]);
         assert(p[2] && p[6] && p[5]+p[6]<=samples && p[7]==48000);
         float gain;memcpy(&gain,&p[8],4);
         assert(gain>0 && gain<=.31f && p[8]==p[9]);
@@ -54,7 +89,7 @@ static void pcm(wasm_exec_env_t e,uint64_t *a) {
     a[0]=0;
 }
 static void event(wasm_exec_env_t e,uint64_t *a) {
-    assert(matches(a[0],a[1],"host.frame") && matches(a[3],a[4],"draw_mist"));
+    assert(matches(a[0],a[1],"host.frame") && matches(a[3],a[4],DRAW_CALLBACK));
     a[0]=1;
 }
 static void submit(wasm_exec_env_t e,uint64_t *a) {
@@ -95,7 +130,11 @@ static void combat(wasm_exec_env_t e,uint64_t *a){
     a[0]=0;
 }
 static void atlas(wasm_exec_env_t e,uint64_t *a){
+#ifdef FZ_UNIFIED
+    assert(a[0]==1024 && a[1]==2048 && a[3]==4*1024*2048);
+#else
     assert(a[0]==256 && a[1]==256 && a[3]==4*256*256);
+#endif
     RmSceneAtlasV1 im={sizeof im,1,a[0],a[1],a[3],memory(a[2],a[3])};
     assert(!rm_scene_register(&frame,7,&im));
     assert(frame.images==1 && frame.image[0].pixels!=im.rgba && !memcmp(frame.image[0].pixels,im.rgba,im.bytes));
@@ -137,6 +176,9 @@ static void action(wasm_exec_env_t e,uint64_t *a){
     a[0]=0;
 }
 static NativeSymbol imports[]={
+#ifdef FZ_UNIFIED
+    {"rm_setting_bool",ok,NULL,NULL},{"rm_config_get_bool",ok,NULL,NULL},
+#endif
     {"rm_asset_read",asset,NULL,NULL},{"rm_event_add",event,NULL,NULL},{"rm_log",message,NULL,NULL},
     {"rm_pcm_v1",pcm,"(i)i",NULL},{"rm_register_monsters_v2",submit,"(iii)i",NULL},
     {"rm_monster_action_v1",action,"(i)i",NULL},{"rm_monster_action_state_v1",ok,"(ii)i",NULL},
@@ -164,7 +206,7 @@ int main(void){
     assert(wasm_runtime_register_natives_raw("rm",imports,sizeof imports/sizeof *imports));
     char error[512]={0};
     uint32_t n;
-    uint8_t *code=read_all("mod.wasm",&n);
+    uint8_t *code=read_all(MODULE_FILE,&n);
     wasm_module_t module=wasm_runtime_load(code,n,error,sizeof error);
     if(!module){fprintf(stderr,"%s\n",error);return 1;}
     inst=wasm_runtime_instantiate(module,65536,65536,error,sizeof error);
@@ -172,10 +214,16 @@ int main(void){
     env=wasm_runtime_create_exec_env(inst,65536);
     wasm_function_inst_t init=wasm_runtime_lookup_function(inst,"rmod_init");
     think=wasm_runtime_lookup_function(inst,"rmod_monster_think_v2");
-    wasm_function_inst_t draw=wasm_runtime_lookup_function(inst,"draw_mist");
+    wasm_function_inst_t draw=wasm_runtime_lookup_function(inst,DRAW_CALLBACK);
     assert(env && init && think && draw);
     uint32_t a=99;
     assert(wasm_runtime_call_wasm(env,init,0,&a) && a==0 && exchange && samples);
+#ifdef FZ_UNIFIED
+    assert(stored==15);
+    assert(!wasm_runtime_lookup_function(inst,"draw_mist"));
+    assert(!wasm_runtime_lookup_function(inst,"draw_silver"));
+    assert(!wasm_runtime_lookup_function(inst,"draw_frost"));
+#endif
     for(int round=0;round<10;round++){
         for(uint32_t s=174;s<=686;s+=256){
             assert(tick(s,1,517,0,0,0)==UINT32_MAX);

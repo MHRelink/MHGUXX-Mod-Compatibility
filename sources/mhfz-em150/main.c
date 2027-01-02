@@ -2,7 +2,10 @@
 #include "mod_native_monster.h"
 #include "mod_native_pcm.h"
 #include "rmod_wasm.h"
+#include "../combat/controller.h"
+#ifndef FZ_UNIFIED
 #include "hunt.h"
+#endif
 #include "ai.h"
 #include "voice.h"
 #define FZ_TRACE_PREFIX "em150"
@@ -10,15 +13,17 @@
 #include "../shiginryu/trace.h"
 #include "../shared/corpse.h"
 
+#ifndef FZ_UNIFIED
 static RmMonsterExchangeV2 exchange;
 static int16_t samples[SAMPLE_COUNT+1];
+#endif
 static unsigned voiced;
 static void sound(const RmMonsterFrameV1 *f,int cue) {
     RmPcmV1 c={.size=sizeof c,.op=RM_PCM_STOP,.actor=f->instance};
     if(cue>=0) {
         const unsigned *v=sounds[cue];
         if(!(voiced & (1u<<v[4])))return;
-        c.op=RM_PCM_PLAY;c.first=v[0];c.count=v[1];c.rate=v[2];c.page=v[4];
+        c.op=RM_PCM_PLAY;c.first=v[0];c.count=v[1];c.rate=v[2];c.page=FZ_FROST_PAGE+v[4];
         c.left=c.right=(v[3]/127.f)/(1+f->distance/3000.f);
     }
     if(rm_pcm_v1(&c)<0)rm_log(1,RM_STR("em150: PCM rejected"));
@@ -27,18 +32,24 @@ static void sound(const RmMonsterFrameV1 *f,int cue) {
 #include "scene.h"
 #include "freeze.h"
 
-RM_EXPORT("rmod_init") int init(void) {
+FZ_INIT(frost, samples) {
+#ifndef FZ_UNIFIED
     trace_init();
     if(rm_event_add(RM_STR("host.frame"),0,RM_STR("draw_frost"))<1)return 2;
+#endif
     for(unsigned i=0;i<LENGTH(pages);i++) {
         char name[]="em150_0.pcm";name[6]+=(char)i;
-        if(rm_asset_read(RM_STR(name),samples,sizeof samples)!=(int)pages[i]*2)return 1;
-        RmPcmV1 p={.size=sizeof p,.op=RM_PCM_STORE,.count=pages[i],.samples=samples,.page=i};
+        if(rm_asset_read(RM_STR(name),samples,SAMPLE_COUNT*2+2)!=(int)pages[i]*2)return 1;
+        RmPcmV1 p={.size=sizeof p,.op=RM_PCM_STORE,.count=pages[i],.samples=samples,.page=FZ_FROST_PAGE+i};
         if(!rm_pcm_v1(&p))voiced|=1u<<i;
         else rm_log(1,RM_STR("em150: PCM unavailable"));
     }
     if(!load_particles())return 1;
+#ifdef FZ_UNIFIED
+    return 0;
+#else
     return rm_register_monsters_v2(RM_STR(content),&exchange);
+#endif
 }
 
 typedef struct {
@@ -140,7 +151,7 @@ static void break_state(const RmMonsterViewV2 *v,RmMonsterControlV2 *o) {
     if(cut && !actor.detached)rm_log(0,RM_STR("em150: tail detached"));
     actor.detached=cut;
 }
-RM_EXPORT("rmod_monster_think_v2") uint32_t think(RmMonsterExchangeV2 *x) {
+FZ_THINK(frost)(RmMonsterExchangeV2 *x) {
     const RmMonsterViewV2 *v=&x->view;
     const RmMonsterFrameV1 *f=&v->base;
     RmMonsterControlV2 *o=&x->control;

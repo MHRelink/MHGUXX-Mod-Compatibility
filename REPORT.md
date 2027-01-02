@@ -183,3 +183,12 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | team | [stygian-zinogre](mods/stygian-zinogre/mod.json) | 狱狼龙 | 0.8.0 | native | 15 | 12 |
 | team | [sunbreak-lunagaron](mods/sunbreak-lunagaron/mod.json) | 曙光冰狼龙 | 0.7.0 | native | 0 | 12 |
 | team | [three-palicos](mods/three-palicos/mod.json) | 三只随从猫 | 0.4.2 | native | 15 | 2 |
+
+## 合并版 / Unified WASM builds
+
+上表按独立模块统计。用 `--installed` 检查合并版，按实际版本合并占用。不要同时启用旧模块。
+Use `--installed` for the combined build. Its components are counted only once above.
+
+| 运行 ID | 版本 | 名称 | 入口 | 资源 | 禁止同开 |
+|---|---|---|---|---:|---|
+| mhfz-em140 | 1.0.0 | FZ 狩猎 · 眠鸟、司银龙、冻王龙 | fz-monters.wasm | 166 | hypnoc-forest, fz-monters, mhfz-em150 |
