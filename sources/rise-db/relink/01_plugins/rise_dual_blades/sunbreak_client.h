@@ -66,7 +66,7 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     if(phase==6)return slot==db_vital_slot?db_vital_word:0;
     if(phase==10||phase==11)return slot==db_vital_slot?(phase==10?db_dragon_word:db_dragon_resists):0;
     if(phase==8)return slot==db_vital_slot?db_mantle_word:0;
-    if(phase==SB_VITAL_POLL||phase==SB_MANTLE_POLL){
+    if(phase==SB_VITAL_POLL||phase==SB_MANTLE_POLL||phase==SB_BLIGHT_POLL){
         if(!lookup||slot!=db_vital_slot)return 0;
         const RmInterfaceQuery q={sizeof q,1,SB_MOD,SB_RULES,SB_ABI,sizeof(SbRules)};
         const SbRules *svc=(const SbRules *)lookup(&q);
@@ -159,8 +159,7 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
         }
         if(out->size>=sizeof survival&&survival.survival_tag==SB_SURVIVAL_TAG&&survival.guts<=3)
             db_vital_word|=0x8000u|(survival.guts<<13);
-        if(out->size>=sizeof blood&&blood.blood_tag==SB_BLOOD_TAG&&blood.awakening<=3&&
-           ext->mantle.vital.rite)
+        if(out->size>=sizeof blood&&blood.blood_tag==SB_BLOOD_TAG&&blood.awakening<=3)
             db_vital_word|=blood.awakening<<11;
     }
     if(phase!=SB_TOWN){

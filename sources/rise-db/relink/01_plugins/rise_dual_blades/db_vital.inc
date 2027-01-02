@@ -5,7 +5,7 @@ static struct DbVital {
     unsigned failed,progress,clears,infected,rem,internal;
     bool red_phase;
     unsigned blood,stage; /* 4000 units per HP, separate from healing remainder */
-    float awake;
+    float awake,blight_cd;
     float regen,drain,window,cooldown;
 } db_v;
 static bool db_internal_heal(void){return db_v.internal;}
@@ -40,7 +40,7 @@ static unsigned db_awake_bonus(Word a,bool element){
     if(db_v.stage==1)return (unsigned[]){0,5,5,15}[rank];
     return rank==3&&element?30:(unsigned[]){0,10,20,40}[rank];
 }
-/* Count only qualifying Blood Rite pulses, after healing modifiers but
+/* Count Blood Rite and Bloodblight pulses, after healing modifiers but
  * before the HP cap. The second threshold replaces the first timer. */
 static void db_blood_credit(Word a,unsigned cents){
     if(!(db_vitals&(3u<<11))||db_v.stage==2)return;
@@ -90,6 +90,18 @@ static void db_vital_step(Word a,float dt){
         db_v.stage=db_v.blood=0;
         db_v.awake=0;
         TRACE("[db] awakening expired");
+    }
+    /* Phase 13 is optional. Sample red health before either recovery.
+     * Patch 014 MysteryDebuff[R]Vital, capped before Recovery Up. */
+    Word siphon=(db_vitals&0x8000u)?db_rules(selected,13,0,0):0;
+    if(db_v.blight_cd>0)db_v.blight_cd-=dt;
+    if(siphon&&siphon<=65535&&db_v.blight_cd<=0){
+        bool red=db_berserk_active(a)||(H(a,0x13da)>H(a,0x13d6)&&H(a,0x13da)<=H(a,0x13d8));
+        unsigned cents=siphon*(red?18:9),cap=red?4000:1500;
+        if(cents>cap)cents=cap;
+        db_v.blight_cd=12;
+        db_blood_credit(a,cents);
+        db_grant(a,cents,13);
     }
     if(db_v.cooldown>0)db_v.cooldown-=dt;
     if(rite&&loss)TRACE("[db] rite loss=%u ready=%u",loss,(unsigned)(db_v.cooldown<=0));

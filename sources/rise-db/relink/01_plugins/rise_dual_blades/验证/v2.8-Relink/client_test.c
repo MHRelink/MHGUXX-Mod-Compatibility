@@ -12,7 +12,7 @@ static SbEquipmentSnapshot item;
 #define TWO {MOVE,MOVE}
 static const SbAction db_actions[SB_ACTIONS][SB_OPTIONS]={TWO,TWO,TWO,{MOVE,MOVE,MOVE},TWO};
 static SbSnapshot answer;
-static unsigned awakening,survival,base_tag;
+static unsigned rite=1,awakening,survival,base_tag;
 static unsigned mantle_tag,powder,conditions,conversion;
 static unsigned mail,der,swap_tag,vital_tag,steel;
 static unsigned trigger,foray,tag;
@@ -50,7 +50,7 @@ static int resolve(const SbRequest *r,SbSnapshot *out){
     if(vital_tag){
         assert(capacity>=sizeof(SbVitalSnapshot));
         SbVitalSnapshot *v=(SbVitalSnapshot *)out;
-        v->vital_tag=vital_tag;v->up=2;v->speed=3;v->kushala=steel;v->rite=1;v->lust=2;
+        v->vital_tag=vital_tag;v->up=2;v->speed=3;v->kushala=steel;v->rite=rite;v->lust=2;
         out->size=sizeof *v;
     }
     if(mantle_tag){
@@ -224,6 +224,8 @@ int main(int argc,char **argv){
     base_tag=1;depart();assert(!peek_word(1,12));base_tag=0;
     survival=4;assert((depart()&3)==SB_LOADOUT&&(peek_word(1,6)>>13)==0);
     survival=0;
+    rite=0;assert((depart()&3)==SB_LOADOUT&&((peek_word(1,6)>>11)&3)==3);
+    rite=1;
     awakening=4;assert((depart()&3)==SB_LOADOUT&&!(peek_word(1,6)>>11));
     awakening=0;
     conversion=4;assert((depart()&3)==SB_LOADOUT&&!peek_word(1,10)&&!peek_word(1,11));
