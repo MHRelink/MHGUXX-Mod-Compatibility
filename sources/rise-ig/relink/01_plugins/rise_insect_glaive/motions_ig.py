@@ -329,6 +329,11 @@ def assets(run):
             # handles the lip, while airborne exits use their own velocity.
             wall_tracks[mid]=original
             root['values']=[(0.,0.,0.,1.)]*len(original)
+        elif mid==176:
+            # MOT176 is the planted recovery. GU has already resolved contact.
+            # Keep the skeleton and duration, remove authored XZ travel.
+            assert free[j]==163 and len(original)==129
+            root["values"]=[(0.,0.,0.,1.)]*len(original)
         else:root['values']=bm.relative_root(original,keep_y=False)
         clip.update(native_index=2,loop_in_engine=mid in loop_ids)
         clips.append(clip)

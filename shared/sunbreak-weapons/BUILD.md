@@ -4,7 +4,7 @@
 
 ## 构建准备
 
-2026-12-31 开发快照，目标为 MHGU 1.4.0、Relink API 1、Native ABI 17。Akumi-xu 授权公开源代码并由 MHRelink 团队共同修改。保留各文件原有署名与第三方许可。各模块独立加载。
+2027-01-02 开发快照，目标为 MHGU 1.4.0、Relink API 1、Native ABI 17。Akumi-xu 授权公开源代码并由 MHRelink 团队共同修改。保留各文件原有署名与第三方许可。各模块独立加载。
 
 在仓库根目录运行以下命令。选用已有父目录下尚不存在的目标。脚本只准备源码，可直接在仓库内阅读和检查登记。
 
@@ -24,7 +24,7 @@ python -B shared/sunbreak-weapons/assemble.py ../sunbreak-review
 
 ## Build setup
 
-This 2026-12-31 source snapshot targets MHGU 1.4.0, Relink API 1 and Native ABI 17. Akumi-xu authorizes public hosting and edits by the MHRelink team. Retain existing credits and third-party notices. Each module loads independently.
+This 2027-01-02 source snapshot targets MHGU 1.4.0, Relink API 1 and Native ABI 17. Akumi-xu authorizes public hosting and edits by the MHRelink team. Retain existing credits and third-party notices. Each module loads independently.
 
 Run the command above at the repository root with a new destination outside the checkout. It assembles the three trees and reuses the public inputs in [inputs.json](inputs.json). Review all three consumers if those inputs change. Automatic impact analysis follows explicit `uses` only. W13 uses the Horn pace rules, Hammer view and menu templates and Dual Blades timing helpers. W12 also uses the Hammer menu and wire generators. All three build the same Item Box layout. The Relink hosts service the internal `forge.h` interface.
 

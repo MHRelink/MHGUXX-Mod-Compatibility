@@ -8,12 +8,14 @@ struct Keys {
 static struct {const struct Gate *g;struct Keys keys;struct KinLink link;} queue;
 static struct KinLink pair_link,mark_link;
 static bool stow_pending,dance_hold;
+static float return_press;
+static bool return_up;
 static Word stow_held;
 static Word mark_chord;
 static bool mark_release;
 static struct {Word bits,edge,mod,pair;float delay,hold;bool spent,tap,valid,read,giveback;} buttons;
 static void abandon_input(void){
-    queue.g=0;stow_pending=false;stow_held=0;dance_hold=false;
+    queue.g=0;stow_pending=false;stow_held=0;dance_hold=return_up=false;
     mark_chord=0;mark_release=false;
     buttons.pair=0;buttons.tap=false;buttons.spent=true;
 }
@@ -301,13 +303,23 @@ static bool command(Word a,unsigned source,float f){
        arrived early. Require a fresh press in this dance and continued
        hold through the pre-input boundary. Never repeat a prior A. */
     if(source==4134&&node==4134){
-        if(buttons.spent||buttons.pair||queue.g||!buttons.valid||
-           !(buttons.bits&A)||((buttons.bits|buttons.edge)&(0x100|X|Y|ROLL|R|ZR|ZL)))
-            dance_hold=false;
-        else if(buttons.edge&A) dance_hold=key.cmd==1&&f>=10.f&&f<20.f;
+        bool rear=aerial_count==1&&return_path.valid&&H(a,0x1410)>=50&&
+            (uint16_t)(H(a,0x140c)-0xc000+4096)<=8192;
+        /* A stop can swallow the pressed bit. Infer a rising edge only
+           from an observed release in this bounce, never inherited A. */
+        bool held=(buttons.bits&A)!=0;
+        bool clear=buttons.valid&&!buttons.spent&&!buttons.pair&&!queue.g&&
+            !((buttons.bits|buttons.edge)&(0x100|X|Y|ROLL|R|ZR|ZL));
+        bool rising=return_up&&held&&rear&&f<10.f&&!key.cmd;
+        return_up=clear&&!held;
+        if(!clear||!held)dance_hold=false;
+        else if((buttons.edge&A)||rising){
+            return_press=f;
+            dance_hold=(key.cmd==1||rising)&&f>0.f&&(rear||f>=10.f)&&f<20.f;
+        }
         else if(dance_hold&&f>=20.f){
             dance_hold=false;
-            if(!key.cmd)key.cmd=1;
+            if(!key.cmd&&return_press>=10.f)key.cmd=1;
         }
     }
     if(queue.g&&queue.link.actor&&!same_kin_link(a,&queue.link))queue.g=0;
@@ -338,11 +350,18 @@ static bool command(Word a,unsigned source,float f){
             finish(a,1,H(a,0x1410)>=50?3:2);return true;
         }
     }
+    /* A late finisher can leave only 1-12 dance frames before the
+       deliberate rear+A return. Confirm a short hold in this bounce.
+       Reserve the normal gate, never start the attack ahead of F30. */
+    bool early_return=source==4134&&node==4134&&aerial_count==1&&
+        return_path.valid&&dance_hold&&f<20.f&&f>=return_press+(return_press<6.f?3.f:6.f)&&
+        H(a,0x1410)>=50&&(uint16_t)(H(a,0x140c)-0xc000+4096)<=8192;
+    if(early_return&&!key.cmd){key.cmd=1;dance_hold=false;}
     if(key.cmd){
         buttons.spent=true;
         for(unsigned i=0;i<m->n;i++){
             const struct Gate *g=gates+m->first+i;
-            if(!accepts(g,&key)||f+g->pre<g->begin||(g->end&&f>=g->end))continue;
+            if(!accepts(g,&key)||(f+g->pre<g->begin&&!(early_return&&g->cmd==1&&g->begin==30))||(g->end&&f>=g->end))continue;
             unsigned target=g->cmd==23?0:choose(g->to,a,&key);
             if(g->cmd!=23&&!can_enter(a,target))continue;
             if(f>=g->begin)return commit(a,g,&key);

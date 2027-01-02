@@ -21,6 +21,17 @@ def image(elf,run):
         walk,=table.get_symbol_by_name('w13_walk_back')
         stride=walk['st_value']
         wrist,=table.get_symbol_by_name('ig_wrist')
+        insect,=table.get_symbol_by_name('insect')
+        wing=insect['st_value']
+        silk,=table.get_symbol_by_name('silk_frame')
+        fx=silk['st_value']
+        if silk['st_size']!=332 or fx%4 or not any(
+              seg['p_flags']&2 and seg['p_vaddr']<=fx and fx+332<=seg['p_vaddr']+seg['p_memsz']
+              for seg in segments):raise ValueError('invalid W13 silk sample area')
+        if insect['st_size']!=64 or wing%4 or not any(
+              seg['p_flags']&2 and seg['p_vaddr']<=wing and wing+64<=seg['p_vaddr']+seg['p_memsz']
+              for seg in segments):
+            raise ValueError('invalid W13 wirebug sample area')
         packet=wrist['st_value']
         if wrist['st_size']!=60 or packet%4 or not any(
               seg['p_flags']&2 and seg['p_vaddr']<=packet and packet+60<=seg['p_vaddr']+seg['p_memsz']
@@ -46,6 +57,8 @@ def image(elf,run):
     if missing:raise RuntimeError(('unresolved service',missing))
     with (run/'stride_entry.h').open('w',encoding='ascii') as header:
         print(f'#define ENTRY_w13_walk_back {stride}u',file=header)
+        print(f'#define ENTRY_insect {wing}u',file=header)
+        print(f'#define ENTRY_silk_frame {fx}u',file=header)
         print(f'#define ENTRY_ig_wrist {packet}u',file=header)
     with (run/'logic.h').open('w') as header:
         for name in ['init','render','hm_editor','hm_update']:
@@ -66,7 +79,7 @@ def media(run):
     for script,args,products in [
         ('w13_pad.py',[run],[run/'ig_pad.h',run/'ig_pad.csv']),
         ('w13_lens_keys.py',[run,run,'--contacts','--gu-framing'],[run/'hm_lens.h',run/'ig_contact_lens.h']),
-        ('w13_vfx.py',[run,run/'source_events.csv'],[fx/'rise_ig_fx.arc',run/'ig_vfx.h']),
+        ('w13_vfx.py',[run,run/'source_events.csv'],[fx/'rise_ig_fx.arc',run/'ig_vfx.h',run/'ig_cells.h']),
         ('w13_sfx.py',[run,run],[run/'sound/arc/forge/rise_ig_se.arc',run/'ig_se.h'])]:
         if any(p.resolve()!=p for p in products):raise ValueError(script)
         if not any(p.exists() for p in products):
@@ -85,6 +98,14 @@ def build(run,trace=False,android=True,aim_trace=False):
     anchor=run/'ig_part.h'
     if anchor.resolve()!=anchor:raise ValueError('redirected part header')
     anchor.write_text(pin.replace('struct FiringPin','struct IgPart'),encoding='utf-8')
+    swarm=run/'swarm_data.h'
+    if swarm.resolve()!=swarm:raise ValueError('redirected W13 swarm asset')
+    if not swarm.is_file():subprocess.run([sys.executable,'-B',HERE/'swarm_ig.py',run],check=True)
+    pair=[run/name for name in ('bug_motion.h','bug_data.h')]
+    if not any(p.exists() for p in pair):
+        subprocess.run([sys.executable,'-B',HERE.parent/'rise_hunting_horn/wire_model.py',run],check=True)
+    if not all(p.is_file() and p.resolve()==p for p in pair):
+        raise ValueError('invalid W13 wirebug assets')
     wrist=run/'ig_wrist_assets.h'
     if wrist.resolve()!=wrist:raise ValueError('redirected W13 effect header')
     if not wrist.is_file():

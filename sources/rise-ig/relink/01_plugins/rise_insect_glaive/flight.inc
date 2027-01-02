@@ -197,7 +197,9 @@ static struct {
 } return_path;
 static struct {
     float x,z,start_x,start_z;
-    bool valid,adjusting;
+    float px,pz,vx,vz;
+    float cx,cz,first_x,first_z,cvx,cvz,inset_x,inset_z;
+    bool valid,adjusting,sampled,relative,departing;
 } plunge;
 static float wire_length(float,float,float);
 #include "w13_follow.inc"
@@ -210,11 +212,39 @@ static bool returning(Word a,float *dx,float *dz){
        U(m,0x498)!=return_path.map)return false;
     *dx=F(m,0x40)-F(a,0x40);*dz=F(m,0x48)-F(a,0x48);
     float d=(*dx)*(*dx)+(*dz)*(*dz);
-    return d>1.f&&d<850.f*850.f;
+    bool rear=(uint16_t)(H(a,0x140c)-0xc000+4096)<=8192;
+    float limit=rear?1650.f:850.f;
+    return d>1.f&&d<limit*limit;
 }
 static uint16_t return_yaw(Word a,uint16_t yaw){
     if((uint16_t)(H(a,0x140c)-0xc000+4096)<=8192)return return_path.reverse;
     return yaw;
+}
+/* A neutral high vault can pass over a low target before strike 43.
+   Shorten the approach without rotating or changing the hit volume. */
+static void first_pass(Word a,const struct Move *m){
+    if(!m->cut||H(a,0x1410)>=50||blocked())return;
+    float height=F(a,0x44)-F(a,0x10f0);
+    Word pool=U(base,0x1851fe0);
+    if(!pool||!(height>600.f&&height<850.f))return;
+    unsigned yaw=H(a,0xfec);
+    float x=hm_hud_sine(yaw),z=hm_hud_sine(yaw+16384),front=540.f;
+    for(unsigned i=0;i<10;i++){
+        Word t=U(pool,0x1c+i*4);
+        if(!in_zone(a,t)||!U(t,0x1428))continue;
+        /* Runtime monster scale, as in Relink emtrace. */
+        float scale=F(t,0x60);
+        if(!(scale>0.f&&scale<.95f))continue;
+        float dx=F(t,0x40)-F(a,0x40),dz=F(t,0x48)-F(a,0x48);
+        float gap=x*dx+z*dz,side=x*dz-z*dx;
+        float floor=F(t,0x44)-F(a,0x10f0);
+        if(gap>150.f&&gap<front&&side*side<145.f*145.f&&floor>-80.f&&floor<120.f)
+            front=gap;
+    }
+    if(front>=540.f)return;
+    float speed=clampf((front+215.f)/m->cut,5.f,m->accel[2]);
+    F(a,0x1010)=x*speed;F(a,0x1018)=z*speed;
+    F(a,0x1014)-=clampf((height-570.f)/m->cut,0.f,1.15f);
 }
 static void return_pass(Word a,const struct Move *m){
     float dx,dz;
@@ -222,14 +252,29 @@ static void return_pass(Word a,const struct Move *m){
     uint16_t yaw=return_yaw(a,H(a,0xfec));
     float x=hm_hud_sine(yaw),z=hm_hud_sine(yaw+16384);
     float along=x*dx+z*dz,side=x*dz-z*dx;
-    if(!(along>0.f&&side*side<2.25f*along*along))return;
     float d=wire_length(dx,0,dz);
+    /* A deliberate return can cross the original line while the camera
+       turns. Sideways manual launches retain the narrower correction. */
+    bool rear=(uint16_t)(H(a,0x140c)-0xc000+4096)<=8192;
+    if(d>=850.f&&along<.65f*d)return;
+    bool cross=rear&&along>-.94f*d&&along<.56f*d;
+    if(!cross&&!(along>0.f&&side*side<2.25f*along*along))return;
     int diff=(int16_t)(wire_aim_heading(dx,dz,yaw)-yaw);
-    yaw+=(int)clampf(diff*.86f,-6554.f,6554.f);
-    float speed=clampf((d+194.f)/m->cut,3.65f,m->accel[2]);
+    yaw+=cross?diff:(int)clampf(diff*.86f,-6554.f,6554.f);
+    float speed=clampf((d+194.f)/m->cut,3.65f,rear?21.f:m->accel[2]);
     face(a,yaw);
     F(a,0x1010)=hm_hud_sine(yaw)*speed;
     F(a,0x1018)=hm_hud_sine(yaw+16384)*speed;
+    if(rear){
+        chase.target=return_path.target;chase.uid=return_path.uid;
+        chase.pose=return_path.pose;chase.map=return_path.map;
+        chase.x=chase.origin_x=F(chase.target,0x40);
+        chase.z=chase.origin_z=F(chase.target,0x48);
+        chase.dx=hm_hud_sine(yaw);chase.dz=hm_hud_sine(yaw+16384);
+        chase.sampled=chase.active=chase.back=true;
+        chase.forward=chase.wing=false;chase.resample=0;
+        chase.vx=chase.vz=chase.side=chase.advance=0.f;
+    }
     float height=F(a,0x44)-F(a,0x10f0);
     if(height>760.f)F(a,0x1014)-=clampf((height-760.f)/m->cut,0.f,1.15f);
     TRACE("[ig] return distance=%d speed100=%d stick=%u yaw=%u",(int)d,(int)(speed*100),H(a,0x140c),yaw);
@@ -245,13 +290,65 @@ static void plumb(Word a,float dt){
         if(!part_at(a,3,&px,&pz))plunge.adjusting=false;
         else{
             float dx=px-plunge.start_x,dz=pz-plunge.start_z,d=wire_length(dx,0,dz);
-            if(!(d<=260.f))plunge.adjusting=false;
+            /* Keep translation separate from swing of the last joint.
+               A distant joint may relay motion but cannot pull a stationary
+               hunter to a different part of the monster. */
+            Word target=part.anchor.target;
+            float cx=F(target,0x40),cz=F(target,0x48);
+            if(!plunge.sampled){
+                plunge.first_x=cx;plunge.first_z=cz;
+                plunge.relative=d>260.f;
+                if(handoff.continuous&&handoff.target==target&&same_finish(a)){
+                    plunge.cvx=handoff.vx;plunge.cvz=handoff.vz;
+                }else plunge.cvx=plunge.cvz=0.f;
+                plunge.inset_x=plunge.inset_z=0.f;
+                /* Recover only the excess outside the monster's core,
+                   and only where the struck volume is also inward. */
+                float rx=cx-plunge.start_x,rz=cz-plunge.start_z;
+                float gap=wire_length(rx,0,rz);
+                if(plunge.relative&&gap>460.f&&dx*rx+dz*rz>.45f*d*gap){
+                    float k=clampf(gap-420.f,0.f,gap>750.f?370.f:180.f)/d;
+                    plunge.inset_x=dx*k;plunge.inset_z=dz*k;
+                }
+            }
+            float tx=cx-plunge.first_x,tz=cz-plunge.first_z;
+            float mx=cx-plunge.cx,mz=cz-plunge.cz;
+            bool step=plunge.sampled&&dt<=4.f;
+            float gx=cx-plunge.start_x,gz=cz-plunge.start_z;
+            float gap=wire_length(gx,0,gz);
+            if(!(d<1650.f&&gap<2050.f&&tx*tx+tz*tz<1100.f*1100.f)||
+               (step&&!(mx*mx+mz*mz<42.f*42.f*dt*dt)))plunge.adjusting=false;
             else{
+                /* Extrapolate only continuous late wind-up movement. */
+                if(step)plunge.cvx=lead_speed(plunge.cvx,mx,dt);
+                if(step)plunge.cvz=lead_speed(plunge.cvz,mz,dt);
+                plunge.departing=gap>740.f||(gap>400.f&&gx*plunge.cvx+gz*plunge.cvz>gap*5.f);
+                plunge.cx=cx;plunge.cz=cz;
+                mx=px-plunge.px-mx;mz=pz-plunge.pz-mz;
+                bool smooth=plunge.sampled&&dt<=4.f&&mx*mx+mz*mz<625.f*dt*dt;
+                plunge.vx=smooth?lead_speed(plunge.vx,mx,dt):0.f;
+                plunge.vz=smooth?lead_speed(plunge.vz,mz,dt):0.f;
+                plunge.px=px;plunge.pz=pz;plunge.sampled=true;
+                float ahead=clampf(52.f-air.age,0.f,12.f);
+                dx+=clampf(plunge.vx*ahead,-80.f,80.f);
+                dz+=clampf(plunge.vz*ahead,-80.f,80.f);
+                if(plunge.relative){dx=tx+plunge.inset_x;dz=tz+plunge.inset_z;}
+                float horizon=clampf(56.f-air.age,0.f,14.f);
+                dx+=clampf(plunge.cvx*horizon,-110.f,110.f);
+                dz+=clampf(plunge.cvz*horizon,-110.f,110.f);
+                d=wire_length(dx,0,dz);
+                float limit=165.f+clampf(wire_length(plunge.vx,0,plunge.vz)*12.f,0.f,60.f);
                 float margin=clampf(part.anchor.radius*.5f,32.f,65.f);
-                float k=d>margin?clampf((d-margin)/d,0.f,165.f/d):0.f;
+                if(plunge.relative){limit=250.f;margin=0.f;}
+                else if(tx*tx+tz*tz>400.f){
+                    limit=250.f;margin*=.45f;
+                }
+                if(plunge.departing)limit=440.f;
+                float k=d>margin?clampf((d-margin)/d,0.f,limit/d):0.f;
                 float sx=plunge.start_x+dx*k-plunge.x,sz=plunge.start_z+dz*k-plunge.z;
                 float step=wire_length(sx,0,sz);
-                float pace=step>4.f*dt?4.f*dt/step:1.f;
+                float rate=plunge.departing?10.5f:5.5f;
+                float pace=step>rate*dt?rate*dt/step:1.f;
                 plunge.x+=sx*pace;plunge.z+=sz*pace;
                 if(air.age<=dt||air.age+dt>=43.f)
                     TRACE("[ig] landing gap=%d offset=%d,%d",(int)d,
@@ -267,7 +364,8 @@ static void plumb(Word a,float dt){
         return;
     }
     float k=clampf(.85f/dt,0.f,1.f);
-    if(d*k>6.f)k=6.f/d;
+    float cap=node==4140&&plunge.departing?11.f:6.f;
+    if(d*k>cap)k=cap/d;
     F(a,0x1010)=x*k;F(a,0x1018)=z*k;
 }
 static void air_start(Word a,unsigned id,unsigned prev){
@@ -275,13 +373,16 @@ static void air_start(Word a,unsigned id,unsigned prev){
     if(id==4140&&prev==4134&&H(a,0x1410)<50){
         plunge.x=F(a,0x40);plunge.z=F(a,0x48);plunge.valid=true;
         plunge.start_x=plunge.x;plunge.start_z=plunge.z;
+        plunge.sampled=plunge.departing=false;
         plunge.adjusting=aerial_count==3&&part.stage==3;
     }else if(id!=4137||prev!=4140)plunge.valid=false;
     const struct Move *m=move(id);
     if(m->flight&&!m->start)launch(a,m->accel);
+    if(id==4091&&!aerial_count&&prev!=4134)first_pass(a,m);
+    if(id==4091&&prev==4134&&aerial_count==2)reach_pass(a,m);
     if(return_path.valid&&prev==4134&&id==4091&&aerial_count==1)
         return_pass(a,m);
-    if(id!=4134||prev!=4094)return_path.valid=false;
+    if(id!=4134||!enhanced_finish(prev))return_path.valid=false;
     switch(id){
     case 4010: case 4012: air_bonus(false,false);break;
     case 4134: case 4221: case 4222: air_bonus(true,false);break;
@@ -341,7 +442,9 @@ static void dance_drift(Word a,float dt){
         yaw=return_yaw(a,yaw);
         x=hm_hud_sine(yaw);z=hm_hud_sine(yaw+16384);
         float gap=dx*x+dz*z;
-        if(gap>0.f&&gap<320.f)pace=clampf((gap-155.f)*.06f,0.f,6.f);
+        if((uint16_t)(H(a,0x140c)-0xc000+4096)<=8192&&
+           gap<.56f*wire_length(dx,0,dz))pace=0.f;
+        else if(gap>0.f&&gap<320.f)pace=clampf((gap-155.f)*.06f,0.f,6.f);
     }
     /* Cancel the old component on a reversal without accelerating
        beyond the normal full-stick speed. */
@@ -379,6 +482,7 @@ static void fly(Word a,float f,float dt){
     }
     if(!air.live)return;
     air.age+=dt;
+    if(node==4134||node==4091||node==4140)dance_bridge(a,dt);
     if(node==4091||node==4134)pursue(a,f,dt);
     if(node==4140||node==4137){plumb(a,dt);return;}
     if(node==4134){dance_drift(a,dt);return;}

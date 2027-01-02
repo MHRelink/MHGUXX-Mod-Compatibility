@@ -76,7 +76,36 @@ static void attempt(unsigned pc,int edit,float value,unsigned action,unsigned te
     around_arm(&c,&api,hooks+i);
     assert(!active&&c.via==called&&c.called==1&&c.ret==0x98abcdef);
 }
+
+// The camera calls never replace GU. A successful ARM entry that
+// returns before invoking its continuation must not strand the chain.
+static int camera_arm(const RmHostApi *api,RmCallHandle *call,const RmArmEntry *spec){
+    assert(active&&active->call==call&&!active->called);
+    unsigned mode=call->reject;
+    if(mode&1){
+        Cpu c={0};
+        assert(next_arm(api,active->b,&c)==RM_GUEST_RETURN);
+        assert(c.r[0]==0x98abcdef);
+    }
+    return (mode&2)?-1:0;
+}
+static void camera_chain(void){
+    const RmHostApi host_api={.call_next=next,.call_result=result};
+    RmCallArmFn saved=arm;
+    arm=camera_arm;
+    const uint32_t sites[]={0x21a90,0x22350,0x2e846c};
+    for(unsigned i=0;i<3;i++)for(int mode=0;mode<4;mode++){
+        Binding b={.site=sites[i],.entry=37,.edit=edited_register(sites[i])};
+        RmCallHandle call={.other=37.25f};
+        call.reject=mode;
+        around_arm(&call,&host_api,&b);
+        assert(!active&&call.called==(i<2||mode!=0));
+    }
+    arm=saved;
+    puts("Camera start/end forwarded once with and without guest continuation or entry failure. Explicit floor handling preserved.");
+}
 int main(void){
+    camera_chain();
     arm=fake_arm;call_origin=origin;float_arg=getf;set_float_arg=setf;
     hooks[used++]=(Binding){.entry=555,.edit=edited_register(0x2a5ce4)};
     hooks[used++]=(Binding){.entry=777,.edit=edited_register(0x28015c)};

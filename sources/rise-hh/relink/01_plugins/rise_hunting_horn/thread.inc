@@ -1,11 +1,16 @@
 /* GU's type 1 emitter stores two sets of control points relative to
  * separate particle origins. Only a verified HH instance is editable. */
 static Call original_thread;
+#include "insect_frame.h"
+#include "bug_motion.h"
+static struct BugFrame insect __attribute__((used));
 enum CordKind { C_NONE,C_DASH,C_HANG,C_ESCAPE,C_SLIDE,C_LEAP,C_QUAKE };
 static struct {
     Word actor,manager,proof,child;
     unsigned area,kind;
-    float at[3],age;
+    float at[3],age,wrist[3];
+    float clock,origin[3];
+    bool sampled;
     bool visible;
 } cord;
 static bool own_cord(Word a){
@@ -44,9 +49,12 @@ static void place_thread(Word g,Word effect){
         x[i]=F(arm,48+4*i);
         float gap=x[i]-F(a,0x40+4*i);
         if(!(gap>=-350&&gap<=350))return;
-        v[i]=cord.at[i]-x[i];square+=v[i]*v[i];
+        v[i]=(insect.actor==a&&insect.kind==kind?insect.position[i]:cord.at[i])-x[i];square+=v[i]*v[i];
     }
+    cord.sampled=false;
     if(!(square>100&&square<9000000))return;
+    for(unsigned i=0;i<3;i++)cord.wrist[i]=x[i];
+    cord.sampled=true;
     for(unsigned i=0;i<13;i++){
         float t=i/12.f;
         float slack=t*(1.f-t)*(kind==C_QUAKE?9.f:kind==C_HANG?13.f:23.f);
@@ -84,12 +92,77 @@ static unsigned cord_window(float f){
     if(node==4059&&anchor.target&&f<80)return C_QUAKE;
     return C_NONE;
 }
+static struct {Word actor;float age,from[3];} departing;
+static bool wrist_now(Word a,unsigned kind,float p[3]){
+    Word q=U(U(a,0),0xd0);
+    unsigned joint=kind==C_HANG||kind==C_ESCAPE?12:8;
+    Word h=q?((Call)(uintptr_t)q)(a,joint,0,0):0;
+    if(!h)return false;
+    for(unsigned i=0;i<3;i++){
+        p[i]=F(h,48+4*i);
+        float gap=p[i]-F(a,0x40+4*i);
+        if(!(gap>=-350&&gap<=350))return false;
+    }
+    return true;
+}
+// Retire on the same actor and in the same area only. A transition,
+// another cast or a resource handoff cannot inherit the previous ribbon.
+static void return_wing(Word a,float dt){
+    if(!departing.actor)return;
+    float hand[3];
+    Word m=U(base,0x184d750);
+    if(!insect.enabled||a!=departing.actor||owner!=a||!bound(a)||action_locked(a)||
+       insect.area!=B(a,0x1054)||!m||U(m,0x54)!=insect.camera||U(insect.camera,0x85c)!=a||
+       !wrist_now(a,insect.kind,hand)||(departing.age+=dt)>=10){
+        departing.actor=0;return;
+    }
+    float t=departing.age*.1f;
+    float u=t*t*(3-2*t);
+    for(unsigned i=0;i<3;i++)insect.position[i]=departing.from[i]+u*(hand[i]-departing.from[i]);
+    insect.position[1]+=t*(1-t)*120;
+    for(unsigned i=0;i<3;i++)insect.hand[i]=hand[i];
+    insect.release=t;insect.age+=dt;insect.actor=a;
+}
+static bool wing_pose(Word a){
+    if(!insect.enabled||!own_cord(a)||cord.kind==C_QUAKE)return false;
+    Word m=U(base,0x184d750),camera=m?U(m,0x54):0;
+    if(!camera||U(camera,0x85c)!=a||!wrist_now(a,cord.kind,insect.hand))return false;
+    float age=cord.clock;
+    if(!(age>=0&&age<100000.f))return false;
+    float phase=age-80.f*(unsigned)(age/80.f);
+    unsigned k=(unsigned)phase;
+    if(k>=80)return false;
+    float d[3];
+    for(unsigned i=0;i<3;i++)
+        d[i]=86.f*(bug_offset[k][i]+(phase-k)*(bug_offset[k+1][i]-bug_offset[k][i]));
+    float sn=insect.sn,cs=insect.cs;
+    float off[]={-cs*d[0]-sn*d[2],d[1],sn*d[0]-cs*d[2]};
+    // Keep the outer wings clear of the stock health bar in the default
+    // hanging camera. No changes to field.anchor, cord.at or the camera.
+    if(cord.kind==C_HANG)off[1]-=34.f;
+    float t=age/9.f;
+    if(t>1||cord.kind==C_HANG)t=1;
+    t=t*(2-t);
+    for(unsigned i=0;i<3;i++){
+        float start=cord.origin[i];
+        insect.position[i]=start+t*(cord.at[i]+off[i]-start);
+    }
+    insect.camera=camera;insect.area=cord.area;insect.age=age;
+    insect.kind=cord.kind;insect.release=0;insect.actor=a;
+    return true;
+}
 static void move_cord(Word a,float dt){
     unsigned kind=a&&bound(a)&&fx.line&&current_bank()?cord_window(F(a,0x500)):0;
     if(kind==C_QUAKE&&!tether_point(a,cord.at))kind=0;
     bool keep=kind&&cord.kind==kind&&own_cord(a);
+    if(!kind&&cord.actor&&insect.enabled&&insect.kind==cord.kind&&insect.camera&&
+       insect.area==cord.area&&own_cord(a)&&bound(a)&&cord.kind!=C_QUAKE&&insect.age==cord.clock){
+        departing.actor=a;departing.age=0;
+        for(unsigned i=0;i<3;i++)departing.from[i]=insect.position[i];
+    }
     if(cord.actor&&(!keep||cord.age>=105.f))clear_cord();
-    if(!kind)return;
+    if(!kind){return_wing(a,dt);return;}
+    departing.actor=0;
     if(!cord.actor){
         float from[]={F(a,0x40),F(a,0x44)+100.f,F(a,0x48)};
         if(kind==C_DASH)for(unsigned i=0;i<3;i++)cord.at[i]=field.anchor[i];
@@ -101,25 +174,74 @@ static void move_cord(Word a,float dt){
             cord.at[1]=from[1]+up;
             cord.at[2]=from[2]+ahead*hm_hud_sine(yaw+16384);
         }
-        Word proof=light(a,FX_LINE,from);
-        if(!proof)return;
+        bool scene=insect.enabled&&kind!=C_QUAKE;
+        Word proof=scene?0:light(a,FX_LINE,from);
+        if(!scene&&!proof)return;
         cord.actor=a;cord.kind=kind;cord.proof=proof;cord.manager=fx.manager;
-        cord.area=B(a,0x1054);cord.age=0;cord.visible=false;
-        if(!keep)light(a,FX_LINK,from);
+        cord.area=B(a,0x1054);cord.age=0;cord.visible=cord.sampled=false;
+        if(!keep){
+            cord.clock=0;
+            ++insect.sequence;
+            unsigned yaw=H(a,0xfec);
+            insect.sn=hm_hud_sine(yaw);insect.cs=hm_hud_sine(yaw+16384);
+            insect.camera=0;
+            if(!insect.enabled||!wrist_now(a,kind,cord.origin))
+                for(unsigned i=0;i<3;i++)cord.origin[i]=from[i];
+            light(a,FX_LINK,from);
+        }
     }
     float elapsed=cord.age;
-    cord.age+=dt;
-    if(!elapsed||(unsigned)(elapsed/12)!=(unsigned)(cord.age/12))
-        light(a,kind==C_QUAKE?FX_SPIKE:FX_WIRE,cord.at);
+    cord.age+=dt;cord.clock+=dt;
+    if(kind==C_QUAKE){
+        if(!elapsed||(unsigned)(elapsed/12)!=(unsigned)(cord.age/12))light(a,FX_SPIKE,cord.at);
+        return;
+    }
+    unsigned beat=(unsigned)(cord.age/5);
+    bool solid=wing_pose(a);
+    if(!solid&&!cord.proof&&!cord.child){
+        float from[]={F(a,0x40),F(a,0x44)+100.f,F(a,0x48)};
+        cord.proof=light(a,FX_LINE,from);
+    }
+    if(solid&&(cord.proof||cord.child)){
+        Word old=cord_effect();
+        if(old&&U(U(old,0),0x70)==base+0x9bd2d4)call(0x9bd2d4,old,0,0,0);
+        cord.proof=cord.child=0;
+    }
+    if(!solid&&(!elapsed||(unsigned)(elapsed/5)!=beat))
+        light(a,beat&1?FX_WING:FX_WIRE,cord.at);
+    // One validated wrist sample per update. Never allocate in the draw hook.
+    if(solid&&kind!=C_HANG&&cord.clock>=9&&cord.clock-dt<9)light(a,FX_ARRIVE,insect.position);
+    if(!solid&&cord.sampled&&kind!=C_HANG&&elapsed<24&&
+       (unsigned)(elapsed/3)!=(unsigned)(cord.age/3)){
+        float t=cord.age/24.f;
+        if(t>1)t=1;
+        float at[3];
+        for(unsigned i=0;i<3;i++)at[i]=cord.wrist[i]+t*(cord.at[i]-cord.wrist[i]);
+        light(a,FX_DUST,at);
+        if(t>=1){
+            light(a,FX_ARRIVE,cord.at);
+            for(unsigned j=0;j<4;j++){
+                unsigned angle=j*16384+4096;
+                float dot[]={cord.at[0]+42*hm_hud_sine(angle),cord.at[1]+43*hm_hud_sine(angle+16384),cord.at[2]};
+                light(a,FX_SPRAY,dot);
+            }
+        }
+    }
+    cord.sampled=false;
 }
 static void lights_tick(Word a,float dt){
-    if(!a||!dt||action_locked(a))return;
+    if(!a||action_locked(a)){departing.actor=0;return;}
+    if(!dt){
+        if(cord.actor&&bound(a))wing_pose(a);
+        else return_wing(a,0);
+        return;
+    }
     if(cord.actor&&!current_bank()){
         cord.actor=cord.proof=cord.child=0;
         cord.kind=C_NONE;
     }
     load_lights();
-    if(!current_bank())return;
+    if(!current_bank()){departing.actor=0;return;}
     move_cord(a,dt);
     const struct Cocoon *objects[]={&bead,&bloom};
     for(unsigned j=0;j<2;j++){
@@ -130,5 +252,6 @@ static void lights_tick(Word a,float dt){
         float at[]={q->pos[0],q->pos[1]+60.f,q->pos[2]};
         unsigned id=j?(q->age<BLOOM_START?FX_WAIT:FX_EGG0+egg_rank(q->energy)):FX_SEED;
         light(a,id,at);
+        light(a,j?FX_BLOOM:FX_COCOON,at);
     }
 }

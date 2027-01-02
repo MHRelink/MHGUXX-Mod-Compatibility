@@ -281,7 +281,9 @@ static void check_pose_boundary(Word a,unsigned pass){
     if(!a||a!=owner||context_changed())return;
     float f=F(a,0x500);
     bool slap=node==3982&&bound(a);
-    if(!(f>=0.f&&(slap?f<lengths[move(node)->clip]:f<=1.25f)))return;
+    unsigned slot=H(a,0x4b4);
+    bool draw_clip=!active&&(slot==0x500+slots[clip_for[2]]||slot==0x500+slots[clip_for[3]]);
+    if(!(f>=0.f&&(slap?f<lengths[move(node)->clip]:draw_clip||f<=1.25f)))return;
     bool redirect=bound(a)&&(node==2930||node==4005);
     unsigned cell=0,joint=12;
     if(slap){
@@ -328,12 +330,17 @@ static void check_pose_boundary(Word a,unsigned pass){
         float diff=__builtin_fabsf(F(model,0xb0+16*i+4*k)-F(model,0x60+4*i)*v);
         if(diff>peak)peak=diff;
     }
-    if(pass==2&&joint==8)
+    if(pass==2&&!redirect)
         TRACE("[hh] publication serial=%u mot=%u frame=%x parent=%x world=%x",
               place_serial,motid[cell],U(a,0x500),pose_tag(arm),pose_tag(model+0xb0));
     if(slap){
         TRACE("[hh] slap pass=%u f100=%u joint=%u err10000=%u axis100000=%u",
               pass,(unsigned)(f*100.f),U(model,0x13cc),error,(unsigned)(peak*100000.f+.5f));
+        return;
+    }
+    if(draw_clip&&f>1.25f){
+        TRACE("[hh] draw pass=%u mot=%u f100=%u expected=%u joint=%u err10000=%u axis100000=%u",
+              pass,motid[cell],(unsigned)(f*100.f),joint,U(model,0x13cc),error,(unsigned)(peak*100000.f+.5f));
         return;
     }
     if(joint==2){
