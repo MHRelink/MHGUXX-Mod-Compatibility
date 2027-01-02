@@ -854,12 +854,6 @@
       "player/mod/hzx/m/m_wst2248_S"
     ]
   },
-  "conflicts": [
-    "mhfz-harudo-zx",
-    "frontier-trio",
-    "frontier-twins",
-    "frontier-styles"
-  ],
   "motion_banks": [
     "player\\mot\\frontier_db\\0",
     "player\\mot\\frontier_db\\2",
@@ -890,14 +884,14 @@
     "player\\mot\\fz19_horn"
   ],
   "notes": [
-    "GU 1.4.0 需要支持 RUG1 和独立动作库的 Relink。与 gu-levels 同用时，先加载 gu-levels。勿同时启用提供相同风格的旧插件。",
+    "GU 1.4.0 需要支持 RUG1 和独立动作库的 Relink。与 gu-levels 同用时，先加载 gu-levels。",
     "风格 10–17 为极之型大剑、双剑、太刀、斩斧、片手剑、铳枪、磁斩锤、穿龙棍。另有极之型大锤 51002、长枪 51003、狩猎笛 51212。",
     "已移除速爆斧（爆速斧）18 和霸玉 50033–50039，以及相应的装备、资源和回调。升级前换回原生装备与风格，备份存档及扩展档，整体移出旧版目录。",
     "W02、W12 分别使用 fz19_hammer、fz19_horn 独立动作库。共享容器仍需复核。",
     "0x308b3c 仅在风格接管时返回，0x2f0670 保留下游调用。两处共享入口继续列入复核。",
     "GU 适配层管理 0x177290、0x177334 和 0x16c2f4，未计入本模块 57 条登记。",
     "同一 WASM 注册风格、剑士与射手防具。外部可选 mhfz-em140 0.8.0 及以上提供生产、强化所需掉落。未加载时保留已持有防具和技能，不提交配方。",
-    "游戏技能位图只写本体效果。对本地五件套临时调整会心输入，保留下游调用。game.update 仅用于本地计时。旧 mhfz-harudo-zx 不可并用。"
+    "游戏技能位图只写本体效果。对本地五件套临时调整会心输入，保留下游调用。game.update 仅用于本地计时。"
   ],
   "files": [
     "romfs/nativeNX/GUI/frontier_magnet_spike/icon.tex",

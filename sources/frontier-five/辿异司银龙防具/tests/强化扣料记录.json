@@ -1,5 +1,7 @@
 {
-  "zip_sha256": "96164d313479ea4e7dcffe8610ed95b9b286328052b51dc30f6b1b9c9ac851ae",
+  "zip_sha256": "7632b49efb5e661f2ba998962e1b6dc12dea39a98df0534982c47948da33c73d",
+  "tested_zip_sha256": "96164d313479ea4e7dcffe8610ed95b9b286328052b51dc30f6b1b9c9ac851ae",
+  "repack_note": "实测使用初版 ZIP。重打包只删除 mod.ini 中的四条旧包互斥声明，另 37 个运行文件与实测版本逐一比对相同。",
   "wasm_sha256": "c2cd838fb48fceb2010341ed4936135d7e49b69a9e9e83d38b5365869d6ea291",
   "loaded": [
     "frontier-five",

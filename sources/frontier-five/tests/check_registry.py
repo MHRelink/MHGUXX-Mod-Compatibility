@@ -49,7 +49,11 @@ def check(build, registry, native=None, actual=None):
     package = json.loads((settings / "footprint.json").read_bytes())
     registered = registry / "mods" / MOD
     previous = json.loads((registered / "mod.json").read_bytes())
-    for key in ("claims", "files", "motion_banks", "conflicts"):
+    # Only the four obsolete standalone packages lost their manifest exclusions.
+    retired = {"mhfz-harudo-zx", "frontier-trio", "frontier-twins", "frontier-styles"}
+    removed = set(previous.get("conflicts", ())) - set(package.get("conflicts", ()))
+    require(removed <= retired, ("removed conflict", removed - retired))
+    for key in ("claims", "files", "motion_banks"):
         require(all(x in package[key] for x in previous[key]), ("removed ownership", key))
     for path, members in previous["archives"].items():
         require(set(members) <= set(package["archives"][path]), path)
@@ -62,7 +66,7 @@ def check(build, registry, native=None, actual=None):
     for key in ["id", "name", "version", "kind", "api", "game"]:
         require(config["mod"][key] == str(package[key]), ("mod.ini", key))
     require(config["load_order"]["after"] == "gu-levels", "jewel load order")
-    require(set(config["conflicts"]) == set(package["conflicts"]), "declared conflicts")
+    require("conflicts" not in config and not package.get("conflicts"), "unexpected conflict declaration")
     require(set(package["files"]) == {p for p in actual["files"] if p.startswith("romfs/")}, "resource names")
     for w, n in ((2, 228), (12, 154)):
         path = f"romfs/nativeNX/arc/player/quest/w{w:02}.arc"

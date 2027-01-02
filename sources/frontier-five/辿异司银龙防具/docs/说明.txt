@@ -7,7 +7,7 @@ MHGU 1.4.0　·　MHGUXX-Relink Runtime Mods API 1
 
 安装和旧版升级
   1. 退出游戏，备份主存档、Relink 扩展档和原模组。使用支持 WASM、RUG1、独立动作库和 ARC 合并的新版 Relink。
-  2. 移出旧版 frontier-five 目录及同 ID 的旧 RMOD。从 2.2.0 升级只需替换武器包。若使用过 2.1.0，再将旧的独立防具 mhfz-harudo-zx 移到 runtime_mods 之外。保留原司银龙包 mhfz-em140、酒馆任务合集 hunt-collections、hunts.tsv 和 enabled.txt。
+  2. 升级时只需替换 frontier-five，确保同一 ID 只安装一份。保留原司银龙包 mhfz-em140、酒馆任务合集 hunt-collections、hunts.tsv 和 enabled.txt。
   3. 解压这个 ZIP 到 Relink 用户目录。检查路径为 runtime_mods/frontier-five/mod.ini，同级有 mod.wasm 和 romfs。若已打开 runtime_mods 目录，只放入其中的 frontier-five 文件夹。
   4. 在「模组 → 运行时模组」中确认已启用「边境极之型 · 武器、11 风格与防具」，重启游戏。不需要安装「开发资料」。
 
@@ -18,7 +18,7 @@ MHGU 1.4.0　·　MHGUXX-Relink Runtime Mods API 1
   · 剑士初始 262 防御，射手初始 276 防御。每件 3 孔，6 级满级才达到 300 防御。强化按本体流程交付铠玉、矿石或票券和两种辿异司银龙掉落。
 
 兼容和回退
-  · 重复的 frontier-trio、frontier-twins、frontier-styles 旧包需停用。秘传珠 gu-levels 可选，点数制与等级制选一种，先于本包加载。
+  · 秘传珠 gu-levels 可选，点数制与等级制选一种，先于本包加载。
   · 从含已移除的速爆斧或霸玉风格的更早版本升级前，先在旧版换回本体装备与风格。
   · 遇到内容缺失或装备异常，请退出且不要保存。回退时恢复同一时间点的原模组、主存档与扩展档。
 
