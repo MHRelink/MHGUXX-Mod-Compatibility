@@ -5,7 +5,7 @@
   "owner": "loki427",
   "group": "rm-api",
   "kind": "lua",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "api": 1,
   "game": "1.4.0",
   "claims": [],
@@ -19,6 +19,9 @@
   "notes": [
     "Relink Runtime Mods port of the 发动技能显示 HUD by 原作者东; read-only controller HUD, no Forge or legacy SDK dependency.",
     "2.1.0 displays secret-bead effect IDs 593..643 present in the active skill rows as active. The HUD does not repair effect bits or depend on a jewel provider.",
-    "Windows 1.0-preview: 2.1.0 loaded in quest 404 and drew 17 rows with no errors. Lua 5.4 offline harness: 281 checks passed; rmod_check: 0 errors, 0 warnings."
+    "Windows 1.0-preview: 2.1.0 loaded in quest 404 and drew 17 rows with no errors. Lua 5.4 offline harness: 281 checks passed; rmod_check: 0 errors, 0 warnings.",
+    "2.3.0 adds adjustable HUD position and font scale, a host-persisted adjust-mode switch, single-finger drag, two-finger pinch and a four-row town preview. It remains a read-only controller HUD with no new hooks, guest writes, ID/resource claims or dependencies.",
+    "The submitted 2.3.0 package is based on 2.0.0 and shows active secret-bead rows as equipped only. The maintained source restores the 2.1.0 active marker for IDs 593..643 (offline Lua test only). No guest state changes.",
+    "2.3.0 package test record (Android aarch64, 2400x1080, content area 1900x854, MHGUXX-Relink 1.0-preview versionCode 1500): drag followed 1:1, pinch was continuous, settings persisted across restart, and disabling adjust mode stopped touch movement. Windows v2.3.0 was not independently runtime-tested in this upload."
   ]
 }

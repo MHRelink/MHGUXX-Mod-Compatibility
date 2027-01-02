@@ -147,7 +147,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | rm-api | [anime-toon](mods/anime-toon/mod.json) | Anime Toon | 10.1.2 | native | 22 | 0 |
 | rm-api | [better-camera](mods/better-camera/mod.json) | 更好的镜头 | 2.0.0-preview.2 | native | 3 | 0 |
 | rm-api | [diffuse-gi](mods/diffuse-gi/mod.json) | 光线重构 | 0.9.2 | lua | 0 | 0 |
-| rm-api | [fadongjineng-rm](mods/fadongjineng-rm/mod.json) | 发动技能显示 · RM | 2.1.0 | lua | 0 | 0 |
+| rm-api | [fadongjineng-rm](mods/fadongjineng-rm/mod.json) | 发动技能显示 · RM | 2.3.0 | lua | 0 | 0 |
 | rm-api | [frontier-five](mods/frontier-five/mod.json) | 边境极之型 · 武器、11 风格与防具 | 2.2.1 | wasm | 57 | 36 |
 | rm-api | [gu-levels](mods/gu-levels/mod.json) | 秘传珠 12 独立版（点数制与等级制） | 0.9.28 | wasm | 416 | 22 |
 | rm-api | [hunter-wardrobe](mods/hunter-wardrobe/mod.json) | 猎人衣橱 | 3.3.2 | native | 30 | 0 |
