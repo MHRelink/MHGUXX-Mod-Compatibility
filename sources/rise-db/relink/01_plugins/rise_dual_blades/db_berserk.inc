@@ -1,3 +1,4 @@
+#include "sunbreak_effects.h"
 /* Sunbreak patch 014, skills.user rows 151-154 and 189-191.
  * GU keeps the live pool as real HP, so ailments, items and fainting
  * see the right amount. Only the local gauge renders it as all red. */
@@ -37,21 +38,19 @@ static bool db_berserk_active(Word a){
 static unsigned db_strife_tier(Word a){
     if(!db_berserk_local(a))return 0;
     int hp=H(a,0x13d6),cap=H(a,0x13d8),end=(int16_t)H(a,0x13da);
-    int red=db_berserk_active(a)?hp:(end>cap?cap:end)-hp;
-    return red<=0?0:red*5>=cap*3?2:1;
+    return sb_strife_tier(hp,cap,end,db_berserk_active(a));
 }
 static unsigned db_strife_affinity(Word a){
-    static const uint8_t add[][3]={{0,0,0},{0,5,10},{0,10,15},{0,10,20}};
     unsigned lv=db_level(DB_STRIFE);
-    return lv&&lv<=3?add[lv][db_strife_tier(a)]:0;
+    return lv?sb_strife_affinity(lv,db_strife_tier(a)):0;
 }
 static float db_strife_element(Word a){
     unsigned lv=db_level(DB_STRIFE);
-    unsigned tier=lv&&lv<=3?db_strife_tier(a):0;
-    return tier?1.f+.05f*(lv+tier-1):1.f;
+    return lv?sb_strife_element(lv,db_strife_tier(a)):1.f;
 }
 static bool db_strife_unlimited(Word a){
-    return db_level(DB_STRIFE)==3&&db_strife_tier(a)==2;
+    unsigned lv=db_level(DB_STRIFE);
+    return lv==3&&sb_strife_unlimited(lv,db_strife_tier(a));
 }
 /* Both stamina() and db_fixed_cost() respect Strife. For GU's own sprint
  * and roll, keep natural recovery and respect changes to the food cap.

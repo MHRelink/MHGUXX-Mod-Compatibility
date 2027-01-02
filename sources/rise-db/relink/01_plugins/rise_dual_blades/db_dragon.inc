@@ -1,3 +1,4 @@
+#include "sunbreak_effects.h"
 /* Fixed departure ranks and signed armor resistances. Live counters are
  * scoped to the actor, independent of the planner's persistent data. */
 static Word db_dragon,db_resists;
@@ -11,12 +12,7 @@ static int db_dragon_resist(Word a,unsigned i){
     unsigned conversion=db_dragon&3,fury=(db_dragon>>2)&3,heart=(db_dragon>>4)&7;
     int base_res=(int8_t)(i==4?db_dragon>>8:db_resists>>(8*i));
     unsigned hp=H(a,0x13d6),cap=H(a,0x13d8);
-    if(heart&&heart<=5&&hp&&hp<=cap&&hp*100<=cap*(unsigned[]){0,50,50,70,70,80}[heart])
-        return heart==1?30:50;
-    int v=base_res+(int[]){0,3,5,10}[conversion];
-    if(!page)v+=(int[]){0,5,10,20}[fury];
-    if(conversion&&db_d.hits==40)v+=conversion==1?10:15;
-    return v>50?50:v;
+    return sb_conversion_resist(base_res,conversion,fury,heart,page,db_d.hits==40,hp,cap);
 }
 static unsigned db_dragon_element(Word a){
     unsigned conversion=db_dragon&3;
@@ -26,7 +22,7 @@ static unsigned db_dragon_element(Word a){
         int v=db_dragon_resist(a,i);
         if(v>0)sum+=v;
     }
-    return sum*(conversion==3?25:15)/100;
+    return sb_conversion_melee(conversion,sum);
 }
 static void db_dragon_step(Word a,bool near,unsigned hits,float dt){
     unsigned fury=(db_dragon>>2)&3;

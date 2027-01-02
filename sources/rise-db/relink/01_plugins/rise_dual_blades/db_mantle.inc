@@ -1,3 +1,4 @@
+#include "sunbreak_effects.h"
 /* Sunbreak patch 014 rows 161,177 and skills 227,230,231.
  * Only a validated departure enables simulation. The registry, saves and
  * the original three wire timers never contain transient progress. */
@@ -28,7 +29,7 @@ static float db_heaven_rate(Word a){
     unsigned level=db_heaven(a);
     if(db_d.free>0&&page&&db_mantle_local(a))return 0.f;
     unsigned power=db_latent(a);
-    return (level==3?0.f:level?.5f:1.f)*(power>=3?.5f:power?.7f:1.f);
+    return sb_stamina_rate(level,power);
 }
 static unsigned db_mantle_damage(Word a,unsigned damage){
     if(!damage||!db_mantle_local(a))return damage;

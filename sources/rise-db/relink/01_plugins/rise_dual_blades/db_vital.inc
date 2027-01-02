@@ -1,3 +1,4 @@
+#include "sunbreak_effects.h"
 /* Patch 014 rows 14/27 and 49-51. All balances belong to one hunter.
  * Timers use 60 Hz actor ticks. Fractional recovery never banks at cap. */
 static struct DbVital {
@@ -33,26 +34,25 @@ static float db_frenzy_cost(Word a){
 }
 static unsigned db_cured_affinity(Word a){
     return db_v.actor==a&&db_v.window>0&&!db_v.failed&&!db_v.infected&&db_vital_local(a)?
-           ((((db_vitals>>9)&3u))==1?20:25):0;
+           sb_bloodlust_cured((db_vitals>>9)&3u):0;
 }
 /* Keep one extra decimal place for Silver Slicers. Item, Kushala,
  * Frenzy and passive recovery never receive its 1.1x drain bonus. */
-enum { DB_HP_UNIT=40000 };
+enum { DB_HP_UNIT=SB_HEAL_UNITS };
 static unsigned db_heal_units(unsigned cents,bool blue,bool drain){
-    return cents*(10+(db_vitals&3u))*(blue?3:4)*(drain&&db_v.silver?11:10);
+    return sb_healing(cents,db_vitals&3u,blue,drain&&db_v.silver);
 }
 static unsigned db_awake_bonus(Word a,bool element){
     if(!db_v.stage||db_v.actor!=a||!db_vital_local(a))return 0;
     unsigned rank=(db_vitals>>11)&3u;
-    if(db_v.stage==1)return (unsigned[]){0,5,5,15}[rank];
-    return rank==3&&element?30:(unsigned[]){0,10,20,40}[rank];
+    return sb_blood_awakening(rank,db_v.stage,element);
 }
 /* Count Blood Rite and Bloodblight pulses, after healing modifiers but
  * before the HP cap. The second threshold replaces the first timer. */
 static void db_blood_credit(Word a,unsigned cents){
     if(!(db_vitals&(3u<<11))||db_v.stage==2)return;
     db_v.blood+=db_heal_units(cents,db_berserk_active(a),true);
-    unsigned stage=db_v.blood>=150*DB_HP_UNIT?2:db_v.blood>=50*DB_HP_UNIT?1:0;
+    unsigned stage=sb_awakening_stage(db_v.blood);
     if(stage>db_v.stage){
         db_v.stage=stage;
         db_v.awake=1800;

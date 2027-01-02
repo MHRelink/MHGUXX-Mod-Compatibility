@@ -121,6 +121,12 @@ def emit(run):
     body=body.replace('book_skill_full(', 'db_skill_full(').replace('SA_FULL', 'DB_SKILL_FULL')
     if any(k in body for k in ('menu_weapon','SA_', 'sa_', 'talent_title(')):
         raise ValueError('Review shared skill UI changes before building DB')
+    body=replace(body, 'static void update_book_menu(Word box,Word pressed){',
+                 '''static unsigned db_book_error;
+static void update_book_menu(Word box,Word pressed){
+    if(pressed)db_book_error=0;''')
+    body=replace(body, 'bool ok=book_set(pick_row,row);',
+                 'bool ok=book_set(pick_row,row); db_book_error=!ok;')
     store('hm_menu_draw.h',body)
     post = load('hm_menu_end.h')
     post = replace(post, '        if ((pressed & ACCEPT) && (row == rise_row || (row == 0 && selected))) {',
@@ -132,6 +138,23 @@ def emit(run):
             return 1;
         }
         if ((pressed & ACCEPT) && (row == rise_row || (row == 0 && selected))) {''')
+    # Mirror only the five switch-skill rows and their picker. The same
+    # controller, save transaction and failure path work without the core.
+    post = replace(post, 'static Word tick_menu(', '''static void db_present_book(Word box){
+    if(selected>=3)return;
+    unsigned row=FIELD(uint8_t,box,25);
+    Word view=0;
+    if(book_view==BOOK_PAGE&&row<=BOOK_SETTINGS)view=1u|(row<<4);
+    if(book_view==BOOK_PICKER&&pick_row<BOOK_SETTINGS)
+        view=2u|(pick_row<<4)|(row<<8)|(db_book_error<<10);
+    db_rules(selected,16,view|(edit_book<<2),db_equipment_status(0,true));
+}
+static Word tick_menu(''')
+    post = replace(post, '            update_book_menu(box, pressed);',
+                   '''            update_book_menu(box, pressed);
+            db_present_book(box);''')
+    post = post.replace('show_book_menu(box, BOOK_PAGE, 0);',
+                        'show_book_menu(box, BOOK_PAGE, 0); db_present_book(box);')
     store('hm_menu_end.h',post)
 
 

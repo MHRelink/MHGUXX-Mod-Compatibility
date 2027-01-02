@@ -1,3 +1,4 @@
+#include "sunbreak_effects.h"
 /* Sunbreak equipment is independent of the optional move set. Stay inside the
  * existing RM collision chain, including for native GU moves. The equipment
  * indices, skill tables, actor pointer and save records are never replaced. */
@@ -31,8 +32,8 @@ static bool db_gear_enter(Word manager){
             if(i)v=!page&&(db_dragon&3)?0:db_dragon_resist(a,i-1);
         }
         if(mail){
-            if(i&&page==1)v-=(int[]){0,10,25,50}[mail];
-            if(!i&&!page){v-=(int[]){0,50,75,100}[mail];if(v<1)v=1;}
+            if(i&&page==1)v-=sb_mail_penalty(mail,1);
+            if(!i&&!page){v-=sb_mail_penalty(mail,0);if(v<1)v=1;}
         }
         db_pass.applied[i]=(uint16_t)v;
         H(info,at)=db_pass.applied[i];

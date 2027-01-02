@@ -59,6 +59,20 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     static RmNativeQueryInterfaceFn lookup;
     static int checked;
     if(slot>=3)return SB_LOCAL;
+    if(phase==16){
+        if(!lookup)return 0;
+        const RmInterfaceQuery q={sizeof q,1,SB_MOD,SB_SWITCH_VIEW,SB_ABI,sizeof(SbSwitchView)};
+        const SbSwitchView *svc=(const SbSwitchView *)lookup(&q);
+        if(!svc||svc->header.abi!=SB_ABI||svc->header.size<sizeof *svc||!svc->present)return 0;
+        SbSwitchFrame f={.size=sizeof f,.slot=slot,.weapon=SB_DB,.view=local&3,
+                         .book=local>>2&1,.row=local>>4&7,.option=local>>8&3,.failed=local>>10&1};
+        if(f.view){
+            SbScrollRequest data={0};db_share_scrolls(&data,flags);
+            if(data.tag!=SB_SCROLLS_TAG)return 0;
+            memcpy(f.local,data.local,sizeof f.local);
+        }
+        return !svc->present(&f);
+    }
     if(phase==5)return db_action_slot==slot?db_action_word:0;
     if(phase==3||phase==4)
         return db_gear_slot==slot?(phase==3?db_gear_word:db_resist_word):0;

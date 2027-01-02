@@ -2,6 +2,14 @@
 
 ## 现行开发预留 / Current development reservation
 
+### 原生菜单与共用技能 / Native menus and shared skills
+
+配套 [核心 PR 16](https://github.com/MHRelink/MHGUXX-Sunbreak/pull/16) 与 [接入说明](https://github.com/MHRelink/MHGUXX-Sunbreak/blob/36297a17ea4b1c39c9f3304ba29b3393414d4e1b/docs/shared-skills.md)。配装构建 2.9.0 和双刀 3.7.0 的开发快照，使用 Relink 51eda017。双刀负责风格、朱苍书输入及偏好保存，核心仅显示替换技。道具箱装备前三行和个人组合四行按 A 直达，Y 再 A 进入 GU。新增 +0x7182f4 AROUND 0 仅响应本机曙光双刀对应命令，其他情况放行。已确认方案出发时锁定，回村切回 GU 后不再接管。
+
+The optional sunbreak.skills ABI 1 shares armor, talisman and jewel points without inheriting DB weapon effects. Each weapon supplies its own stats and owns its triggers. Only W11 takes over combat. The W12 probe is read-only and works without rise-db. Keep sunbreak_api.h and sunbreak_effects.h aligned with the pinned core via tools/weapon_headers.py.
+
+Linux Wine / Windows x64，60 fps，13 场隔离复测。双刀与核心正反序、笛棍混装、无核心和无配装均正常退出。切回公会再出发，斩味恢复 200/200，技能 31 原位仍为 1。147 项等级上限覆盖 14 类武器，不代表全部实战效果。Android ARM64 仅构建。英文游戏界面、秘传珠未验。
+
 
 
 狂化奋斗续航（核心 2.5、双刀 3.3）

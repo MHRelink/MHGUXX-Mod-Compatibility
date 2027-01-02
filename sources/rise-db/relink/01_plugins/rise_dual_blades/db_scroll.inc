@@ -1,3 +1,4 @@
+#include "sunbreak_effects.h"
 /* Patch 014 skills.user.2 rows 28-37, 44-45. Count actual nonlethal
  * debits, not wall time, damage taken or Berserk's separate clock. */
 static struct DbScroll {
@@ -7,11 +8,10 @@ static struct DbScroll {
 } db_scroll;
 static void db_scroll_reset(void){db_scroll=(struct DbScroll){0};}
 static unsigned db_qurio_stage(Word a){
-    return a==db_scroll.actor&&page==db_scroll.blue?db_scroll.lost/50:0;
+    return a==db_scroll.actor&&page==db_scroll.blue?sb_qurio_stage(db_scroll.lost):0;
 }
 static unsigned db_qurio_element(unsigned rank,unsigned stage){
-    static const uint8_t bonus[4][3]={{0},{5,8,12},{7,12,15},{10,15,20}};
-    return bonus[rank][stage];
+    return sb_dereliction_element(rank,stage);
 }
 static void db_scroll_step(Word a,float dt){
     if(!db_scroll_level(DB_DERELICTION_SHIFT)||quest_ended||!a||a!=owner||
@@ -19,7 +19,7 @@ static void db_scroll_step(Word a,float dt){
     if(!db_berserk_local(a))return;
     if(db_scroll.actor!=a)db_scroll=(struct DbScroll){.actor=a,.blue=page};
     if(page!=db_scroll.blue){
-        unsigned heal=50*(db_scroll.lost/50);
+        unsigned heal=50*sb_qurio_stage(db_scroll.lost);
         db_scroll=(struct DbScroll){.actor=a,.blue=page};
         Word survived=0;
         if(heal)call(0x2f0c9c,a,heal,(Word)(uintptr_t)&survived,4);

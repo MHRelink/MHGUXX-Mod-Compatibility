@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sunbreak-core",
   "owner": "Akumi-xu",
-  "purpose": "v2.3-Relink Partbreaker rate +0x6c208 AFTER 40, local default f32 only. 天衣无缝沿用 +0x2ad288，粉尘绕沿用命中归属。RM game.hit.settle BEFORE/AFTER 80 read-only, no HP writes by core. Poison AFTER 40, status+23720 elapsed float on attributable ticks. Local gauge +0x2774/+0x2778, colour +0x13f0, sharpening action +7. RM colour AFTER 40, melee/gauge AROUND 40, sharpening AROUND -40. See sources/rise-db/relink/PILOT.md.",
+  "purpose": "Village loadouts +0x7182f4 AROUND 0, active Sunbreak style and exact GU command only. v2.3-Relink Partbreaker rate +0x6c208 AFTER 40, local default f32 only. 天衣无缝沿用 +0x2ad288，粉尘绕沿用命中归属。RM game.hit.settle BEFORE/AFTER 80 read-only, no HP writes by core. Poison AFTER 40, status+23720 elapsed float on attributable ticks. Local gauge +0x2774/+0x2778, colour +0x13f0, sharpening action +7. RM colour AFTER 40, melee/gauge AROUND 40, sharpening AROUND -40. See sources/rise-db/relink/PILOT.md.",
   "files": [
     "save_0/sunbreak_0_a.bin",
     "save_0/sunbreak_0_b.bin",
@@ -56,6 +56,13 @@
     },
     {
       "offset": "0x6f1ae8",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x7182f4",
       "kind": "hook",
       "phase": "around",
       "priority": 0,
