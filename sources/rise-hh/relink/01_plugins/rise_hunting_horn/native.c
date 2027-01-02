@@ -88,7 +88,13 @@ static void around_arm(RmCallHandle *call,const RmHostApi *api,void *user) {
     }
     active=&frame;
     RmArmEntry spec={sizeof spec,1,frame.b->entry};
-    if(arm(api,call,&spec)&&!frame.called) api->call_next(api,call);
+    /* Both camera callbacks always chain. A completed interpreter
+       call does not prove that the guest continuation was reached.
+       Other sites may intentionally handle the action themselves. */
+    int failed_entry=arm(api,call,&spec);
+    uint32_t site=frame.b->site;
+    if(!frame.called&&(failed_entry||site==0x21a90||site==0x22350))
+        api->call_next(api,call);
     active=frame.parent;
 }
 static int next_arm(const RmHostApi *api,void *user,Cpu *c) {

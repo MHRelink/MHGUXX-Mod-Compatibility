@@ -355,10 +355,10 @@ EXPORT unsigned init(void){
     install_quest_arts();
     if(!arts_ready)return 0;
     install_menu();install_status();
-    forge_log(1,"[ig] Sunbreak Insect Glaive v1.0 initialized");
+    forge_log(1,"[ig] Sunbreak Insect Glaive initialized");
     return installed;
 }
-EXPORT void hm_update(void){world_update();}
+EXPORT void hm_update(void){silk_frame.actor=insect.actor=0;world_update();if(!owner||!hud_visible)silk_owner=wing.actor=0;}
 EXPORT void render(void){forge_onImGuiFreeRender();}
 EXPORT void hm_editor(Word opening){
     // The subpanel may reopen while Relink's main menu stays open.

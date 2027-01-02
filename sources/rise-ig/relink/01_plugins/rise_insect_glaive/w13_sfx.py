@@ -159,6 +159,15 @@ def timeline(source, tracks, ids, db):
     return names, sorted(cues)
 
 
+def mix_gain(label, gain, peak_db):
+    # SWAP can coincide with AIKI, a refund and CONFIRM in one tick.
+    # Keep room for this stack, and avoid a loud sustained hang loop.
+    lifts = {'LOOP': 1.5, 'SWAP': 3., 'AIKI': 2.5, 'CONFIRM': 2.,
+             'REFUND': 2., 'IG1': 5., 'IG8': 5., 'IG18': 5.}
+    lift = lifts.get(label, 4.5 if label in WIRE_LEVELS else 3.5)
+    return min(gain + lift, -6.5 - peak_db)
+
+
 def compile_bank(run, source):
     tracks, ids, db, audio = banks(run)
     names, cues = timeline(source, tracks, ids, db)
@@ -198,7 +207,7 @@ def compile_bank(run, source):
         pcm = samples(wave)
         target, limit = names[label][2]
         rms, top = short_rms(pcm), peak(pcm)
-        gain = min(target-rms, limit-top)
+        gain = mix_gain(label, min(target-rms, limit-top), top)
         struct.pack_into('<2f', req, 52+132*i+36, gain, gain)
         levels.append((i, label, event, wem, pitch[wem], round(gain, 2),
                        round(rms+gain, 2), round(top+gain, 2)))

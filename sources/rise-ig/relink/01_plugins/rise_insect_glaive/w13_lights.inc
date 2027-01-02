@@ -164,16 +164,34 @@ static Word igv_emit(Word a,unsigned id,const float *pos){
     IGV_LOG("[ig] emit id=%u node=%u ok=%u xyz=%d,%d,%d",id,node,!!inst,(int)pos[0],(int)pos[1],(int)pos[2]);
     return inst;
 }
+/* Use the confirmed collision's world point while the work is still live.
+   Its storage is reused for the next attack. Do not follow a later pose. */
+static void aerial_flash(Word a,Word h,bool dive){
+    if(!igv.handle||!h||area_paused)return;
+    float p[3]={F(h,0x20),F(h,0x24),F(h,0x28)};
+    float dx=p[0]-F(a,0x40),dy=p[1]-F(a,0x44),dz=p[2]-F(a,0x48);
+    if(!(dx*dx+dy*dy+dz*dz<=550.f*550.f))return;
+    if(dive&&silk_hit(a,p[0],p[1],p[2],0))return;
+    igv_emit(a,dive?IGV_WAVE:IGV_KICK,p);
+    if(dive)igv_emit(a,IGV_FLARE,p);
+}
 static void igv_position(Word a,float *p,float x,float y,float z){
     unsigned angle=H(a,0xfec);
     float sn=hm_hud_sine(angle),cs=hm_hud_sine(angle+16384);
     p[0]=F(a,0x40)+cs*x+sn*z;p[1]=F(a,0x44)+y;p[2]=F(a,0x48)-sn*x+cs*z;
 }
+static void throw_light(Word a,float x,float y,float z,bool impact){
+    if(!igv.handle||area_paused)return;
+    float p[]={x,y,z};
+    igv_emit(a,impact?IGV_STRIKE:IGV_AWAKE,p);
+}
 static void extract_fx(Word a,const float *p,bool take){
     if(!igv.handle)return;
-    igv_emit(a,take?IGV_TRIPLE:IGV_HARVEST,p);
+    igv_emit(a,take?IGV_COLLECT:IGV_HARVEST,p);
 }
+static void silk_pop(Word,const float *,unsigned);
 static void dust_fx(Word a,const float *p,unsigned req,unsigned kind){
+    if(kind==2) silk_pop(a,p,req);
     if(!igv.handle)return;
     if(req==7){igv_emit(a,IGV_VORTEX,p);return;}
     static const uint8_t fx[][4]={
@@ -190,30 +208,75 @@ static void igv_flash(Word a,unsigned id,float x,float y,float z){
     if(!igv.handle||!a)return;
     float p[3];igv_position(a,p,x,y,z);igv_emit(a,id,p);
 }
+/* Only a committed page change owns these accents. Let an interrupted
+   animation retire the pending accents without rolling back the book. */
+static struct {Word actor;unsigned area,move,ink;float last;} scroll_trail;
+static void scroll_light(Word a,bool counter){
+    if(!igv_valid(a)||area_paused||!bound(a))return;
+    scroll_trail.actor=a;scroll_trail.area=B(a,0x1054);scroll_trail.move=node;
+    scroll_trail.ink=page?IGV_BLUE_SPARK:IGV_RED_SPARK;
+    scroll_trail.last=F(a,0x500);
+    igv_flash(a,page?IGV_BOOK_BLUE:IGV_BOOK_RED,0,105,0);
+    if(counter){
+        igv_flash(a,IGV_PARRY,0,114,18);
+        igv_flash(a,IGV_FLARE,0,114,18);
+    }
+}
+static void scroll_scatter(Word a,float dt){
+    if(!scroll_trail.actor)return;
+    if(a!=scroll_trail.actor||!igv_valid(a)||!bound(a)||node!=scroll_trail.move||
+       B(a,0x1054)!=scroll_trail.area){scroll_trail.actor=0;return;}
+    if(!(dt>0.f))return;
+    float f=F(a,0x500),old=scroll_trail.last;
+    if(!(f>=old)){scroll_trail.actor=0;return;}
+    float start=node==2947?0.f:30.f;
+    for(unsigned i=0;i<4;i++){
+        float at=start+3+4*i;
+        if(old<at&&f>=at){
+            float x=58.f+15.f*i;
+            igv_flash(a,scroll_trail.ink,x,65+35*i,-16);
+            igv_flash(a,scroll_trail.ink,-x,150-22*i,18);
+        }
+    }
+    scroll_trail.last=f;
+    if(f>=start+15)scroll_trail.actor=0;
+}
 static struct {unsigned mid;float cursor;} igv_motion;
+static bool igv_scene_enabled(void);
 static void igv_advance(Word a,float f){
     if(f<=igv_motion.cursor)return;
     for(unsigned j=0;j<ARRAY_SIZE(ig_visual_cues);j++){
         const struct IGVisualCue *c=ig_visual_cues+j;
         if(c->mid==igv_motion.mid&&c->at>igv_motion.cursor&&c->at<=f){
-            igv_flash(a,c->fx,c->x,c->fx==IGV_WAVE?64:98,c->z);
+            igv_flash(a,c->fx,c->x,c->fx==IGV_SAND?30:c->fx==IGV_WAVE?64:98,c->z);
         }
+    }
+    /* Stamp only during actual travel. The previous sample stays in world
+       space, so a changed heading never swings the entire trail around. */
+    bool plunge=node==4137;
+    if(((plunge&&!igv_scene_enabled())||node==4107||node==4109)&&!area_paused&&igv.handle){
+        float old=igv_motion.cursor;
+        if(f<=(plunge?26.f:18.f)&&(old<0.f||(unsigned)(old/3)!=(unsigned)(f/3)))
+            igv_flash(a,plunge?IGV_PLUNGE:IGV_SLASH,0,plunge?163:105,plunge?0:-32);
     }
     igv_motion.cursor=f;
 }
 static void igv_start(Word a,unsigned mid,float entry,float first){
+    scroll_trail.actor=0;
     igv_motion.mid=mid;igv_motion.cursor=entry-.01f;
     igv_advance(a,first);
     if(silk(node)>=0)igv_flash(a,IGV_PULL,-30,132,26);
-    if(node==4215)igv_flash(a,IGV_FLARE,-36,146,63);
+
 }
 enum IGSpan {IGS_OFF,IGS_DASH,IGS_HANG,IGS_ESCAPE,IGS_LEAP,IGS_SWOOP,IGS_RETURN,IGS_DIVE,IGS_THROW};
 static struct {
     Word actor,handle,table,line,evidence,child;
     unsigned area,kind;
     float at[3],life;
-    bool drew;
+    bool drew,origin_ok;
+    float origin[3];
 } ig_span;
+#include "wire_pose.inc"
 static Call igv_draw_next;
 static bool igv_same_span(void){
     return ig_span.actor&&ig_span.actor==owner&&ig_span.handle==igv.handle&&
@@ -228,6 +291,7 @@ static Word igv_child(void){
     return obj;
 }
 static void igv_release(void){
+    ig_span.origin_ok=false;
     if(igv_same_span()){
         Word obj=igv_child();
         if(obj&&U(U(obj,0),0x70)==base+0x9bd2d4)call(0x9bd2d4,obj,0,0,0);
@@ -249,9 +313,11 @@ static void igv_plot(Word packet,Word renderer){
         start[j]=F(wrist,48+4*j);
         float diff=start[j]-F(a,0x40+4*j);
         if(!(diff>=-350&&diff<=350))return;
-        d[j]=ig_span.at[j]-start[j];sq+=d[j]*d[j];
+        d[j]=(insect.enabled&&insect.actor==a&&wing.kind==k?insect.position[j]:ig_span.at[j])-start[j];sq+=d[j]*d[j];
     }
     if(!(sq>100&&sq<9000000))return;
+    for(unsigned j=0;j<3;j++)ig_span.origin[j]=start[j];
+    ig_span.origin_ok=true;
     /* The renderer interpolates two origin-relative sets. Preserve all W
        components, and let the next callback submit the draw exactly once. */
     for(unsigned i=0;i<13;i++){
@@ -322,15 +388,19 @@ static void igv_endpoint(Word a,unsigned kind){
 static const float *igv_hang(Word a){
     return a==owner&&field.holding&&ig_span.kind==IGS_HANG&&igv_same_span()?ig_span.at:0;
 }
+#include "w13_trails.inc"
+#include "silk_pose.inc"
 static void igv_tick(Word a,float dt){
-    if(!a||ig_locked(a)||!hud_visible){igv_release();return;}
-    if(ig_span.actor&&!igv_same_span())igv_release();
+    if(!a||ig_locked(a)||!hud_visible){wing.actor=0;scroll_trail.actor=0;igv_trails_clear();igv_release();return;}
+    scroll_scatter(a,dt);
+    if(ig_span.actor&&!igv_same_span()){wing.actor=0;igv_release();}
     if(dt<=0)return;
     igv_load();
     unsigned colors=extracts(a);
     unsigned gain=igv.observed==a?colors&~igv.colors:0;
     igv.observed=a;igv.colors=colors;
-    if(!igv_valid(a))return;
+    if(!igv_valid(a)){wing.actor=0;igv_trails_clear();return;}
+    igv_trails(a,dt,colors);
     if(gain){
         /* +2860 bits 18/19/20 follow GU red/orange/white, independent of
            sprite order or the colour held by an insect still in flight. */
@@ -342,7 +412,7 @@ static void igv_tick(Word a,float dt){
     bool same=kind&&kind==ig_span.kind&&igv_same_span();
     if(same&&kind==IGS_SWOOP&&directed)igv_endpoint(a,kind);
     if(ig_span.actor&&(!same||ig_span.life>=104.f))igv_release();
-    if(!kind)return;
+    if(!kind){wing_return(a,dt);return;}
     if(!ig_span.actor){
         float origin[3];igv_position(a,origin,0,111,0);
         if(!same)igv_endpoint(a,kind);
@@ -353,8 +423,22 @@ static void igv_tick(Word a,float dt){
         ig_span.life=0;ig_span.drew=false;
         if(!same)igv_emit(a,kind==IGS_RETURN?IGV_RETURN:IGV_PULL,origin);
     }
+    bool solid=wing_cast(a,!same,dt);
     float age=ig_span.life;
     ig_span.life+=dt;
-    if(!age||(unsigned)(age/12)!=(unsigned)(ig_span.life/12))igv_emit(a,IGV_BUG,ig_span.at);
+    /* Use only the last verified draw of this strand. Draw passes may
+       repeat per game tick, so spawn motes on the gameplay clock. */
+    if(!solid&&ig_span.origin_ok&&kind!=IGS_HANG&&age<48.f&&
+       (unsigned)(age/3)!=(unsigned)(ig_span.life/3)){
+        unsigned step=(unsigned)(ig_span.life/3);
+        float t=(1+(step-1)%8)/9.f;
+        float p[3];
+        for(unsigned j=0;j<3;j++)p[j]=ig_span.origin[j]+t*(ig_span.at[j]-ig_span.origin[j]);
+        p[0]+=12*hm_hud_sine(step*12037);p[2]+=12*hm_hud_sine(step*12037+16384);
+        igv_emit(a,IGV_SILK_SPARK,p);
+    }
+    ig_span.origin_ok=false;
+    if(!solid&&(!age||(unsigned)(age/5)!=(unsigned)(ig_span.life/5)))
+        igv_emit(a,((unsigned)(ig_span.life/5)&1)?IGV_WING:IGV_BUG,ig_span.at);
 }
 #undef IGV_LOG

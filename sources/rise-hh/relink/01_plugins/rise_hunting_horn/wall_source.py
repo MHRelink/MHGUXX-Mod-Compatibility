@@ -33,6 +33,8 @@ def gates(g):
     assert mot(g,394)==CREST and top['PlayerPlayMotion2']['v5_Speed']==1
     assert top['StepClimbMove']=={'mDansaStartFrame':2,'mDansaEndFrame':20,
                                  'mDansaStandStartFrame':40,'_climpType':4}
+    assert [(t,v['CmdType'],int(v['CkFrame']),int(b[1]),int(b[2]))
+            for t,_,k,v,b,*_ in g[394][2] if k=='Stick']==[(1844,1,30,25,10),(1841,2,30,0,10)]
     for n in (383,433,441,424,427):
         choice=[(e[0],e[3].get('CmdType')) for e in g[n][2]]
         assert choice=={383:[(433,55),(382,None)],433:[(384,26),(385,None)],
@@ -88,9 +90,20 @@ def gates(g):
     assert len(turns)==60
     return phases,turns
 
+def crest_tracks(track,lines):
+    # Bank 0 MOT420. The GU body clip has a zeroed root, as do the
+    # other wall motions. Integrate the measured rise and advance once.
+    from routes import ints
+    assert len(track)==73
+    for name,axis in [('lip_y',1),('lip_z',2)]:
+        values=[round(10*(p[axis]-track[0][axis])) for p in track]
+        assert values[0]==0 and max(values)<32768 and min(values)>=0
+        assert (1410<values[6]<1430 if axis==1 else 2350<values[-1]<2370)
+        lines.append('static const short %s[]=%s;'%(name,ints(values)))
+
 def emit(d,g,tracks,lines):
     phases,turns=gates(g)
-    assert len(tracks[CREST])==73
+    crest_tracks(tracks[CREST],lines)
     from routes import ints
     x=[];y=[];base={}
     for mid in dict.fromkeys(p[1] for p in phases):

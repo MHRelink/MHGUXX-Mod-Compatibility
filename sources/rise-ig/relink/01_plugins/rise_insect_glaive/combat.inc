@@ -207,6 +207,7 @@ static bool new_result(const struct HitStamp *s,Word a,Word source,Word h){
            B(h,0xb4)==1&&U(h,0xac)&&U(h,0xb0)&&
            (s->kind!=1||s->target!=U(h,0xb0)||s->part!=U(h,0xac));
 }
+static void igv_mark_contact(Word a,Word h);
 static Word struck(Word a,Word h,Word target,Word kind){
     if(!a||a!=owner||kind!=1||!target||!h||
        (collision_world&&!same_pass(a))||
@@ -222,6 +223,7 @@ static Word struck(Word a,Word h,Word target,Word kind){
             c->seen[c->count++]=target;
             if(!ch)w13_recoil=(struct GlaiveRecoil){a,target,node,c->index,c->id,B(a,0x1054)};
             unsigned req=strikes[c->index].req;
+            if(node==4154&&req==33)igv_mark_contact(a,h);
             if(extract_stock.actor==a){
                 const struct KinAct *assist=kin_action(node);
                 if(assist)extract_progress(a,h,assist->mot);
@@ -236,7 +238,7 @@ static Word struck(Word a,Word h,Word target,Word kind){
             if(c->count==1)follow_contact(a,target,req,h);
             if((req==12||req==43||req==47)&&aerial_count<AERIAL_LIMIT){
                 bounce=4134;
-                if(node==4094&&!aerial_count&&c->count==1){
+                if(req==43&&enhanced_finish(node)&&!aerial_count&&c->count==1){
                     return_path.target=target;return_path.uid=U(target,0x1428);
                     return_path.pose=U(target,0x494);return_path.map=U(target,0x498);
                     return_path.reverse=H(a,0xfec)+32768;
@@ -256,6 +258,7 @@ typedef Word (*ContactPass)(Word);
 static ContactPass native_collision;
 #include "w13_pulses.inc"
 #include "w13_powder_touch.inc"
+static void scroll_light(Word a,bool counter);
 static bool automatic,swap_pending;
 static unsigned defense_area;
 static bool swap_id(unsigned id){return id==2954||id==2955||id==2943||id==2951||id==2949||id==2950;}
@@ -327,6 +330,7 @@ static Word local_collision(Word manager,Word a){
         if(dest==2947){
             ig_sound_counter(a);
             apply_page(!page);
+            scroll_light(a,true);
             unsigned i=refund_redirection_bug(bug_left,bug_max,3);
             if(i<3){
                 ig_wrist.inbound[i]=0.f;

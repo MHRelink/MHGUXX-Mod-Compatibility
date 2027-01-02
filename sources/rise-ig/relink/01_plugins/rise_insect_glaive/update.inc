@@ -289,6 +289,7 @@ static void world_update(void){
         effect_step=hud_visible&&!blocked()?delta(owner):0.f;
         ig_sound_tick(owner,effect_step);
         igv_tick(owner,effect_step);
+        if(effect_step>0)silk_sample(owner,effect_step);
         if(!hud_visible||blocked())reset_view();
         else view_advance(owner);
         if(hud_visible){

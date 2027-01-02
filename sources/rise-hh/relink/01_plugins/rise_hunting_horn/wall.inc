@@ -7,14 +7,15 @@ static struct WallState {
     unsigned area,cell,source,entry,next_sound;
     uint8_t variant[HH_SE_COUNT];
     float prior,x,z,dx,dz,blocked,base_y,rise_requested;
-    bool kick,rock;
-    float nx,nz,miss,top;
+    bool kick,rock,stopped;
+    float nx,nz,miss,top,grade;
+    float lip_x,lip_y,lip_z,lip_limit;
 } wall;
 static Word let_go;
 static bool off_face;
 static void reset_wall(void){
     crest.actor=0;
-    wall.actor=wall.row=let_go=0;wall.phase=0;wall.rock=false;off_face=false;
+    wall.actor=wall.row=let_go=0;wall.phase=0;wall.rock=wall.stopped=false;off_face=false;
 }
 static bool wall_action(Word a,unsigned state){
     return H(a,0x2506)==1&&H(a,0x250a)==state;
@@ -56,12 +57,17 @@ static bool rock_contact(Word a,float x,float z,float threshold){
         if(!(B(p,8)&1)||(B(p,8)&8))continue;
         float u=F(p,32),v=F(p,40),y=F(p,36);
         float length=u*u+v*v,d=u*x+v*z;
-        if(y>-.18f&&y<.18f&&length>.96f&&length<1.04f&&d>threshold){
+        /* Keep strict ground entry. A previously attached runner may
+           follow a bevel whose upper edge recedes into the hill. */
+        bool bevel=wall.rock&&wall.actor==a&&y>=.18f&&y<.37f;
+        if(y>-.18f&&(y<.18f||bevel)&&length+y*y>.96f&&length+y*y<1.04f&&d>threshold){
             threshold=d;hit=p;
         }
     }
     if(!hit)return false;
-    wall.nx=F(hit,32);wall.nz=F(hit,40);
+    float len=wire_length(F(hit,32),0,F(hit,40));
+    wall.nx=F(hit,32)/len;wall.nz=F(hit,40)/len;
+    wall.grade=F(hit,36)/len;
     return true;
 }
 static bool running_rock(Word a){return wall.rock&&wall.actor==a;}
@@ -122,6 +128,8 @@ static Word wall_buttons(void){
     return bits&0x100?0:bits;
 }
 static const struct WallPhase *wall_phase(unsigned id){
+    static const struct WallPhase lip={.node=394,.mid=2420};
+    if(id==394)return &lip;
     for(unsigned i=0;i<ARRAY_SIZE(wall_phases);++i)
         if(wall_phases[i].node==id)return wall_phases+i;
     return 0;
@@ -192,7 +200,7 @@ static bool wall_join(Word a,unsigned src){
             F(a,0x1010)=F(a,0x1014)=F(a,0x1018)=0.f;
         }
     }
-    wall.rock=false;wall.actor=a;wall.bank=pool;wall.area=area;wall.anim=anim;wall.entry=first;wall.source=src;
+    wall.stopped=wall.rock=false;wall.actor=a;wall.bank=pool;wall.area=area;wall.anim=anim;wall.entry=first;wall.source=src;
     wall.setup=old;wall.row=0;wall.phase=0;wall.kick=false;
     wall.dx=wall.dz=wall.blocked=0.f;
     let_go=0;
@@ -203,6 +211,9 @@ static void rock_leave(Word a){
     bool own=wall_local(a)&&run_action(a);
     wall.actor=0;wall.rock=false;let_go=a;
     if(!own)return;
+    /* A failed climb can lose its contact for one landing tick.
+       Holding the same direction must not immediately repeat it. */
+    wall.stopped=true;wall.x=F(a,0x40);wall.z=F(a,0x48);
     TRACE("[hh] rock leave y=%d floor=%d stamina=%u",(int)F(a,0x44),(int)F(a,0x10f0),(unsigned)F(a,0x13e0));
     F(a,0x1010)=F(a,0x1018)=F(a,0x1014)=0;
     if(F(a,0x44)>F(a,0x10f0)+1)finish(a,4,1);
@@ -210,17 +221,17 @@ static void rock_leave(Word a){
 }
 // A vertical blocker may extend far above a low fence. Ask GU for
 // supporting terrain behind the contact before granting a wall run.
+typedef float (__attribute__((pcs("aapcs-vfp"))) *RockProbe)(Word,Word,float*,float*,Word,uint8_t*,Word,Word,Word);
 static bool rock_support(Word a){
     Word world=U(base,0x21270e0),area=B(a,0x1054);
     if(!world||(world&3))return false;
     struct MotionStamp stamp=motion_stamp(a);
     float x=F(a,0x40),y=F(a,0x44),z=F(a,0x48);
-    typedef float (__attribute__((pcs("aapcs-vfp"))) *Probe)(Word,Word,float*,float*,Word,uint8_t*,Word,Word,Word);
     for(unsigned i=0;i<3;i++){
         float reach=105.f+90.f*i;
         float pos[4] __attribute__((aligned(16)))={x-wall.nx*reach,y+6000,z-wall.nz*reach,0};
         uint8_t ok=0;
-        float top=((Probe)(uintptr_t)(base+0x1813bc))(world,a,pos,0,area,&ok,0,0,0);
+        float top=((RockProbe)(uintptr_t)(base+0x1813bc))(world,a,pos,0,area,&ok,0,0,0);
         if(a!=owner||action_locked(a)||area!=B(a,0x1054)||world!=U(base,0x21270e0)||
            !same_motion(a,stamp)||x!=F(a,0x40)||y!=F(a,0x44)||z!=F(a,0x48))return false;
         if(ok&&top>y+160&&top<=y+6000){
@@ -243,7 +254,7 @@ static bool rock_start(Word a,unsigned src){
     if(H(a,0x2506)!=16)raw_select(a,16,0,0);
     if(owner!=a||action_locked(a)||pool!=bank||area!=B(a,0x1054)||anim!=U(a,0xf18)||
        H(a,0x2506)!=16||H(a,0x250a))return false;
-    wall.actor=a;wall.rock=true;wall.area=area;wall.anim=anim;wall.bank=pool;
+    wall.stopped=false;wall.actor=a;wall.rock=true;wall.area=area;wall.anim=anim;wall.bank=pool;
     wall.miss=wall.dx=wall.dz=wall.blocked=0;wall.phase=0;wall.kick=false;
     face(a,wire_aim_heading(-wall.nx,-wall.nz,yaw));
     B(a,0x2505)=2;B(a,0x2ed3)=0;
@@ -284,6 +295,12 @@ static void wall_watch(Word a){
     }
     if(!active&&!wall.actor&&!(U(a,0x2770)&0x40)){
         Word held=wall_buttons();
+        if(wall.stopped&&let_go==a){
+            float x=F(a,0x40)-wall.x,z=F(a,0x48)-wall.z;
+            if((held&R)&&H(a,0x1410)>=50&&wall.area==B(a,0x1054)&&x*x+z*z<100.f*100.f)
+                return;
+            wall.stopped=false;let_go=0;
+        }
         if(!(held&R)||!U(a,0x2bf4))let_go=0;
         if(!B(a,0x2505)&&H(a,0x2506)==2&&H(a,0x250a)==2&&
            (held&R)&&!(held&(ZL|ZR|X|A|ROLL|Y)))rock_start(a,1844);
@@ -477,21 +494,165 @@ static bool run_step(Word a,Word *out){
 }
 
 
+/* W12 394 (field MOT420). Ordinary rock has no native vine target.
+   Cover the longest root path, including the plant after a neutral
+   stick, and abandon the sample if a collision callback changed it. */
+struct LipProbe {
+    Word world,frame;
+    const struct WallPhase *phase;
+    float x,y,z,nx,nz;
+};
+static bool lip_origin(Word a,const struct LipProbe *p){
+    return running_rock(a)&&wall_bound(a)&&wall.phase==p->phase&&
+           U(base,0x21270e0)==p->world&&U(a,0x500)==p->frame&&
+           F(a,0x40)==p->x&&F(a,0x44)==p->y&&F(a,0x48)==p->z&&
+           wall.nx==p->nx&&wall.nz==p->nz;
+}
+static bool lip_clear(Word a,const struct LipProbe *p,float start,float y0,float end,float y1,float *limit){
+    Word site=base+0x1831cc;
+    if(!((U(site,0)==0xe92d4070&&U(site,4)==0xe24dd018)||
+         (U(site,0)==0xe51ff004&&U(site,4)&&!(U(site,4)&3))))return false;
+    typedef Word (*Ray)(Word,Word,float*,float*,Word,float*,float*,Word,Word);
+    float from[4] __attribute__((aligned(16)))={p->x-p->nx*start,y0,p->z-p->nz*start,0};
+    float to[4] __attribute__((aligned(16)))={p->x-p->nx*end,y1,p->z-p->nz*end,0};
+    float hit[4] __attribute__((aligned(16)))={0},normal[4] __attribute__((aligned(16)))={0};
+    Word rc=((Ray)(uintptr_t)site)(p->world,a,from,to,wall.area,hit,normal,0,2);
+    if(!lip_origin(a,p))return false;
+    if(!rc)return true;
+    /* A second steep wall can leave a usable shelf. Stop before the
+       collision radius instead of carrying the root through the wall.
+       Unknown results, close blockers and all overhead hits reject. */
+    if(rc==1&&limit&&normal[1]>-.18f&&normal[1]<.37f&&
+       normal[0]*p->nx+normal[2]*p->nz>.5f){
+        float d=(p->x-hit[0])*p->nx+(p->z-hit[2])*p->nz;
+        if(d>=180.f&&d<=end+.01f&&hit[1]>=y0-1.f&&hit[1]<=y0+1.f){
+            *limit=d-52.f;
+            return true;
+        }
+    }
+    TRACE("[hh] rock lip obstacle start=%d end=%d y=%d",(int)start,(int)end,(int)y0);
+    return false;
+}
+static bool lip_path(Word a,const struct LipProbe *p,float *out,float *limit){
+    float high=p->y,first=0;
+    float reach=.1f*lip_z[72];
+    for(unsigned i=0;i<5;i++){
+        float d=i==4?reach:105.f+36.f*i;
+        uint8_t ok=0;
+        float pos[4] __attribute__((aligned(16)))={p->x-p->nx*d,p->y+250,p->z-p->nz*d,0};
+        float top=((RockProbe)(uintptr_t)(base+0x1813bc))(p->world,a,pos,0,wall.area,&ok,0,0,0);
+        if(!lip_origin(a,p))return false;
+        if(!ok||!(top>=p->y+35.f&&top<=p->y+154.f)){
+            TRACE("[hh] rock lip support miss=%u ok=%u y=%d",i,ok,(int)p->y);
+            return false;
+        }
+        if(!i)first=top;
+        if(top<first-25.f||top>first+25.f){
+            TRACE("[hh] rock lip uneven=%u first=%d last=%d",i,(int)first,(int)top);
+            return false;
+        }
+        if(high<top)high=top;
+    }
+    *limit=reach;
+    if(!lip_clear(a,p,0,high+12.f,reach,high+12.f,limit)||
+       !lip_clear(a,p,0,high+130.f,*limit,high+130.f,0)||
+       !lip_clear(a,p,105.f,high+12.f,105.f,high+165.f,0)||
+       !lip_clear(a,p,*limit,high+12.f,*limit,high+165.f,0))return false;
+    *out=high;
+    TRACE("[hh] rock lip start=%d top=%d first=%d limit=%d",(int)p->y,(int)high,(int)first,(int)*limit);
+    return true;
+}
+static bool lip_query;
+static bool lip_start(Word a){
+    Word world=U(base,0x21270e0);
+    if(!world||(world&3)||wall.miss||!clip_ready(a,clip_for[2420]))return false;
+    float y=F(a,0x44);
+    if(!(wall.top-y<=200.f&&wall.top-y>=30.f))return false;
+    struct LipProbe p={world,U(a,0x500),wall.phase,F(a,0x40),y,F(a,0x48),wall.nx,wall.nz};
+    float high,limit;
+    lip_query=true;
+    bool clear=lip_path(a,&p,&high,&limit);
+    lip_query=false;
+    if(!lip_origin(a,&p))return true;
+    if(!clear)return false;
+    wall.top=high;wall.lip_y=y;
+    wall.lip_x=p.x;wall.lip_z=p.z;wall.lip_limit=limit;
+    if(!wall_bind(a,394,0,6))rock_leave(a);
+    return true;
+}
+static void lip_step(Word a,float dt){
+    float f=F(a,0x500),prev=wall.prior;
+    if(!(f>=prev&&f<=78&&f-prev<=12)){rock_leave(a);return;}
+    float ground=F(a,0x10f0),y=F(a,0x44);
+    bool support=ground>=wall.top-48.f&&ground<=wall.top+16.f;
+    if(f>=16.f&&!support){rock_leave(a);return;}
+    /* Keep the heel clear until it has passed the collision radius.
+       Horizontal input cannot steer the first half of the climb. */
+    float h=wall.top+8.f-wall.lip_y;
+    float rise=wall_sample(lip_y,0,72,f)*h/(.1f*lip_y[5]);
+    /* GU ground becomes visible after the foot passes the edge.
+       Settle the remaining clearance over the F6..20 plant, without
+       replaying a prior height if the actor has already landed. */
+    if(f<20.f&&(!support||B(a,0x2505)==2)){
+        B(a,0x2505)=2;B(a,0x2ed3)=0;
+        F(a,0x1014)=-F(a,0x1024)*dt;
+        float lift=wall.lip_y+rise;
+        if(support&&f>6.f)lift+=(ground-lift)*((f-6.f)/14.f);
+        F(a,0x44)=lift;
+    }else if(support){
+        if(y>ground+56.f||y<ground-8.f){rock_leave(a);return;}
+        F(a,0x44)=ground;
+        B(a,0x2505)=B(a,0x2ed3)=0;F(a,0x1014)=0;
+    }
+    float advance=wall_sample(lip_z,0,72,f)-wall_sample(lip_z,0,72,prev);
+    float used=(wall.lip_x-F(a,0x40))*wall.nx+(wall.lip_z-F(a,0x48))*wall.nz;
+    if(advance>wall.lip_limit-used)advance=used<wall.lip_limit?wall.lip_limit-used:0.f;
+    wall.prior=f;
+    F(a,0x1010)=F(a,0x1018)=0;
+    F(a,0x40)-=advance*wall.nx;F(a,0x48)-=advance*wall.nz;
+    if(f<30.f)return;
+    bool run=H(a,0x1410)>=50&&!blocked();
+    if(!run&&f<72.f)return;
+    bool dash=run&&(wall_buttons()&R)&&F(a,0x13e0)>0.f;
+    static const struct PaceRoute routes[]={{394,1841,2,30,0,0,10},{394,1844,1,30,0,25,10}};
+    wall.actor=0;wall.rock=false;let_go=a;
+    TRACE("[hh] rock lip exit=%u f100=%u floor=%d",run?routes[dash].to:1,(unsigned)(f*100),(int)ground);
+    if(run){face(a,intent(a,false));finish_to(a,2,dash?2:1,routes+dash);}
+    else finish(a,1,0);
+}
 static bool rock_tick(Word a){
     if(!running_rock(a)||!run_action(a)||!wall_local(a))return false;
+    if(lip_query)return true;
     if(!wall_bound(a)){rock_leave(a);return true;}
     float dt=delta(a);
     if(!dt)return true;
+    if(wall.phase->node==394){lip_step(a,dt);return true;}
     if(F(a,0x44)>wall.top+10){rock_leave(a);return true;}
-    if(rock_contact(a,wall.nx,wall.nz,.8f))wall.miss=0;
+    float side=wall.dx*wall.dx+wall.dz*wall.dz;
+    float nx=wall.nx,nz=wall.nz;
+    /* The Primal Forest root has consecutive panels 37 degrees apart.
+       A lateral stride may follow up to 40 degrees, with fresh support
+       on the new panel. Do not turn an ascent around a blind corner. */
+    if(rock_contact(a,nx,nz,side>4.f?.76604444f:.8f)){
+        wall.miss=0;
+        if(nx*wall.nx+nz*wall.nz<=.8f){
+            if(!rock_support(a)){rock_leave(a);return true;}
+            if(!running_rock(a)||!wall_bound(a))return true;
+        }
+    }
     else if((wall.miss+=dt)>=3){rock_leave(a);return true;}
     face(a,wire_aim_heading(-wall.nx,-wall.nz,H(a,0xfec)));
+    Word held=wall_buttons();
+    if(!wall.kick&&(held&R)&&!(held&(ROLL|X|Y|A|ZL|ZR))&&F(a,0x13e0)>0.f&&
+       H(a,0x1410)>=50&&inward(a,intent(a,false))<-.45f&&lip_start(a))return true;
+    if(!wall_bound(a)||!running_rock(a))return true;
     // Small inward bias refreshes the collision list. GU floor_check
     // treats +2ed3 as a cliff jump and forces 64/33 after 350 cm.
     // A lateral stride on a convex bend can outrun a fixed 1.5 cm bias.
     // Follow only the previous verified normal, never bridge a missing face.
-    float side=wall.dx*wall.dx+wall.dz*wall.dz;
     float press=side>4.f?1.5f+.5f*wire_length(wall.dx,0,wall.dz):1.5f;
+    if(wall.miss>0.f)press+=3.f*dt;
+    if(wall.grade>0.f)press+=wall.grade*12.f*dt;
     if(press>7.5f)press=7.5f;
     F(a,0x40)-=press*wall.nx;F(a,0x48)-=press*wall.nz;
     F(a,0x1010)=F(a,0x1018)=0;
