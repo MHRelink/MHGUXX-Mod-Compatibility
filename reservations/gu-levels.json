@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "gu-levels",
+  "owner": "a3905579045-alt",
+  "purpose": "0.10.0-test.4 分级装饰品开发版。新增 12 个装备、护石及状态回调，加工店 0x6f1ae8 优先级从 0 调至 -40。AROUND 仅在本模组接管对应页面时返回结果。标出新增存档文件名和原版登记未列出的技能表成员。编号沿用 0.9.28。",
+  "hooks": [
+    {
+      "offset": "0xddd48",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4
+    },
+    {
+      "offset": "0x1421b4",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4
+    },
+    {
+      "offset": "0x143160",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4
+    },
+    {
+      "offset": "0x143390",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4
+    },
+    {
+      "offset": "0x143aa8",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4
+    },
+    {
+      "offset": "0x3850b0",
+      "kind": "hook",
+      "phase": "after",
+      "priority": 40,
+      "size": 4
+    },
+    {
+      "offset": "0x66e3ac",
+      "kind": "hook",
+      "phase": "before",
+      "priority": -40,
+      "size": 4
+    },
+    {
+      "offset": "0x672b98",
+      "kind": "hook",
+      "phase": "around",
+      "priority": -40,
+      "size": 4,
+      "writes": "result"
+    },
+    {
+      "offset": "0x672dac",
+      "kind": "hook",
+      "phase": "before",
+      "priority": -40,
+      "size": 4
+    },
+    {
+      "offset": "0x67443c",
+      "kind": "hook",
+      "phase": "around",
+      "priority": -40,
+      "size": 4,
+      "writes": "result"
+    },
+    {
+      "offset": "0x674794",
+      "kind": "hook",
+      "phase": "before",
+      "priority": -40,
+      "size": 4
+    },
+    {
+      "offset": "0x6dd228",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 40,
+      "size": 4,
+      "writes": "result"
+    },
+    {
+      "offset": "0x6f1ae8",
+      "kind": "hook",
+      "phase": "around",
+      "priority": -40,
+      "size": 4,
+      "writes": "result"
+    }
+  ],
+  "files": [
+    "graded-L0A.bin",
+    "graded-L0B.bin",
+    "graded-L0C.bin",
+    "graded-L0D.bin",
+    "graded-L0E.bin",
+    "graded-L0F.bin",
+    "graded-L0G.bin",
+    "graded-L0H.bin",
+    "graded-L0I.bin",
+    "graded-L0J.bin",
+    "graded-L0K.bin",
+    "graded-L0L.bin",
+    "graded-L1A.bin",
+    "graded-L1B.bin",
+    "graded-L1C.bin",
+    "graded-L1D.bin",
+    "graded-L1E.bin",
+    "graded-L1F.bin",
+    "graded-L1G.bin",
+    "graded-L1H.bin",
+    "graded-L1I.bin",
+    "graded-L1J.bin",
+    "graded-L1K.bin",
+    "graded-L1L.bin",
+    "graded-L2A.bin",
+    "graded-L2B.bin",
+    "graded-L2C.bin",
+    "graded-L2D.bin",
+    "graded-L2E.bin",
+    "graded-L2F.bin",
+    "graded-L2G.bin",
+    "graded-L2H.bin",
+    "graded-L2I.bin",
+    "graded-L2J.bin",
+    "graded-L2K.bin",
+    "graded-L2L.bin",
+    "romfs/nativeNX/chS/arc/resident_chS.arc",
+    "romfs/nativeNX/chT/arc/resident_chT.arc",
+    "romfs/nativeNX/eng/arc/resident_eng.arc",
+    "romfs/nativeNX/fre/arc/resident_fre.arc",
+    "romfs/nativeNX/ger/arc/resident_ger.arc",
+    "romfs/nativeNX/ita/arc/resident_ita.arc",
+    "romfs/nativeNX/loc/arc/resident.arc",
+    "romfs/nativeNX/spa/arc/resident_spa.arc"
+  ],
+  "archives": {
+    "romfs/nativeNX/chS/arc/resident_chS.arc": [
+      "chS/table/skillData_chS",
+      "chS/table/skillTypeData_chS"
+    ],
+    "romfs/nativeNX/chT/arc/resident_chT.arc": [
+      "chT/table/skillData_chT",
+      "chT/table/skillTypeData_chT"
+    ],
+    "romfs/nativeNX/eng/arc/resident_eng.arc": [
+      "eng/table/skillData_eng"
+    ],
+    "romfs/nativeNX/fre/arc/resident_fre.arc": [
+      "fre/table/skillData_fre"
+    ],
+    "romfs/nativeNX/ger/arc/resident_ger.arc": [
+      "ger/table/skillData_ger"
+    ],
+    "romfs/nativeNX/ita/arc/resident_ita.arc": [
+      "ita/table/skillData_ita"
+    ],
+    "romfs/nativeNX/loc/arc/resident.arc": [
+      "table/skillTypeData"
+    ],
+    "romfs/nativeNX/spa/arc/resident_spa.arc": [
+      "spa/table/skillData_spa"
+    ]
+  }
+}
