@@ -32,7 +32,7 @@ static const struct Contact *resolve_contact(Word a,Word hit){return contacts;}
 static float physical_original(Word h){return 1.f;}
 static bool db_native_air(Word h){return false;}
 static float db_offense_physical(Word a,Word h,float rate);
-#define DB_KijinJyuAttackRate 1.f
+#define DB_KijinJyuAttackRate 1.2f
 #include "fixture.inc"
 #include "db_perks.inc"
 static void db_offense_evade(Word a){}
@@ -42,7 +42,7 @@ static unsigned rolls;
 static float db_offense_physical(Word a,Word h,float rate){rolls++;return rate+db_level(DB_BURST);}
 static Word rules,requests[6],flags,extra[3];
 Word db_rules(Word who,Word phase,Word local,Word status){
-    assert(who==selected&&who<3&&phase<=11);
+    assert(who==selected&&who<3&&phase<=12);
     if(phase>=DB_VITAL)return 0;
     if(phase>=DB_EQUIPMENT){requests[phase]++;return extra[phase-3];}
     assert(local==db_skills.skills[who]);
@@ -104,6 +104,10 @@ static void modes(void){
     puts("PASS local on/off, GU, linked local, role and quest lock, non-Guild, other weapon, owner reports");
 }
 static void skills(void){
+    /* 120 x 1.15 x 1.05 = 144.9. Apply the +0.1 cutoff before flat adds. */
+    assert(db_scaled_element(1200000,1.f,1.15f*1.05f)==145);
+    assert(db_scaled_element(1199999,1.f,1.15f*1.05f)==144);
+    assert(db_scaled_element(480000,1.35f,1.f)+4==68);
     db_skills.skills[0]=(3u<<10)|(2u<<12);
     struct DbTalentFile saved=db_skills;
     village(DB_LINK_SKILLS);
@@ -132,7 +136,12 @@ static void skills(void){
     rolls=0;db_physical(HIT);assert(!rolls);
     db_mantles=5u<<18;db_physical(HIT);assert(rolls==1);
     db_mantles=0;db_vitals=1u<<9;db_physical(HIT);assert(rolls==2);
-    db_vitals=0;owner=0;
+    db_vitals=0;contacts[0].beast=true;
+    db_base[0]=9000; /* 90 weapon attack, 10 flat */
+    float feral_rate=db_physical(HIT);
+    assert(feral_rate>1.17999f&&feral_rate<1.18001f);
+    db_base[0]=0;assert(db_physical(HIT)==1.2f);
+    contacts[0].beast=false;owner=0;
     for(unsigned w=0;w<=3;w++)for(unsigned r=0;r<=2;r++){
         village(DB_LINK_SKILLS|(w<<18)|(r<<20));
         assert(depart()&&db_whisper()==w&&db_redirect()==r);

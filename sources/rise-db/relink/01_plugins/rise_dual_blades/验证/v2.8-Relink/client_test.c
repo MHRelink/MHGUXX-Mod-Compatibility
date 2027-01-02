@@ -12,7 +12,7 @@ static SbEquipmentSnapshot item;
 #define TWO {MOVE,MOVE}
 static const SbAction db_actions[SB_ACTIONS][SB_OPTIONS]={TWO,TWO,TWO,{MOVE,MOVE,MOVE},TWO};
 static SbSnapshot answer;
-static unsigned awakening,survival;
+static unsigned rite=1,awakening,survival,base_tag;
 static unsigned mantle_tag,powder,conditions,conversion;
 static unsigned mail,der,swap_tag,vital_tag,steel;
 static unsigned trigger,foray,tag;
@@ -50,7 +50,7 @@ static int resolve(const SbRequest *r,SbSnapshot *out){
     if(vital_tag){
         assert(capacity>=sizeof(SbVitalSnapshot));
         SbVitalSnapshot *v=(SbVitalSnapshot *)out;
-        v->vital_tag=vital_tag;v->up=2;v->speed=3;v->kushala=steel;v->rite=1;v->lust=2;
+        v->vital_tag=vital_tag;v->up=2;v->speed=3;v->kushala=steel;v->rite=rite;v->lust=2;
         out->size=sizeof *v;
     }
     if(mantle_tag){
@@ -78,6 +78,12 @@ static int resolve(const SbRequest *r,SbSnapshot *out){
                         assert(capacity>=sizeof(SbSurvivalSnapshot));
                         SbSurvivalSnapshot *z=(SbSurvivalSnapshot*)out;
                         z->survival_tag=SB_SURVIVAL_TAG;z->guts=survival;out->size=sizeof *z;
+                        if(base_tag){
+                            SbBasesSnapshot *a=(SbBasesSnapshot*)out;
+                            assert(capacity>=sizeof *a);
+                            a->bases_tag=base_tag;a->base[0]=34100;a->base[1]=5u<<24;
+                            a->base[5]=(4u<<24)|480000;out->size=sizeof *a;
+                        }
                     }
                 }
             }
@@ -210,8 +216,16 @@ int main(int argc,char **argv){
     assert(peek_word(1,10)==0xf11b&&peek_word(1,11)==0xfe00002d&&!peek_word(0,10));
     awakening=3;assert((depart()&3)==SB_LOADOUT&&peek_word(1,6)>>11==3);
     survival=2;assert((depart()&3)==SB_LOADOUT&&(peek_word(1,6)>>13)==6);
+    assert(!peek_word(1,12));
+    base_tag=SB_BASES_TAG;depart();
+    assert(peek_word(1,12)==34100&&!peek_word(2,12));
+    assert(db_query_rules(NULL,1,12,5,0)==((4u<<24)|480000));
+    assert(!db_query_rules(NULL,1,12,6,0)&&!db_query_rules(NULL,1,12,1,0));
+    base_tag=1;depart();assert(!peek_word(1,12));base_tag=0;
     survival=4;assert((depart()&3)==SB_LOADOUT&&(peek_word(1,6)>>13)==0);
     survival=0;
+    rite=0;assert((depart()&3)==SB_LOADOUT&&((peek_word(1,6)>>11)&3)==3);
+    rite=1;
     awakening=4;assert((depart()&3)==SB_LOADOUT&&!(peek_word(1,6)>>11));
     awakening=0;
     conversion=4;assert((depart()&3)==SB_LOADOUT&&!peek_word(1,10)&&!peek_word(1,11));

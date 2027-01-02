@@ -17,7 +17,9 @@ static float timer,immunizer;
 #define db_berserk_active(a) blue
 #define db_berserk_red(a) (H(a,0x13da)=H(a,0x13d6))
 #define DB_PULSE 7
+static Word blight;
 static Word db_rules(Word slot,unsigned phase,unsigned clean,unsigned extra){
+    if(phase==13){Word loss=blight;blight=0;return loss;}
     assert(!slot&&phase==7&&!extra);
     cleanses+=clean;
     Word ret=pulse;pulse=0;return ret;
@@ -114,5 +116,16 @@ int main(void){
     tick(29);assert(HP==31);tick(1);assert(HP==32);
     db_life.boost=0;immunizer=0;tick(59);assert(HP==32);tick(1);assert(HP==33);
     puts("PASS Immunizer, expiration, phase isolation and 11/12 tick multi-hit");
+    db_vital_reset();blue=0;HP=100;db_vitals=0x8000u|(3<<11);
+    blight=500;tick(1);assert(db_v.blood==15*4000);
+    tick(10);blight=100;tick(1);assert(db_v.blood==15*4000);
+    HP=10;H(owner,0x13da)=50;
+    blight=500;tick(1);assert(HP==50&&db_v.stage==1&&db_v.blood==55*4000);
+    db_vitals|=3<<7;pulse=100;blight=100;tick(1);
+    assert(HP==60&&db_v.blood==65*4000);
+    tick(11);blue=1;pulse=100;blight=100;tick(1);
+    assert(db_v.blood==86*4000&&HP==81);
+    HP=0;tick(1);assert(!db_v.blight_cd&&!db_v.blood);
+    puts("PASS Bloodblight caps, 11/12 ticks, Blood Rite overlap, Berserk and faint");
     puts("PASS fractions, cooldown, pause, floor, red speed, stages, cure and reset");
 }
