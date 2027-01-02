@@ -1,0 +1,123 @@
+MHGUXX-Relink official Runtime Mod port - Accel Axe (source)
+============================================================
+
+Authors / maintainers: 艾欧迪奥 / MHRelink项目组
+
+Source repository note: this directory contains the source for the released
+0.13.9 runtime module. The release packages, game resource files, screenshots
+and raw verification logs are distributed separately and are not included in
+this repository. The attribution and rights statements below that describe the
+release package remain applicable to those separately distributed files.
+
+- The runtime mod folder (`runtime_mods/accel-axe-official/`) is a pure
+  MHGUXX-Relink Runtime Mod for the official 1.0-preview package. It uses only
+  public Runtime Mods interfaces for content registration, input, hooks,
+  controller callbacks, saves, logging and guest-memory/guest-call helpers.
+  It does not patch or replace the game executable or its DLLs, and it does
+  not require a custom host, an extension ABI or an external SDK.
+
+- The Lua glue, the official content batch (`content.json`), verification
+  tooling and documentation in this package are original work of this project
+  and are licensed under the MIT License; see LICENSE.
+
+- The equipment rows retain the project's Accel Axe equipment IDs, names,
+  panels and recipes. They contain no third-party mod source code and no
+  bundled game resource data beyond the three local MHXR-derived files listed
+  below.
+
+- Core action/hit data and presentation data were ported from the
+  MIT-licensed upstream Accel Axe plugin and resource converter by knivesphere
+  in the MHGU Mods project. This covers the hit rows, per-hit fuel/Accel
+  recovery profiles, core action timings and costs, sound event table, PEL
+  route table, and single-atlas HUD layout/frame table. Attribution and the MIT
+  license text are reproduced in THIRD_PARTY_NOTICES.txt.
+
+- The 0.13.2 model-particle draw-state guard follows the render-state
+  save/restore behavior of the MIT-licensed shared MHGU Mods SDK/runtime
+  (copyright 2026 super-wzk and mhgu-mods contributors). The delivered code
+  is an independent Lua implementation for the official Runtime Mods host.
+  No upstream Rust source, SDK binary or plugin binary is bundled.
+
+- The 0.13.3 restoration of Air Dash Slash repeat handling, entry
+  invulnerability, body-push ignore, normal super armor and strong-armor
+  guard windows follows the MIT-licensed upstream Accel Axe port's documented
+  timing tables and GU guard rules. The delivered Lua implementation is
+  independent; no upstream Rust source or SDK binary is bundled.  The 0.13.3
+  changes use only that MIT upstream and this project's existing Lua port
+  data; no Creative Commons-licensed data/code and no zeph-authored data or
+  code were added.
+
+- The 0.13.4 ledge/step-drop air-attack bridge follows the MIT upstream
+  Accel Axe port's documented GU native-fall 4:14/4:23 behavior, using only
+  the official content roots and a temporary input/airborne-bit handoff.
+  It is independent Lua and adds no upstream Rust source, SDK binary or
+  restricted-license data.  No Creative Commons-licensed data/code and no
+  zeph-authored data or code were added for this version.
+
+- The 0.13.5 material-free production-cheat adapter is independent Lua.  It
+  keeps the delivered real recipes and GU's real material deduction, and uses
+  only the official Runtime Mods hook/call interfaces.  It adds no third-party
+  cheat code, host modification, or restricted-license data.
+
+- The 0.13.6 draggable energy-gauge layout is independent Lua written for
+  this project.  It uses only the official Runtime Mods virtual-touch,
+  raw-touch-stream, event and private-data interfaces.  No third-party code,
+  host modification or restricted-license data was added.
+
+- The 0.13.7 Hunter's Notes guide, its Lua injection module and the standalone
+  Markdown/CSV tables are independent text and code written for this project
+  from this mod's own controls and mechanics.  The page grammar follows the
+  documented native manual format, but no native port manual text was copied.
+  The runtime module uses only official Runtime Mods hook, call-control,
+  asset and guest-memory interfaces.  No host modification or restricted-
+  license data was added.
+
+- The 0.13.8 runtime-toggle trade adapter change is independent Lua for this
+  project.  It observes the host's own material-free cheat instruction and
+  uses the official Runtime Mods hook, call-control, guest-read and event
+  interfaces.  No host modification, third-party code or restricted-license
+  data was added.
+
+- The 0.13.9 energy-gauge rendering change is independent Lua for this
+  project.  It draws the gauge through the official Runtime Mods foreground
+  custom HUD (`rm.register_controller_v1` HUD callback and `rm.hud_image`) and
+  no longer creates or moves native GU HUD groups/sprites.  The atlased GUI
+  image is the same project-built single HUD atlas already listed below,
+  copied to `assets/gauge_atlas.png` for the mod UI texture loader; its frame
+  table remains the MIT upstream table described above.  No newer upstream
+  code, host modification, or additional restricted-license data was added.
+
+- Port-specific extensions implemented in this package include the
+  ZL+ZR special charge and its conversion loop, Dash Charge and its airborne
+  carry, the overheat/overburn resource extensions, the four Jet Jump height
+  tiers, charged-pivot and auto-charge handling, and manual Full Accel
+  shutdown. Their code and parameters are maintained by this project and do
+  not originate from another mod.
+
+- The release package is self-contained. Models, textures, motion banks, the
+  single-atlas HUD, PEL effects, sounds and the smithy icon are all supplied
+  by the two bundled resource files and the foreground HUD PNG derived from
+  the same HUD atlas. No external mod, resource pack, SDK, plugin, compiled
+  NRO or host binary is required or redistributed.
+
+- The release package's game resources are
+  `romfs/nativeNX/arc/xr/accel_axe_resources.arc` and
+  `romfs/nativeNX/GUI/xr_accel_axe/icon.tex`, plus the foreground HUD copy
+  `assets/gauge_atlas.png`. They come from this project's local resource build
+  from raw MHXR data: one 250-record archive (25 weapon model/texture entries,
+  3 motion banks, 1 single HUD atlas, 16 hit entries, 176 effect/PEL entries
+  and 29 sound entries), a 64x64 smithy icon, and an RGBA PNG copy of that same
+  HUD atlas for the foreground mod UI. The archive includes selector 7 and blue
+  48..54 effect routes and their dependencies restored from the user's unpacked
+  local XR resource set. They are CAPCOM game assets and are not MIT-licensed.
+  Use and distribution of these game assets remain subject to the player's own
+  rights. These game files are not part of this source repository.
+
+- No game executable, converter binary, host patch or third-party mod archive
+  is included. The remaining base-game reads
+  are limited to stock game resources and this mod's own mounted archive.
+
+- The stock MHGUXX-Relink 1.0-preview files used for verification are
+  licensed under their own upstream terms. The upstream RM/host, its source,
+  binaries, libraries and SDK are not bundled and are not required as a
+  redistributed dependency of this package.
