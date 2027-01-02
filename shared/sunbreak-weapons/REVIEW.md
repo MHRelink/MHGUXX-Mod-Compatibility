@@ -12,9 +12,9 @@
 
 ## W12 0.6.0 开发预留复测 / W12 development retest
 
-私有粒子和音效，沿用原 26 个函数、10 个虚表项、10 个路径。Linux / Wine 运行 Windows Relink 1.0-preview，任务 636，笛 0.6.0、棍 1.9.0、锤 0.9 普通版正反序均正常退出，无写入冲突或压制日志。只操作笛。棍 1.9.0 与库内 1.0.0 不同。使用库内版本号复核时，棍的精确构建摘要仍不匹配，13 项共写保持阻断。只更新 W12 摘要。Android 仅构建。
+私有粒子和音效，沿用原 26 个函数、10 个虚表项、10 个路径。Linux / Wine 运行 Windows Relink 1.0-preview，任务 636，笛 0.6.0、棍 1.9.0 及 2.0.0、锤 0.9 普通版正反序均正常退出，无写入冲突或压制日志。只操作笛。两版棍与库内 1.0.0 不同。使用库内版本号复核时，棍的精确构建摘要仍不匹配，13 项共写保持阻断。只更新 W12 摘要。Android 仅构建。
 
-Private effects and audio only. W12 keeps 26 hooks, 10 vtable patches and 10 paths. Both load orders with IG 1.9.0 and Hammer 0.9 exited normally under Wine in quest 636 without reported writes or suppressions. Only HH was exercised. The registered IG version is 1.0.0. Its build hashes also differ from the ownership record. All 13 shared write blocks remain in effect. Only W12 hashes changed. Android was built only.
+Private effects and audio only. W12 keeps 26 hooks, 10 vtable patches and 10 paths. Both load orders with IG 1.9.0 and again with IG 2.0.0 and Hammer 0.9 exited normally under Wine in quest 636 without reported writes or suppressions. Only HH was exercised. The registered IG version is 1.0.0. Its build hashes also differ from the ownership record. All 13 shared write blocks remain in effect. Only W12 hashes changed. Android was built only.
 
 ## W12 0.5.0 开发预留复测 / W12 development retest
 
