@@ -2,8 +2,10 @@
   "schema": 1,
   "id": "rise-ig",
   "owner": "Akumi-xu",
-  "purpose": "W13 0.1.0 开发预留。代三线登记 5 个参数目标与 7 个菜单成员，棍笛锤共写待解决。Development. Shared targets reserved once for the trio. See shared/sunbreak-weapons/REVIEW.md before use.",
+  "purpose": "W13 1.0.0 开发预留。代三线登记 5 个参数目标与 7 个菜单成员，棍笛锤共写待解决。Development. Shared targets reserved once for the trio. See shared/sunbreak-weapons/REVIEW.md before use.",
   "hooks": [
+    {"offset":"0x2f7124","kind":"hook","phase":"around","priority":0,"size":4},
+    {"offset":"0x17cf40","kind":"hook","phase":"around","priority":0,"size":4},
     {
       "offset": "0x21a90",
       "kind": "hook",
@@ -186,6 +188,13 @@
     },
     {
       "offset": "0x1750514",
+      "kind": "patch",
+      "phase": "exclusive",
+      "priority": 0,
+      "size": 4
+    },
+    {
+      "offset": "0x175067c",
       "kind": "patch",
       "phase": "exclusive",
       "priority": 0,

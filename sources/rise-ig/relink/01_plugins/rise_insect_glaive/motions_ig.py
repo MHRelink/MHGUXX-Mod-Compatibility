@@ -184,8 +184,16 @@ def shapes(run,hts,fsm,hits,poses):
     def add_pair(mid,g):
         if (mid,g) not in per_pair:
             per_pair[mid,g]=len(frames)
+            shapes=geometry[str(g)]
+            if (mid,g)==(161,0):
+                # Tetraseal's single marking sweep crosses the grip.
+                # Use both shaft ends on the same joint, with one hit ID.
+                tail,=shapes
+                tip,=geometry['1']
+                assert tail[:6]==tip[:6] and tail[8]==-130 and tip[8]==140
+                shapes=[[*tail[:3],*tail[6:9],*tip[6:9],tail[9]]]
             for hand in poses[mid]:
-                block=b''.join(transform(hand,item) for item in geometry[str(g)])
+                block=b''.join(transform(hand,item) for item in shapes)
                 frames.append(groups.setdefault(block,10+len(groups)))
         return per_pair[mid,g]
     for n,(_,actions,_) in enumerate(fsm):

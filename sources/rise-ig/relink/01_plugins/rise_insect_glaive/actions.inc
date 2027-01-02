@@ -51,6 +51,7 @@ static Word wet_roll(Word a,Word wet,Word c,Word d){
     return call(0x2697c8,a,wet,c,d);
 }
 static void clear(Word a){
+    sight.link.insect=0;
     stair_end(a);
     kin_finish(a);
     allow_stamina(a);
@@ -86,6 +87,7 @@ static void finish(Word a,unsigned g,unsigned n){
 static bool play(Word a,unsigned id,unsigned entry,unsigned blend,bool command){
     if(!a||a!=owner||!bank||!can_enter(a,id))return false;
     bool insect=insect_command(id);
+    bool manual=id==4146&&drawn(a);
     struct KinLink link;
     if(insect){
         Word k=local_kinsect(a);
@@ -159,9 +161,9 @@ static bool play(Word a,unsigned id,unsigned entry,unsigned blend,bool command){
     begin_clock(a,id);
     begin_roll(a,id,command,entry);
     field_started(prev,id);
-    air_start(a,id);
+    air_start(a,id,prev);
     kin_transition(a,prev,id,first);
-    start_kinsect(a,id);
+    start_kinsect(a,id,manual,buttons.hold>6.f);
     igv_start(a,mid,entry,first);
     if(id==4165&&prev==4166)shoot_mark(a);
     TRACE("[ig] play %u -> %u mid=%u slot=%u first=%u carrier=%u/%u lights=%u hp=%u stam=%u page=%u stage=%u",

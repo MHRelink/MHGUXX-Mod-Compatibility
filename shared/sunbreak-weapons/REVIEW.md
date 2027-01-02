@@ -6,7 +6,7 @@
 
 | 模块及源码 / Module and source | GU 公会 / Guild | 函数 / Hooks | 虚表补丁 / Patches | 新预留 / Plan |
 | --- | --- | ---: | ---: | --- |
-| [rise-ig 0.1.0](../../sources/rise-ig/relink/BUILD.md) | W13 | 24 | 10 | [独立项及共用目标 / Own and shared targets](../../reservations/rise-ig.json) |
+| [rise-ig 1.0.0](../../sources/rise-ig/relink/BUILD.md) | W13 | 26 | 11 | [独立项及共用目标 / Own and shared targets](../../reservations/rise-ig.json) |
 | [rise-hh 0.5.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
 | [rise-hammer 0.9](../../sources/rise-hammer/relink/BUILD.md) | W02 | 25 | 8 | [相对 0.8.9 的增量 / Delta over 0.8.9](../../reservations/rise-hammer.json) |
 

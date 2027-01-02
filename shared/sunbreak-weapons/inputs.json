@@ -5,6 +5,7 @@
     "01_plugins/rise_charge_blade/build_scroll_hud.py",
     "01_plugins/rise_charge_blade/build_wire_line.py",
     "01_plugins/rise_charge_blade/field_slope.inc",
+    "01_plugins/rise_charge_blade/pin.inc",
     "01_plugins/rise_charge_blade/redirection_recovery.h",
     "01_plugins/rise_charge_blade/wiredash.inc",
     "01_plugins/rise_shared_wire/scroll_hud.inc",
