@@ -189,9 +189,99 @@ static void sling(Word a,float speed,float gravity){
     F(a,0x1010)=speed*slash_ray.x;
     F(a,0x1018)=speed*slash_ray.z;
 }
-static void air_start(Word a,unsigned id){
+static uint16_t wire_aim_heading(float,float,uint16_t);
+static struct {
+    Word target,uid,pose,map;
+    uint16_t reverse;
+    bool valid;
+} return_path;
+static struct {
+    float x,z,start_x,start_z;
+    bool valid,adjusting;
+} plunge;
+static float wire_length(float,float,float);
+#include "w13_follow.inc"
+/* Keep a deliberate rear stick relative to the outgoing pass even when
+   the camera recenters. Side inputs and neutral retain manual control. */
+static bool returning(Word a,float *dx,float *dz){
+    Word m=return_path.target;
+    if(!return_path.valid||H(a,0x1410)<50||blocked()||!in_zone(a,m)||
+       !return_path.uid||U(m,0x1428)!=return_path.uid||U(m,0x494)!=return_path.pose||
+       U(m,0x498)!=return_path.map)return false;
+    *dx=F(m,0x40)-F(a,0x40);*dz=F(m,0x48)-F(a,0x48);
+    float d=(*dx)*(*dx)+(*dz)*(*dz);
+    return d>1.f&&d<850.f*850.f;
+}
+static uint16_t return_yaw(Word a,uint16_t yaw){
+    if((uint16_t)(H(a,0x140c)-0xc000+4096)<=8192)return return_path.reverse;
+    return yaw;
+}
+static void return_pass(Word a,const struct Move *m){
+    float dx,dz;
+    if(!m->cut||!returning(a,&dx,&dz))return;
+    uint16_t yaw=return_yaw(a,H(a,0xfec));
+    float x=hm_hud_sine(yaw),z=hm_hud_sine(yaw+16384);
+    float along=x*dx+z*dz,side=x*dz-z*dx;
+    if(!(along>0.f&&side*side<2.25f*along*along))return;
+    float d=wire_length(dx,0,dz);
+    int diff=(int16_t)(wire_aim_heading(dx,dz,yaw)-yaw);
+    yaw+=(int)clampf(diff*.86f,-6554.f,6554.f);
+    float speed=clampf((d+194.f)/m->cut,3.65f,m->accel[2]);
+    face(a,yaw);
+    F(a,0x1010)=hm_hud_sine(yaw)*speed;
+    F(a,0x1018)=hm_hud_sine(yaw+16384)*speed;
+    float height=F(a,0x44)-F(a,0x10f0);
+    if(height>760.f)F(a,0x1014)-=clampf((height-760.f)/m->cut,0.f,1.15f);
+    TRACE("[ig] return distance=%d speed100=%d stick=%u yaw=%u",(int)d,(int)(speed*100),H(a,0x140c),yaw);
+}
+/* Correct root drift via ordinary horizontal motion. Never write the
+   transform or override a large displacement, floor or wall contact. */
+static void plumb(Word a,float dt){
+    if(!plunge.valid||!(dt>0.f)||!air.live)return;
+    /* Follow the last struck volume during the wind-up only. The
+       reference is always the original stick-release position. */
+    if(plunge.adjusting&&node==4140&&air.age<43.f){
+        float px,pz;
+        if(!part_at(a,3,&px,&pz))plunge.adjusting=false;
+        else{
+            float dx=px-plunge.start_x,dz=pz-plunge.start_z,d=wire_length(dx,0,dz);
+            if(!(d<=260.f))plunge.adjusting=false;
+            else{
+                float margin=clampf(part.anchor.radius*.5f,32.f,65.f);
+                float k=d>margin?clampf((d-margin)/d,0.f,165.f/d):0.f;
+                float sx=plunge.start_x+dx*k-plunge.x,sz=plunge.start_z+dz*k-plunge.z;
+                float step=wire_length(sx,0,sz);
+                float pace=step>4.f*dt?4.f*dt/step:1.f;
+                plunge.x+=sx*pace;plunge.z+=sz*pace;
+                if(air.age<=dt||air.age+dt>=43.f)
+                    TRACE("[ig] landing gap=%d offset=%d,%d",(int)d,
+                          (int)(plunge.x-plunge.start_x),(int)(plunge.z-plunge.start_z));
+            }
+        }
+    }
+    float x=plunge.x-F(a,0x40),z=plunge.z-F(a,0x48);
+    float d=wire_length(x,0,z);
+    if(!(d<=110.f)||touched(a)||blocked()){
+        plunge.valid=false;
+        F(a,0x1010)=F(a,0x1018)=0.f;
+        return;
+    }
+    float k=clampf(.85f/dt,0.f,1.f);
+    if(d*k>6.f)k=6.f/d;
+    F(a,0x1010)=x*k;F(a,0x1018)=z*k;
+}
+static void air_start(Word a,unsigned id,unsigned prev){
+    follow_start(a,id,prev);
+    if(id==4140&&prev==4134&&H(a,0x1410)<50){
+        plunge.x=F(a,0x40);plunge.z=F(a,0x48);plunge.valid=true;
+        plunge.start_x=plunge.x;plunge.start_z=plunge.z;
+        plunge.adjusting=aerial_count==3&&part.stage==3;
+    }else if(id!=4137||prev!=4140)plunge.valid=false;
     const struct Move *m=move(id);
     if(m->flight&&!m->start)launch(a,m->accel);
+    if(return_path.valid&&prev==4134&&id==4091&&aerial_count==1)
+        return_pass(a,m);
+    if(id!=4134||prev!=4094)return_path.valid=false;
     switch(id){
     case 4010: case 4012: air_bonus(false,false);break;
     case 4134: case 4221: case 4222: air_bonus(true,false);break;
@@ -229,6 +319,38 @@ static void air_start(Word a,unsigned id){
     if(id==4106||id==4108)aimed=id==4106;
     if(air.live)fall_enter(id);
 }
+/* Only brake stick-driven Vaulting Dance drift. Leave the launch impulse,
+   vertical trajectory and all other airborne moves to their own motion. */
+static void dance_drift(Word a,float dt){
+    Word p=pad();
+    if(!(dt>0.f)||!p||blocked()||((U(p,0x1d0)|U(p,0x1e0))&0x100))return;
+    float vx=F(a,0x1010),vz=F(a,0x1018);
+    if(H(a,0x1410)<50){
+        if(!air.steered)return;
+        float speed=wire_length(vx,0,vz);
+        if(!(speed>=0.f&&speed<=6.01f))return;
+        float keep=speed>1.5f*dt?1.f-1.5f*dt/speed:0.f;
+        F(a,0x1010)=vx*keep;F(a,0x1018)=vz*keep;
+        if(!keep)air.steered=false;
+        return;
+    }
+    unsigned yaw=intent(a,false);
+    float x=hm_hud_sine(yaw),z=hm_hud_sine(yaw+16384);
+    float pace=6.f,dx,dz;
+    if(aerial_count==1&&returning(a,&dx,&dz)){
+        yaw=return_yaw(a,yaw);
+        x=hm_hud_sine(yaw);z=hm_hud_sine(yaw+16384);
+        float gap=dx*x+dz*z;
+        if(gap>0.f&&gap<320.f)pace=clampf((gap-155.f)*.06f,0.f,6.f);
+    }
+    /* Cancel the old component on a reversal without accelerating
+       beyond the normal full-stick speed. */
+    float blend=clampf(dt*(vx*x+vz*z<0.f?.5f:.28f),0.f,1.f);
+    F(a,0x1010)=vx+(pace*x-vx)*blend;
+    F(a,0x1018)=vz+(pace*z-vz)*blend;
+    steer(a,yaw,(unsigned)clampf(dt*12.f,1,180));
+    air.steered=true;
+}
 static void fly(Word a,float f,float dt){
     const struct Move *m=move(node);
     if(lift_motion(node)){
@@ -257,8 +379,11 @@ static void fly(Word a,float f,float dt){
     }
     if(!air.live)return;
     air.age+=dt;
+    if(node==4091||node==4134)pursue(a,f,dt);
+    if(node==4140||node==4137){plumb(a,dt);return;}
+    if(node==4134){dance_drift(a,dt);return;}
     if(H(a,0x1410)>=50&&!blocked()){
-        bool ascend=node==4073||node==4123||node==4134||node==4105||node==4222;
+        bool ascend=node==4073||node==4123||node==4105||node==4222;
         if(ascend){
             unsigned yaw=intent(a,false);
             float blend=clampf(dt*.28f,0,1);

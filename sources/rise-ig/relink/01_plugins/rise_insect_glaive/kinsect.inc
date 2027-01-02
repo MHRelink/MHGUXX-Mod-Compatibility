@@ -101,18 +101,94 @@ static bool order(Word a,unsigned request){
 }
 #include "throw.inc"
 #include "recall.inc"
+#ifdef IG_AIM_TRACE
+static void trace_aim(Word a,unsigned mode){
+    Word m=U(base,0x184d750),c=m?U(m,0x54):0;
+    if(!c)return;
+#define IG_VEC(p,o) (int)(10*F(p,o)),(int)(10*F(p,o+4)),(int)(10*F(p,o+8))
+    TRACE("[ig] optical %u %d %d %d %d %d %d %d %d %d",mode,IG_VEC(a,0x40),IG_VEC(c,0x40),IG_VEC(c,0x60));
+#undef IG_VEC
+}
+#else
+#define trace_aim(a,mode) ((void)0)
+#endif
+/* Snapshot the optical axis at command time. Project the shoulder onto
+   that line so camera lag while strafing cannot offset the whole path. */
+struct InsectRay { float x,y,z; };
+static bool insect_ray(Word a,struct InsectRay *dir,float *x,float *y,float *z){
+    Word m=U(base,0x184d750),cam=m?U(m,0x54):0;
+    if(!cam)return false;
+    float px=F(cam,0x60),py=F(cam,0x64),pz=F(cam,0x68);
+    float dx=px-F(cam,0x40),dy=py-F(cam,0x44),dz=pz-F(cam,0x48);
+    float len=wire_length(dx,dy,dz);
+    if(!(len>.001f&&__builtin_isfinite(len)))return false;
+    dx/=len;dy/=len;dz/=len;
+    float ax=F(a,0x40),ay=F(a,0x44)+170.f,az=F(a,0x48);
+    float depth=(ax-px)*dx+(ay-py)*dy+(az-pz)*dz;
+    px+=depth*dx;py+=depth*dy;pz+=depth*dz;
+    if(!(wire_length(px-ax,py-ay,pz-az)<300.f))return false;
+    *dir=(struct InsectRay){dx,dy,dz};
+    *x=px;*y=py;*z=pz;
+    return true;
+}
 #include "w13_glide.inc"
 #include "w13_quick.inc"
 #include "w13_burst.inc"
+/* A regular send goes through 0/4 before GU recomputes its destination
+   in 1/0. Commit the target once and retain the ray only for the
+   initial departure from the wrist. GU supplies all collision. */
+enum { SIGHT_RANGE=1300, SIGHT_JOIN=80, SIGHT_RELEASE=150 };
+static struct {
+    struct KinLink link;
+    float x,y,z,dx,dy,dz;
+    bool departure,launched;
+} sight;
+static void sight_apply(Word k){
+    if(!k||sight.link.insect!=k)return;
+    Word a=owner;
+    if(!a||node!=4146||!bound(a)||blocked()||!same_kin_link(a,&sight.link)){
+        sight.link.insect=0;return;
+    }
+    if(!sight.launched&&!H(k,0x15bc)&&H(k,0x15be)==4)return;
+    if(H(k,0x15bc)!=1||H(k,0x15be)>1||B(k,5)>(sight.launched?2:1)){
+        sight.link.insect=0;return;
+    }
+    if(sight.launched)return;
+    sight.launched=true;
+    if(!sight.departure)sight.link.insect=0;
+    F(k,0x15c0)=sight.x;F(k,0x15c4)=sight.y;F(k,0x15c8)=sight.z;
+    TRACE("[ig] sight target=%d,%d,%d",(int)sight.x,(int)sight.y,(int)sight.z);
+}
+static void sight_send(Word a,bool manual,bool held){
+    sight.link.insect=0;
+    bool wrist=manual&&held&&same_kin_link(a,&windup)&&!H(windup.insect,0x15bc)&&H(windup.insect,0x15be)==3;
+    if(!order(a,1)||!manual||!same_kin_link(a,&windup))return;
+    struct InsectRay d;
+    float x,y,z;
+    if(!insect_ray(a,&d,&x,&y,&z))return;
+    if(!held){
+        if(kin_mark(a,windup.insect))return;
+        float flat=wire_length(d.x,0,d.z);
+        if(!(flat>.001f))return;
+        d.x/=flat;d.y=0;d.z/=flat;
+        x=F(a,0x40);y=F(a,0x44)+170.f;z=F(a,0x48);
+    }
+    trace_aim(a,4146);
+    sight.x=x+SIGHT_RANGE*d.x;sight.y=y+SIGHT_RANGE*d.y;sight.z=z+SIGHT_RANGE*d.z;
+    sight.dx=d.x;sight.dy=d.y;sight.dz=d.z;
+    sight.departure=wrist;sight.launched=false;
+    sight.link=windup;
+    sight_apply(windup.insect);
+}
 #include "w13_joint.inc"
-static void start_kinsect(Word a,unsigned id){
+static void start_kinsect(Word a,unsigned id,bool manual,bool held){
     if(glide.insect&&!glide_loop(id)&&id!=4211&&id!=4204){
         if(id==4203)glide_back(a);
         stop_glide();
     }
     if(insect_command(id)&&!same_kin_link(a,&windup))return;
     switch(id){
-    case 4146:order(a,1);break;
+    case 4146:sight_send(a,manual,held);break;
     case 4144:case 3991:case 3993:case 3994:order(a,0);break;
     case 4005:case 4007:case 4009:call_back(a);break;
     case 4226:insect_skill_start(a);break;

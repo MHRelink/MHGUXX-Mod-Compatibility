@@ -54,6 +54,7 @@ static Word ig_guard_armor(Word a,Word kind,Word c,Word d){
     return rc;
 }
 static Word ig_guard_dispatch(Word a,Word b,Word c,Word d){
+    if(a&&a==owner&&air.live&&B(a,0x31e0))TRACE("[ig] incoming n=%u f=%u dance=%u kind=%u react=%u debit=%d packet=%u",node,(unsigned)F(a,0x500),aerial_count,B(a,0x3216),B(a,0x31e8),(int16_t)H(a,0x321c),guard_packet(a));
     if(guarding.actor){
         /* An inner hit must not use the outer hit's reduction token.
            Preserve the single benefit for the call that acquired it. */
