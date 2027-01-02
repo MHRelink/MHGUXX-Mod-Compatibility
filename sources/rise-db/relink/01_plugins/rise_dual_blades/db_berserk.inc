@@ -193,12 +193,18 @@ static Word db_berserk_damage(Call next,Word a,Word b,Word c,Word d){
  * multiple small doses (e.g. moving medicine) are not rounded away. */
 static Word db_berserk_hp(Word a,Word amount,Word mode,Word d){
     bool blue=db_berserk_active(a);
-    if(a&&a==db_berserk_contact&&(int32_t)amount<0&&(mode==1||mode==2))
-        amount=0u-db_life_contact(a,db_mantle_damage(a,0u-amount),blue,mode);
+    unsigned keep=0;
+    if(a&&a==db_berserk_contact&&(int32_t)amount<0&&(mode==1||mode==2)){
+        unsigned damage=db_mantle_damage(a,0u-amount);
+        if(damage&&db_blight_contact(a)&&!blue)keep=H(a,0x13d6);
+        amount=0u-db_life_contact(a,damage,blue,mode);
+    }
     if((int32_t)amount>0&&db_internal_heal())return call(0x2a451c,a,amount,mode,d);
     if(!blue){
-        if((int32_t)amount>0&&db_vital_up(a))amount=db_vital_scale(a,amount,false);
-        return call(0x2a451c,a,amount,mode,d);
+        if((int32_t)amount>0&&db_vital_up(a))amount=db_vital_scale(a,amount,false,mode);
+        Word result=call(0x2a451c,a,amount,mode,d);
+        if(keep)db_blight_keep(a,keep);
+        return result;
     }
     int32_t change=(int32_t)amount;
     if(change<0&&a==db_berserk_contact&&(mode==1||mode==2)){
@@ -206,7 +212,7 @@ static Word db_berserk_hp(Word a,Word amount,Word mode,Word d){
         if(mode==2)db_berserk_protect_guts(a,0u-amount);
         amount=0;
     }else if(change>0&&db_vital_up(a)){
-        amount=db_vital_scale(a,amount,true);
+        amount=db_vital_scale(a,amount,true,mode);
     }else if(change>0){
         unsigned heal=amount*3+db_berserk.quarters;
         amount=heal/4;

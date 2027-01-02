@@ -66,11 +66,14 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     if(phase==6)return slot==db_vital_slot?db_vital_word:0;
     if(phase==10||phase==11)return slot==db_vital_slot?(phase==10?db_dragon_word:db_dragon_resists):0;
     if(phase==8)return slot==db_vital_slot?db_mantle_word:0;
-    if(phase==SB_VITAL_POLL||phase==SB_MANTLE_POLL||phase==SB_BLIGHT_POLL){
+    if(phase==SB_VITAL_POLL||phase==SB_MANTLE_POLL||phase==SB_BLIGHT_POLL||
+       phase==SB_BLIGHT_CONTACT||phase==SB_BLIGHT_RELIEF){
         if(!lookup||slot!=db_vital_slot)return 0;
         const RmInterfaceQuery q={sizeof q,1,SB_MOD,SB_RULES,SB_ABI,sizeof(SbRules)};
         const SbRules *svc=(const SbRules *)lookup(&q);
-        SbRequest req={sizeof req,slot,SB_DB,phase,local&SB_CLEANSE,SB_DB_MASK,"rise-db"};
+        uint32_t flags=phase==SB_BLIGHT_CONTACT?local:
+                       phase==SB_BLIGHT_POLL?SB_BLIGHT_DETAIL:local&SB_CLEANSE;
+        SbRequest req={sizeof req,slot,SB_DB,phase,flags,SB_DB_MASK,"rise-db"};
         SbVitalPulse result={.rules={.size=sizeof result}};
         if(!svc||svc->header.abi!=SB_ABI||svc->header.size<sizeof *svc||!svc->resolve||
            svc->resolve(&req,&result.rules)||result.rules.size<sizeof result||

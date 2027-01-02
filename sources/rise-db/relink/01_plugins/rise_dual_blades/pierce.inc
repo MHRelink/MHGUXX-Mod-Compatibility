@@ -148,9 +148,11 @@ static Word sphere_pass(Word manager){
 #ifdef DB_TRACE
     check|=recovering(node)||redirection.automatic;
 #endif
-    if(!owner||(!check&&!live_balls&&!contacts[2].live)||!manager||manager!=U(base,0x1857830))return native_collision(manager);
+    bool observe=db_v.challenge&&db_v.actor==owner;
+    if(!owner||(!check&&!observe&&!live_balls&&!contacts[2].live)||!manager||manager!=U(base,0x1857830))return native_collision(manager);
     Word roster=U(base,0x1885b58),a=roster?call(0x2772c4,roster,0,0,0):0;
     if(!a||a!=owner||U(a,0)!=base+VT)return native_collision(manager);
+    if(!check&&!live_balls&&!contacts[2].live)return contact_pass(manager,a);
     /* The recovery input runs after GU collision. Its first collision
        can see the native timer already decremented. Align once only. */
     if(check){

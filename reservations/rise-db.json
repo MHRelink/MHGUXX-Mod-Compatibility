@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "rise-db",
   "owner": "Akumi-xu",
-  "purpose": "W11 3.6.0：合气 Lv.1 沿用笛棍护甲查询，仅限本机疾替受击。配装 2.6 起，有效生存快照下，毅力沿用受击链；裂伤时清零本机猎人 +0x29C0 动作扣血计时，保留解除计时。配装 2.8 下读取攻击、属性分项和劫血吸血量，未新增共享写入。 / W11 conditional swap armor calls next first. Guts and deferred bleed use the survival tail. Actor +0x29C0 is local, not a new hook. The 2.8 damage tail and Bloodblight poll add no shared writes.",
+  "purpose": "W11 3.7.0：合气 Lv.1 沿用笛棍护甲查询，仅限本机疾替受击。配装 2.6 起，有效生存快照下，毅力沿用受击链；裂伤时清零本机猎人 +0x29C0 动作扣血计时，保留解除计时。配装 2.9 可选冰狼龙劫血挑战。沿用本机受击与回复入口，按部位结算实际扣血，管理红血、掉血与饮药修正。 / W11 conditional swap armor calls next first. Guts and deferred bleed use the survival tail. Actor +0x29C0 is local, not a new hook. The optional 2.9 Lunagaron challenge uses existing local hit and healing paths for red health, drain and item scaling. No new hooks.",
   "hooks": [
     {
       "offset": "0x2f147c",
