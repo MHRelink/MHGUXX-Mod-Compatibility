@@ -166,3 +166,11 @@ The normal and reversed orders exercised the Dual Blades route. With both host f
 **宿主条件 / Host requirements**　原版 1.0-preview 在只有核心与双刀时通过菜单回归。Wine 下秘传珠的 WASM 回调需要 [Relink #118](https://github.com/MHRelink/MHGUXX-Relink/pull/118)。曾有一次回村退出先报 0 再报 20，计为失败。加上 [Relink #126](https://github.com/MHRelink/MHGUXX-Relink/pull/126) 后正反序均一次正常退出。团队快照重新构建后，在 bca55020 加两项修复的宿主上再次验证逆序回村和正序命中。
 
 Stock 1.0-preview passed the two-module menu route. The 11-module run needed the WAMR fix above on Wine. One late failure logged code 0 followed by 20. Both orders closed normally with the additional exit change. Rebuilt this snapshot and repeated the reversed village route and forward hit test on bca55020 with both changes. Native Windows, Android hardware, online play, other gu-levels variants and the full move sets of other weapons remain untested.
+
+毅力与裂伤（配装模式）
+毅力 Lv.1、2、3 分别要求当前体力至少 80、72、64。每条命首次符合条件的致命直击保留 1 点，切书不刷新。苍书狂化优先，持续掉血不能触发毅力。
+裂伤初始累积 15，上限 60。双刀攻击动作加 1，回避加 5，持续奔跑每两秒加 1。下一次有效直击一并结算，随后从零继续累积。保留 GU 的异常解除流程，解除时清空余量并强化回复 60 秒。天衣无缝 Lv.3 切书解除也能触发因祸得福。暂未显示累积条。
+
+Guts and bleeding in planner mode
+Guts requires 80/72/64 current HP at levels 1/2/3. The first qualifying lethal hit leaves 1 HP per life. Swapping scrolls does not refresh it. Blue Berserk takes priority and drain cannot trigger Guts.
+Bleeding starts at 15 and caps at 60. Add 1 per DB attack action, 5 per evade and 1 per two seconds of running. The next damaging contact consumes the total once. GU handles cures. Clearing removes any balance and boosts recovery for 60 seconds. A Heaven-Sent 3 swap can also trigger Coalescence. No buildup gauge yet.

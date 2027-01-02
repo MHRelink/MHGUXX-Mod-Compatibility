@@ -146,8 +146,9 @@ static void db_vital_step(Word a,float dt){
     }
     unsigned hp=H(a,0x13d6),end=H(a,0x13da);
     bool red=!db_berserk_active(a)&&end>hp;
+    bool boosted=db_life.actor==a&&db_life.boost>0.f;
     bool blocked=db_v.failed||db_v.infected||db_scroll_level(DB_DERELICTION_SHIFT);
-    if(red&&(blocked||speed)&&F(a,0x279c)>=0&&F(a,0x279c)<7)F(a,0x279c)=7;
+    if(red&&(blocked||speed||boosted)&&F(a,0x279c)>=0&&F(a,0x279c)<7)F(a,0x279c)=7;
     /* Recovery Speed affects only ordinary recoverable red. It cannot
      * multiply Kushala ticks or turn the Berserk pool into free HP. */
     /* Red recovery and Kushala have independent cadences. Neither may
@@ -156,17 +157,16 @@ static void db_vital_step(Word a,float dt){
         db_v.red_phase=red;
         db_v.regen=0;
     }
-    float interval=red&&speed&&!blocked?120.f/(speed+1):
+    float interval=red&&(speed||boosted)&&!blocked?120.f/(speed+1):
                    (!red&&!blocked&&kush>=3?60.f:0.f);
     if(!interval||hp>=H(a,0x13d8)){
         db_v.regen=0;
         if(hp>=H(a,0x13d8))db_v.rem=0;
         return;
     }
-    /* GU owns Immunizer duration. Advance only Kushala's clock at
-       double speed, retaining partial progress when the buff expires.
-       Never scale ordinary red recovery, Blood Rite or the drain. */
-    float step=(!red&&F(a,0x13ec)>0.f)?2.f*dt:dt;
+    /* Bleed relief speeds red recovery and Kushala. GU Immunizer only
+       speeds Kushala here. Overlap is capped at one doubling. */
+    float step=(boosted||(!red&&F(a,0x13ec)>0.f))?2.f*dt:dt;
     if((db_v.regen+=step)>=interval){
         db_v.regen-=interval;
         if(red){

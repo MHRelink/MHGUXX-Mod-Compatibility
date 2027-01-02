@@ -89,12 +89,12 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     const SbRules *rules=lookup?(const SbRules *)lookup(&q):NULL;
     SbScrollRequest in={.request={sizeof(SbRequest),slot,SB_DB,phase,flags&31u,SB_DB_MASK,"rise-db"}};
     if(rules)db_share_scrolls(&in,flags);
-    SbBloodSnapshot blood={0};
-    SbConditionSnapshot *ext=&blood.dragon.condition;
+    SbSurvivalSnapshot survival={0};
+    SbConditionSnapshot *ext=&survival.blood.dragon.condition;
 
     SbStatusSnapshot *response=&ext->mantle.vital.swap.status;
     SbSnapshot *out=&response->scroll.rules;
-    out->size=sizeof blood;
+    out->size=sizeof survival;
     uint32_t packed=SB_LOCAL;
     if(rules && rules->header.size>=sizeof *rules && rules->header.abi==SB_ABI &&
        rules->resolve && !rules->resolve(&in.request,out) && out->size>=sizeof *out &&
@@ -127,7 +127,7 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
         db_vital_slot=slot;
         if(db_mantle_word&&out->size>=sizeof *ext&&ext->condition_tag==SB_CONDITION_TAG&&
            ext->latent<=5&&ext->redirect<=2){
-            const SbDragonSnapshot dragon=blood.dragon;
+            const SbDragonSnapshot dragon=survival.blood.dragon;
             if(out->size>=sizeof dragon&&dragon.dragon_tag==SB_DRAGON_TAG&&
                dragon.conversion<=3&&dragon.furious<=3&&dragon.heart<=5&&
                (dragon.conversion||dragon.furious)){
@@ -143,6 +143,9 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
             if(ext->redirect==1&&!out->level[SB_REDIRECTION])packed|=1u<<20;
         }
         db_vital_word=ext->mantle.vital.up|(ext->mantle.vital.speed<<2)|(ext->mantle.vital.kushala<<4)|(ext->mantle.vital.rite<<7)|(ext->mantle.vital.lust<<9);
+        const SbBloodSnapshot blood=survival.blood;
+        if(out->size>=sizeof survival&&survival.survival_tag==SB_SURVIVAL_TAG&&survival.guts<=3)
+            db_vital_word|=0x8000u|(survival.guts<<13);
         if(out->size>=sizeof blood&&blood.blood_tag==SB_BLOOD_TAG&&blood.awakening<=3&&
            ext->mantle.vital.rite)
             db_vital_word|=blood.awakening<<11;
