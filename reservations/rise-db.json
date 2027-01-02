@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "rise-db",
   "owner": "Akumi-xu",
-  "purpose": "W11 合气 Lv1，仅本地已确认疾替受击调用链，沿用笛棍护甲查询 / conditional swap armor, calls next first",
+  "purpose": "W11 3.4.0：合气 Lv.1 沿用笛棍护甲查询，仅限本机疾替受击。配装 2.6 有效快照下，毅力沿用受击链；裂伤时清零本机猎人 +0x29C0 动作扣血计时，保留解除计时。 / W11 conditional swap armor calls next first. Guts and deferred bleed use the survival tail. Actor +0x29C0 is local, not a new hook.",
   "hooks": [
     {
       "offset": "0x2f147c",
