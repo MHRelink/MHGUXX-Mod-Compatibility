@@ -31,11 +31,26 @@ static Word redirect_source(Word manager,Word a,unsigned before){
     return h?0:match;
 }
 static Word contact_pass(Word manager,Word a){
-    if(!swap_pending||B(a,0x31e0)||!redirect_window(a))return native_collision(manager);
+    bool watch=db_v.challenge&&db_v.actor==a&&db_vital_local(a);
+    bool swap=swap_pending&&redirect_window(a);
+    if((!watch&&!swap)||B(a,0x31e0))return native_collision(manager);
     unsigned before=B(a,0x31e8);
     Word result=native_collision(manager);
-    if(a==owner&&B(a,0x31e0)&&redirect_window(a)){
+    if(a==owner&&B(a,0x31e0)){
         Word hit=redirect_source(manager,a,before);
+        if(watch&&db_v.actor==a){
+            /* The shape list is gone by the HP callback. Save no pointers
+               to hit work and require the same request and tag there. */
+            db_v.pending=0;
+            if(hit&&U(hit,0xb0)==a&&(int16_t)H(a,0x321c)>0){
+                db_v.pending=U(hit,0xc);
+                db_v.request=H(hit,0x34);
+                db_v.tag=H(hit,0x36);
+                db_v.ring=before;
+                db_v.ttl=6.f;
+            }
+        }
+        if(!swap||!redirect_window(a))return result;
         if(hit&&db_redirect()==1){
             redirection.braced=true;
             redirection.ring=before;

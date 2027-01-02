@@ -16,7 +16,23 @@ static unsigned rite=1,awakening,survival,base_tag;
 static unsigned mantle_tag,powder,conditions,conversion;
 static unsigned mail,der,swap_tag,vital_tag,steel;
 static unsigned trigger,foray,tag;
+static int legacy,short_status;
 static int resolve(const SbRequest *r,SbSnapshot *out){
+    if(r->phase>=SB_BLIGHT_POLL){
+        assert(r->slot==1&&r->weapon==SB_DB&&!strcmp(r->module,"rise-db"));
+        assert(r->size==sizeof *r&&out->size==sizeof(SbVitalPulse));
+        *out=answer;out->size=short_status?sizeof *out:sizeof(SbVitalPulse);
+        if(legacy&&r->phase!=SB_BLIGHT_POLL)return -1;
+        uint32_t pulse=0;
+        if(r->phase==SB_BLIGHT_CONTACT){assert(r->flags==0xc112234);pulse=1200;}
+        else if(r->phase==SB_BLIGHT_RELIEF){assert(!r->flags);pulse=960;}
+        else{
+            assert(r->phase==SB_BLIGHT_POLL&&r->flags==SB_BLIGHT_DETAIL);
+            pulse=legacy?7:(7|SB_SILVER_SLICERS|SB_LUNA_CHALLENGE|(1200u<<16));
+        }
+        ((SbVitalPulse *)out)->pulse=pulse;
+        return 0;
+    }
     assert(r->size>=sizeof *r && out->size>=sizeof *out && r->flags==(SB_GUILD|SB_EQUIPPED));
     if(scrolls){
         assert(r->size==sizeof(SbScrollRequest) && out->size>=sizeof(SbScrollSnapshot));
@@ -216,6 +232,12 @@ int main(int argc,char **argv){
     assert(peek_word(1,10)==0xf11b&&peek_word(1,11)==0xfe00002d&&!peek_word(0,10));
     awakening=3;assert((depart()&3)==SB_LOADOUT&&peek_word(1,6)>>11==3);
     survival=2;assert((depart()&3)==SB_LOADOUT&&(peek_word(1,6)>>13)==6);
+    assert(!peek_word(0,13)&&!peek_word(2,14));
+    assert(peek_word(1,13)==(7|SB_SILVER_SLICERS|SB_LUNA_CHALLENGE|(1200u<<16)));
+    assert(db_query_rules(NULL,1,14,0xc112234,0)==1200&&peek_word(1,15)==960);
+    legacy=1;assert(peek_word(1,13)==7&&!peek_word(1,14)&&!peek_word(1,15));legacy=0;
+    short_status=1;assert(!peek_word(1,13));short_status=0;
+    unavailable=1;assert(!peek_word(1,13)&&!peek_word(1,14));unavailable=0;
     assert(!peek_word(1,12));
     base_tag=SB_BASES_TAG;depart();
     assert(peek_word(1,12)==34100&&!peek_word(2,12));

@@ -181,6 +181,33 @@ Bleeding starts at 15 and caps at 60. Add 1 per DB attack action, 5 per evade an
 Attack and element (Loadouts 2.7 with Dual Blades 3.5)
 Feral applies to the weapon component before flat attack. Demon and Archdemon modes, Strife and blue Mail apply before flat element, Burst, Dragon Conversion and Blood Awakening on the current hand. Older providers retain the previous calculation. Update both modules together.
 
-劫血吸血仅在怪物模块通过 RM 施加劫血时生效。未破坏部位也可触发，无需气血。按本机可归属的实际扣血计算，有红血时回复 18%（上限 40），否则回复 9%（上限 15）。与气血各自冷却 0.2 秒，均可累计气血觉醒。普通 GU 怪物不会自动施加劫血。
+### 冰狼龙劫血挑战（可选，默认关闭）
 
-Bloodblight drain requires an RM monster provider. It works on intact parts without Blood Rite. Attributed local HP loss restores 18% with red health (cap 40) or 9% otherwise (cap 15). Each drain has its own 0.2 s cooldown and contributes to Blood Awakening. Vanilla GU monsters do not inflict Bloodblight.
+另装团队冰狼龙 sunbreak-lunagaron 后，在村内用曙光双刀风格打开道具箱的「选择装备」，按 X 进入配装，按 Y 打开组合，向右切到第 2 页，按 X 后用 A 确认。重复操作可关闭。开关按角色在本次运行中保留，不写入存档。这是用于体验劫血的自定义挑战，只在冰狼龙任务 12000133 生效，其他 GU 怪物不变。
+
+冰狼龙的有效直接攻击施加 20 秒劫血，再次命中刷新。红血优先消耗，暂停自然回复与钢壳回复。已识别的饮药动作按普通药 65%、秘药及远古秘药 45.5% 计算。直接攻击回复按本机实际造成的扣血计算，有红血时吸收 18%（上限 40），否则 9%（上限 15），无需破坏部位。劫血和气血各自间隔 0.2 秒，刻银灭刃的两种吸血均提高 10%，均可累计气血觉醒。天衣无缝 3 有效切书按剩余时间缩短 20%（10 秒间隔，移植暂定值），劫血真正结束时才触发对应的因祸得福。
+
+### Optional Lunagaron Bloodblight challenge (off by default)
+
+Install the team's sunbreak-lunagaron separately. In town with Sunbreak DB style, open Select Equipment at the item box, press X for the planner, Y for sets, then Right for page 2. Press X and confirm with A. Repeat to disable. This custom challenge applies only to quest 12000133, for the current character and session. No save changes. Other GU monsters are unaffected.
+
+Damaging direct hits apply or refresh a 20-second timer. Red health drains first. Passive and Kushala healing pause. Recognized drinking actions restore 65% for regular potions or 45.5% for Max and Ancient Potions. Local damage restores 18% with red health (cap 40) or 9% otherwise (cap 15), even on intact parts. Bloodblight and Blood Rite each have a separate 0.2 s cooldown. Silver Slicers boost both by 10%. Both count toward Blood Awakening. An eligible Heaven-Sent 3 swap shortens the remaining timer by 20% at most once every 10 seconds (provisional port tuning). Coalescence from Bloodblight waits for actual expiry.
+
+## 双刀战斗验收 / Combat verification
+
+适用配装 v2.9-Relink 和双刀 v3.7-Relink。用隔离存档离线验证。怪物扣血、部位耐久、猎人实际回血、气血觉醒计数分开记录。普通关卡与冰狼龙挑战共用同一份双刀实现。
+
+For Loadouts v2.9-Relink and Dual Blades v3.7-Relink, use an isolated offline save. Track monster HP, part durability, actual healing and Blood Awakening credit separately. The optional challenge uses the same weapon code as a normal hunt.
+
+| 场景 / Case | 通过条件 / Expected result |
+| --- | --- |
+| 睡眠与麻痹 / Sleep and paralysis | 双刀交给 GU 结算全体防御率和状态。以 RM 最终扣血为准。入睡动作与实际唤醒分开检查。GU applies defense and status once. Check the first waking strike separately from hits during the transition. |
+| 尾刀与尸体 / Finisher and corpse | 剩 4 点时只按实际扣掉的 4 点算吸血，尸体不提供吸血。Use the final loss of 4 on a 4 HP target. A corpse gives zero. |
+| 同帧连击 / Multiple hits | 每个来源只取首次符合条件的本机命中。忽略归属不清、合并或重复结算。Each source takes the first eligible local loss. Ignore ambiguous, aggregate and duplicate settlements. |
+| 破坏部位 / Broken parts | 破坏前劫血可吸血。破坏后气血可独立触发。冷却内不补发。Bloodblight can drain on intact parts. Blood Rite can join after the break. Discard hits during each cooldown. |
+| 饮药与疾替 / Items and scrolls | 对比原生回复技能开关，核对饮药瞬间的差值。天衣无缝 3 缩短劫血，结束前不因劫血触发因祸得福。Compare HP deltas at the item callback with native healing on and off. A qualifying swap shortens Bloodblight. Its Coalescence trigger waits for expiry. |
+| 力尽与切回 / Faint and return | 分别用三套原初预设力尽、回营、再进场。回村改公会双刀，再次出发确认 GU 原生技能和原斩味。Faint and re-enter with each of the three Primordial presets. After returning, choose Guild DB and depart again. Verify native skills and the original sharpness. |
+
+回退时先回村切为公会双刀。需要停用配装时保留个人文件，仅停用 `sunbreak-core`，双刀仍可独立使用。若需回退两包，恢复测试前备份的模块与各自资源，不替换存档、启用列表或其他 MOD。
+
+To roll back, return to town and choose Guild DB. Disable `sunbreak-core` to keep standalone Dual Blades and personal settings. To revert both packages, restore the backed-up modules and their own resources. Preserve saves, enabled order and other mods.

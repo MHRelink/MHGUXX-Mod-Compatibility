@@ -5,7 +5,7 @@ static bool db_mantle_knockback(Word a);
 static struct DbMantle {
     Word actor;
     unsigned hits,dust,target,part,book,area;
-    float charge,latent,time,decay,near,wire,sheathed,contact,stamina;
+    float charge,latent,time,decay,near,wire,sheathed,contact,stamina,relief;
     bool heaven,shield,knocked,engaged;
 } db_m;
 static unsigned db_wire_count(void){return db_m.wire>0?4:3;}
@@ -114,6 +114,7 @@ static void db_mantle_step(Word a,float dt){
     db_m.knocked=falling;
     if(db_m.contact>0)db_m.contact-=dt;
     if(heaven){
+        if(db_m.relief>0)db_m.relief-=dt;
         if(!near||impact){
             if(db_m.heaven)TRACE("[db] heaven end impact=%u",impact);
             db_m.near=db_m.stamina=0;
@@ -129,7 +130,11 @@ static void db_mantle_step(Word a,float dt){
         }
         if(db_m.heaven&&db_m.book!=page){
             heal_edge(a,50);
-            if(heaven==3){
+            if(heaven==3&&db_m.relief<=0){
+                unsigned left=db_v.blight?db_rules(selected,15,0,0):0;
+                if(left||(U(a,0x2850)&0x3ffu)||(int16_t)H(a,0x28e0)>0||
+                   (int16_t)H(a,0x288c)>0||(int8_t)B(a,0x29b8)>0)db_m.relief=600;
+                if(left)TRACE("[db] heaven blight remaining=%u cooldown=600",left);
                 /* Keep the core's observed falling edge as the only recovery
                    signal. Do not consume the separate Bloodlust hit pulse. */
                 if(U(a,0x2850)&0x3ffu)U(a,0x2850)&=~0x3ffu;
