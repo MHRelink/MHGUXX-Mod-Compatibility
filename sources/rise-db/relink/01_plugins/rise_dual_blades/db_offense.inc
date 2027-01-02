@@ -108,7 +108,7 @@ static float db_offense_physical(Word a,Word hit,float rate){
     unsigned infection=db_infection(a);
     if(infection)atk+=5+5*infection;
     bool hellion=demon(a)&&db_level(DB_HELLION);
-    unsigned affinity=db_cured_affinity(a)+db_strife_affinity(a)+(hellion?20:0);
+    unsigned affinity=10*db_latent(a)+db_cured_affinity(a)+db_strife_affinity(a)+(hellion?20:0);
     /* Hit-local, before the native affinity roll. Only the actual large
        monster receiving this blade counts, never the hunter's own ailment. */
     unsigned foray=db_external()&&!db_skills_inactive()?(db_policy>>22)&3u:0;

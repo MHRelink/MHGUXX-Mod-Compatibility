@@ -30,6 +30,7 @@ static Word wet_roll(Word a,Word wet,Word c,Word d){
 static void clear(Word a){
     pending_escape=0;
     db_extend.id=0;
+    redirection.braced=false;
     redirection.automatic=redirection.confirm=redirection.align=false;
     if(active){
         /* Group 16 also carries attacks that can walk off a high ledge. */
@@ -132,6 +133,7 @@ static void enter_move(Word a,unsigned id,float entry,unsigned blend,bool cmd,bo
     if(id==4195||id==4197)toggle(a,true);
     if(id==4198||id==4268)toggle(a,false);
     swap_pending=swap_id(id)&&!dash_swap(prev);
+    redirection.braced=false;
     redirection.automatic=redirection.confirm=redirection.align=automatic;
     if(swap_pending){
         redirection.area=B(a,0x1054);
@@ -511,7 +513,8 @@ static void world_update(void){
         }
         active=node=next_strike=stride.cell=join_run.mid=foot.cell=0;queue.g=0;pair.key=0;
         pending_escape=0;
-        redirection.serial=0;redirection.automatic=redirection.confirm=redirection.align=false;
+        redirection.serial=0;redirection.braced=false;
+        redirection.automatic=redirection.confirm=redirection.align=false;
         command_turn.live=false;run_link.track=run_link.cell=0;
         connected=swap_pending=stow_pending=false;burst_left=gain_remainder=drain_clock=light_left=0.f;
         if(owner){

@@ -52,5 +52,13 @@ int main(void){
     blue=0;HP=50;H(owner,0x13da)=60;tick(120);assert(HP==54);
     HP=1;pulse=20u<<16;tick(180);assert(HP==1);
     db_vitals=0;tick(1);assert(!db_v.actor);
+    db_vitals=1<<9;HP=100;pulse=1<<16;tick(1);
+    tick(7199);assert(db_infection(owner));tick(1);
+    assert(db_v.failed&&!db_cured_affinity(owner)&&!db_infection(owner));
+    HP=50;H(owner,0x13da)=80;pulse=700<<16;tick(1);
+    assert(H(owner,0x13da)==50&&!db_cured_affinity(owner)&&cleanses==2);
+    paused=1;tick(100);paused=0;
+    tick(5398);assert(db_v.failed);tick(1);assert(!db_v.failed);
+    pulse=1<<16;tick(1);assert(db_infection(owner));
     puts("PASS fractions, cooldown, pause, floor, red speed, stages, cure and reset");
 }

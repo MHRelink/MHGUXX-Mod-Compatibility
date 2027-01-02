@@ -12,7 +12,7 @@ static SbEquipmentSnapshot item;
 #define TWO {MOVE,MOVE}
 static const SbAction db_actions[SB_ACTIONS][SB_OPTIONS]={TWO,TWO,TWO,{MOVE,MOVE,MOVE},TWO};
 static SbSnapshot answer;
-static unsigned mantle_tag,powder;
+static unsigned mantle_tag,powder,conditions;
 static unsigned mail,der,swap_tag,vital_tag,steel;
 static unsigned trigger,foray,tag;
 static int resolve(const SbRequest *r,SbSnapshot *out){
@@ -57,6 +57,13 @@ static int resolve(const SbRequest *r,SbSnapshot *out){
         SbMantleSnapshot *m=(SbMantleSnapshot *)out;
         m->mantle_tag=mantle_tag;m->powder=powder;m->heaven=3;m->extra_wire=1;m->attack=310;
         out->size=sizeof *m;
+        if(conditions){
+            assert(capacity>=sizeof(SbConditionSnapshot));
+            SbConditionSnapshot *ext=(SbConditionSnapshot *)out;
+            ext->condition_tag=SB_CONDITION_TAG;
+            ext->latent=conditions;ext->redirect=1;
+            out->size=sizeof *ext;
+        }
     }
     return 0;
 }
@@ -178,6 +185,11 @@ int main(int argc,char **argv){
     assert(!peek_word(1,8));
     mantle_tag=SB_MANTLE_TAG;powder=2;
     assert((depart()&3)==SB_LOADOUT&&peek_word(1,8)==(2+12+16+(310<<6))&&!peek_word(0,8));
+    conditions=5;
+    assert(((depart()>>20)&3)==1&&peek_word(1,8)>>18==5);
+    conditions=6;
+    assert(!((depart()>>20)&3)&&!(peek_word(1,8)>>18));
+    conditions=0;
     powder=4;assert((depart()&3)==SB_LOADOUT&&!peek_word(1,8));
     mantle_tag=0;
     steel=5;assert((depart()&3)==SB_LOADOUT&&!peek_word(1,6));

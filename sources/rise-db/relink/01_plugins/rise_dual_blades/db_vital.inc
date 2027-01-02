@@ -2,7 +2,7 @@
  * Timers use 60 Hz actor ticks. Fractional recovery never banks at cap. */
 static struct DbVital {
     Word actor;
-    unsigned progress,clears,infected,rem,internal;
+    unsigned failed,progress,clears,infected,rem,internal;
     float regen,drain,window,cooldown;
 } db_v;
 static bool db_internal_heal(void){return db_v.internal;}
@@ -21,7 +21,7 @@ static float db_frenzy_cost(Word a){
     return 1.f-.1f*db_infection(a);
 }
 static unsigned db_cured_affinity(Word a){
-    return db_v.actor==a&&db_v.window>0&&!db_v.infected&&db_vital_local(a)?
+    return db_v.actor==a&&db_v.window>0&&!db_v.failed&&!db_v.infected&&db_vital_local(a)?
            ((db_vitals>>9)==1?20:25):0;
 }
 static unsigned db_vital_amount(Word a,unsigned cents,bool blue){
@@ -64,8 +64,11 @@ static void db_vital_step(Word a,float dt){
         db_grant(a,loss*(unsigned[]){0,3,6,10}[rite],112);
     }
     if(db_v.window>0&&(db_v.window-=dt)<=0){
+        db_v.failed=db_v.infected;
         db_v.infected=db_v.progress=0;
-        db_v.drain=db_v.window=0;
+        db_v.drain=0;
+        db_v.window=db_v.failed?5400.f:0.f;
+        TRACE("[db] frenzy timeout failed=%u ticks=%u hp=%u",db_v.failed,(unsigned)db_v.window,H(a,0x13d6));
     }
     if(lust&&mv&&db_v.window<=0){
         db_v.infected=1;db_v.window=7200;
@@ -101,9 +104,13 @@ static void db_vital_step(Word a,float dt){
             TRACE("[db] infection hp=%u blue=%u",H(a,0x13d6),page);
         }
     }
+    if(db_v.failed&&!db_berserk_active(a)&&H(a,0x13da)>H(a,0x13d6)){
+        TRACE("[db] frenzy remove red=%u hp=%u",H(a,0x13da),H(a,0x13d6));
+        H(a,0x13da)=H(a,0x13d6);
+    }
     unsigned hp=H(a,0x13d6),end=H(a,0x13da);
     bool red=!db_berserk_active(a)&&end>hp;
-    bool blocked=db_v.infected||db_scroll_level(DB_DERELICTION_SHIFT);
+    bool blocked=db_v.failed||db_v.infected||db_scroll_level(DB_DERELICTION_SHIFT);
     if(red&&(blocked||speed)&&F(a,0x279c)>=0&&F(a,0x279c)<7)F(a,0x279c)=7;
     /* Recovery Speed affects only ordinary recoverable red. It cannot
      * multiply Kushala ticks or turn the Berserk pool into free HP. */
