@@ -120,12 +120,13 @@ static void return_wing(Word a,float dt){
     float u=t*t*(3-2*t);
     for(unsigned i=0;i<3;i++)insect.position[i]=departing.from[i]+u*(hand[i]-departing.from[i]);
     insect.position[1]+=t*(1-t)*120;
+    for(unsigned i=0;i<3;i++)insect.hand[i]=hand[i];
     insect.release=t;insect.age+=dt;insect.actor=a;
 }
 static bool wing_pose(Word a){
     if(!insect.enabled||!own_cord(a)||cord.kind==C_QUAKE)return false;
     Word m=U(base,0x184d750),camera=m?U(m,0x54):0;
-    if(!camera||U(camera,0x85c)!=a)return false;
+    if(!camera||U(camera,0x85c)!=a||!wrist_now(a,cord.kind,insect.hand))return false;
     float age=cord.clock;
     if(!(age>=0&&age<100000.f))return false;
     float phase=age-80.f*(unsigned)(age/80.f);
@@ -173,8 +174,9 @@ static void move_cord(Word a,float dt){
             cord.at[1]=from[1]+up;
             cord.at[2]=from[2]+ahead*hm_hud_sine(yaw+16384);
         }
-        Word proof=light(a,FX_LINE,from);
-        if(!proof)return;
+        bool scene=insect.enabled&&kind!=C_QUAKE;
+        Word proof=scene?0:light(a,FX_LINE,from);
+        if(!scene&&!proof)return;
         cord.actor=a;cord.kind=kind;cord.proof=proof;cord.manager=fx.manager;
         cord.area=B(a,0x1054);cord.age=0;cord.visible=cord.sampled=false;
         if(!keep){
@@ -196,6 +198,15 @@ static void move_cord(Word a,float dt){
     }
     unsigned beat=(unsigned)(cord.age/5);
     bool solid=wing_pose(a);
+    if(!solid&&!cord.proof&&!cord.child){
+        float from[]={F(a,0x40),F(a,0x44)+100.f,F(a,0x48)};
+        cord.proof=light(a,FX_LINE,from);
+    }
+    if(solid&&(cord.proof||cord.child)){
+        Word old=cord_effect();
+        if(old&&U(U(old,0),0x70)==base+0x9bd2d4)call(0x9bd2d4,old,0,0,0);
+        cord.proof=cord.child=0;
+    }
     if(!solid&&(!elapsed||(unsigned)(elapsed/5)!=beat))
         light(a,beat&1?FX_WING:FX_WIRE,cord.at);
     // One validated wrist sample per update. Never allocate in the draw hook.

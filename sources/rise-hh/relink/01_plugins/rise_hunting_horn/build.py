@@ -66,7 +66,7 @@ def embed(d):
         callsite,=elf.get_section_by_name('.symtab').get_symbol_by_name('hh_walk_back')
         wing,=elf.get_section_by_name('.symtab').get_symbol_by_name('insect')
         wing_offset=wing['st_value']
-        assert wing['st_size']==52 and wing_offset+52<=len(blob)
+        assert wing['st_size']==64 and wing_offset+64<=len(blob)
         walk_lr=callsite['st_value']
         reloc=[];imports=[]
         for section in elf.iter_sections():

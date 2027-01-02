@@ -7,8 +7,14 @@
 | 模块及源码 / Module and source | GU 公会 / Guild | 函数 / Hooks | 虚表补丁 / Patches | 新预留 / Plan |
 | --- | --- | ---: | ---: | --- |
 | [rise-ig 1.0.0](../../sources/rise-ig/relink/BUILD.md) | W13 | 26 | 11 | [独立项及共用目标 / Own and shared targets](../../reservations/rise-ig.json) |
-| [rise-hh 0.7.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
+| [rise-hh 0.8.0](../../sources/rise-hh/relink/BUILD.md) | W12 | 26 | 10 | [独立项 / Own targets](../../reservations/rise-hh.json) |
 | [rise-hammer 0.9](../../sources/rise-hammer/relink/BUILD.md) | W02 | 25 | 8 | [相对 0.8.9 的增量 / Delta over 0.8.9](../../reservations/rise-hammer.json) |
+
+## W12 0.8.0 近景翔虫 / Close camera
+
+笛的私有快照扩至 64 字节，宿主修正显示端点，场景虫丝与虫体同帧提交。未新增 Hook、共享写入、内容 ID 或资源路径。Linux 经 Wine 运行 Windows Relink，持笛与 rise-ig 2.1.0、rise-hammer 0.9 正反序隔离加载。两次均加载三件，场景首帧 3024 顶点，两批提交，正常退出。仅覆盖持笛，操虫棍登记版本差异和既有阻断仍须核对。Android 仅编译。
+
+A private W12 snapshot drives the fitted mesh and silk together. No new hooks, shared targets or assets. Both load orders tested under Wine with the horn active. Android build only. Existing registry mismatch and static conflicts remain open.
 
 ## W12 0.7.0 三维翔虫 / Wirebug rendering
 
