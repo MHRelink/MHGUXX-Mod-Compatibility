@@ -75,6 +75,39 @@ class TeamWorkflow(unittest.TestCase):
         save(self.root / "reservations/future.json", plan)
         self.invoke("check", code=1)
 
+    def test_source_preview_matches_import_without_staging(self):
+        for ident, group, flags in [
+            ("helpers", "shared", ["--shared", *self.local]),
+            ("live", "sources", [*self.local, "--uses", "helpers"]),
+        ]:
+            with patch("sources.tempfile.TemporaryDirectory") as stage:
+                preview = self.invoke("source", ident, *flags, "--dry-run")
+                stage.assert_not_called()
+            self.assertFalse((self.root / group).exists())
+            self.assertNotIn("created", preview)
+            self.assertNotIn(str(self.code), str(preview))
+            self.assertNotIn("return {}", str(preview))
+            created = self.invoke("source", ident, *flags)["created"]
+            self.assertEqual(preview["target"], created)
+            target = self.root / created
+            self.assertEqual(preview["record"], json.loads((target / "source.json").read_text("utf8")))
+            written = [p.relative_to(self.root).as_posix() for p in target.rglob("*") if p.is_file()]
+            self.assertEqual(preview["files"], sorted(written))
+            self.invoke("source", ident, *flags, "--dry-run", code=2)
+
+    def test_source_preview_validates_ownership_files_and_links(self):
+        self.invoke("source", "future", *self.link, "--dry-run", code=2)
+        self.invoke("source", "live", *self.local, "--uses", "absent", "--dry-run", code=2)
+        self.invoke("source", "live", *self.local[:-2], "--dry-run", code=2)
+        (self.code / "compatibility.json").write_text("{}", encoding="utf8")
+        self.invoke("source", "live", *self.local, "--dry-run", code=2)
+        self.invoke("source", "live", *self.link, "--ref", "../bad", "--dry-run", code=2)
+        preview = self.invoke("source", "live", *self.link, "--ref", "v1", "--dry-run")
+        self.assertEqual(preview["files"], ["sources/live/source.json"])
+        self.assertEqual(preview["record"]["visibility"], "private")
+        self.assertEqual(preview["record"]["ref"], "v1")
+        self.assertFalse((self.root / "sources").exists())
+
     def test_shared_code_and_cross_author_edits(self):
         self.invoke("source", "live", *self.local, "--uses", "helpers", code=2)
         self.invoke("source", "helpers", "--shared", *self.local)
@@ -137,7 +170,7 @@ class TeamWorkflow(unittest.TestCase):
         self.invoke("source", "live", *self.link, "--ref", "../hidden", code=2)
         self.invoke("source", "live", *self.link, "--entry", r"D:\private\file", code=2)
         for name, data in (("assets.arc", b"game"), ("binary.rs", b"\0"), ("file.c", b"\xff"),
-                           ("user.md", b"C:\\Users\\dev"), ("compatibility.json", b"{}"),
+                           ("user.md", b"C:\\Users\\dev"), ("compatibility.json", b"{}"), ("review.json", b"{}"),
                            ("private.md", b"-----BEGIN PRIVATE KEY-----")):
             with self.subTest(name=name):
                 file = self.code / name
@@ -174,3 +207,57 @@ class TeamWorkflow(unittest.TestCase):
         record["permission"] = "see /home/dev/grant.txt"
         save(path, record)
         self.invoke("check", code=2)
+
+    def test_plan_new_release_increment_and_source_are_independent(self):
+        new = self.invoke("plan", "future")
+        self.assertIsNone(new["release"])
+        self.assertIsNone(new["reservation"])
+        self.assertIsNone(new["source"])
+        self.assertFalse((self.root / "reservations").exists())
+        self.assertFalse((self.root / "sources").exists())
+        self.invoke(*self.reserve, "--file", "a.arc")
+        self.invoke("source", "future", *self.link)
+        future = self.invoke("plan", "future")
+        self.assertIsNone(future["release"])
+        self.assertEqual(future["reservation"]["owner"], "dev")
+        self.assertEqual(future["source"]["visibility"], "private")
+        self.assertIn("/blob/main/src/main.rs", future["source"]["entry"])
+        self.assertIsNone(self.invoke("plan", "live")["source"])
+        self.invoke("reserve", "live", "--owner", "dev", "--purpose", "extra", "--file", "a.arc")
+        self.invoke("source", "helpers", "--shared", *self.local)
+        self.invoke("source", "live", *self.local, "--uses", "helpers")
+        live = self.invoke("plan", "live")
+        self.assertEqual(live["release"]["version"], "1")
+        self.assertEqual(live["reservation"]["path"], "reservations/live.json")
+        self.assertEqual(live["source"]["build"], "sources/live/BUILD.md")
+        self.assertEqual(live["related"], {"future": ["plan:review:arc"]})
+        library = self.invoke("plan", "helpers")
+        self.assertEqual(library["shared_library"]["consumers"], ["live"])
+
+    def test_plan_exact_runtime_id_and_retired_ownership(self):
+        (self.root / "retired/old").mkdir(parents=True)
+        for name in ("old", "OLD", "LIVE", "..", "../oops", ""):
+            self.invoke("plan", name, code=2)
+        port = dict(runtime="paired", claims=[], files=[], hooks=[])
+        snapshot = self.root / "catalog/monster-ports.json"
+        save(snapshot, {"paired": dict(port, state="retired", quest_maps={}, map_file_count=0),
+                        "variant": port})
+        self.assertIn("paired", self.invoke("plan", "variant", code=2))
+        summary = self.invoke("plan", "paired")
+        self.assertIsNone(summary["release"])
+        self.assertEqual(summary["ports"], {"paired": "retired", "variant": "active"})
+        save(snapshot, {"paired": dict(port, state="retired", quest_maps={}, map_file_count=0)})
+        self.assertIn("retired", self.invoke("plan", "paired", code=2))
+
+    def test_plan_reports_release_blockers_and_dependency_direction(self):
+        meta = json.loads((self.root / "mods/live/mod.json").read_text("utf8"))
+        target = self.root / "mods/other"
+        target.mkdir()
+        save(target / "mod.json", dict(meta, id="other", requires=["live"]))
+        write_hooks(target / "hooks.csv", [])
+        self.assertEqual(self.invoke("plan", "live")["related"], {"other": ["block:id", "dependent"]})
+        self.assertEqual(self.invoke("plan", "other")["related"], {"live": ["block:id", "requires"]})
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(main(["plan", "live"], self.root), 0)
+        self.assertIn("block:id", output.getvalue())
