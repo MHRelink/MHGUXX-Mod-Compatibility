@@ -3,6 +3,7 @@
 #define LENGTH(a) (sizeof(a)/sizeof((a)[0]))
 typedef struct { unsigned first,n; } Range;
 typedef struct {
+    unsigned first_vertex,vertices;
     Range lod[7];
     float centre[3],radius,tile[2],scale,origin[2],low[2],high[2];
 } Mesh;
@@ -49,7 +50,16 @@ static int load_particles(void) {
     _Static_assert(ATLAS_SIDE==FZ_SIDE, "Combined atlas tile size");
     _Static_assert(SAMPLE_COUNT<=FZ_MAX_SAMPLES, "PCM page exceeds shared buffer");
 #endif
-    for (unsigned i=0;i<INDICES;i++) if (bank.index[i]>=VERTS) return 0;
+    for(unsigned i=0;i<LENGTH(mesh);i++) {
+        const Mesh *m=&mesh[i];
+        if(m->first_vertex>VERTS || m->vertices>VERTS-m->first_vertex)return 0;
+        for(unsigned k=0;k<LODS;k++) {
+            Range r=m->lod[k];
+            if(r.first>INDICES || r.n>INDICES-r.first || r.n%3)return 0;
+            if(k && r.first==m->lod[k-1].first && r.n==m->lod[k-1].n)continue;
+            for(unsigned j=0;j<r.n;j++)if(bank.index[r.first+j]>=m->vertices)return 0;
+        }
+    }
     for (unsigned i=0;i<KEYS;i++) if (bank.key[i].model>=LENGTH(mesh)) return 0;
     return 1;
 }
@@ -165,7 +175,7 @@ enum { FX_CLASSES=4, FX_BUCKETS=64 };
 typedef struct {
     const Mesh *mesh;
     float column[4][3],uv[2],color[4];
-    unsigned priority,add,next;
+    unsigned priority,add,next,rank;
 } Draw;
 static Draw jobs[1024];
 static unsigned used,heads[FX_BUCKETS],cost[FX_CLASSES][LODS],alpha,additive;
@@ -186,7 +196,8 @@ static float component(float a,float b,float f,const Layer *l,unsigned index,int
     return value+spread*rnd;
 }
 
-static void enqueue(unsigned route,float age,const float from[3],const Basis *origin,unsigned seed,float fade) {
+static void enqueue_scaled(unsigned route,float age,const float from[3],const Basis *origin,
+                           unsigned seed,float fade,const float *stretch) {
     const Route *r=&routes[route];
     for(unsigned i=r->first;i<r->first+r->n;i++){
         const Layer *l=&layers[i];
@@ -196,8 +207,8 @@ static void enqueue(unsigned route,float age,const float from[3],const Basis *or
         float f=t*.5f-index;
         const Key *k=&bank.key[l->key+index];
         const Mesh *m=&mesh[k->model];
-        float opacity=lerp(k[0].rgba[3],k[1].rgba[3],f)*fade;
-        if(opacity<1)continue;
+        float coverage=lerp(k[0].rgba[3],k[1].rgba[3],f)*fade;
+        if(coverage<1)continue;
         for(unsigned n=0;n<l->copies;n++){
             unsigned id=mix(seed^l->group^(n*0x9e3779b9u));
             float offset[3],angles[3],scale[3],d[3],maxScale=0;
@@ -206,6 +217,10 @@ static void enqueue(unsigned route,float age,const float from[3],const Basis *or
                 angles[j]=component(k[0].angle[j],k[1].angle[j],f,l,index,1,j,variation(id+3+j));
                 float s=component(k[0].scale[j],k[1].scale[j],f,l,index,2,j,variation(id+6+(l->uniform?0:j)));
                 scale[j]=l->drift&&s<0?0:s;
+                if(stretch) {
+                    offset[j]*=stretch[j];
+                    scale[j]*=stretch[j];
+                }
                 if(__builtin_fabsf(scale[j])>maxScale)maxScale=__builtin_fabsf(scale[j]);
             }
             if(maxScale<.0001f)continue;
@@ -229,6 +244,25 @@ static void enqueue(unsigned route,float age,const float from[3],const Basis *or
             // The GU pass is unlit and two-sided, without particle depth
             // writes. Leave headroom for both highlight faces and bloom.
             float gain=(l->blend==1?.18f:.57f)/255;
+            float opacity=coverage;  // No cumulative fade across copies.
+            float extent=maxScale*m->radius;
+            float distance=clamp(centre[2]/(2*extent+1),0,1);
+#if FX_HALF == 1
+            // Bursts contain up to 30 overlapping two-sided flashes. GU
+            // adds these after the solids, then blooms the result again.
+            if(l->blend==1) {
+                gain*=(.09f+.22f*distance)/__builtin_sqrtf((float)l->copies);
+                // The three large swirling vapor meshes overlap up to
+                // 30 times on a single impact. Preserve their original
+                // fade curves without washing out the underlying slabs.
+                if(ice_haze[k->model])opacity*=.16f;
+            }
+            else if(extent>300)opacity*=.18f+.82f*distance;
+#else
+            // Let a nearby pool surround the player without an opaque
+            // sheet of silver across the camera when it crosses the rim.
+            if(extent>500 && distance<.6f)opacity*=.22f+1.3f*distance;
+#endif
             for(int j=0;j<3;j++){
                 job->column[3][j]=q[j];
                 job->color[j]=lerp(k[0].rgba[j],k[1].rgba[j],f)*gain;
@@ -239,11 +273,23 @@ static void enqueue(unsigned route,float age,const float from[3],const Basis *or
             }
             job->color[3]=opacity*(1.f/255);
             job->add=l->blend==1;job->mesh=m;job->priority=l->priority;
+            // Thin dense secondary sprays by copy number, independently of
+            // camera depth. Always give the first copy of each layer a turn.
+            job->rank=n?1+((n-1)*15/l->copies):0;
+#if FX_HALF == 1
+            // When copies compete, retire smaller distant ones first.
+            // Copy zero stays eligible even at the far end of a wall.
+            if(n && centre[2]>12*extent && job->rank<15)job->rank++;
+#endif
             unsigned bin=(unsigned)clamp(centre[2]/100,0,FX_BUCKETS-1);
             job->next=heads[bin];heads[bin]=++used;
             for(unsigned a=0;a<LODS;a++)cost[l->priority][a]+=m->lod[a].n;
         }
     }
+}
+
+static void enqueue(unsigned route,float age,const float from[3],const Basis *origin,unsigned seed,float fade) {
+    enqueue_scaled(route,age,from,origin,seed,fade,NULL);
 }
 
 // A soft warning is still needed where the attack has no source visual.
@@ -274,7 +320,7 @@ static void triangles(const Draw *job,Range range) {
     const float (*c)[3]=job->column;
     const Mesh *m=job->mesh;
     for(unsigned i=0;i<range.n;i++){
-        const Vertex *v=&bank.vertex[bank.index[range.first+i]];
+        const Vertex *v=&bank.vertex[m->first_vertex+bank.index[range.first+i]];
         const float *p=v->p;
         // Keep homogeneous coordinates through clipping. Dropping a whole
         // face when one corner crossed the near plane made close shots pop.
@@ -303,6 +349,41 @@ static int send_batch(unsigned blend,const RmSceneVertexV1 *list,unsigned n) {
     }
     return rc;
 }
+// Even the coarsest LOD can overflow when three walls part at once.
+// Cull whole copies before choosing LOD. Keep the draw order bucketed by
+// depth and reserve room for at least eight faces on the main solids.
+static void trim_spray(unsigned space) {
+    const unsigned last=LODS-1;
+    unsigned total=0;
+    for(unsigned p=1;p<FX_CLASSES;p++)total+=cost[p][last];
+    // The rising faces can use 64 triangles each, leaving at least half
+    // the budget to their ground marks, fragments and surrounding spray.
+    unsigned solid=cost[0][FX_HALF?3:last-1];
+    if(solid>space/2)solid=space/2;
+    if(solid<cost[0][last])solid=cost[0][last];
+    if(solid+total<=space)return;
+    unsigned free=space;
+    for(unsigned p=0;p<FX_CLASSES;p++) {
+        unsigned keep=p?cost[p][last]:solid;
+        if(keep<=free){free-=keep;continue;}
+        unsigned by_rank[16]={0};
+        for(unsigned j=0;j<used;j++)if(jobs[j].priority==p)
+            by_rank[jobs[j].rank]+=jobs[j].mesh->lod[last].n;
+        unsigned cut=0;
+        while(cut<16 && by_rank[cut]<=free)free-=by_rank[cut++];
+        for(unsigned j=0;j<used;j++) {
+            Draw *job=&jobs[j];
+            if(job->priority!=p || job->rank<cut)continue;
+            const Mesh *m=job->mesh;
+            if(job->rank==cut && m->lod[last].n<=free) {
+                free-=m->lod[last].n;
+                continue;
+            }
+            for(unsigned a=0;a<LODS;a++)cost[p][a]-=m->lod[a].n;
+            job->mesh=NULL;
+        }
+    }
+}
 static void submit(float elapsed) {
     static int accepted,failed;
     // Choose one resolution for all visible instances of each class.
@@ -311,6 +392,7 @@ static void submit(float elapsed) {
     unsigned left=LENGTH(buffer)-additive,level[FX_CLASSES],budget[FX_CLASSES];
     // Use the four-triangle fallback only if even the eight-triangle
     // meshes would overflow. Leave the usual detail balance intact.
+    trim_spray(left);
     unsigned coarse=LODS-2,total=0;
     for(unsigned p=0;p<FX_CLASSES;p++)total+=cost[p][coarse];
     if(total>left)coarse++;
@@ -338,6 +420,7 @@ static void submit(float elapsed) {
     for(int b=FX_BUCKETS-1;b>=0;b--){
         for(unsigned i=heads[b];i;i=jobs[i-1].next){
             const Draw *job=&jobs[i-1];
+            if(!job->mesh)continue;
             unsigned p=job->priority;
             Range range=job->mesh->lod[level[p]];
             if(range.n>budget[p]){

@@ -10,7 +10,7 @@ from zipfile import ZipFile
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 PROJECTS = {"hypnoc-forest": "hypnoc", "mhfz-em140": "shiginryu", "mhfz-em150": "toa"}
-SOURCE_TYPES = {".py", ".c", ".h", ".rs", ".js", ".in", ".sh", ".def", ".toml", ".ini", ".md", ".json"}
+SOURCE_TYPES = {".py", ".c", ".h", ".rs", ".js", ".cs", ".in", ".sh", ".def", ".toml", ".ini", ".md", ".json"}
 
 
 def source_name(path):
@@ -92,7 +92,7 @@ def assemble(inputs, target):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--inputs", type=Path, required=True,
-                        help="Local FZ Monters 2027.01.01-toa.1 workspace or its original source ZIP")
+                        help="Local FZ Monters 1.2.0 workspace or ZIP with the reviewed inputs, including assets/vfx")
     parser.add_argument("--out", type=Path, required=True, help="New directory outside the checkout")
     args = parser.parse_args()
     assemble(args.inputs, args.out)

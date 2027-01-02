@@ -372,7 +372,7 @@ for (const [m,fr,reach] of [[150,140,1000],[156,108,600]]) {
         assert(tick(m,fr+1,target,2)>0);
         tailX=470;
         expectVisible(stream(m,fr+2,fr+12),'tail strike '+m);
-        assert.deepEqual(probes,zen?[[reach-160,900]]:[]);
+        assert.deepEqual(probes,[[reach-160,900]]);
         assert.equal(shots.length,1);
         assert.deepEqual([...shots[0].start],[0,0,0]);
         assert(Math.abs(shots[0].end[0]-2500)<.01);

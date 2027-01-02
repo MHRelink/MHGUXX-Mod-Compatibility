@@ -3,7 +3,6 @@
 #endif
 static int tracing;
 static RmMonsterPoseV1 pose;
-static RmMonsterWorldV1 world;
 static inline void trace_init(void) {
     rm_setting_bool(RM_STR("hunt_trace"),RM_STR("mods"),RM_STR("hunt_trace"),RM_STR("Hunt log"),RM_STR("Write combat and camera samples to the local host log"),0);
 }
@@ -12,8 +11,7 @@ static void trace_hunt(const RmMonsterViewV2 *v) {
     const RmMonsterFrameV1 *f=&v->base;
     if (f->flags&RM_MONSTER_SPAWN) tracing=rm_config_get_bool(RM_STR("hunt_trace"))>0;
     if (!tracing || (++tick%10 && !f->damage && !(f->flags&RM_MONSTER_ENTRY))) return;
-    world.size=sizeof world; world.version=1;
-    if (rm_monster_world_v1(&world)) return;
+    if (!fz_read_world() || world.instance!=f->instance) return;
     const float *p=world.hunter[0], *a=f->position;
     float best=1e20f;
 #ifndef FZ_TRACE_JOINTS

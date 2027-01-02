@@ -11,7 +11,7 @@
 
 ## 构建
 
-**单 WASM 版 1.0.0** 将本控制器与另外两组怪物一起链接到 [mhfz-em140](../../shared/fz-monters/src/combat/mod.ini)。按[单包构建说明](../../shared/fz-monters/README.md)运行 `tools/package_wasm.py --test`，使用包内的 `mhfz-em140/` 和 `hunt-collections/`。下文版本号、目录和后端选择只适用于旧独立版。 旧司银龙和新版共用运行 ID。更新前移出旧目录，保持原武器包不变。
+**单 WASM 版 1.2.0** 将本控制器与另外两组怪物一起链接到 [mhfz-em140](../../shared/fz-monters/src/combat/mod.ini)。按[单包构建说明](../../shared/fz-monters/README.md)运行 `tools/package_wasm.py --test`，使用包内的 `mhfz-em140/` 和 `hunt-collections/`。合并版支持[怪物自动锁敌和补充特效](../../shared/fz-monters/docs/特效还原.md)。下文版本号、目录和后端选择只适用于[旧独立版源码](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/tree/2da678e2325d21aeacb24764657e9e5983ad2e37/shared/fz-monters)。 旧司银龙和新版共用运行 ID。更新前移出旧目录，保持原武器包不变。
 
 从兼容库根目录使用[共享工程的组装与构建命令](../../shared/fz-monters/README.md)。三个模块共用任务、报酬、原生适配器和部分战斗代码，需要按原工程的相对路径组装后编译。运行目录为 `runtime_mods/mhfz-em140`。选择 [WASM](mod.ini) 或 [Windows x64 原生 ABI 17](windows/mod.ini) 中的一种。
 

@@ -192,4 +192,4 @@ Use `--installed` for the combined build. Its components are counted only once a
 
 | 运行 ID | 版本 | 名称 | 入口 | 资源 | 禁止同开 |
 |---|---|---|---|---:|---|
-| mhfz-em140 | 1.0.0 | FZ 狩猎 · 眠鸟、司银龙、冻王龙 | fz-monters.wasm | 166 | hypnoc-forest, fz-monters, mhfz-em150 |
+| mhfz-em140 | 1.2.0 | FZ 狩猎 · 眠鸟、司银龙、冻王龙 | fz-monters.wasm | 166 | hypnoc-forest, fz-monters, mhfz-em150 |

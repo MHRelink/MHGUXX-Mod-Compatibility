@@ -76,7 +76,7 @@
   },
   "port": "mhfz-em140",
   "unified_wasm": {
-    "version": "1.0.0",
+    "version": "1.2.0",
     "name": "FZ 狩猎 · 眠鸟、司银龙、冻王龙",
     "entry": "fz-monters.wasm",
     "components": {
@@ -97,8 +97,9 @@
     "loc/arc/quest/q11914002.arc"
   ],
   "notes": [
-    "1.0.0 links the three controllers in one WASM. Six hunts, 101 materials, 166 RomFS paths and 136 changed member paths across 12 ARCs. No extra main hooks. See docs/fz-monters/README.md for combined build checks.",
-    "Replace the entire 0.8.0 folder. The shared mhfz-em140 ID lets frontier-five 2.2.1 use the existing ZX armor recipes. The native alternate applies only to standalone 0.8.0.",
+    "1.2.0 links the three controllers in one WASM. Six hunts, 101 materials, 166 RomFS paths and 136 changed member paths across 12 ARCs. No extra main hooks. See docs/fz-monters/README.md for combined build checks.",
+    "Target locking is scoped to the six monsters via RM_ACTION_TARGET. Optional FX V1 exports use six module-local effects/ ports and the existing host.frame callback. No new RomFS, global hooks or player camera writes.",
+    "Replace the entire previous mhfz-em140 folder. The shared mhfz-em140 ID lets frontier-five 2.2.1 use the existing ZX armor recipes. The native alternate applies only to standalone 0.8.0.",
     "Keep the Pub catalog from the same build. No separate runtime directory for secondary forms."
   ],
   "windows_native": {

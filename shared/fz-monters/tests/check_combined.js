@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const {asset,wasm,atlas} = require('./wasm_fixture.cjs')(process.env.FZ_BUILD,'hypnoc');
 const code = new WebAssembly.Module(wasm);
-const expected = ['memory','rmod_init','rmod_monster_think_v2','draw_combat'];
+const expected = ['memory','rmod_init','rmod_monster_think_v2','draw_combat','rmod_fx_port_v1','rmod_fx_complete_v1'];
 assert.deepEqual(WebAssembly.Module.exports(code).map(x=>x.name).sort(),expected.sort());
 assert(WebAssembly.Module.imports(code).every(x=>x.module==='rm' && x.kind==='function'));
 const pages = ['voice.pcm','em140.pcm','em150_0.pcm','em150_1.pcm'];

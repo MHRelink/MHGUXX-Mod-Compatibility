@@ -109,9 +109,15 @@ def check_hunt(nx, entry, monster):
     check(spawns == [area] and languages == set('chS chT eng fre ger ita spa'.split()), qid)
 
 
-def check_runtime(runtime, variant):
+def check_runtime(runtime, variant, *, archived=False):
     actual = files(runtime)
     expected = json.loads((ROOT / 'tests/expected-files.json').read_bytes())
+    # Keep the archived 2027.01.01-toa.1 checks intact. A standalone
+    # rebuild of current sources uses the same mesh format as the linked mod.
+    if not archived:
+        shared = json.loads((ROOT/'tests/expected-vfx.json').read_bytes())
+        for owner, name in [('mhfz-em140','silver.bin'), ('mhfz-em150','frost.bin'), ('mhfz-em150','frost.rgba')]:
+            expected[f'{owner}/{name}'] = shared[name]
     entries = ENTRIES[variant]
     paths = set(expected) | {f'{mod}/mod.ini' for mod in entries} | {
         f'{mod}/{filename}' for mod, filename in entries.items()}
@@ -181,7 +187,7 @@ def check_dist(dist):
     for variant in ENTRIES:
         base = dist / f'FZ-Monters-{variant}'
         runtime = base / 'runtime_mods'
-        payload = check_runtime(runtime, variant)
+        payload = check_runtime(runtime, variant, archived=True)
         manifest = json.loads((base / 'manifest.json').read_bytes())
         check(manifest['variant'] == variant and manifest['release'] == RELEASE, variant)
         check(manifest['sha256'] == payload and manifest['modules'] == VERSIONS, variant)

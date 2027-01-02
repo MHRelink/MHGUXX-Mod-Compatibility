@@ -35,6 +35,10 @@ def check_combined(folder):
             continue
         check(name not in resources, f'Shared asset collision: {name}')
         resources[name] = value
+    updates = json.loads((ROOT/'tests/expected-vfx.json').read_bytes())
+    check({k for k in updates if not k.startswith('effects/')} == {'frost.bin','frost.rgba','silver.bin'},
+          'Unexpected replacements outside the effects folder')
+    resources.update(updates)
     check(folder.name == MOD and set(inventory) == set(resources) | {'mod.ini', 'content.json', ENTRY},
           f'Unexpected combat payload: {set(inventory) ^ (set(resources) | {"mod.ini", "content.json", ENTRY})}')
     for name, value in resources.items():
@@ -44,7 +48,7 @@ def check_combined(folder):
     ini.read_string((folder/'mod.ini').read_text('utf-8'))
     conflicts = (set(PARTS) - {MOD}) | {'fz-monters'}
     check(ini.sections() == ['mod', 'conflicts'] and dict(ini['conflicts']) == dict.fromkeys(conflicts, '*'), 'Conflicts')
-    check(all(ini['mod'].get(k) == v for k, v in dict(id=MOD, version='1.0.0', wasm=ENTRY, kind='wasm', api='1', game='1.4.0').items()),
+    check(all(ini['mod'].get(k) == v for k, v in dict(id=MOD, version='1.2.0', wasm=ENTRY, kind='wasm', api='1', game='1.4.0').items()),
           'Expected one WASM entry')
     raw = (folder/ENTRY).read_bytes()
     blob = (folder/'content.json').read_bytes()

@@ -1,24 +1,26 @@
-# FZ Monters · mhfz-em140 1.0.0 单 WASM 与酒馆
+# FZ Monters · mhfz-em140 1.2.0 单 WASM 与酒馆
 
 [六条任务、登记补丁和验证范围](../../docs/fz-monters/README.md) · [眠鸟](../../sources/hypnoc-forest/) · [司银龙](../../sources/mhfz-em140/) · [凍王龍](../../sources/mhfz-em150/)
 
 用[打包脚本](tools/package_wasm.py)把三个控制器和[统一入口](src/combat/main.c)链接成一个 `mhfz-em140/fz-monters.wasm`。[清单](src/combat/mod.ini)沿用司银龙运行 ID。原有「边境极之型」2.2.1 可直接登记 ZX 防具配方。独立的 `hunt-collections/` 与战斗目录同级，使用原版 1.3.0 清单、DLL 和 SO。安装前请先阅读[更新和回退说明](docs/安装与切换.md)。
 
+六只怪物的[自动锁敌](src/combat/target.h)沿用 Relink 怪物 V2 接口。怪物在转身及部分前摇中跟随同区猎人，不占用玩家按键或镜头。冰墙、落冰、银液和眠雾由场景接口绘制。[补充粒子](src/combat/fx.h)使用可选的 WASM FX V1 接口。详见[特效还原与限制](docs/特效还原.md)。
+
 ## 从仓库重建
 
 需要 Python 3.10+、Pillow、Clang（支持 wasm32）和 wasm-ld。Windows x64 还需要 Bash、lld-link、Wine 的开发头文件和导入库。可用 `CLANG`、`LLD_LINK`、`WINE_SDK` 指定路径。WASM 模拟测试另需 Node.js。不要关闭 Python 断言。
 
-本仓库提供三个模块的 C 控制器、任务、掉落、构建脚本、查询页模板和测试。[输入清单](inputs.json)仅列出本地依赖的相对路径与 SHA-256。准备自己有权使用的 2027.01.01-toa.1 整合工程目录或本地源码 ZIP。所需输入包括已转换的模型和动作、树海、音效、物品样本、任务模板、SDK、原版酒馆和登记工具。本版还需要凍王龍的 12 路猎人曲线和匹配的 Relink SDK 输入。仅有旧版 0.1.0 的工程无法通过摘要校验。请把私有输入和输出放在仓库之外。
+本仓库提供三个模块的 C 控制器、任务、掉落、构建脚本、查询页模板和测试。[输入清单](inputs.json)仅列出本地依赖的相对路径与 SHA-256。准备自己有权使用的 FZ Monters 1.2.0 工程目录或保持相同布局的本地 ZIP。所需输入包括已转换的模型和动作、树海、音效、物品样本、任务模板、SDK、原版酒馆和登记工具。在 2027.01.01-toa.1 的 193 项基础输入之上，还需要 `assets/vfx/source/` 下的 4 张原图与 `assets/vfx/effects/` 下的 6 组导出文件，共 217 项。使用旧源码包时先在库外解压并补齐 `assets/vfx/`。请把私有输入和输出放在仓库之外。
 
-在兼容库根目录运行。可将 `--inputs` 的值替换为解压后的工程根目录。输出必须是尚不存在的新目录。另需本地 [MHGUXX-Relink 源码及其 SDK](https://github.com/a3905579045-alt/MHGUXX-Relink/tree/a233ccde70e5955e40bb6512ca22aeda9ed41357)，支持 V2、`reaction_tracks`、命令 32 和原生 ABI 17。
+在兼容库根目录运行。可将 `--inputs` 的值替换为解压后的工程根目录。输出必须是尚不存在的新目录。另需本地 [MHGUXX-Relink 源码及其 SDK](https://github.com/a3905579045-alt/MHGUXX-Relink/tree/4671b27290944e7595393b7e3caafe2c8776b958)，构建使用 `rmod_wasm_effects.h`。运行需要怪物 V2、`reaction_tracks` 和原生 ABI 17。启用补充粒子另需 Effekseer Vulkan 后端。
 
 ```bash
-python3 -B shared/fz-monters/assemble.py --inputs "../FZ Monters/dist/FZ-Monters-Source-2027.01.01-toa.1.zip" --out ../fz-work
+python3 -B shared/fz-monters/assemble.py --inputs "../FZ Monters" --out ../fz-work
 cd ../fz-work
 python3 -B tools/package_wasm.py --relink ../MHGUXX-Relink --test
 ```
 
-输出仅有 `dist/纯WASM/FZ-Monters-WASM.zip`。LLVM 21.1.8 下重建的 ZIP SHA-256 为 `7a7fe4df88919fe4c71ad9d18c41fe20e625c9b9217c67f69c3e37b0bff77f29`。默认检查两份清单、全部资源和压缩包回读。`--test` 还会在同一个 WASM 实例内切换任务，并执行三个控制器的 Node.js 测试。可加 `--rust --wamr` 运行[额外验证](docs/重建与校验.md)。
+输出仅有 `dist/纯WASM/FZ-Monters-WASM.zip`。LLVM 21.1.8 下重建的 ZIP SHA-256 为 `6fc83c34b5ce81174beda32ba6b81b1fc161d699436b19c42e869451fbf92633`。默认检查两份清单并回读 201 个文件。`--test` 还会在同一个 WASM 实例内切换任务，并执行三个控制器的 Node.js 测试。可加 `--rust --wamr` 运行[额外验证](docs/重建与校验.md)。
 
 将成品解压至空目录 `../fz-unpacked` 后，在兼容库根目录执行以下命令。若要检查混装，在独立目录中放入已有的武器包及其他模组，再将 `--installed` 指向该目录。
 
@@ -29,7 +31,7 @@ python3 -B tools/compat.py --installed ../fz-unpacked
 
 ## 历史版 2027.01.01-toa.1 的独立控制器
 
-以下命令只用于从已组装的工作目录回归旧版 WASM 和 Windows x64 构建。不要将旧版叠加到 1.0.0。
+以下命令和摘要只适用于[历史提交 2da678e](https://github.com/MHRelink/MHGUXX-Mod-Compatibility/tree/2da678e2325d21aeacb24764657e9e5983ad2e37/shared/fz-monters) 及其 193 项输入。请使用该提交的组装脚本另行重建。当前源码使用新版网格格式，不能与旧版控制器或资源混用。
 
 ```bash
 python3 -B build.py --win64

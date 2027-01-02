@@ -80,6 +80,14 @@ def timeline(raw, moves):
     for joint,frames in [(41,[152,156,160,170]),(46,[228,232,236,246,256])]:
         for fr in frames:
             fx(138,fr,joint,21,1171,GROUND)
+    # Standard and Zenith 141 both emit mirrored wet streaks from
+    # joints 46/41 during [170,200), then paired splashes at +/-300.
+    for t in range(170,200,2):
+        fx(141,t,46,26)
+        fx(141,t,41,25)
+    for t in range(190,220,10):
+        for x in (-300,300):
+            fx(141,t,255,21,1171,GROUND,offset=(x,0,500))
     fx(139,158,46,13,1170,GROUND)
     fx(140,158,41,13,1170,GROUND)
     for clip,fr,joint in [(144,60,2),(166,180,37),(167,580,37)]:
@@ -272,7 +280,10 @@ def compile(q,arc,mod,out,data,verified):
     dive,land = (tuple(data['src'][i]['fx']) for i in (104,105))
     assert (dive,land) == ((1171,4),(1171,14))
     assert tuple(data['src'][142]['fx']) == (1171,16)
-    needed.update([(1171,6),(1171,9),(1171,11),dive,land])
+    # Row 23 has no SDT fx pair. Its initializer 0x112114b0 issues
+    # 1171:16 itself. The paired missiles use the 5-tick ground trail.
+    assert data['src'][23]['fx'] is None
+    needed.update([(1171,6),(1171,9),(1171,11),(1171,13),(1170,8),dive,land])
     meshes = MeshBank(assets)
     ids,report,linked,sequences,layers,children,routes,keys,drifts=compile_routes(banks,needed,meshes)
     data['particles'] = dict(hashes=LAYER_HASH,routes=report,children=linked,sequences=sequences,
@@ -286,6 +297,8 @@ def compile(q,arc,mod,out,data,verified):
               f'#define ATLAS_SIDE {SIDE}\n#define LODS {len(LIMITS)}\n'
               f'#define FX_DIVE {ids[dive]}\n#define FX_LAND {ids[land]}\n'
               f'#define FX_TAIL {ids[1171,6]}\n'
+              f'#define FX_POOL {ids[1170,8]}\n#define FX_SKIM {ids[1171,13]}\n'
+              f'#define FX_POOL_RANGE {data["pool_range"]}\n'
               f'#define FX_SWEEP {ids[1171,9]}\n#define FX_COLUMN {ids[1171,11]}\n')
     def add(typ,name,values):
         nonlocal header
@@ -303,6 +316,7 @@ def compile(q,arc,mod,out,data,verified):
         for r in seq:
             assert r['frame']<=data['moves'][z][r['clip']]
             pair = data['src'][r['shell']]['fx']
+            if r['shell']==23:pair=(1171,16)
             fields = ('clip','frame','shell','joint','angle','row','life','delay','radius','offset','start','end','velocity')
             shots.append([z,*[r[k] for k in fields],ids[tuple(pair)] if pair else 0])
     add('Shot','shots[]',shots)
@@ -349,9 +363,7 @@ def compile_routes(banks,needed,meshes):
             # Layers sharing an emitter (especially surface and highlight)
             # must also share the per-copy random orientation.
             group = u16(r,76) + 256*delay + 65536*wide
-            priority = (0 if meshes.priority(bank,sel,number)
-                        else 1 if number < 32768 and (len(sequence)==1 and not wide) else
-                        2 if len(sequence)>1 else 3)
+            priority = meshes.layer_priority(bank,sel,number,len(sequence)>1,wide)
             layers.append([delay,life,key,vel,copies,flags,blend,int(bool(u32(r,84)&2)),group,priority,spread])
             if len(sequence)>1:
                 sequences[len(layers)-1] = sequence

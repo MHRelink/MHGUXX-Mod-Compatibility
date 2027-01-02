@@ -1,50 +1,29 @@
-"""Build four seamless-edged, irregular vapor patches for the Relink scene atlas."""
-from math import floor, sqrt
+"""Build the shared sleep atlas from the original em074/em078/em082 sheet."""
 from functools import cache
 
-SIDE=128
+from PIL import Image
+from build_support import ASSETS, checked
 
-def sat(n):
-    return min(1.,max(0.,n))
+SIDE = 128
+SHEET = ASSETS/'vfx/source/em074-t0.png'
+# The three t0 sheets have identical alpha, including the smoke, pinpoints
+# and spiral. Only the RGB values of transparent texels differ in em078.
+MASKS = ((0,0,64,64), (64,0,128,32), (0,64,64,128), (64,64,128,128))
 
-def ease(x):
-    x=sat(x)
-    return x*x*(3-2*x)
-
-@cache
-def value(seed,x,y):
-    # A deterministic value lattice, independent of the user's random state.
-    n=(seed*911+x*1123+y*1913)&0x7fffffff
-    n=(1103515245*n+12345)&0x7fffffff
-    n=(n^(n>>11))*48271%2147483647
-    return n/1073741824.-1.
-
-def noise(seed,x,y):
-    i,j=floor(x),floor(y)
-    fx,fy=ease(x-i),ease(y-j)
-    a=value(seed,i,j)*(1-fx)+fx*value(seed,i+1,j)
-    b=value(seed,i,j+1)*(1-fx)+fx*value(seed,i+1,j+1)
-    return (1-fy)*a+fy*b
-
-def patch(seed,x,y):
-    # Warp the density field as well as its outline. The outer two pixels
-    # are clear to avoid bleeding when the GPU linearly samples adjacent tiles.
-    u=x+.17*noise(seed,2*x,2*y)+.065*noise(seed+1,5*x,5*y)
-    v=y+.17*noise(seed+2,2*x,2*y)+.065*noise(seed+3,5*x,5*y)
-    density=.59
-    for i,(freq,w) in enumerate(((2,.30),(4,.22),(8,.14),(16,.075),(32,.04))):
-        density+=w*noise(seed+4+i,freq*u,freq*v)
-    edge=ease((.96-sqrt(u*u+v*v))/.57)
-    rim=ease((.96-max(abs(x),abs(y)))/.18)
-    return round(255*edge*rim*ease((density-.06)/.94))
 
 @cache
 def atlas():
-    def coord(v):
-        return (v%SIDE+.5)*2/SIDE-1
-    alpha=bytes(patch(33+57*(x//SIDE+2*(y//SIDE)),coord(x),coord(y))
-                for y in range(2*SIDE) for x in range(2*SIDE))
-    return alpha
+    import io
+    data = checked(SHEET, '944f41949c7661e2b21ae9452e9f8b949f42ea4acc9382377769e69f4060c6b5')
+    sheet = Image.open(io.BytesIO(data)).convert('RGBA').getchannel('A')
+    image = Image.new('L', (2*SIDE,2*SIDE))
+    for i, box in enumerate(MASKS):
+        # Leave the one-pixel filtering footprint on each side inside the
+        # transparent gutter. Preserve the source coverage, even on sparks.
+        patch = sheet.crop(box).resize((SIDE-6,SIDE-6), Image.Resampling.LANCZOS)
+        image.paste(patch, (3+(i&1)*SIDE,3+(i>>1)*SIDE))
+    return image.tobytes()
+
 
 def header():
     data=atlas()

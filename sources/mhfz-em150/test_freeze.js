@@ -38,6 +38,11 @@ const host={
  },
  rm_monster_action_v1(p){
     const u=words(p,20),v=real(p,20);
+    if(u[2]===26){
+        assert.deepEqual([...u.slice(0,4)],[80,1,26,0]);
+        assert(u[4]===0 || (u[4]===1 && ((opts.hunters??4)&(1<<u[5]))));
+        return 0;
+    }
     assert.deepEqual([...u.slice(0,4)],[80,1,32,0]);
     assert(!submitted);assert(u[4]>=190&&u[4]<=195);
     const t=states[u[4]-190];

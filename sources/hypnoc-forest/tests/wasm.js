@@ -36,9 +36,9 @@ const rm={
     assert.equal(u(p),1356);assert.equal(u(p+4),1);
     assert(!mem.subarray(p+8,p+1356).some(Boolean));
     if(!world)return -1;
-    const {flags=0,instance=u(x+12),setId=83,revision=6,hunters=1,count=2,edit=null}=world;
+    const {flags=0,instance=u(x+12),setId=83,revision=6,hunters=(u(x+16)&4)?1:0,count=2,edit=null}=world;
     [instance,flags,setId,revision,0,hunters].forEach((v,i)=>w(p+8+4*i,v));
-    w(p+44,count);
+    w(p+44,count);w(p+64,hunters?1:0);
     const row=p+140+48;
     [13,15,9,1,area,2000,4000,769,1].forEach((v,i)=>w(row-48+4*i,v));
     [species,setId,revision,8,area,hp,13200,action,1].forEach((v,i)=>w(row+4*i,v));
@@ -101,7 +101,10 @@ function tick(id,move,flags=4,sample=2,dist=600,bearing=0,mark=0,damage=0,dt=1,v
   w(x+112,part);mem[x+136+part]=stagger;put(x+128,trap);
   put(x+48,sample);put(x+52,dt);put(x+80,dist);put(x+84,bearing);w(x+92,mark);w(x+100,damage);w(x+96,channels);w(x+432,signals);
   w(x+104,436);w(x+108,version);w(x+116,jointReady);mem[x+144+6]=beak;put(x+216,12);
-  return api.rmod_monster_think_v2(x);
+  const before=worldReads;
+  const next=api.rmod_monster_think_v2(x);
+  if(unified)assert(worldReads-before<=1, 'duplicate world read');
+  return next;
 }
 const paths=[[36],[18,11,19],[40,41],[106],[105],[108],[51],[102],[17],[52,57],[103],[109]];
 const {monsters,quests}=JSON.parse(content), controller=monsters[0].controller;
@@ -419,7 +422,9 @@ for(const monster of monsters){
     runClock(24,0); // target left
     runClock(8,36); // hit reaction
     runClock(48);  // back in combat, recover before the next idle frame
-    assert.equal(worldReads,before);
+    // Unified targeting may read once per live update. The route code
+    // must share that read, including on the frame that asks to leave.
+    assert(worldReads-before<=(unified?Math.ceil(5398/8)+1+48/8:0));
     for(const [flags,sig,d,trapTime,channel] of [[0,0,1,0,0],[4,0,0,0,0],[12,0,1,0,0],
       [8196,0,1,0,0],[4,4,1,0,0],[4,8,1,0,0],[4,128,1,0,0],[4,65536,1,0,0],[4,0,1,1,0],[4,0,1,0,1]]){
       signals=sig;trap=trapTime;channels=channel;

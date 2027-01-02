@@ -202,6 +202,13 @@ class MeshBank:
     def priority(self, bank, sel, number):
         return (bank==1172 and 1<=sel<=5) or number in (28,29,53,54,81,82,83,89)
 
+    def layer_priority(self, bank, sel, number, animated, wide):
+        if self.priority(bank, sel, number):
+            return 0
+        if number < 32768 and not animated and not wide:
+            return 1
+        return 2 if animated else 3
+
     def __init__(self, assets):
         self.assets = assets
         self.atlas = Image.new('RGBA', (SIDE, SIDE))
@@ -269,7 +276,9 @@ class MeshBank:
             geometry = levels(verts,triangles)
         if self.silver and number in (11,12):
             geometry = pool_lods(verts,geometry)
-        assert first+len(verts) <= 65535
+        # Relative indices let a bank contain more than 65,535 vertices
+        # without doubling the size of every LOD list.
+        assert len(verts) <= 65535
         # Floor once per mesh. Never wrap the individual vertices of a
         # triangle, including UVs across the end of a scrolling texture.
         origin = [min(v[j] for v in verts) for j in (3,4)]
@@ -291,12 +300,12 @@ class MeshBank:
             if tris is not prev:
                 start = len(self.indices)//2
                 for tri in tris:
-                    self.indices.extend(pack('<3H',*(first+k for k in tri)))
+                    self.indices.extend(pack('<3H',*tri))
             lods.append([start,3*len(tris)])
             prev = tris
         centre = [(min(p)+max(p))*.5 for p in zip(*(v[:3] for v in verts))]
         radius = max(math.dist(centre,v[:3]) for v in verts)
         self.meshes[number] = len(self.records)
-        self.records.append([lods,centre,radius,[xx/SIDE,yy/SIDE],scale,origin,
+        self.records.append([first,len(verts),lods,centre,radius,[xx/SIDE,yy/SIDE],scale,origin,
                              [(xx+.5)/SIDE,(yy+.5)/SIDE],[(xx+width-.5)/SIDE,(yy+height-.5)/SIDE]])
         return self.meshes[number]

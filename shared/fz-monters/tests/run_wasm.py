@@ -23,7 +23,7 @@ def main():
                PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1')
     def run(*argv):
         subprocess.run(argv, check=True, cwd=ROOT, env=env)
-    for test in ('tests/check_combined.cjs', 'src/hypnoc/tests/wasm.mjs', 'src/shiginryu/test_ai.cjs',
+    for test in ('tests/check_combined.cjs', 'tests/test_target.cjs', 'tests/test_vfx.cjs', 'src/hypnoc/tests/wasm.mjs', 'src/shiginryu/test_ai.cjs',
                  'src/shiginryu/test_effects.cjs', 'src/toa/test_combat.cjs', 'src/toa/test_freeze.cjs'):
         run('node', test)
     run(sys.executable, '-B', 'tests/check_toa_tracks.py', *(['--relink', relink] if args.rust else []))
