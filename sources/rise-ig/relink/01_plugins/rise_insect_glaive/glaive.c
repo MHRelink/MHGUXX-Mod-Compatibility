@@ -319,15 +319,18 @@ EXPORT unsigned init(void){
     base=forge_mem_getMainTextAddr();
     if(!base||!install_hud())return 0;
     Word vt=base+VT;
-    static const Word offsets[]={0x320,0x2f8,0x318,0xc4,0x31c,0x33c,0x368,0x5b0,0x94,0x748};
-    static const Word originals[]={0x2b8178,0x2ab670,0x2cbfcc,0x2a1d8c,0x2e5810,0x2c8110,0x2e846c,0x2697c8,0x6bbd8,0x11d3304};
-    static const void *const callbacks[]={tick,allow,evade,bind,walk,ledge,floor_check,wet_roll,struck,deliver_color};
+    static const Word offsets[]={0x320,0x2f8,0x318,0xc4,0x31c,0x33c,0x368,0x5b0,0x94,0x748,0x22c};
+    static const Word originals[]={0x2b8178,0x2ab670,0x2cbfcc,0x2a1d8c,0x2e5810,0x2c8110,0x2e846c,0x2697c8,0x6bbd8,0x11d3304,0x11cbd88};
+    static const void *const callbacks[]={tick,allow,evade,bind,walk,ledge,floor_check,wet_roll,struck,deliver_color,ig_input};
     static Patch table[ARRAY_SIZE(offsets)];
     if(U(vt,0x324)!=base+0x11cca24||U(vt,0x4e8)!=base+0x11d2dfc||
        U(vt,0x744)!=base+0x11d2bec||U(vt,0x748)!=base+0x11d3304||U(vt,0x750)!=base+0x11d3340||
        !morph_weapon_entry(0x2864c4,0xe30123c4,0xe7900002)||
        !morph_weapon_entry(0x2d1dbc,0xe92d47f0,0xed2d8b0a)||
        !morph_weapon_entry(0x3078b8,0xe92d4bf0,0xe28db018)||
+       U(base,0x29bd80)!=0xeb016ce7||
+       !morph_weapon_entry(0x2f7124,0xe92d41f0,0xe1a05000)||
+       !morph_weapon_entry(0x17cf40,0xe92d4ff0,0xe28db01c)||
        !morph_weapon_entry(0x16b15c,0xe92d4ff0,0xe24dd00c)||
        !morph_weapon_entry(0x482924,0xe30115bc,0xe19010b1)||
        U(base,0x48292c)!=0xe3510001||U(base,0x482930)!=0x0a000002||
@@ -346,11 +349,13 @@ EXPORT unsigned init(void){
     forge_hook_create((void*)(base+0x482924),(void*)kin_motion,(void**)&stock_insect_step);
     if(!stock_insect_step)return 0;
     forge_hook_create((void*)(base+0x16b15c),(void*)collision,(void**)&native_collision);
-    if(!native_collision||!install_hammer_view()||!igv_install()||!stride_install()||!install_ig_guard())return 0;
+    forge_hook_create((void*)(base+0x17cf40),(void*)glaive_body,(void**)&next_body);
+    forge_hook_create((void*)(base+0x2f7124),(void*)dance_mount,(void**)&next_mount);
+    if(!next_mount||!next_body||!native_collision||!install_hammer_view()||!igv_install()||!stride_install()||!install_ig_guard())return 0;
     install_quest_arts();
     if(!arts_ready)return 0;
     install_menu();install_status();
-    forge_log(1,"[ig] Sunbreak Insect Glaive v0.1 initialized");
+    forge_log(1,"[ig] Sunbreak Insect Glaive v1.0 initialized");
     return installed;
 }
 EXPORT void hm_update(void){world_update();}

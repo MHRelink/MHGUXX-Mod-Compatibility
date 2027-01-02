@@ -1,6 +1,7 @@
 /* A pre-update ownership gap invalidates pending input even if all
    actor fields are back by host.frame. Never edit the GU actor here. */
 static void discard_local_input(void){
+    sight.link.insect=0;
     after_hit.actor=0;
     abandon_input();
     buttons.valid=false;
@@ -46,7 +47,8 @@ static bool try_passive(Word a){
     if(command(a,m==8?248:m>=5&&m<=7?247:moving?232:231,0))return true;
     if(buttons.giveback)return false;
     if(m>=4&&m<=7&&moving&&stair_try(a,m==4?232:247))return true;
-    return buttons.pair||((bits&(k|ZL))&&(bits&(X|A|ROLL|R|ZR)))||
+    return buttons.pair||((bits&k)&&(bits&(X|A|ROLL|(k==R?ZR:R))))||
+           ((bits&ZL)&&(bits&(X|A|ROLL|R|ZR)))||
            ((buttons.edge&(X|A))&&buttons.spent);
 }
 /* Only a missing motion can give an otherwise committed edge back to
@@ -144,6 +146,20 @@ static Word __attribute__((pcs("aapcs-vfp"))) bind(Word a,Word layer,Word mot,Wo
         }
     }
     return native(a,layer,mot,flags,blend,start,speed);
+}
+/* +27ca28 builds the logical keys immediately before W13's mapper.
+   Only supply the missing dash bit when GU expects ZR and split uses
+   physical R. GU rebuilds the word on every input tick. */
+static Word ig_input(Word a,Word b,Word c,Word d){
+    Word result=call(0x11cbd88,a,b,c,d);
+    if(!a||a!=owner||!split_keys||active||drawn(a)||!free_ground(a)||
+       !(H(a,0x13f4)&0x40)||(U(a,0x1414)&1)||blocked())return result;
+    Word opts=U(base,0x1897f78),p=pad();
+    if(opts&&B(opts,0x446e)&&p){
+        Word keys=U(p,0x1d0);
+        if((keys&R)&&!(keys&(0x100|ZL|ZR|X|A|Y)))U(a,0x1414)|=1;
+    }
+    return result;
 }
 static Word evade(Word a,Word b,Word c,Word d){
     Word wall;
@@ -302,6 +318,19 @@ static void world_update(void){
             else recovery.remaining=0;
 #ifdef IG_TRACE
             kin_trace(owner);
+#ifdef IG_AIM_TRACE
+            {
+                Word a=owner,k=local_kinsect(a),mgr=U(base,0x184d750),cam=mgr?U(mgr,0x54):0;
+                static unsigned seq;
+                if(cam&&k&&pad()&&++seq%2==0){
+#define XYZ(actor,ofs) (int)(F(actor,ofs)*10),(int)(F(actor,ofs+4)*10),(int)(F(actor,ofs+8)*10)
+                    TRACE("[ig] ray %u %x %u %u %u %d %d %d %d %d %d %d %d %d",node,U(pad(),0x1d0),H(a,0x1410),intent(a,false),H(a,0xfec),XYZ(a,0x40),XYZ(cam,0x40),XYZ(cam,0x60));
+                    TRACE("[ig] bug %u %u %d %d %d %d %d %d",H(k,0x15bc),H(k,0x15be),XYZ(k,0x40),XYZ(k,0x15c0));
+                    TRACE("[ig] bearing %u %u %u",B(k,5),H(k,0xfe8),H(k,0xfec));
+#undef XYZ
+                }
+            }
+#endif
             if(node==4134||node==2947)contact_sample(owner,1);
 #endif
         }
