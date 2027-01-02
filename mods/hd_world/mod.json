@@ -4,10 +4,10 @@
   "name": "HD World 古代林画面重制",
   "version": "1.0.3",
   "owner": "GEARINGZHAO",
-  "group": "team",
-  "kind": "native",
+  "group": "engine",
+  "kind": "engine-module",
   "game": "1.4.0",
-  "api": 1,
+  "api": 0,
   "evidence": {
     "hooks": "No hooks or patches in the game image (main). Author's declaration for release 1.0.3, not an export from the hook manager. Host renderer functions are redirected in memory, see notes.",
     "resources": "All 20 partial ARC of the public package 1.0.3, with every changed member. SHA-256 d83b068ae1f399ce6a6ad2763316cf724059d515031aa1e4da66c911e8173937.",
@@ -125,7 +125,7 @@
     ]
   },
   "notes": [
-    "MHGURecomp engine module (engine_modules/hd_world/hd_world.dll) without mod.ini, plus a resource mod. It does not use the RM API. The fields group, kind and api are the closest fit in this schema.",
+    "MHGURecomp engine module (engine_modules/hd_world/hd_world.dll) without mod.ini, plus a resource mod. Registered as group=engine, kind=engine-module, api=0 (does not use the RM API).",
     "The package ships partial archives below romfs/nativeNX/partial/hd-world-ancient-forest/. They are listed here under the archives that they change, so that overlaps are found.",
     "Members are listed by name. Some archives change two resource types with the same name. Types: https://github.com/GEARINGZHAO/MHGU-HD-World/blob/main/compat/archives.json",
     "Windows x64 and Vulkan. In memory it redirects host renderer functions: draw, clear, end of pass, camera projection, shader translation and resource reads. The picture changes only in Ancient Forest (m01d, m01n).",
