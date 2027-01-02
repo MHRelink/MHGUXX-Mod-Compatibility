@@ -9,16 +9,51 @@
   "api": 1,
   "game": "1.4.0",
   "claims": [
-    {"type": "style", "first": 18},
-    {"type": "weapon_type", "first": 18},
-    {"type": "weapon_icon", "first": 253},
-    {"type": "equipment", "first": 4609},
-    {"type": "equipment", "first": 4610},
-    {"type": "equipment", "first": 4611},
-    {"type": "equipment", "first": 4613},
-    {"type": "equipment", "first": 4865},
-    {"type": "equipment", "first": 4866},
-    {"type": "equipment", "first": 4867}
+    {
+      "type": "style",
+      "first": 18
+    },
+    {
+      "type": "weapon_type",
+      "first": 18
+    },
+    {
+      "type": "weapon_icon",
+      "first": 253
+    },
+    {
+      "type": "equipment",
+      "first": 4609
+    },
+    {
+      "type": "equipment",
+      "first": 4610
+    },
+    {
+      "type": "equipment",
+      "first": 4611
+    },
+    {
+      "type": "equipment",
+      "first": 4613
+    },
+    {
+      "type": "equipment",
+      "first": 4865
+    },
+    {
+      "type": "equipment",
+      "first": 4866
+    },
+    {
+      "type": "equipment",
+      "first": 4867
+    },
+    {
+      "type": "equipment",
+      "first": 5002,
+      "last": 5079
+    }
   ],
   "files": [
     "romfs/nativeNX/GUI/xr_accel_axe/icon.tex",
@@ -32,10 +67,10 @@
   "evidence": {
     "hooks": "Nineteen GU 1.4.0 hook registrations: 0x2ab670 around p0 writes result to veto/redirect only the mod's own denied actions; 0x282da8 around p1000 restores the airborne bit for the mod's own airborne action ids; 0x3078b8 after p0 is read-only; 0x32a104 before p0 is read-only particle release tracking; 0x539f4c before p0 and around p0 write only the mod's actor velocity/position; 0x53a06c before p10 writes r2 for the mod's own motion bank; 0x64571c after p0 is read-only and reads the stock cUIOVitalGauge sharpness-group origin and visibility for the mod's foreground gauge; 0xa956d8 around p0 wraps only this mod's effect\\xr_ax\\ model-particle draws with GU state save/restore at called guest functions 0x87a7ac/0x87b778; 0x2f2ba0 around p0 and 0x2f0670 around p0 implement only this mod's strong-armor frame windows, preserving GU hit-kind exclusions, Guard Up and invulnerability priority, and forwarding every other call unchanged. The always-loaded trade adapter watches the named material-free production cheat instruction. When that cheat is active (at startup or toggled on later from F1), the adapter installs four extra AROUND hooks for its host-trade interaction: 0x54fe8c around p0 calls the next handler and replaces only the final result during the current smithy commit session, 0x54ff80 around p0 records the requested real debit after calling the next handler, and 0x6fb224 / 0x702d9c around p0 open and close that per-transaction session for smithy forge and upgrade/derive. While the cheat instruction is stock every installed wrapper calls the next handler with no session; no guest-code writes, recipes or equipment/material IDs are present. Four 0.13.7 AROUND hooks implement the appended Hunter's Notes book: 0x5b1294 and 0x5b0f70 call the next handler first and adjust only the count/list rows for the mod's own appended group and style, returning the native result; 0x646a3c and 0x646ad0 recognize only the detail panel at phase 255 with the dynamically learned extension-group index and style row 0. For that book they reproduce the stock page/row UI calls and use call_skip with the native arrow/table result; every other book calls the next handler. Only UI panel fields for the mod's own appended rows are written. Also official named hooks game.hit (before, after) and game.hit.damage (before) plus host.frame. No vtable/patch writes and no cross-mod shared state; GLOBAL table ACCEL_AXE_SHARED is owned by this mod and namespaced.",
     "resources": "Two private loose paths only: romfs/nativeNX/arc/xr/accel_axe_resources.arc (new 3,783,707-byte ARC with 250 records and 45 PEL routes; all game resources are self-contained) and romfs/nativeNX/GUI/xr_accel_axe/icon.tex (64x64 icon). A mod-local foreground UI path, assets/gauge_atlas.png (1280x1024 RGBA PNG, 123040 bytes, inside the mod folder), is a copy of the same HUD atlas for the official Runtime Mods foreground HUD; it is not a stock-path override. No stock ARC or stock loose path is modified. Two private logical motion banks player\\mot\\xr_ax\\4 and player\\mot\\xr_ax\\0 are supplied from the private archive.",
-    "content": "Style 18, independent weapon type 18, private icon slot 253, and seven equipment ids 4609/4610/4611/4613/4865/4866/4867. No item, quest, map, species, trait or recipe ids. All 79 move ids are scoped to this style. Named hooks and actor-field writes are filtered to this mod's actor/style except read-only observation during the mod's own active state."
+    "content": "Style 18, independent weapon type 18, private icon slot 253, and 85 equipment ids: legacy 4609/4610/4611/4613/4865/4866/4867 plus MHXR v0282 pre-registrations 5002..5079 (id = 5000 + MHXR mIndex). 4613 (Bone Accel) is retained unchanged; the 78 new rows carry no shop, forge or upgrade entry. The content also retains steer fields added after 0.13.9 for moves 70/71/73/81/109 and draw dashes 80/104; pre-existing steer ids 76/77/78/120 remain. No item, quest, map, species, trait or recipe ids were added. All 79 move ids are scoped to this style, and gauge.lua/weapon_part.lua are the original 0.13.9 baseline."
   },
   "notes": [
-    "Compatibility registration for the released 0.13.9 runtime.",
+    "Compatibility registration for the 0.13.9 r2 rollback rebuild. The runtime version string remains 0.13.9; relative to the original 0.13.9 record, this rebuild adds equipment 5002..5079 and updates the source/evidence while restoring runtime code to the 0.13.9 baseline.",
     "Verified 0.13.2 on official MHGUXX-Relink 1.0-preview / GU 1.4.0: isolated Ancient Tree camp X1 and charged attack load 1/0, register_content rc=0, PEL bank ready, guard installed, no Lua errors and no full-screen blue view. Same-code pre-release guard regressions covered Jet Dash/wakes, Jet Jump and Air Dash Slash.",
     "Pure Lua mod; only the public RM API v1 subset is used. No dependency on another mod, no external resource pack and no host patch.",
     "Verified 0.13.3 in isolated profiles: the two-use Air Dash Slash cap ignores later R presses until landing and restores R+B after landing; PROTECT ENTRY logs write the base i-frame/push/armor timers for moves 14/26/110/10; strong-armor hooks install at 0x2f2ba0/0x2f0670. Production guard functions pass offline checks for GU evasion levels 0/1/2, Full Accel fixed 30, 50%/80% damage rounding, Guard Up, unguardable kinds and invulnerability priority. A live monster hit inside the strong-armor window was not captured in the isolated summon sessions.",
@@ -49,6 +84,7 @@
     "New 0.13.7 shared-hook review items: 0x5b1294 (4200-HS-Blade after p10, cb-combat around p0), 0x5b0f70 (4200-HS-Blade around p10, cb-combat around p0), 0x646a3c (4200-HS-Blade around p10, cb-combat around p0) and 0x646ad0 (4200-HS-Blade around p10, cb-combat around p0). The catalog reports these as review-only, not blockers. Static review of the bundled cb-combat source at sources/cb-combat/recomp/01_plugins/rise_charge_blade/hunter_notes.inc: every one of its four paths calls its saved notes_* original; it temporarily adjusts panel fields only for its own Charge Blade style and restores them, and does not overwrite another group's count, list or detail detection. This mod's four hooks call the next handler for every book except its own dynamically appended group/style. 4200-HS-Blade is a WASM registration whose source is not included in this repository; its behavior was not statically reviewed here. No mixed live run with either shared-hook mod was performed, so those combinations remain review items rather than verified combinations.",
     "Verified 0.13.9 in isolation (Touch on and off, 2560x1600, quest 404) and started in the same 5-mod deployment set: the energy gauge now uses the official foreground custom HUD (rm.register_controller_v1 HUD callback + rm.hud_image, drawing from mod-local assets/gauge_atlas.png). 0.13.8 placed its sprites in GU's native 103-layer HUD group; the host counted lower-screen pieces as item-bar parts ([hud-touch] pieces=18 became 23 and bounds x=578..678 became 92..678), so the gauge moved with item-bar MoveHUD. 0.13.9 creates, clones and moves no native HUD groups or sprites; during a drag over the item bar every launcher [hud-touch] snapshot stayed pieces=18 canvas x=578.0..678.0 y=617.0..689.0. Saved dx=248,dy=568.5 was restored after restart and dragging back saved 0,0. Desktop touch_button drag was tested; hardware touch was not. The 0x64571c hook now only reads the stock sharpness HUD origin and visibility. No hook address was added or removed, so the earlier 0.13.5/0.13.7 shared-hook review items are unchanged. F1 HUD anchors other than the tested default 16:9 were not exercised.",
     "The 0.13.2 model-draw hook at 0xa956d8 shares that address with 4002-Rise-Bow, 4100-Rise-GS, 4200-HS-Blade, cb-combat and rise-sa. Full catalog check reports review-only overlap (0 blockers): this hook forwards every non-accel model draw unchanged and only saves/restores GU state around its own effect\\xr_ax\\ generators; cb-combat and rise-sa source review shows they likewise dispatch only their own effect identities and forward foreign draws.",
-    "Shared hook addresses with registered mods are documented in the audit report; the checker classifies same-address hooks as review items, not blockers, because the native hook dispatcher composes them. Mixed-order live tests with every third-party mod are not available in this environment."
+    "Shared hook addresses with registered mods are documented in the audit report; the checker classifies same-address hooks as review items, not blockers, because the native hook dispatcher composes them. Mixed-order live tests with every third-party mod are not available in this environment.",
+    "0.13.9 r2 rollback rebuild: the runtime version string is still 0.13.9, and this package intentionally differs from the original 0.13.9 package. It retains only the 78 hidden MHXR data-only equipment definitions 5002..5079 (with their ext_save.lua allow-list) and the drawn-Dash steer fields/manual line added after 0.13.9. gauge.lua and weapon_part.lua are byte-for-byte the original 0.13.9 files, so the helper-hunter integration, independent helper energy and the 0.14.1/0.14.2 sheathed-attachment fixes are not present. Offline verification passed for 85 equipment ids, hidden data-only boundaries, the 85-id allow-list, the expected steer set and the 0.13.9 API whitelist. An isolated Windows town smoke test with only this mod loaded reported Runtime Mods: 1 loaded, 0 failed and register_content rc=0 with normal exit. Full combat, steering motion, quest settlement and Android hardware were not retested for this rollback build. Old-village/hut sheathed-attachment behavior is the original 0.13.9 behavior, not a fixed build."
   ]
 }

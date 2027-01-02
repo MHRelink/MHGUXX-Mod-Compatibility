@@ -39,7 +39,8 @@
           "end": 16,
           "blend": 4,
           "next": 104,
-          "replace": 743
+          "replace": 743,
+          "steer": true
         },
         {
           "id": 100,
@@ -96,7 +97,8 @@
           "motion": 9025,
           "start": 8,
           "end": 53,
-          "blend": 0
+          "blend": 0,
+          "steer": true
         },
         {
           "id": 0,
@@ -974,7 +976,8 @@
           "motion": 9025,
           "end": 53,
           "blend": 6,
-          "replace": 727
+          "replace": 727,
+          "steer": true
         },
         {
           "id": 71,
@@ -982,7 +985,8 @@
           "end": 22,
           "blend": 2,
           "rate": 85,
-          "replace": 728
+          "replace": 728,
+          "steer": true
         },
         {
           "id": 72,
@@ -996,7 +1000,8 @@
           "motion": 9028,
           "end": 73,
           "blend": 6,
-          "replace": 730
+          "replace": 730,
+          "steer": true
         },
         {
           "id": 74,
@@ -1119,7 +1124,8 @@
           "end": 22,
           "blend": 2,
           "rate": 120,
-          "replace": 731
+          "replace": 731,
+          "steer": true
         },
         {
           "id": 102,
@@ -1207,7 +1213,8 @@
           "motion": 9028,
           "end": 73,
           "blend": 6,
-          "replace": 739
+          "replace": 739,
+          "steer": true
         },
         {
           "id": 111,
@@ -2176,6 +2183,2104 @@
               "slots": 3
             }
           ]
+        },
+        {
+          "id": 5002,
+          "rarity": 5,
+          "name": {
+            "default": "Elite Accel",
+            "eng": "Elite Accel",
+            "jpn": "新鋭隊用爆斧"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 2；原型号 acaxe001；原等级上限 60；原攻击 258-1693；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 258,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 1693,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5003,
+          "rarity": 6,
+          "name": {
+            "default": "Spec-Ops Engine: Black Law",
+            "eng": "Spec-Ops Engine: Black Law",
+            "jpn": "特務爆斧ブラックロー"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 3；原型号 acaxe002；原等级上限 70；原攻击 303-2155；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe002",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2155,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5004,
+          "rarity": 7,
+          "name": {
+            "default": "Demonic Might: Bloodgreed",
+            "eng": "Demonic Might: Bloodgreed",
+            "jpn": "魔赫ブラッドグリード"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 4；原型号 acaxe006；原等级上限 80；原攻击 301-2722；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe006",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 301,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2722,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5005,
+          "rarity": 6,
+          "name": {
+            "default": "XF-15 Taurus II",
+            "eng": "XF-15 Taurus II",
+            "jpn": "XF-15トーラスⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 5；原型号 acaxe008；原等级上限 70；原攻击 303-2309；外观暂用 acaxe001（原模型未移植）；土属性在 GU 无对应属性，暂不设置；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2309,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ]
+        },
+        {
+          "id": 5006,
+          "rarity": 6,
+          "name": {
+            "default": "Shining Eclipse Aldunamis II",
+            "eng": "Shining Eclipse Aldunamis II",
+            "jpn": "輝月陽アルデュナミスⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 6；原型号 acaxe007；原等级上限 70；原攻击 303-2309；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe007",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2309,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5007,
+          "rarity": 5,
+          "name": {
+            "default": "Iceblast Zero Heat",
+            "eng": "Iceblast Zero Heat",
+            "jpn": "爆氷爆斧ゼロヒート"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 7；原型号 acaxe003；原等级上限 60；原攻击 258-2001；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe003",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 258,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2001,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5008,
+          "rarity": 4,
+          "name": {
+            "default": "Proto-Drive: Evolveil",
+            "eng": "Proto-Drive: Evolveil",
+            "jpn": "幼爆斧エヴォルベイル"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 8；原型号 acaxe005；原等级上限 50；原攻击 222-1304；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe005",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 222,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 1304,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5009,
+          "rarity": 6,
+          "name": {
+            "default": "Hello Kitty ★ Axe",
+            "eng": "Hello Kitty ★ Axe",
+            "jpn": "キティデコ★アックス"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 9；原型号 acaxe004；原等级上限 70；原攻击 303-2309；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2309,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5010,
+          "rarity": 6,
+          "name": {
+            "default": "Steam-Powered Bronze Mach",
+            "eng": "Steam-Powered Bronze Mach",
+            "jpn": "爆蒸斧ブロンズマッハ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 10；原型号 acaxe010；原等级上限 70；原攻击 303-2155；外观暂用 acaxe001（原模型未移植）；土属性在 GU 无对应属性，暂不设置；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2155,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ]
+        },
+        {
+          "id": 5011,
+          "rarity": 6,
+          "name": {
+            "default": "Dark Night Flash Axe",
+            "eng": "Dark Night Flash Axe",
+            "jpn": "黒夜閃斧"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 11；原型号 acaxe009；原等级上限 70；原攻击 303-2155；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2155,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5012,
+          "rarity": 6,
+          "name": {
+            "default": "Marshmallow Dash",
+            "eng": "Marshmallow Dash",
+            "jpn": "ましゅとろダッシュ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 12；原型号 acaxe011；原等级上限 70；原攻击 303-2575；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2575,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5013,
+          "rarity": 4,
+          "name": {
+            "default": "Grown Drive: Evolveil",
+            "eng": "Grown Drive: Evolveil",
+            "jpn": "成爆斧エヴォルベイル"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 13；原型号 acaxe005；原等级上限 50；原攻击 222-1357；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe005",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 222,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 1357,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5014,
+          "rarity": 5,
+          "name": {
+            "default": "Mature Drive: Evolveil",
+            "eng": "Mature Drive: Evolveil",
+            "jpn": "熟爆斧エヴォルベイル"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 14；原型号 acaxe005；原等级上限 60；原攻击 258-1744；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe005",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 258,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 1744,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5015,
+          "rarity": 5,
+          "name": {
+            "default": "Perfected Drive: Evolburst",
+            "eng": "Perfected Drive: Evolburst",
+            "jpn": "絶成爆斧エヴォルバースト"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 15；原型号 acaxe005；原等级上限 60；原攻击 258-1950；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe005",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 258,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 1950,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5016,
+          "rarity": 5,
+          "name": {
+            "default": "Great Volcano Grangon",
+            "eng": "Great Volcano Grangon",
+            "jpn": "大爆峰斧グランゴン"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 16；原型号 acaxe012；原等级上限 60；原攻击 258-2001；外观暂用 acaxe001（原模型未移植）；土属性在 GU 无对应属性，暂不设置；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 258,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2001,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ]
+        },
+        {
+          "id": 5017,
+          "rarity": 5,
+          "name": {
+            "default": "Demonlord Thunder Axe",
+            "eng": "Demonlord Thunder Axe",
+            "jpn": "剛鬼斧【爆雷】"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 17；原型号 acaxe013；原等级上限 60；原攻击 258-2155；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 258,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2155,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5018,
+          "rarity": 6,
+          "name": {
+            "default": "Scorching Fists Salamander I",
+            "eng": "Scorching Fists Salamander I",
+            "jpn": "炎竜拳サラマンダーⅠ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 18；原型号 acaxe016；原等级上限 70；原攻击 303-2052；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2052,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5019,
+          "rarity": 6,
+          "name": {
+            "default": "Lostopia Accel I",
+            "eng": "Lostopia Accel I",
+            "jpn": "ロストピアアクセルⅠ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 19；原型号 acaxe017；原等级上限 70；原攻击 311-2663；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 311,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2663,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5020,
+          "rarity": 6,
+          "name": {
+            "default": "Auroi Dash",
+            "eng": "Auroi Dash",
+            "jpn": "オーロワダッシュ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 20；原型号 acaxe018；原等级上限 70；原攻击 304-2432；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 304,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2432,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5021,
+          "rarity": 5,
+          "name": {
+            "default": "Demonic Disguise",
+            "eng": "Demonic Disguise",
+            "jpn": "魔斧ディスガイズ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 21；原型号 acaxe014；原等级上限 60；原攻击 258-2155；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 258,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2155,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5022,
+          "rarity": 6,
+          "name": {
+            "default": "Holy Ark of Atonement",
+            "eng": "Holy Ark of Atonement",
+            "jpn": "贖罪を背負いし聖櫃"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 22；原型号 acaxe019；原等级上限 70；原攻击 314-2567；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 314,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2567,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5023,
+          "rarity": 6,
+          "name": {
+            "default": "Anti-Zombie Oil Tank",
+            "eng": "Anti-Zombie Oil Tank",
+            "jpn": "対屍オイルタンク"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 23；原型号 acaxe020；原等级上限 70；原攻击 303-2185；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2185,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5024,
+          "rarity": 6,
+          "name": {
+            "default": "Scorching Fists Salamander II",
+            "eng": "Scorching Fists Salamander II",
+            "jpn": "炎竜拳サラマンダーⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 24；原型号 acaxe016；原等级上限 70；原攻击 303-2181；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2181,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5025,
+          "rarity": 6,
+          "name": {
+            "default": "Scorching Fists Salamander III",
+            "eng": "Scorching Fists Salamander III",
+            "jpn": "炎竜拳サラマンダーⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 25；原型号 acaxe016；原等级上限 70；原攻击 303-2309；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2309,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5026,
+          "rarity": 6,
+          "name": {
+            "default": "Scorching Fists Salamander: Phoenix",
+            "eng": "Scorching Fists Salamander: Phoenix",
+            "jpn": "炎竜拳サラマンダー・鳳凰"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 26；原型号 acaxe016；原等级上限 70；原攻击 303-2309；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2309,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5027,
+          "rarity": 6,
+          "name": {
+            "default": "Accursed Rampage",
+            "eng": "Accursed Rampage",
+            "jpn": "忌むべき者の狂奔"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 27；原型号 acaxe015；原等级上限 70；原攻击 304-2295；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 304,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2295,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5028,
+          "rarity": 7,
+          "name": {
+            "default": "Spec-Ops Engine: Black Law II",
+            "eng": "Spec-Ops Engine: Black Law II",
+            "jpn": "特務爆斧ブラックローⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 28；原型号 acaxe002；原等级上限 80；原攻击 307-2277；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe002",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 307,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2277,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5029,
+          "rarity": 6,
+          "name": {
+            "default": "Anti-Zombie Oil Tank: Combustion",
+            "eng": "Anti-Zombie Oil Tank: Combustion",
+            "jpn": "対屍オイルタンク【燃焼】"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 29；原型号 acaxe020；原等级上限 70；原攻击 303-2220；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2220,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5030,
+          "rarity": 7,
+          "name": {
+            "default": "Anti-Zombie Oil Tank: Deflagration",
+            "eng": "Anti-Zombie Oil Tank: Deflagration",
+            "jpn": "対屍オイルタンク【爆燃】"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 30；原型号 acaxe020；原等级上限 80；原攻击 314-2272；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 314,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2272,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5031,
+          "rarity": 6,
+          "name": {
+            "default": "Thunderbubble Axe Kamukazeno α I",
+            "eng": "Thunderbubble Axe Kamukazeno α I",
+            "jpn": "雷狐爆斧カムカゼノαⅠ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 31；原型号 acaxe021；原等级上限 70；原攻击 301-2569；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 301,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2569,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5032,
+          "rarity": 7,
+          "name": {
+            "default": "Marshmallow Dash II",
+            "eng": "Marshmallow Dash II",
+            "jpn": "ましゅとろダッシュ・に"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 32；原型号 acaxe011；原等级上限 80；原攻击 308-2617；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 308,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2617,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5033,
+          "rarity": 6,
+          "name": {
+            "default": "XF-15EX: Unit-01 Type I",
+            "eng": "XF-15EX: Unit-01 Type I",
+            "jpn": "XF-15EX:初号機型Ⅰ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 33；原型号 acaxe023；原等级上限 70；原攻击 314-2337；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 314,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2337,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5034,
+          "rarity": 6,
+          "name": {
+            "default": "Demonlord Thunder Axe II",
+            "eng": "Demonlord Thunder Axe II",
+            "jpn": "剛鬼斧【爆雷】Ⅱ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 34；原型号 acaxe013；原等级上限 70；原攻击 300-2156；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 300,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2156,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5035,
+          "rarity": 7,
+          "name": {
+            "default": "XF-15 Taurus III",
+            "eng": "XF-15 Taurus III",
+            "jpn": "XF-15トーラスⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 35；原型号 acaxe008；原等级上限 80；原攻击 310-2460；外观暂用 acaxe001（原模型未移植）；土属性在 GU 无对应属性，暂不设置；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 310,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2460,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ]
+        },
+        {
+          "id": 5036,
+          "rarity": 7,
+          "name": {
+            "default": "Holy Ark of Atonement II",
+            "eng": "Holy Ark of Atonement II",
+            "jpn": "贖罪を背負いし聖櫃Ⅱ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 36；原型号 acaxe019；原等级上限 80；原攻击 302-2601；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 302,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2601,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5037,
+          "rarity": 6,
+          "name": {
+            "default": "XF-15EX: Unit-01 Type II",
+            "eng": "XF-15EX: Unit-01 Type II",
+            "jpn": "XF-15EX:初号機型Ⅱ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 37；原型号 acaxe023；原等级上限 70；原攻击 313-2379；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 313,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2379,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5038,
+          "rarity": 7,
+          "name": {
+            "default": "XF-15EX: Unit-01 Type III",
+            "eng": "XF-15EX: Unit-01 Type III",
+            "jpn": "XF-15EX:初号機型Ⅲ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 38；原型号 acaxe023；原等级上限 80；原攻击 310-2472；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 310,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2472,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5039,
+          "rarity": 6,
+          "name": {
+            "default": "Dustwave Drive: Basalt",
+            "eng": "Dustwave Drive: Basalt",
+            "jpn": "波塵駆動バサルト"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 39；原型号 acaxe025；原等级上限 70；原攻击 308-2602；外观暂用 acaxe001（原模型未移植）；土属性在 GU 无对应属性，暂不设置；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 308,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2602,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ]
+        },
+        {
+          "id": 5040,
+          "rarity": 6,
+          "name": {
+            "default": "Zork the Rush I",
+            "eng": "Zork the Rush I",
+            "jpn": "ゾークザラッシュⅠ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 40；原型号 acaxe029；原等级上限 70；原攻击 301-2619；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 301,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2619,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5041,
+          "rarity": 6,
+          "name": {
+            "default": "Shining Eclipse Aldunamis III",
+            "eng": "Shining Eclipse Aldunamis III",
+            "jpn": "輝月陽アルデュナミスⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 41；原型号 acaxe007；原等级上限 70；原攻击 301-2466；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe007",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 301,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2466,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5042,
+          "rarity": 7,
+          "name": {
+            "default": "Shining Eclipse Aldunamis IV",
+            "eng": "Shining Eclipse Aldunamis IV",
+            "jpn": "輝月陽アルデュナミスⅣ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 42；原型号 acaxe007；原等级上限 80；原攻击 309-2592；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe007",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 309,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2592,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5043,
+          "rarity": 6,
+          "name": {
+            "default": "Lostopia Accel II",
+            "eng": "Lostopia Accel II",
+            "jpn": "ロストピアアクセルⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 43；原型号 acaxe017；原等级上限 70；原攻击 315-2676；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 315,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2676,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5044,
+          "rarity": 7,
+          "name": {
+            "default": "Lostopia Accel III",
+            "eng": "Lostopia Accel III",
+            "jpn": "ロストピアアクセルⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 44；原型号 acaxe017；原等级上限 80；原攻击 313-2716；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 313,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2716,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5045,
+          "rarity": 6,
+          "name": {
+            "default": "Hell-Wheel Nyudo",
+            "eng": "Hell-Wheel Nyudo",
+            "jpn": "獄輪入道"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 45；原型号 acaxe028；原等级上限 70；原攻击 310-2726；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 310,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2726,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5046,
+          "rarity": 6,
+          "name": {
+            "default": "Blazing Drive Scythe",
+            "eng": "Blazing Drive Scythe",
+            "jpn": "熾焔駆動鎌"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 46；原型号 acaxe022；原等级上限 70；原攻击 301-2720；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 301,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2720,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5047,
+          "rarity": 7,
+          "name": {
+            "default": "Hell-Wheel Nyudo II",
+            "eng": "Hell-Wheel Nyudo II",
+            "jpn": "獄輪入道・弐"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 47；原型号 acaxe028；原等级上限 80；原攻击 313-2737；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 313,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2737,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5048,
+          "rarity": 7,
+          "name": {
+            "default": "Zork the Rush II",
+            "eng": "Zork the Rush II",
+            "jpn": "ゾークザラッシュⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 48；原型号 acaxe029；原等级上限 80；原攻击 309-2691；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 309,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2691,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5049,
+          "rarity": 7,
+          "name": {
+            "default": "Blazing Drive Scythe II",
+            "eng": "Blazing Drive Scythe II",
+            "jpn": "熾焔駆動鎌・弐"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 49；原型号 acaxe022；原等级上限 80；原攻击 302-2782；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 302,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2782,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5050,
+          "rarity": 5,
+          "name": {
+            "default": "Bone Accel α I",
+            "eng": "Bone Accel α I",
+            "jpn": "ボーンアクセルαⅠ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 50；原型号 acaxe001；原等级上限 60；原攻击 255-2220；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 255,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2220,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5051,
+          "rarity": 6,
+          "name": {
+            "default": "Bone Accel α II",
+            "eng": "Bone Accel α II",
+            "jpn": "ボーンアクセルαⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 51；原型号 acaxe001；原等级上限 70；原攻击 306-2326；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 306,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2326,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5052,
+          "rarity": 6,
+          "name": {
+            "default": "Bone Accel α III",
+            "eng": "Bone Accel α III",
+            "jpn": "ボーンアクセルαⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 52；原型号 acaxe001；原等级上限 70；原攻击 310-2445；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 310,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2445,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5053,
+          "rarity": 6,
+          "name": {
+            "default": "Thunderbubble Axe Kamukazeno α II",
+            "eng": "Thunderbubble Axe Kamukazeno α II",
+            "jpn": "雷狐爆斧カムカゼノαⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 53；原型号 acaxe021；原等级上限 70；原攻击 306-2638；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 306,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2638,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5054,
+          "rarity": 7,
+          "name": {
+            "default": "Thunderbubble Axe Kamukazeno α III",
+            "eng": "Thunderbubble Axe Kamukazeno α III",
+            "jpn": "雷狐爆斧カムカゼノαⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 54；原型号 acaxe021；原等级上限 80；原攻击 310-2710；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 310,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2710,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5055,
+          "rarity": 6,
+          "name": {
+            "default": "Demonic Disguise α I",
+            "eng": "Demonic Disguise α I",
+            "jpn": "魔斧ディスガイズαⅠ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 55；原型号 acaxe014；原等级上限 70；原攻击 302-2551；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 302,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2551,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5056,
+          "rarity": 6,
+          "name": {
+            "default": "Demonic Disguise α II",
+            "eng": "Demonic Disguise α II",
+            "jpn": "魔斧ディスガイズαⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 56；原型号 acaxe014；原等级上限 70；原攻击 309-2628；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 309,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2628,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5057,
+          "rarity": 7,
+          "name": {
+            "default": "Demonic Disguise α III",
+            "eng": "Demonic Disguise α III",
+            "jpn": "魔斧ディスガイズαⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 57；原型号 acaxe014；原等级上限 80；原攻击 311-2706；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 311,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2706,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5058,
+          "rarity": 6,
+          "name": {
+            "default": "Demonic Disguise α [Trial]",
+            "eng": "Demonic Disguise α [Trial]",
+            "jpn": "魔斧ディスガイズα試"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 58；原型号 acaxe014；原等级上限 70；原攻击 304-2259；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 304,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2259,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5059,
+          "rarity": 6,
+          "name": {
+            "default": "Demonic Disguise α+",
+            "eng": "Demonic Disguise α+",
+            "jpn": "魔斧ディスガイズα改"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 59；原型号 acaxe014；原等级上限 70；原攻击 308-2582；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 308,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2582,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5060,
+          "rarity": 7,
+          "name": {
+            "default": "Demonic Might: Bloodgreed II",
+            "eng": "Demonic Might: Bloodgreed II",
+            "jpn": "魔赫ブラッドグリードⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 60；原型号 acaxe006；原等级上限 80；原攻击 302-2764；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe006",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 302,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2764,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5061,
+          "rarity": 7,
+          "name": {
+            "default": "Demonic Might: Bloodgreed III",
+            "eng": "Demonic Might: Bloodgreed III",
+            "jpn": "魔赫ブラッドグリードⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 61；原型号 acaxe006；原等级上限 80；原攻击 305-2845；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe006",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 305,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2845,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5062,
+          "rarity": 8,
+          "name": {
+            "default": "Demonic Might: Bloodgreed IV",
+            "eng": "Demonic Might: Bloodgreed IV",
+            "jpn": "魔赫ブラッドグリードⅣ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 62；原型号 acaxe006；原等级上限 90；原攻击 311-2912；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe006",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 311,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2912,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5063,
+          "rarity": 7,
+          "name": {
+            "default": "Zork the Rush: Zero I",
+            "eng": "Zork the Rush: Zero I",
+            "jpn": "ゾークザラッシュ零Ⅰ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 63；原型号 acaxe029；原等级上限 80；原攻击 301-2613；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 301,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2613,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5064,
+          "rarity": 7,
+          "name": {
+            "default": "Zork the Rush: Zero II",
+            "eng": "Zork the Rush: Zero II",
+            "jpn": "ゾークザラッシュ零Ⅱ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 64；原型号 acaxe029；原等级上限 80；原攻击 306-2691；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 306,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2691,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5065,
+          "rarity": 8,
+          "name": {
+            "default": "Zork the Rush: Zero III",
+            "eng": "Zork the Rush: Zero III",
+            "jpn": "ゾークザラッシュ零Ⅲ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 65；原型号 acaxe029；原等级上限 90；原攻击 309-2758；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 309,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2758,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 1
+        },
+        {
+          "id": 5066,
+          "rarity": 5,
+          "name": {
+            "default": "Bone Accel β I",
+            "eng": "Bone Accel β I",
+            "jpn": "ボーンアクセルβⅠ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 66；原型号 acaxe001；原等级上限 60；原攻击 255-2202；土属性在 GU 无对应属性，暂不设置；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 255,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2202,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ]
+        },
+        {
+          "id": 5067,
+          "rarity": 6,
+          "name": {
+            "default": "Bone Accel β II",
+            "eng": "Bone Accel β II",
+            "jpn": "ボーンアクセルβⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 67；原型号 acaxe001；原等级上限 70；原攻击 306-2332；土属性在 GU 无对应属性，暂不设置；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 306,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2332,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ]
+        },
+        {
+          "id": 5068,
+          "rarity": 6,
+          "name": {
+            "default": "Bone Accel β III",
+            "eng": "Bone Accel β III",
+            "jpn": "ボーンアクセルβⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 68；原型号 acaxe001；原等级上限 70；原攻击 310-2455；土属性在 GU 无对应属性，暂不设置；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 310,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2455,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ]
+        },
+        {
+          "id": 5069,
+          "rarity": 6,
+          "name": {
+            "default": "Thunderbubble Axe Kamukazeno β I",
+            "eng": "Thunderbubble Axe Kamukazeno β I",
+            "jpn": "雷狐爆斧カムカゼノβⅠ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 69；原型号 acaxe021；原等级上限 70；原攻击 301-2562；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 301,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2562,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5070,
+          "rarity": 6,
+          "name": {
+            "default": "Thunderbubble Axe Kamukazeno β II",
+            "eng": "Thunderbubble Axe Kamukazeno β II",
+            "jpn": "雷狐爆斧カムカゼノβⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 70；原型号 acaxe021；原等级上限 70；原攻击 305-2633；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 305,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2633,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5071,
+          "rarity": 7,
+          "name": {
+            "default": "Thunderbubble Axe Kamukazeno β III",
+            "eng": "Thunderbubble Axe Kamukazeno β III",
+            "jpn": "雷狐爆斧カムカゼノβⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 71；原型号 acaxe021；原等级上限 80；原攻击 311-2714；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 311,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2714,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 3
+        },
+        {
+          "id": 5072,
+          "rarity": 6,
+          "name": {
+            "default": "Demonic Disguise β I",
+            "eng": "Demonic Disguise β I",
+            "jpn": "魔斧ディスガイズβⅠ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 72；原型号 acaxe014；原等级上限 70；原攻击 300-2572；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 300,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2572,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5073,
+          "rarity": 6,
+          "name": {
+            "default": "Demonic Disguise β II",
+            "eng": "Demonic Disguise β II",
+            "jpn": "魔斧ディスガイズβⅡ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 73；原型号 acaxe014；原等级上限 70；原攻击 308-2642；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 308,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2642,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5074,
+          "rarity": 7,
+          "name": {
+            "default": "Demonic Disguise β III",
+            "eng": "Demonic Disguise β III",
+            "jpn": "魔斧ディスガイズβⅢ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 74；原型号 acaxe014；原等级上限 80；原攻击 311-2708；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 311,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2708,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5075,
+          "rarity": 6,
+          "name": {
+            "default": "Demonic Disguise β [Trial]",
+            "eng": "Demonic Disguise β [Trial]",
+            "jpn": "魔斧ディスガイズβ試"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 75；原型号 acaxe014；原等级上限 70；原攻击 302-2251；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 302,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2251,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5076,
+          "rarity": 6,
+          "name": {
+            "default": "Demonic Disguise β+",
+            "eng": "Demonic Disguise β+",
+            "jpn": "魔斧ディスガイズβ改"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 76；原型号 acaxe014；原等级上限 70；原攻击 306-2587；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 306,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2587,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 2
+        },
+        {
+          "id": 5077,
+          "rarity": 7,
+          "name": {
+            "default": "Zork the Rush: Absolute I",
+            "eng": "Zork the Rush: Absolute I",
+            "jpn": "ゾークザラッシュ絶Ⅰ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 77；原型号 acaxe029；原等级上限 80；原攻击 303-2615；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 303,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2615,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5078,
+          "rarity": 7,
+          "name": {
+            "default": "Zork the Rush: Absolute II",
+            "eng": "Zork the Rush: Absolute II",
+            "jpn": "ゾークザラッシュ絶Ⅱ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 78；原型号 acaxe029；原等级上限 80；原攻击 309-2687；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 309,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2687,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
+        },
+        {
+          "id": 5079,
+          "rarity": 8,
+          "name": {
+            "default": "Zork the Rush: Absolute III",
+            "eng": "Zork the Rush: Absolute III",
+            "jpn": "ゾークザラッシュ絶Ⅲ"
+          },
+          "details": "MHXR v0282 先行登记；mIndex 79；原型号 acaxe029；原等级上限 90；原攻击 311-2754；外观暂用 acaxe001（原模型未移植）；未开放商店/工房；GU 斩味/会心/孔位/属性值为占位。",
+          "model": "weapon\\xr\\accel_axe\\acaxe001",
+          "price": 100,
+          "levels": [
+            {
+              "attack": 311,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            },
+            {
+              "attack": 2754,
+              "sharpness_type": 129,
+              "sharpness_level": 10,
+              "slots": 0
+            }
+          ],
+          "element": 5
         }
       ]
     }
