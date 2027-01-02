@@ -16,13 +16,13 @@ Per DB poll, only the first confirmed local hit on a previously broken part supp
 
 破坏王使用 GU 的部位判定。1/2/3 级分别按 1.10/1.20/1.30 结算可破坏部位的积蓄，怪物体力伤害不变。前两级需要 Relink 的浮点返回值接口与可归属的命中，特殊怪物和合并命中未完整验证。原生破坏王只经过一次技能查询判定。接入时双刀自行处理体力回复量提升，原生回复强化关闭。
 气血只算本机单次确认命中前已破坏的部位。对应部位的破坏表门槛、独立破坏阶段或同步确认的破坏标记可作为依据。普通硬直不算。按实际失血的 3/6/10% 回复，间隔 0.2 秒。先乘回复量提升的 1.1/1.2/1.3，再乘狂化苍书的 0.75。
-气血觉醒累计上述修正后、体力上限截断前的吸血。满血也计入，钢壳、药物和普通回复不计，未模拟劫血异常。累计 50 点后攻击和属性各加 5/5/15，累计 150 点后改为攻击加 10/20/40、属性加 10/20/30。各档持续 30 秒，升档重计，满档不续。仅元素攻击获得属性加成。任务结束清空。
+气血觉醒累计上述修正后、体力上限截断前的吸血。满血也计入，钢壳、药物和普通回复不计，劫血来源见下文。累计 50 点后攻击和属性各加 5/5/15，累计 150 点后改为攻击加 10/20/40、属性加 10/20/30。各档持续 30 秒，升档重计，满档不续。仅元素攻击获得属性加成。任务结束清空。
 
 Partbreaker, Blood Rite and Blood Awakening (core 2.3, DB 3.2)
 
 Partbreaker uses GU's eligibility and a single skill answer. Eligible part damage scales by 1.10/1.20/1.30 without increasing HP damage. Ranks 1–2 need the RM float result API and attributable hits. Special monsters and aggregated hits have limited coverage. DB owns Recovery Up while linked.
 Blood Rite requires a confirmed local hit on a previously broken part. Use species thresholds, independent stages or confirmed break flags, never a flinch alone. Recover 3/6/10% of HP lost every 0.2 s at most. Apply Recovery Up and then blue Berserk ×0.75.
-Blood Awakening counts modified drain before the HP cap, even at full HP. No potions, passive healing or Bloodblight. At 50 HP gain 5/5/15 raw and element. At 150 replace with 10/20/40 raw and 10/20/30 element. Each stage lasts 30 s. Promotion restarts the timer, further drain at stage two does not. Elemental hands only for element. Reset at quest end.
+Blood Awakening counts modified drain before the HP cap, even at full HP. Potions and passive healing do not count. At 50 HP gain 5/5/15 raw and element. At 150 replace with 10/20/40 raw and 10/20/30 element. Each stage lasts 30 s. Promotion restarts the timer, further drain at stage two does not. Elemental hands only for element. Reset at quest end.
 
 RM ABI 1 · SbBloodSnapshot extends SbDragonSnapshot with SB_BLOOD_TAG and rank 0–3. Short replies retain the earlier fields. The paired client requires Blood Rite, packs rank into bits 11–12 of its private vital word and masks Bloodlust separately. Core +0x6c208 AFTER 40 uses rm_native_call_f32_get/set during the local game.hit.settle scope. No saved skill bits, part HP or equipment writes.
 
@@ -166,3 +166,48 @@ The normal and reversed orders exercised the Dual Blades route. With both host f
 **宿主条件 / Host requirements**　原版 1.0-preview 在只有核心与双刀时通过菜单回归。Wine 下秘传珠的 WASM 回调需要 [Relink #118](https://github.com/MHRelink/MHGUXX-Relink/pull/118)。曾有一次回村退出先报 0 再报 20，计为失败。加上 [Relink #126](https://github.com/MHRelink/MHGUXX-Relink/pull/126) 后正反序均一次正常退出。团队快照重新构建后，在 bca55020 加两项修复的宿主上再次验证逆序回村和正序命中。
 
 Stock 1.0-preview passed the two-module menu route. The 11-module run needed the WAMR fix above on Wine. One late failure logged code 0 followed by 20. Both orders closed normally with the additional exit change. Rebuilt this snapshot and repeated the reversed village route and forward hit test on bca55020 with both changes. Native Windows, Android hardware, online play, other gu-levels variants and the full move sets of other weapons remain untested.
+
+毅力与裂伤（配装模式）
+毅力 Lv.1、2、3 分别要求当前体力至少 80、72、64。每条命首次符合条件的致命直击保留 1 点，切书不刷新。苍书狂化优先，持续掉血不能触发毅力。
+裂伤初始累积 15，上限 60。双刀攻击动作加 1，回避加 5，持续奔跑每两秒加 1。下一次有效直击一并结算，随后从零继续累积。保留 GU 的异常解除流程，解除时清空余量并强化回复 60 秒。天衣无缝 Lv.3 切书解除也能触发因祸得福。暂未显示累积条。
+
+Guts and bleeding in planner mode
+Guts requires 80/72/64 current HP at levels 1/2/3. The first qualifying lethal hit leaves 1 HP per life. Swapping scrolls does not refresh it. Blue Berserk takes priority and drain cannot trigger Guts.
+Bleeding starts at 15 and caps at 60. Add 1 per DB attack action, 5 per evade and 1 per two seconds of running. The next damaging contact consumes the total once. GU handles cures. Clearing removes any balance and boosts recovery for 60 seconds. A Heaven-Sent 3 swap can also trigger Coalescence. No buildup gauge yet.
+
+攻击与属性结算（配装 2.7 和双刀 3.5）
+鬼人化【兽】只放大武器攻击的倍率部分，固定攻击单独加入。鬼人化、鬼人强化、奋斗和苍书业铠按本次命中的属性计算，强化的固定值、连击、龙气转换和气血觉醒在倍率后加入。旧核心没有提供分项数据时保留旧算法。建议两包一起更新。
+
+Attack and element (Loadouts 2.7 with Dual Blades 3.5)
+Feral applies to the weapon component before flat attack. Demon and Archdemon modes, Strife and blue Mail apply before flat element, Burst, Dragon Conversion and Blood Awakening on the current hand. Older providers retain the previous calculation. Update both modules together.
+
+### 冰狼龙劫血挑战（可选，默认关闭）
+
+另装团队冰狼龙 sunbreak-lunagaron 后，在村内用曙光双刀风格打开道具箱的「选择装备」，按 X 进入配装，按 Y 打开组合，向右切到第 2 页，按 X 后用 A 确认。重复操作可关闭。开关按角色在本次运行中保留，不写入存档。这是用于体验劫血的自定义挑战，只在冰狼龙任务 12000133 生效，其他 GU 怪物不变。
+
+冰狼龙的有效直接攻击施加 20 秒劫血，再次命中刷新。红血优先消耗，暂停自然回复与钢壳回复。已识别的饮药动作按普通药 65%、秘药及远古秘药 45.5% 计算。直接攻击回复按本机实际造成的扣血计算，有红血时吸收 18%（上限 40），否则 9%（上限 15），无需破坏部位。劫血和气血各自间隔 0.2 秒，刻银灭刃的两种吸血均提高 10%，均可累计气血觉醒。天衣无缝 3 有效切书按剩余时间缩短 20%（10 秒间隔，移植暂定值），劫血真正结束时才触发对应的因祸得福。
+
+### Optional Lunagaron Bloodblight challenge (off by default)
+
+Install the team's sunbreak-lunagaron separately. In town with Sunbreak DB style, open Select Equipment at the item box, press X for the planner, Y for sets, then Right for page 2. Press X and confirm with A. Repeat to disable. This custom challenge applies only to quest 12000133, for the current character and session. No save changes. Other GU monsters are unaffected.
+
+Damaging direct hits apply or refresh a 20-second timer. Red health drains first. Passive and Kushala healing pause. Recognized drinking actions restore 65% for regular potions or 45.5% for Max and Ancient Potions. Local damage restores 18% with red health (cap 40) or 9% otherwise (cap 15), even on intact parts. Bloodblight and Blood Rite each have a separate 0.2 s cooldown. Silver Slicers boost both by 10%. Both count toward Blood Awakening. An eligible Heaven-Sent 3 swap shortens the remaining timer by 20% at most once every 10 seconds (provisional port tuning). Coalescence from Bloodblight waits for actual expiry.
+
+## 双刀战斗验收 / Combat verification
+
+适用配装 v2.9-Relink 和双刀 v3.7-Relink。用隔离存档离线验证。怪物扣血、部位耐久、猎人实际回血、气血觉醒计数分开记录。普通关卡与冰狼龙挑战共用同一份双刀实现。
+
+For Loadouts v2.9-Relink and Dual Blades v3.7-Relink, use an isolated offline save. Track monster HP, part durability, actual healing and Blood Awakening credit separately. The optional challenge uses the same weapon code as a normal hunt.
+
+| 场景 / Case | 通过条件 / Expected result |
+| --- | --- |
+| 睡眠与麻痹 / Sleep and paralysis | 双刀交给 GU 结算全体防御率和状态。以 RM 最终扣血为准。入睡动作与实际唤醒分开检查。GU applies defense and status once. Check the first waking strike separately from hits during the transition. |
+| 尾刀与尸体 / Finisher and corpse | 剩 4 点时只按实际扣掉的 4 点算吸血，尸体不提供吸血。Use the final loss of 4 on a 4 HP target. A corpse gives zero. |
+| 同帧连击 / Multiple hits | 每个来源只取首次符合条件的本机命中。忽略归属不清、合并或重复结算。Each source takes the first eligible local loss. Ignore ambiguous, aggregate and duplicate settlements. |
+| 破坏部位 / Broken parts | 破坏前劫血可吸血。破坏后气血可独立触发。冷却内不补发。Bloodblight can drain on intact parts. Blood Rite can join after the break. Discard hits during each cooldown. |
+| 饮药与疾替 / Items and scrolls | 对比原生回复技能开关，核对饮药瞬间的差值。天衣无缝 3 缩短劫血，结束前不因劫血触发因祸得福。Compare HP deltas at the item callback with native healing on and off. A qualifying swap shortens Bloodblight. Its Coalescence trigger waits for expiry. |
+| 力尽与切回 / Faint and return | 分别用三套原初预设力尽、回营、再进场。回村改公会双刀，再次出发确认 GU 原生技能和原斩味。Faint and re-enter with each of the three Primordial presets. After returning, choose Guild DB and depart again. Verify native skills and the original sharpness. |
+
+回退时先回村切为公会双刀。需要停用配装时保留个人文件，仅停用 `sunbreak-core`，双刀仍可独立使用。若需回退两包，恢复测试前备份的模块与各自资源，不替换存档、启用列表或其他 MOD。
+
+To roll back, return to town and choose Guild DB. Disable `sunbreak-core` to keep standalone Dual Blades and personal settings. To revert both packages, restore the backed-up modules and their own resources. Preserve saves, enabled order and other mods.

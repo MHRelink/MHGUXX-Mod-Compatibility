@@ -1,6 +1,6 @@
-曙光双刀 · v3.3-Relink
+曙光双刀 · v3.7-Relink
 
-可单独使用。配合曙光毕业配装 v2.5-Relink 时，在村内选择曙光双刀风格，通过道具箱 → 更改·出售装备 → 选择装备，按 X 配装。出发锁定，回村选择公会双刀恢复 GU。
+可单独使用。配合曙光毕业配装 v2.9-Relink 时，在村内选择曙光双刀风格，通过道具箱 → 更改·出售装备 → 选择装备，按 X 配装。出发锁定，回村选择公会双刀恢复 GU。
 下文常驻等级适用于双刀独立使用。有效配装接管时按配装技能等级结算，过滤本地 GU 装备技能，沿用 GU 外观。双刀偏好独立保存。更新前保留 runtime_mods/sunbreak-core/data/。
 MHGU 1.4.0 · Relink Runtime Mod
 
@@ -70,9 +70,9 @@ GU 防具、护石和装饰品发动的技能不占双刀技能槽。体术减�
 • GU fallback: w11 resource mismatch 表示双刀未接管，仍使用 GU 动作及狩技。检查两项是否同时启用、当前 Relink 是否合并差分 ARC，以及其他 MOD 是否也覆盖 w11.arc。
 
 
-Sunbreak Dual Blades · v3.3-Relink
+Sunbreak Dual Blades · v3.7-Relink
 
-Works standalone. With Sunbreak Combat Loadouts v2.5, select Sunbreak Dual Blades in town. Press X on Select Equipment in the Item Box equipment menu. Depart to lock the set. Choose Guild in town to resume GU.
+Works standalone. With Sunbreak Combat Loadouts v2.9, select Sunbreak Dual Blades in town. Press X on Select Equipment in the Item Box equipment menu. Depart to lock the set. Choose Guild in town to resume GU.
 Default skills below apply to standalone play. An active loadout uses the selected ranks and filters local GU equipment skills. Appearance and standalone preferences remain intact. Keep runtime_mods/sunbreak-core/data/ during updates.
 MHGU 1.4.0 · Relink Runtime Mod
 
@@ -167,11 +167,11 @@ Heaven-Sent, Wind Mantle, Powder Mantle and Frenzied Bloodlust (core 1.7, DB 2.8
 Stay near the last confirmed large monster after landing a hit. Heaven-Sent activates in 30/15/15 seconds. It halves DB stamina costs and one incoming hit. Swapping restores up to 50 sharpness. Rank 3 prevents stamina and melee sharpness loss and clears elemental blights, poison, bleed and blast on swap. Coalescence refreshes a single 30s window on observed recovery. Red health and Kushala restart their timers on transition. Distance and knockback cancel it.
 Wind Mantle reuses DB Silkbind recovery at 20/40 hits. Powder Mantle needs 75/56/38 attributed hits. Orange lasts 20 seconds and triggers on damaging knockback. Blue lasts 10 seconds and triggers on the next hit. One GU damage request uses 30% or 125% of departure attack before quest defense. Only the last target is considered. No area blast or particle effect. Overcoming Bloodlust opens a fourth independent Wirebug slot for 30/60/90 seconds with Frenzied Bloodlust. Sheathing for 1/3/3 seconds removes it.
 
-曙光毕业配装 v2.5-Relink 与曙光双刀 v3.3
+曙光毕业配装 v2.9-Relink 与曙光双刀 v3.7
 有效配装接管时，力量解放从首次确认命中大型怪物后开始近距离计时。基础 165 秒，非鬼人化命中每次更新最多抵扣 0.25 秒。发动 120 秒，每级增加 10 点会心，双刀动作耐力消耗在 1 至 2 级降低 30%，3 至 5 级降低 50%。这是敌视时间与攻击动作的近似判定。
 合气 1 级在疾替起手接住有效怪物攻击时保留三成伤害（向上取整），抵抗普通击退，不自动后撤或返虫。2 级沿用原后撤。眩晕和异常仍由游戏处理。独立使用双刀仍保留合气 2 级。
 
-Sunbreak Combat Loadouts v2.5 and Dual Blades v3.3
+Sunbreak Combat Loadouts v2.9 and Dual Blades v3.7
 Latent Power uses proximity after a confirmed large monster hit. Allow 165 seconds with a 0.25 second credit per update with hits outside Demon Mode. This approximates attention and attack time. For 120 seconds each rank adds 10 affinity, with 30% lower action stamina cost at ranks 1–2 and 50% at ranks 3–5.
 Redirection 1 retains 30% of incoming damage rounded up and resists ordinary knockback on a timed swap. No automatic evade or refund. Stun and ailments use normal processing. Rank 2 and standalone DB retain the automatic evade.
 
@@ -187,13 +187,13 @@ Furious grants 10/20/30 defense and 5/10/20 to each resistance on red before con
 
 破坏王使用 GU 的部位判定。1/2/3 级分别按 1.10/1.20/1.30 结算可破坏部位的积蓄，怪物体力伤害不变。前两级需要 Relink 的浮点返回值接口与可归属的命中，特殊怪物和合并命中未完整验证。原生破坏王只经过一次技能查询判定。接入时双刀自行处理体力回复量提升，原生回复强化关闭。
 气血只算本机单次确认命中前已破坏的部位。对应部位的破坏表门槛、独立破坏阶段或同步确认的破坏标记可作为依据。普通硬直不算。按实际失血的 3/6/10% 回复，间隔 0.2 秒。先乘回复量提升的 1.1/1.2/1.3，再乘狂化苍书的 0.75。
-气血觉醒累计上述修正后、体力上限截断前的吸血。满血也计入，钢壳、药物和普通回复不计，未模拟劫血异常。累计 50 点后攻击和属性各加 5/5/15，累计 150 点后改为攻击加 10/20/40、属性加 10/20/30。各档持续 30 秒，升档重计，满档不续。仅元素攻击获得属性加成。任务结束清空。
+气血觉醒累计上述修正后、体力上限截断前的吸血。满血也计入，钢壳、药物和普通回复不计，劫血来源见下文。累计 50 点后攻击和属性各加 5/5/15，累计 150 点后改为攻击加 10/20/40、属性加 10/20/30。各档持续 30 秒，升档重计，满档不续。仅元素攻击获得属性加成。任务结束清空。
 
 Partbreaker, Blood Rite and Blood Awakening (core 2.3, DB 3.2)
 
 Partbreaker uses GU's eligibility and a single skill answer. Eligible part damage scales by 1.10/1.20/1.30 without increasing HP damage. Ranks 1–2 need the RM float result API and attributable hits. Special monsters and aggregated hits have limited coverage. DB owns Recovery Up while linked.
 Blood Rite requires a confirmed local hit on a previously broken part. Use species thresholds, independent stages or confirmed break flags, never a flinch alone. Recover 3/6/10% of HP lost every 0.2 s at most. Apply Recovery Up and then blue Berserk ×0.75.
-Blood Awakening counts modified drain before the HP cap, even at full HP. No potions, passive healing or Bloodblight. At 50 HP gain 5/5/15 raw and element. At 150 replace with 10/20/40 raw and 10/20/30 element. Each stage lasts 30 s. Promotion restarts the timer, further drain at stage two does not. Elemental hands only for element. Reset at quest end.
+Blood Awakening counts modified drain before the HP cap, even at full HP. Potions and passive healing do not count. At 50 HP gain 5/5/15 raw and element. At 150 replace with 10/20/40 raw and 10/20/30 element. Each stage lasts 30 s. Promotion restarts the timer, further drain at stage two does not. Elemental hands only for element. Reset at quest end.
 
 狂化奋斗续航（核心 2.5、双刀 3.3）
 钢壳的恩惠 3 级以上，喝下 GU 活力剂后，钢壳基础回复从每秒 1 点提升至 2 点。只在原生药效期间生效。体力回复量提升 3 级和苍书狂化修正后，平均每秒回复 1.95 点。狂化 2 级未受击时每秒消耗 2 点。受击会加快消耗，必要时切回朱书重置。活力剂不增加气血吸血量，也不为气血觉醒提供进度。
@@ -202,3 +202,27 @@ Blood Awakening counts modified drain before the HP cap, even at full HP. No pot
 Berserk and Strife sustain (core 2.5, DB 3.3)
 With Kushala Blessing 3+, a GU Immunizer doubles passive recovery while its native timer is active. Recovery Up 3 and blue Berserk yield 1.95 HP/s against 2 HP/s base drain at Berserk 2. Swap back to red after taking damage to reset faster drain. Immunizer neither boosts Blood Rite nor charges Awakening.
 Per DB poll, only the first confirmed local hit on a previously broken part supplies Blood Rite. Hits inside the 0.2 s cooldown are discarded. Ambiguous aggregates remain excluded. Frenzy retains all attributable motion values.
+
+毅力与裂伤（配装模式）
+毅力 Lv.1、2、3 分别要求当前体力至少 80、72、64。每条命首次符合条件的致命直击保留 1 点，切书不刷新。苍书狂化优先，持续掉血不能触发毅力。
+裂伤初始累积 15，上限 60。双刀攻击动作加 1，回避加 5，持续奔跑每两秒加 1。下一次有效直击一并结算，随后从零继续累积。保留 GU 的异常解除流程，解除时清空余量并强化回复 60 秒。天衣无缝 Lv.3 切书解除也能触发因祸得福。暂未显示累积条。
+
+Guts and bleeding in planner mode
+Guts requires 80/72/64 current HP at levels 1/2/3. The first qualifying lethal hit leaves 1 HP per life. Swapping scrolls does not refresh it. Blue Berserk takes priority and drain cannot trigger Guts.
+Bleeding starts at 15 and caps at 60. Add 1 per DB attack action, 5 per evade and 1 per two seconds of running. The next damaging contact consumes the total once. GU handles cures. Clearing removes any balance and boosts recovery for 60 seconds. A Heaven-Sent 3 swap can also trigger Coalescence. No buildup gauge yet.
+
+攻击与属性结算（配装 2.7 和双刀 3.5）
+鬼人化【兽】只放大武器攻击的倍率部分，固定攻击单独加入。鬼人化、鬼人强化、奋斗和苍书业铠按本次命中的属性计算，强化的固定值、连击、龙气转换和气血觉醒在倍率后加入。旧核心没有提供分项数据时保留旧算法。建议两包一起更新。
+
+Attack and element (Loadouts 2.7 with Dual Blades 3.5)
+Feral applies to the weapon component before flat attack. Demon and Archdemon modes, Strife and blue Mail apply before flat element, Burst, Dragon Conversion and Blood Awakening on the current hand. Older providers retain the previous calculation. Update both modules together.
+
+冰狼龙劫血挑战（可选，默认关闭）
+另装团队冰狼龙 sunbreak-lunagaron 后，在村内用曙光双刀风格打开道具箱的「选择装备」，按 X 进入配装，按 Y 打开组合，向右切到第 2 页，按 X 后用 A 确认。重复操作可关闭。开关按角色在本次运行中保留，不写入存档。这是用于体验劫血的自定义挑战，只在冰狼龙任务 12000133 生效，其他 GU 怪物不变。
+
+冰狼龙的有效直接攻击施加 20 秒劫血，再次命中刷新。红血优先消耗，暂停自然回复与钢壳回复。已识别的饮药动作按普通药 65%、秘药及远古秘药 45.5% 计算。直接攻击回复按本机实际造成的扣血计算，有红血时吸收 18%（上限 40），否则 9%（上限 15），无需破坏部位。劫血和气血各自间隔 0.2 秒，刻银灭刃的两种吸血均提高 10%，均可累计气血觉醒。天衣无缝 3 有效切书按剩余时间缩短 20%（10 秒间隔，移植暂定值），劫血真正结束时才触发对应的因祸得福。
+
+Optional Lunagaron Bloodblight challenge (off by default)
+Install the team's sunbreak-lunagaron separately. In town with Sunbreak DB style, open Select Equipment at the item box, press X for the planner, Y for sets, then Right for page 2. Press X and confirm with A. Repeat to disable. This custom challenge applies only to quest 12000133, for the current character and session. No save changes. Other GU monsters are unaffected.
+
+Damaging direct hits apply or refresh a 20-second timer. Red health drains first. Passive and Kushala healing pause. Recognized drinking actions restore 65% for regular potions or 45.5% for Max and Ancient Potions. Local damage restores 18% with red health (cap 40) or 9% otherwise (cap 15), even on intact parts. Bloodblight and Blood Rite each have a separate 0.2 s cooldown. Silver Slicers boost both by 10%. Both count toward Blood Awakening. An eligible Heaven-Sent 3 swap shortens the remaining timer by 20% at most once every 10 seconds (provisional port tuning). Coalescence from Bloodblight waits for actual expiry.

@@ -100,6 +100,8 @@ static void enter_move(Word a,unsigned id,float entry,unsigned blend,bool cmd,bo
     F(a,0x50c)=F(a,0x14b0)=m->speed;
     db_extend.id=0;
     if(cmd)db_begin_extend(a,id,entry);
+    if(escape_id(id)||id==5)db_bleed_action(a,5);
+    else if(m->count)db_bleed_action(a,1);
     if(cmd&&(escape_id(id)||id==5))start_roll_sample(a,entry);
     if(has_turn(m->mid)){
         /* Feral turns have an internal transition at frame 15 or 16.
@@ -455,7 +457,7 @@ static void abandon_input(void){
    Book, gauges, buff and wire regeneration belong to the same quest. */
 static void leave_area(Word a){
     db_perks_reset();db_offense_reset();
-    if(quest_ended){db_berserk_reset();db_scroll_reset();db_vital_reset();db_mantle_reset();}
+    if(quest_ended){db_berserk_reset();db_scroll_reset();db_vital_reset();db_mantle_reset();db_life_reset();}
     abandon_input();
     clear(a);
     forget_wires();reset_evades();reset_focus();
@@ -484,7 +486,7 @@ static void world_update(void){
     if(a&&a==owner&&(!options_ok||!H(a,0x13d6)||cur!=bank))clear(a);
     if(!options_ok||(a&&!H(a,0x13d6)))a=cur=0;
     if(cur!=bank||a!=owner){
-        db_perks_reset();db_offense_reset();db_berserk_reset();db_scroll_reset();db_vital_reset();db_mantle_reset();
+        db_perks_reset();db_offense_reset();db_berserk_reset();db_scroll_reset();db_vital_reset();db_mantle_reset();db_life_reset();
         /* A scene may free the previous actor before the next update. */
         if(live!=owner)owner=0;
         else if(owner)stop_sound(owner);
@@ -577,6 +579,7 @@ static void world_update(void){
             db_berserk_step(owner,dt);
             db_scroll_step(owner,dt);
             db_mantle_step(owner,dt);
+            db_life_step(owner,dt,g==2&&n==2);
             db_vital_step(owner,dt);
             db_perks_step(owner,dt);
             db_offense_step(owner,dt);
