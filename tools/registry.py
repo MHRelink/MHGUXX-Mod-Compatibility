@@ -99,6 +99,10 @@ def manifest_build(cfg):
 
 def installed_build(meta, row):
     """Resolve a versioned installation without reassigning the individual ports."""
+    # Existing rebuild tools pass windows_entry() directly (a tuple or None).
+    # A legacy entry never supplies evidence for the unified WASM variant.
+    if row is None or isinstance(row, tuple):
+        row = {"_windows_entry": row}
     unified = meta.get("_unified_wasm")
     alt = meta.get("unified_wasm")
     if alt and "_wasm_entry" in row and row["_wasm_entry"][0] == alt["entry"]:

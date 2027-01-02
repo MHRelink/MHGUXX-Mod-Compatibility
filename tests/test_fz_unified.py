@@ -16,7 +16,7 @@ from compat import check_install, run
 from diagnose import diagnose
 from observed import capture, preview
 from ports import attach
-from registry import load, read_manifest, registry, validate_data
+from registry import installed_build, load, read_manifest, registry, validate_data
 
 MOD, PUB, WEAPON = "mhfz-em140", "hunt-collections", "frontier-five"
 LEGACY = ("hypnoc-forest", "mhfz-em150")
@@ -98,6 +98,21 @@ class UnifiedHunts(unittest.TestCase):
         self.install("fz-monters", self.ini.replace("id = mhfz-em140", "id = fz-monters"))
         with self.assertRaisesRegex(ValueError, "unknown modules.*fz-monters"):
             self.profile([MOD])
+
+    def test_frontier_rebuild_accepts_legacy_windows_entry(self):
+        # frontier-five/check_compat.py checks both standalone backends.
+        original = self.catalog[MOD]
+        win = original["windows_native"]
+        entry = (win["entry"], str(win["abi"]))
+        native = installed_build(original, entry)
+        self.assertEqual(native, installed_build(original, {"_windows_entry": entry}))
+        self.assertEqual((native["kind"], native["version"]), ("native", "0.8.0"))
+        self.assertEqual(native["abi"], [win["abi"], win["abi"]])
+        self.assertEqual(scan({MOD: native, WEAPON: self.catalog[WEAPON]}), [])
+        for other in (None, (win["entry"], "0"), ("other.dll", entry[1])):
+            self.assertIs(installed_build(original, other), original)
+        self.assertEqual((original["kind"], original["version"]), ("wasm", "0.8.0"))
+        self.assertEqual(self.combined()["version"], "1.0.0")
 
     def test_wrong_build_is_never_promoted(self):
         for change in ("version = 1.0.1", "version = 0.8.0", "wasm = shiginryu.wasm", "kind = native",
