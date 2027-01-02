@@ -40,6 +40,19 @@ typedef struct {
  * [scroll][row], 0-based. Chinese/English UTF-8 pairs. The borrowed strings
  * live for this call only. A null name ends a row. V1 base sizes never change. */
 enum { SB_SCROLLS_TAG=0x53424131, SB_ACTIONS=5, SB_OPTIONS=3, SB_LABEL_BYTES=48, SB_HELP_BYTES=168 };
+/* Optional presentation only. The weapon still owns navigation, defaults
+ * and saving. Send every menu tick and close on leaving. No borrowed text,
+ * guest pointers or mutable settings cross this boundary. */
+#define SB_SWITCH_VIEW "sunbreak.switch.view"
+enum { SB_VIEW_CLOSE,SB_VIEW_SCROLL,SB_VIEW_CHOICE };
+typedef struct {
+    uint32_t size,slot,weapon,view,book,row,option,failed;
+    uint8_t local[2][SB_ACTIONS];
+} SbSwitchFrame;
+typedef struct {
+    RmInterfaceHeader header;
+    int (*present)(const SbSwitchFrame *);
+} SbSwitchView;
 typedef struct {const char *name[2],*help[2];} SbAction;
 typedef struct {
     SbRequest request;

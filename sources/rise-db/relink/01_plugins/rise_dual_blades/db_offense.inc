@@ -1,3 +1,4 @@
+#include "sunbreak_effects.h"
 /* Sunbreak patch 014, skills.user.2: 208, 219 (DualBlades), Deco 263.
  * Only the two blades and their overlap slot enter these paths. The private
  * Piercing Bind echoes and the hunter's equipment stay untouched. */
@@ -113,10 +114,10 @@ static float db_offense_physical(Word a,Word hit,float rate){
     }
     unsigned mail=db_scroll_level(DB_MAIL_SHIFT),der=db_scroll_level(DB_DERELICTION_SHIFT);
     unsigned stage=db_qurio_stage(a);
-    if(page&&der)atk+=15+5*(der-1+stage);
-    if(!page&&mail)atk+=15+10*(mail-1);
+    if(page&&der)atk+=sb_dereliction_raw(der,stage);
+    if(!page&&mail)atk+=sb_mail_raw(mail);
     unsigned infection=db_infection(a);
-    if(infection)atk+=5+5*infection;
+    if(infection)atk+=sb_bloodlust_raw(infection);
     bool hellion=demon(a)&&db_level(DB_HELLION);
     unsigned affinity=10*db_latent(a)+db_cured_affinity(a)+db_strife_affinity(a)+(hellion?20:0);
     /* Hit-local, before the native affinity roll. Only the actual large
@@ -124,14 +125,14 @@ static float db_offense_physical(Word a,Word hit,float rate){
     unsigned foray=db_external()&&!db_skills_inactive()?(db_policy>>22)&3u:0;
     if(foray&&U(target,0)&&U(U(target,0),0x40c)==base+0x9d8b4&&
        H(target,46576)<4096&&U(target,0x1428)&&(B(U(target,0x1428),24072)&6u)){
-        atk+=foray==3?15:10;
-        affinity+=(foray-1)*10;
+        atk+=sb_foray_raw(foray);
+        affinity+=sb_foray_affinity(foray);
         TRACE("[db] foray id=%u level=%u atk=%u affinity=%u",c->id,foray,atk,affinity);
     }
     unsigned element=H(hit,0x50);
     bool elemental=element&&(U(hit,0x48)&0x2f0u)&&!(U(hit,0x48)&0x2000fu);
     float strife=elemental?db_strife_element(a):1.f;
-    unsigned bonus=(unsigned[]){0,5,7,10}[infection];
+    unsigned bonus=sb_bloodlust_element(infection);
     if(elemental){
         unsigned converted=db_dragon_element(a);
         add+=bonus+converted+db_awake_bonus(a,true);
@@ -140,7 +141,7 @@ static float db_offense_physical(Word a,Word hit,float rate){
             (int16_t)H(U(a,0x13c4),0x34e),(int16_t)H(U(a,0x13c4),0x350),
             (int16_t)H(U(a,0x13c4),0x352),(int16_t)H(U(a,0x13c4),0x354),(unsigned)db_d.free);
     }
-    if(elemental&&page&&mail)strife*=(float[]){1.f,1.05f,1.10f,1.20f}[mail];
+    if(elemental&&page&&mail)strife*=sb_mail_element(mail);
     if(elemental&&!page&&der)add+=db_qurio_element(der,stage);
     unsigned status=((!page&&der)||infection)&&element&&(U(hit,0x48)&0x20007u)&&!elemental;
     unsigned basis=0;

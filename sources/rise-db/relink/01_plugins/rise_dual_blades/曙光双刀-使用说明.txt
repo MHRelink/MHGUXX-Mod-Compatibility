@@ -1,6 +1,6 @@
 曙光双刀 · v3.7-Relink
 
-可单独使用。配合曙光毕业配装 v2.9-Relink 时，在村内选择曙光双刀风格，通过道具箱 → 更改·出售装备 → 选择装备，按 X 配装。出发锁定，回村选择公会双刀恢复 GU。
+可单独使用。配合曙光毕业配装 v2.9-Relink 时，在村内选择曙光双刀风格，通过道具箱 → 更改·出售装备 → 选择装备，按 A 配装，按 Y 再按 A 查看 GU 装备。朱书、苍书与独立版共用。出发锁定，回村选择公会双刀恢复 GU。
 下文常驻等级适用于双刀独立使用。有效配装接管时按配装技能等级结算，过滤本地 GU 装备技能，沿用 GU 外观。双刀偏好独立保存。更新前保留 runtime_mods/sunbreak-core/data/。
 MHGU 1.4.0 · Relink Runtime Mod
 
@@ -72,7 +72,7 @@ GU 防具、护石和装饰品发动的技能不占双刀技能槽。体术减�
 
 Sunbreak Dual Blades · v3.7-Relink
 
-Works standalone. With Sunbreak Combat Loadouts v2.9, select Sunbreak Dual Blades in town. Press X on Select Equipment in the Item Box equipment menu. Depart to lock the set. Choose Guild in town to resume GU.
+Works standalone. With Sunbreak Combat Loadouts v2.9, select Sunbreak Dual Blades in town. Press A on Select Equipment. Y then A opens GU. Both scrolls carry over to standalone play. Depart to lock the set. Choose Guild in town to resume GU.
 Default skills below apply to standalone play. An active loadout uses the selected ranks and filters local GU equipment skills. Appearance and standalone preferences remain intact. Keep runtime_mods/sunbreak-core/data/ during updates.
 MHGU 1.4.0 · Relink Runtime Mod
 
@@ -218,11 +218,11 @@ Attack and element (Loadouts 2.7 with Dual Blades 3.5)
 Feral applies to the weapon component before flat attack. Demon and Archdemon modes, Strife and blue Mail apply before flat element, Burst, Dragon Conversion and Blood Awakening on the current hand. Older providers retain the previous calculation. Update both modules together.
 
 冰狼龙劫血挑战（可选，默认关闭）
-另装团队冰狼龙 sunbreak-lunagaron 后，在村内用曙光双刀风格打开道具箱的「选择装备」，按 X 进入配装，按 Y 打开组合，向右切到第 2 页，按 X 后用 A 确认。重复操作可关闭。开关按角色在本次运行中保留，不写入存档。这是用于体验劫血的自定义挑战，只在冰狼龙任务 12000133 生效，其他 GU 怪物不变。
+另装团队冰狼龙 sunbreak-lunagaron 后，在村内用曙光双刀风格打开道具箱的「选择装备」，按 A 进入配装，按 Y 打开组合，向右切到第 2 页，按 X 后用 A 确认。重复操作可关闭。开关按角色在本次运行中保留，不写入存档。这是用于体验劫血的自定义挑战，只在冰狼龙任务 12000133 生效，其他 GU 怪物不变。
 
 冰狼龙的有效直接攻击施加 20 秒劫血，再次命中刷新。红血优先消耗，暂停自然回复与钢壳回复。已识别的饮药动作按普通药 65%、秘药及远古秘药 45.5% 计算。直接攻击回复按本机实际造成的扣血计算，有红血时吸收 18%（上限 40），否则 9%（上限 15），无需破坏部位。劫血和气血各自间隔 0.2 秒，刻银灭刃的两种吸血均提高 10%，均可累计气血觉醒。天衣无缝 3 有效切书按剩余时间缩短 20%（10 秒间隔，移植暂定值），劫血真正结束时才触发对应的因祸得福。
 
 Optional Lunagaron Bloodblight challenge (off by default)
-Install the team's sunbreak-lunagaron separately. In town with Sunbreak DB style, open Select Equipment at the item box, press X for the planner, Y for sets, then Right for page 2. Press X and confirm with A. Repeat to disable. This custom challenge applies only to quest 12000133, for the current character and session. No save changes. Other GU monsters are unaffected.
+Install the team's sunbreak-lunagaron separately. In town with Sunbreak DB style, open Select Equipment at the item box, press A for the planner, Y for sets, then Right for page 2. Press X and confirm with A. Repeat to disable. This custom challenge applies only to quest 12000133, for the current character and session. No save changes. Other GU monsters are unaffected.
 
 Damaging direct hits apply or refresh a 20-second timer. Red health drains first. Passive and Kushala healing pause. Recognized drinking actions restore 65% for regular potions or 45.5% for Max and Ancient Potions. Local damage restores 18% with red health (cap 40) or 9% otherwise (cap 15), even on intact parts. Bloodblight and Blood Rite each have a separate 0.2 s cooldown. Silver Slicers boost both by 10%. Both count toward Blood Awakening. An eligible Heaven-Sent 3 swap shortens the remaining timer by 20% at most once every 10 seconds (provisional port tuning). Coalescence from Bloodblight waits for actual expiry.
