@@ -10,13 +10,13 @@
   "files": [],
   "archives": {},
   "owner": "Daozaa",
-  "version": "0.6.1",
+  "version": "0.9.2",
   "evidence": {
-    "hooks": "Static source inventory at 5cd15167e523, including optional sites. See docs/daozaa.md.",
-    "resources": "Release ZIP has no romfs overlay. See docs/daozaa.md for runtime resources.",
-    "content": "No new global content IDs identified in this distribution."
+    "hooks": "Reviewed the 0.9.2 Lua and GLSL at 5ba50d878eac. Uses host scene filter APIs without fixed GU hooks.",
+    "resources": "Reviewed the 0.9.2 RuntimeMod ZIP. Shaders are private to the module directory; no ROMFS overlay.",
+    "content": "No new global content IDs identified in the 0.9.2 distribution."
   },
   "notes": [
-    "Windows x64 preview. Requires compatible Vulkan scene filter host and rm.reset_settings."
+    "Windows x64. Requires a Vulkan Scene FX host with MSAA off and rm.reset_settings. Full aerial perspective requires Scene FX 11."
   ]
 }
