@@ -55,5 +55,15 @@ int main(void){
         far=1;tick(1);assert(!db_heaven(owner));far=0;
         invalid=1;tick(1);assert(!db_m.actor);invalid=0;
     }
+    for(unsigned lv=1;lv<=5;lv++){
+        db_mantles=(lv<<18)|(310<<6);
+        tick(10000);assert(!db_latent(owner));
+        hit(2);far=1;tick(100);far=0;
+        tick(9883);assert(!db_latent(owner));tick(1);
+        assert(db_latent(owner)==lv&&db_heaven_rate(owner)==(lv<3?.7f:.5f));
+        tick(7199);assert(db_latent(owner)==lv);
+        tick(1);assert(!db_latent(owner));
+        db_mantle_reset();
+    }
     puts("PASS ranks, shield once, swap, orange and blue, wire expiry, distance, ownership");
 }

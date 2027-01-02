@@ -231,13 +231,49 @@ static Word __attribute__((used,noinline)) avoided(Word a,Word hit,Word link){
 static void __attribute__((naked)) evade_check(void){
     __asm__ volatile("mov r1,r5\nmov r2,lr\nb avoided");
 }
+/* Only the synchronous dispatch of a validated monster packet gets
+   armor. Keep the host chain, KO, ailments and normal swap intact. */
+static Call db_native_armor;
+static Word db_brace_actor;
+static Word db_redirect_armor(Word a,Word kind,Word c,Word d){
+    Word result=db_native_armor(a,kind,c,d);
+    if(a&&a==db_brace_actor&&a==owner&&bound(a)&&!quest_ended)switch(kind){
+        case 2:case 3:case 4:case 5:case 6:case 7:case 10:case 13:
+        case 18:case 19:case 30:case 31:case 49:return 1;
+    }
+    return result;
+}
 static Word damage(Word a,Word b,Word c,Word d){
+    if(db_brace_actor){
+        Word outer=db_brace_actor,prior=guarding;
+        db_brace_actor=guarding=0;
+        Word result=db_berserk_damage(native_damage,a,b,c,d);
+        db_brace_actor=outer;guarding=prior;
+        return result;
+    }
     if(a&&a==owner&&!quest_ended&&bound(a)&&B(a,0x31e0)&&(int16_t)H(a,0x321c)>=0&&(int16_t)H(a,0x13d6)>0){
         unsigned kind=B(a,0x3216);
         float f=F(a,0x500);
         TRACE("[db] incoming node=%u frame100=%u type=%u value=%u hp=%u light=%u",node,
               (unsigned)(100*f),kind,H(a,0x321c),H(a,0x13d6),resist(a));
         bool eligible=evasive_damage(kind);
+        if(redirection.braced){
+            redirection.braced=false;
+            unsigned ring=redirection.ring;
+            if(eligible&&db_redirect()==1&&swap_pending&&swap_id(node)&&!blocked()&&
+               redirection.area==B(a,0x1054)&&B(a,0x31e8)==(ring+1)%20&&
+               H(a,0x3214)==redirection.tag&&H(a,0x31ea+ring*2)==redirection.request){
+                Word prior=guarding;
+                db_brace_actor=guarding=a;
+                unsigned raw=H(a,0x321c);
+                H(a,0x321c)=(raw*3+9)/10;
+                TRACE("[db] redirection lv1 packet=%u reduced=%u hp=%u",raw,H(a,0x321c),H(a,0x13d6));
+                Word result=db_berserk_damage(native_damage,a,b,c,d);
+                db_brace_actor=0;guarding=prior;
+                TRACE("[db] redirection lv1 after hp=%u bound=%u",H(a,0x13d6),bound(a));
+                return result;
+            }
+        }
         if(eligible&&(node==4235||node==4241)&&f>=0&&f<61){
             countered=true;B(a,0x31e0)=0;
             TRACE("[db] vault from=%u f100=%u damage=%u",node,(unsigned)(f*100),H(a,0x321c));

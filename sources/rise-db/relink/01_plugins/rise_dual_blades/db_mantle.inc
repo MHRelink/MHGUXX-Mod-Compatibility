@@ -5,12 +5,12 @@ static bool db_mantle_knockback(Word a);
 static struct DbMantle {
     Word actor;
     unsigned hits,dust,target,part,book,area;
-    float time,decay,near,wire,sheathed,contact,stamina;
+    float charge,latent,time,decay,near,wire,sheathed,contact,stamina;
     bool heaven,shield,knocked,engaged;
 } db_m;
 static unsigned db_wire_count(void){return db_m.wire>0?4:3;}
 static bool db_mantle_local(Word a){
-    return (db_mantles&63)&&db_berserk_local(a)&&db_external()&&!db_skills_inactive()&&db_m.actor==a;
+    return (db_mantles&0x1c003f)&&db_berserk_local(a)&&db_external()&&!db_skills_inactive()&&db_m.actor==a;
 }
 static void db_mantle_reset(void){
     volatile unsigned char *p=(volatile unsigned char *)&db_m;
@@ -20,9 +20,13 @@ static void db_mantle_reset(void){
 static unsigned db_heaven(Word a){
     return db_m.heaven&&db_mantle_local(a)?(db_mantles>>2)&3:0;
 }
+static unsigned db_latent(Word a){
+    return db_m.latent>0&&db_mantle_local(a)?db_mantles>>18:0;
+}
 static float db_heaven_rate(Word a){
     unsigned level=db_heaven(a);
-    return level==3?0.f:level?.5f:1.f;
+    unsigned power=db_latent(a);
+    return (level==3?0.f:level?.5f:1.f)*(power>=3?.5f:power?.7f:1.f);
 }
 static unsigned db_mantle_damage(Word a,unsigned damage){
     if(!damage||!db_mantle_local(a))return damage;
@@ -57,7 +61,7 @@ static void db_powder_burst(Word a,bool blue){
     Word t=db_near_enemy(a,db_m.target,blue?3000.f:500.f);
     db_m.dust=db_m.hits=0;db_m.time=0;
     if(!t||db_m.part>=8)return;
-    unsigned power=((db_mantles>>6)*(blue?125u:30u)+50u)/100u;
+    unsigned power=(((db_mantles>>6)&4095)*(blue?125u:30u)+50u)/100u;
     /* Common damage accumulation, never assign enemy HP. This event has
      * no tracked weapon instance and must not produce another skill hit. */
     Word st=U(t,0x1428);
@@ -67,7 +71,7 @@ static void db_powder_burst(Word a,bool blue){
     TRACE("[db] powder burst blue=%u power=%u part=%u",blue,power,db_m.part);
 }
 static void db_mantle_step(Word a,float dt){
-    if(!(db_mantles&63)||!a||a!=owner||quest_ended||(int16_t)H(a,0x13d6)<=0||
+    if(!(db_mantles&0x1c003f)||!a||a!=owner||quest_ended||(int16_t)H(a,0x13d6)<=0||
        H(a,0x2506)==256||!db_external()||db_skills_inactive()){
         db_mantle_reset();return;
     }
@@ -77,13 +81,29 @@ static void db_mantle_step(Word a,float dt){
         db_m.actor=a;db_m.area=B(a,0x1054);db_m.book=page;
     }
     unsigned powder=db_mantles&3,heaven=(db_mantles>>2)&3;
-    Word packet=(powder||heaven)?db_rules(selected,9,db_m.heaven,0):0;
+    unsigned power=db_mantles>>18;
+    Word packet=(powder||heaven||power)?db_rules(selected,9,db_m.heaven,0):0;
     unsigned hits=packet&255;
     if(hits){
         db_m.engaged=true;
         db_m.target=packet>>16;db_m.part=(packet>>8)&7;
     }
     bool near=db_m.engaged&&db_near_enemy(a,db_m.target,3000.f);
+    /* Approximate enrage attention with the last confirmed live large
+       target. One attack credit per update, never per blade or pellet. */
+    if(power){
+        if(db_m.latent>0){
+            db_m.latent-=dt;
+            if(db_m.latent<=0)TRACE("[db] latent ended");
+        }else if(near){
+            db_m.charge+=dt;
+            if(hits&&!(B(a,0x3370)&1))db_m.charge+=15.f;
+            if(db_m.charge>=9900.f){
+                db_m.charge=0;db_m.latent=7200.f;
+                TRACE("[db] latent start lv=%u affinity=%u cost100=%u",power,10*power,power<3?70:50);
+            }
+        }
+    }
     bool falling=db_m.contact>0&&db_mantle_knockback(a);
     bool impact=falling&&!db_m.knocked;
     db_m.knocked=falling;

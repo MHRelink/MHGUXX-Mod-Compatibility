@@ -50,7 +50,7 @@ static Word db_checked_policy(Word word){
     if((word&3u)!=DB_LINK_SKILLS)return word&3u;
     unsigned bits=(word>>2)&0xffffu,redirect=(word>>20)&3u;
     if(word>>30)return DB_GU;
-    if((redirect!=0&&redirect!=2)||db_talent_at(bits,DB_HELLION)>1||
+    if(redirect>2||db_talent_at(bits,DB_HELLION)>1||
        db_talent_at(bits,DB_BERSERK)>2)return DB_GU;
     return word;
 }
@@ -99,7 +99,7 @@ static bool use_quest_style(bool hunt,bool local,Word record){
         quest_rise=db_wants_style(local)&&(!record||(status&DB_GUILD));
         db_vitals=quest_rise&&db_external()?db_rules(selected,DB_VITAL,0,0):0;
         db_mantles=quest_rise&&db_external()?db_rules(selected,8,0,0):0;
-        if(db_mantles>>18||!(db_mantles>>6))db_mantles=0;
+        if((db_mantles>>18)>5||!((db_mantles>>6)&4095))db_mantles=0;
         if(db_vitals>>11||((db_vitals>>4)&7)>4)db_vitals=0;
         db_link_books=0;
         if(quest_rise&&db_mode()>=DB_LINK_LOCAL){

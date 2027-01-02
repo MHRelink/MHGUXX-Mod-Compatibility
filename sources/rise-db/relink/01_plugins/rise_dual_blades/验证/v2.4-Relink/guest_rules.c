@@ -38,7 +38,8 @@ static float db_offense_physical(Word a,Word h,float rate);
 static void db_offense_evade(Word a){}
 static void heal_edge(Word a,unsigned amount){}
 static bool db_berserk_available(void){return true;}
-static float db_offense_physical(Word a,Word h,float rate){return rate+db_level(DB_BURST);}
+static unsigned rolls;
+static float db_offense_physical(Word a,Word h,float rate){rolls++;return rate+db_level(DB_BURST);}
 static Word rules,requests[6],flags,extra[3];
 Word db_rules(Word who,Word phase,Word local,Word status){
     assert(who==selected&&who<3&&phase<=8);
@@ -127,7 +128,12 @@ static void skills(void){
         assert(db_physical(HIT)==1.f+(i==DB_BURST?lv:0));
         owner=0;
     }
-    for(unsigned w=0;w<=3;w++)for(unsigned r=0;r<=2;r+=2){
+    village(DB_LINK_SKILLS);assert(depart());owner=ACTOR;
+    rolls=0;db_physical(HIT);assert(!rolls);
+    db_mantles=5u<<18;db_physical(HIT);assert(rolls==1);
+    db_mantles=0;db_vitals=1u<<9;db_physical(HIT);assert(rolls==2);
+    db_vitals=0;owner=0;
+    for(unsigned w=0;w<=3;w++)for(unsigned r=0;r<=2;r++){
         village(DB_LINK_SKILLS|(w<<18)|(r<<20));
         assert(depart()&&db_whisper()==w&&db_redirect()==r);
         B(ACTOR,0x2505)=1;
@@ -135,13 +141,13 @@ static void skills(void){
         B(ACTOR,0x2505)=0;
         assert(db_wire_speed(ACTOR,false)==(w==3?1.2f:1.f));
         swap_pending=true;
-        F(ACTOR,0x500)=16.f;assert(redirect_window(ACTOR)==(r==2));
+        F(ACTOR,0x500)=16.f;assert(redirect_window(ACTOR)==(r!=0));
         F(ACTOR,0x500)=17.f;assert(!redirect_window(ACTOR));
     }
-    village(DB_LINK_SKILLS|(1u<<20));assert(!depart());
+    village(DB_LINK_SKILLS|(3u<<20));assert(!depart());
     village(DB_LINK_SKILLS|(2u<<2));assert(!depart());
     village(DB_LINK_SKILLS|(3u<<14));assert(!depart());
-    puts("PASS empty loadout, 8 skill levels, hit routing, read-only bilingual menu, Whisperer 0-3, Redirection off/2, invalid data");
+    puts("PASS empty loadout, 8 skill levels, hit routing, read-only bilingual menu, Whisperer 0-3, Redirection 0-2, invalid data");
 }
 static unsigned binds,gain,reads;
 static Word read_art(Word q,unsigned index){reads++;return 143;}

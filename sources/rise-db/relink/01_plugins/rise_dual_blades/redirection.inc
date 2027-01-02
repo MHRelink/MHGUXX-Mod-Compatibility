@@ -8,7 +8,7 @@ static bool evasive_damage(unsigned kind){
 }
 static bool redirect_window(Word a){
     float f=F(a,0x500);
-    return db_redirect()==2&&swap_pending&&swap_id(node)&&bound(a)&&f>=0.f&&f<17.f&&
+    return db_redirect()!=0&&swap_pending&&swap_id(node)&&bound(a)&&f>=0.f&&f<17.f&&
            !B(a,0x2505)&&redirection.area==B(a,0x1054)&&redirection.area!=0xff&&
            (int16_t)H(a,0x13d6)>0&&!blocked();
 }
@@ -36,7 +36,12 @@ static Word contact_pass(Word manager,Word a){
     Word result=native_collision(manager);
     if(a==owner&&B(a,0x31e0)&&redirect_window(a)){
         Word hit=redirect_source(manager,a,before);
-        if(hit)redirect_hit(a,hit);
+        if(hit&&db_redirect()==1){
+            redirection.braced=true;
+            redirection.ring=before;
+            redirection.tag=H(a,0x3214);
+            redirection.request=H(a,0x31ea+before*2);
+        }else if(hit)redirect_hit(a,hit);
     }
     return result;
 }

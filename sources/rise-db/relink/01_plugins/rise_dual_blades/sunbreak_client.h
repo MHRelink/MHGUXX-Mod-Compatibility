@@ -88,11 +88,11 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
     const SbRules *rules=lookup?(const SbRules *)lookup(&q):NULL;
     SbScrollRequest in={.request={sizeof(SbRequest),slot,SB_DB,phase,flags&31u,SB_DB_MASK,"rise-db"}};
     if(rules)db_share_scrolls(&in,flags);
-    SbMantleSnapshot mantle={0};
+    SbConditionSnapshot response_ext={0};
 
-    SbStatusSnapshot *response=&mantle.vital.swap.status;
+    SbStatusSnapshot *response=&response_ext.mantle.vital.swap.status;
     SbSnapshot *out=&response->scroll.rules;
-    out->size=sizeof mantle;
+    out->size=sizeof response_ext;
     uint32_t packed=SB_LOCAL;
     if(rules && rules->header.size>=sizeof *rules && rules->header.abi==SB_ABI &&
        rules->resolve && !rules->resolve(&in.request,out) && out->size>=sizeof *out &&
@@ -110,20 +110,25 @@ static uint32_t db_query_rules(const RmHostApi *api,uint32_t slot,uint32_t phase
         if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof *response&&
            response->status_tag==SB_STATUS_TAG&&response->foray<=3&&response->trigger<=3)
             packed|=(response->foray<<22)|(response->trigger<<24);
-        if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof mantle.vital.swap&&
-           mantle.vital.swap.swap_tag==SB_SWAP_TAG&&mantle.vital.swap.mail<=3&&mantle.vital.swap.dereliction<=3)
-            packed|=(mantle.vital.swap.mail<<26)|(mantle.vital.swap.dereliction<<28);
+        if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof response_ext.mantle.vital.swap&&
+           response_ext.mantle.vital.swap.swap_tag==SB_SWAP_TAG&&response_ext.mantle.vital.swap.mail<=3&&response_ext.mantle.vital.swap.dereliction<=3)
+            packed|=(response_ext.mantle.vital.swap.mail<<26)|(response_ext.mantle.vital.swap.dereliction<<28);
     }
 
-    if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof mantle.vital&&
-       mantle.vital.vital_tag==SB_VITAL_TAG&&mantle.vital.up<=3&&mantle.vital.speed<=3&&
-       mantle.vital.kushala<=4&&mantle.vital.rite<=3&&mantle.vital.lust<=3){
-        if(out->size>=sizeof mantle&&mantle.mantle_tag==SB_MANTLE_TAG&&
-           mantle.powder<=3&&mantle.heaven<=3&&mantle.extra_wire<=3&&
-           mantle.attack>=1&&mantle.attack<=4095)
-            db_mantle_word=mantle.powder|(mantle.heaven<<2)|(mantle.extra_wire<<4)|(mantle.attack<<6);
+    if(phase==SB_DEPART&&(packed&3u)==SB_LOADOUT&&out->size>=sizeof response_ext.mantle.vital&&
+       response_ext.mantle.vital.vital_tag==SB_VITAL_TAG&&response_ext.mantle.vital.up<=3&&response_ext.mantle.vital.speed<=3&&
+       response_ext.mantle.vital.kushala<=4&&response_ext.mantle.vital.rite<=3&&response_ext.mantle.vital.lust<=3){
+        if(out->size>=sizeof response_ext.mantle&&response_ext.mantle.mantle_tag==SB_MANTLE_TAG&&
+           response_ext.mantle.powder<=3&&response_ext.mantle.heaven<=3&&response_ext.mantle.extra_wire<=3&&
+           response_ext.mantle.attack>=1&&response_ext.mantle.attack<=4095)
+            db_mantle_word=response_ext.mantle.powder|(response_ext.mantle.heaven<<2)|(response_ext.mantle.extra_wire<<4)|(response_ext.mantle.attack<<6);
         db_vital_slot=slot;
-        db_vital_word=mantle.vital.up|(mantle.vital.speed<<2)|(mantle.vital.kushala<<4)|(mantle.vital.rite<<7)|(mantle.vital.lust<<9);
+        if(db_mantle_word&&out->size>=sizeof response_ext&&response_ext.condition_tag==SB_CONDITION_TAG&&
+           response_ext.latent<=5&&response_ext.redirect<=2){
+            db_mantle_word|=response_ext.latent<<18;
+            if(response_ext.redirect==1&&!out->level[SB_REDIRECTION])packed|=1u<<20;
+        }
+        db_vital_word=response_ext.mantle.vital.up|(response_ext.mantle.vital.speed<<2)|(response_ext.mantle.vital.kushala<<4)|(response_ext.mantle.vital.rite<<7)|(response_ext.mantle.vital.lust<<9);
     }
     if(phase!=SB_TOWN){
         char msg[200];

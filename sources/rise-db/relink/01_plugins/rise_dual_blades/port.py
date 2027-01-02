@@ -207,14 +207,14 @@ def runtime(run):
     s=replace(s,'#include "../pace_rules.h"','')
     section('    case svc_cb_fs_mountSaveData:', '    case svc_db_menu_open:')
     section('static RmCallOriginFn call_origin;', 'static uint32_t bind_guest(')
-    section('/* Two integer argument edits', 'typedef struct {uint32_t target,entry,next;', '''enum { UNKNOWN_HOOK=-2, KEEP_ARGS=-1, HOOK_COUNT=22 };
+    section('/* Two integer argument edits', 'typedef struct {uint32_t target,entry,next;', '''enum { UNKNOWN_HOOK=-2, KEEP_ARGS=-1, HOOK_COUNT=23 };
 static int edited_register(uint32_t off){
     switch(off){
     case 0x6394b8: return 2; /* own box description */
     case 0x2a2720: return 1; /* own Hunter Art gain */
     case 0x021a90: case 0x022350: case 0x0e79c8: case 0x0e7a6c:
     case 0x169548: case 0x16b15c: case 0x17cf40: case 0x2878a0:
-    case 0x2ee508: case 0x2f4ee0: case 0x3078b8: case 0x548b7c:
+    case 0x2ee508: case 0x2f147c: case 0x2f4ee0: case 0x3078b8: case 0x548b7c:
     case 0x5490fc: case 0x62fb78: case 0x633450: case 0x645868:
     case 0x954a68: case 0x955c84: case 0x956aa0: case 0xab1bec:
         return KEEP_ARGS;
