@@ -3,6 +3,8 @@
 #include "rmod_wasm.h"
 #include "controller.h"
 #include "registration.h"
+#include "fx.h"
+#include "target.h"
 
 static RmMonsterExchangeV2 exchange;
 enum { HALF_PIXELS = FZ_SIDE * FZ_SIDE, HALF_BYTES = 4 * HALF_PIXELS };
@@ -40,10 +42,12 @@ int fz_atlas_ready(void) {
 RM_EXPORT("rmod_monster_think_v2") uint32_t think(RmMonsterExchangeV2 *x) {
     if (x != &exchange || x->view.size != sizeof x->view || x->view.version != 2)
         return RM_MONSTER_DEFAULT;
+
+    world_state = 0;
     switch (x->view.base.species) {
-        case 174: case 430: case 686: return hypnoc_think(x);
-        case 330: case 586: return silver_think(x);
-        case 150: return frost_think(x);
+        case 174: case 430: case 686: fx_begin(&x->view.base); return hypnoc_think(x);
+        case 330: case 586: fx_begin(&x->view.base); return silver_think(x);
+        case 150: fx_begin(&x->view.base); return frost_think(x);
         default: return RM_MONSTER_DEFAULT;
     }
 }
@@ -53,5 +57,6 @@ RM_EXPORT("draw_combat") void draw_combat(int kind) {
     draw(kind);
     draw_silver(kind);
     draw_frost(kind);
+    fx_publish();
     attempted = 0;
 }

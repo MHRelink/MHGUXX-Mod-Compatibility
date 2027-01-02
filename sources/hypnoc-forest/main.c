@@ -35,7 +35,9 @@ typedef struct {
     uint8_t staggers[8], queued_pose, shiny;
     float queue_left, recovery;
     Route route;
-    uint8_t type[4];
+    FzLock lock;
+    unsigned extra_turn;
+    uint8_t type[4], variant;
     float velocity[3][3];
     RmSceneVertexV1 mist[4*9*6];
 } Bird;
@@ -130,7 +132,13 @@ static void tuft(Bird *b,const Camera *c,const float pos[3],float sx,float sy,
     if (__builtin_fabsf(x)>w*pose.aspect/c->zoom+w0+h0 ||
         __builtin_fabsf(y)>w/c->zoom+w0+h0) return;
     static const int8_t corner[6][2]={{-1,1},{1,1},{-1,-1},{-1,-1},{1,1},{1,-1}};
-    static const uint32_t tint[4]={0x94c5be00u,0xc1c5dc00u,0xa0aecf00u,0xb4d7c600u};
+    // Smoke, wispy strip, points and vortex. The family palettes come
+    // from Frontier 104/122/380. Keep the bright centre translucent.
+    static const uint32_t tint[3][4]={
+        {0xc8c8ff00u,0xc8dcff00u,0xedfaff00u,0xacb5ff00u},
+        {0xd5c5fa00u,0xe7adce00u,0xffacc400u,0xff507800u},
+        {0xc8dcff00u,0xc8c8ff00u,0xf2fcff00u,0xb3d5ff00u}
+    };
     mask&=3;
     for (unsigned k=0;k<6;k++) {
         float dx=corner[k][0],dy=corner[k][1];
@@ -144,7 +152,7 @@ static void tuft(Bird *b,const Camera *c,const float pos[3],float sx,float sy,
 #endif
         b->mist[b->n++]=(RmSceneVertexV1){
             {(x+w0*dx*cs-h0*dy*sn)*c->zoom/pose.aspect,
-             (y+w0*dx*sn+h0*dy*cs)*c->zoom,z,w},{u,v},tint[mask]|a};
+             (y+w0*dx*sn+h0*dy*cs)*c->zoom,z,w},{u,v},tint[b->variant][mask]|a};
     }
 }
 
@@ -166,8 +174,12 @@ static void mist(Bird *b,const Camera *c,unsigned slot,const float pos[3],float 
             float dx=r*(.09f+.035f*j)*sine(a);
             float dy=r*(.14f+.027f*j)*sine(a+90);
             float size=r*(1-.063f*j)*(.80f+.20f*saturate(t/8));
-            tuft(b,c,p,dx,dy,size*1.10f,size*(.61f+.1f*(j%2)),
-                 31*sine(a+33)+t*(j%2?-.7f:.7f),slot+j,opacity*(113-13*j));
+            static const uint8_t mask[]={3,0,1,0,2,0};
+            unsigned m=mask[j];
+            float spin=m==3?t*(slot&1?-5.f:5.f):31*sine(a+33)+t*(j%2?-.7f:.7f);
+            float width=size*(m==2?1.42f:1.10f);
+            float height=m==3?width:m==1?size*.47f:size*.82f;
+            tuft(b,c,p,dx,dy,width,height,spin,m,opacity*(m==2?110:113-11*j));
         }
         return;
     }
@@ -181,8 +193,11 @@ static void mist(Bird *b,const Camera *c,unsigned slot,const float pos[3],float 
             float a=phase+j*141+t*4.4f, p[3];
             for (int k=0;k<3;k++) p[k]=pos[k]+mouth[2][k]*r*spread*(.10f+.115f*j);
             float size=r*spread*(.38f+.065f*j);
+            static const uint8_t mask[]={3,0,1,0,2,0,1};
+            unsigned m=mask[j];
             tuft(b,c,p,size*.33f*sine(a),size*(.33f*sine(a+90)+.1f),
-                 size,size*.75f,41*sine(a+7),slot+j,opacity*(104-6*j));
+                 size,size*(m==1?.5f:.90f),m==3?-t*3:41*sine(a+7),m,
+                 opacity*(m==2?112:104-6*j));
         }
         return;
     }
@@ -196,8 +211,11 @@ static void mist(Bird *b,const Camera *c,unsigned slot,const float pos[3],float 
         float rise=(.11f+.24f*end+.07f*sine(a+t*2))*(type==2?1.25f:1);
         float p[3]={pos[0]+d*sine(a),pos[1]+rise*r,pos[2]+d*sine(90-a)};
         float size=r*(j?.75f:.98f)*(.52f+.48f*bloom);
-        tuft(b,c,p,0,0,size,size*(.48f+.085f*sine(a)+.12f*end),13*sine(a*2),
-             slot+j,opacity*(j?79:103));
+        static const uint8_t mask[]={3,0,1,0,2,0,1,0,2};
+        unsigned m=mask[j];
+        if(m==2)p[1]+=r*(.08f+.35f*end);
+        tuft(b,c,p,0,0,size,size*((m==1?.34f:.52f)+.085f*sine(a)+.12f*end),
+             m==3?t*(type==2?2.3f:.6f):13*sine(a*2),m,opacity*(m==2?112:j?83:95));
     }
 }
 
@@ -232,6 +250,7 @@ static void cloud(Bird *b, const RmMonsterFrameV1 *f, unsigned i, unsigned k, co
         }
     }
     if (rm_monster_action_v1(&a)) {rm_log(1,RM_STR("sleep cloud not queued"));return;}
+    if(k!=1)fz_fx_play(FZ_SLEEP,a.data.attack.start,f->yaw,k==2?1.7f:1);
     b->active|=1u<<i;
     b->type[i]=2+k;
     if (k==1) voice(f,1);
@@ -240,8 +259,10 @@ static void cloud(Bird *b, const RmMonsterFrameV1 *f, unsigned i, unsigned k, co
 static void breath(Bird *b, const RmMonsterViewV2 *v) {
     const RmMonsterFrameV1 *f=&v->base;
     uint32_t shoot=f->markers & 15u;
-    if (!(b->active|shoot)) return;
+    if (!(b->active|shoot) && !fz_fx_enabled()) return;
     int posed=!rm_monster_pose_v1(&pose) && pose.instance==f->instance;
+    if(posed)fz_fx_camera(&pose);
+    if(!(b->active|shoot))return;
     Camera view;
     int drawing=posed && camera(&view);
 #ifdef FZ_UNIFIED
@@ -262,7 +283,10 @@ static void breath(Bird *b, const RmMonsterViewV2 *v) {
         }
         if (b->active&bit) {
             b->active&=~bit;
-            if (s.status==RM_ACTION_HIT) rm_log(0,RM_STR("sleep shot: GU contact"));
+            if (s.status==RM_ACTION_HIT) {
+                rm_log(0,RM_STR("sleep shot: GU contact"));
+                if(b->type[i]<2)fz_fx_play(FZ_SLEEP,s.end,f->yaw,.75f);
+            }
             if (s.status==RM_ACTION_REJECTED) rm_log(1,RM_STR("sleep shot rejected"));
             if (s.status==RM_ACTION_TERRAIN && b->type[i]<2 && !(f->flags&RM_MONSTER_REACTION)) {
                 cloud(b,f,i,2*b->type[i],s.end);
@@ -270,7 +294,11 @@ static void breath(Bird *b, const RmMonsterViewV2 *v) {
             }
         }
         if (!(shoot&bit) || (f->flags&RM_MONSTER_REACTION)) continue;
-        if (i==3) {cloud(b,f,i,1,NULL);continue;}
+        if (i==3) {
+            cloud(b,f,i,1,NULL);
+            if(mouth && (b->active&bit))fz_fx_play(FZ_BREATH,mouth[3],f->yaw,1.35f);
+            continue;
+        }
         if (!mouth && !(v->joint_mask&1)) continue;
         const int *shot=NULL;
         for (unsigned k=0;k<COUNT(rounds);k++) {
@@ -293,6 +321,7 @@ static void breath(Bird *b, const RmMonsterViewV2 *v) {
             b->type[i]=shot[2];
             for (int j=0;j<3;j++) b->velocity[i][j]=a.data.attack.velocity[j];
             if (drawing) mist(b,&view,i,a.data.attack.start,98);
+            if(!launched)fz_fx_play(FZ_BREATH,a.data.attack.start,yaw,1);
             launched=1;
         } else rm_log(1,RM_STR("sleep shot not queued"));
     }
@@ -389,13 +418,8 @@ static int restrained(const RmMonsterViewV2 *v) {
 
 // Re-read GU's roster. A roster index is neither a slot nor a stable identity.
 // The world buffer belongs to the synchronous guest callback, never to an actor.
-static RmMonsterWorldV1 world;
 static const RmMonsterMemberV1 *own_member(const RmMonsterFrameV1 *f) {
-    volatile unsigned char *data=(volatile unsigned char *)&world;
-    for (unsigned i=0;i<sizeof world;i++) data[i]=0;
-    world.size=sizeof world; world.version=1;
-    if (rm_monster_world_v1(&world) || world.size!=sizeof world || world.version!=1 ||
-        world.instance!=f->instance || world.count>RM_WORLD_ROSTER ||
+    if (!fz_read_world() || world.instance!=f->instance || world.count>RM_WORLD_ROSTER ||
         world.set_id>=65535 || world.revision>255) return NULL;
     const RmMonsterMemberV1 *owner=NULL;
     unsigned slots=0;
@@ -591,6 +615,7 @@ FZ_THINK(hypnoc)(RmMonsterExchangeV2 *x) {
         if (!birds[i].instance) b=&birds[i];
     }
     if (!b) return RM_MONSTER_DEFAULT;
+    b->variant=(uint8_t)variant;
     b->n=0;
     if (!b->instance || flags&RM_MONSTER_SPAWN) {
         b->instance=f->instance; b->rng=f->instance^0xa3513eu; b->anger=b->active=b->hits=b->pending=b->followed=0; b->height=0;
@@ -600,6 +625,7 @@ FZ_THINK(hypnoc)(RmMonsterExchangeV2 *x) {
         b->route.combat=b->route.retry=b->route.elapsed=0;
         for (unsigned i=0;i<8;i++) { b->credit[i]=0; b->staggers[i]=v->staggers[i]; }
     }
+    int focus=fz_target(&b->lock,v);
     if (flags&(RM_MONSTER_RETIRED|RM_MONSTER_SUSPEND|RM_MONSTER_SLAIN)) {
         b->active=b->hits=b->pending=b->followed=0;
         if (flags&(RM_MONSTER_RETIRED|RM_MONSTER_SUSPEND)) voice(f,-1);
@@ -696,10 +722,17 @@ FZ_THINK(hypnoc)(RmMonsterExchangeV2 *x) {
     }
     if (b->pending && (f->move==turn[2] || f->move==turn[3] || f->move==turn[4])) {
         const float duration=f->move==turn[2]?58.f:70.f;
-        float step=clamp(b->angle,turn[0]*DEG*f->delta*o->speed/duration);
-        o->flags|=RM_CONTROL_TURN; o->turn_degrees=step; b->angle-=step;
+        if (focus==FZ_LOCKED) b->angle=f->bearing;
+        if (focus!=FZ_HOLD) {
+            float step=clamp(b->angle,turn[0]*DEG*f->delta*o->speed/duration);
+            o->flags|=RM_CONTROL_TURN; o->turn_degrees=step; b->angle-=step;
+        }
         if (!(flags&RM_MONSTER_END)) return RM_MONSTER_DEFAULT;
-        if (__builtin_fabsf(b->angle)>2) return face(b->angle);
+        // A circling hunter must not keep the bird in an endless turn.
+        if (__builtin_fabsf(b->angle)>2 && (focus==FZ_ORIGINAL || (focus==FZ_LOCKED && !b->extra_turn))) {
+            b->extra_turn=1;
+            return face(b->angle);
+        }
         unsigned next=b->pending; b->pending=0;
         return next;
     }
@@ -710,6 +743,7 @@ FZ_THINK(hypnoc)(RmMonsterExchangeV2 *x) {
             o->turn_degrees=clamp(f->bearing,p[3]*f->delta);
         }
     }
+    if (focus==FZ_LOCKED) fz_windup(v,o);
     if (f->move!=1 || f->sample<2) return RM_MONSTER_DEFAULT;
     if (!angry && b->anger>=600) {
         b->anger=0; angry=1;
@@ -720,6 +754,6 @@ FZ_THINK(hypnoc)(RmMonsterExchangeV2 *x) {
     b->rng=b->rng*1664525u+1013904223u;
     const unsigned char *macro=attacks[choices[variant][angry][band][b->rng>>27]];
     if (!macro[1]) return macro[0];
-    b->pending=macro[0]; b->angle=f->bearing;
+    b->pending=macro[0]; b->angle=f->bearing; b->extra_turn=0;
     return face(b->angle);
 }

@@ -21,6 +21,7 @@ from registry import installed_build, load, read_manifest, registry, validate_da
 MOD, PUB, WEAPON = "mhfz-em140", "hunt-collections", "frontier-five"
 LEGACY = ("hypnoc-forest", "mhfz-em150")
 SOURCE = ROOT / "shared/fz-monters"
+VERSION = "1.2.0"
 
 
 class UnifiedHunts(unittest.TestCase):
@@ -58,7 +59,7 @@ class UnifiedHunts(unittest.TestCase):
         self.assertEqual(dict(manifest["conflicts"]), dict.fromkeys((*LEGACY, "fz-monters"), "*"))
         guest = self.combined()
         self.assertEqual((guest["version"], guest["kind"], guest["name"]),
-                         ("1.0.0", "wasm", manifest["mod"]["name"]))
+                         (VERSION, "wasm", manifest["mod"]["name"]))
         self.assertNotIn("windows_native", guest)
         self.assertEqual(guest["hooks"], [])
         self.assertEqual(len(guest["port_members"]), 6)
@@ -78,6 +79,24 @@ class UnifiedHunts(unittest.TestCase):
         profile = {k: v for k, v in self.catalog.items() if k not in LEGACY}
         profile[MOD] = guest
         self.assertFalse([i for i in scan(profile) if MOD in i["mods"] and i["level"] == "block"])
+
+    def test_effects_stay_local_to_the_unified_guest(self):
+        inputs = load(SOURCE / "inputs.json")
+        assets = {name.removeprefix("assets/vfx/"): digest for name, digest in inputs.items()
+                  if name.startswith("assets/vfx/effects/")}
+        expected = load(SOURCE / "tests/expected-vfx.json")
+        self.assertEqual(assets, {k: v for k, v in expected.items() if k.startswith("effects/")})
+        self.assertEqual(set(expected) - set(assets), {"silver.bin", "frost.bin", "frost.rgba"})
+        self.assertEqual(len(assets), 20)
+        self.assertEqual(sorted(k.split("/")[1] for k in assets if k.endswith(".efkefc")),
+                         list("012345"))
+        for name in assets:
+            local = self.root / MOD / name
+            local.parent.mkdir(parents=True, exist_ok=True)
+            local.touch()
+        row, = preview(self.catalog, folder=self.root, ids=[MOD])["modules"]
+        self.assertEqual(row["files"]["added"], [])
+        self.assertEqual(row["changes"], {})
 
     def test_order_discovery_off_and_selection(self):
         for order in ((MOD, PUB, WEAPON), (WEAPON, PUB, MOD)):
@@ -112,11 +131,12 @@ class UnifiedHunts(unittest.TestCase):
         for other in (None, (win["entry"], "0"), ("other.dll", entry[1])):
             self.assertIs(installed_build(original, other), original)
         self.assertEqual((original["kind"], original["version"]), ("wasm", "0.8.0"))
-        self.assertEqual(self.combined()["version"], "1.0.0")
+        self.assertEqual(self.combined()["version"], VERSION)
 
     def test_wrong_build_is_never_promoted(self):
-        for change in ("version = 1.0.1", "version = 0.8.0", "wasm = shiginryu.wasm", "kind = native",
-                       "game = 1.3.0", "api = 2", "hypnoc-forest = 0.4.0"):
+        for change in ("version = 1.2.1", "version = 1.0.0", "version = 0.8.0",
+                       "wasm = shiginryu.wasm", "kind = native", "game = 1.3.0",
+                       "api = 2", "hypnoc-forest = 0.4.0"):
             key = change.partition(" = ")[0]
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.install(MOD, "\n".join(change if line.startswith(key + " = ") else line
@@ -125,8 +145,8 @@ class UnifiedHunts(unittest.TestCase):
         self.install(MOD, self.ini.replace("kind = wasm", "kind = wasm\nnative = old.dll"))
         with self.assertRaisesRegex(ValueError, "entry or conflicts"):
             self.combined()
-        self.install(MOD, self.ini.replace("version = 1.0.0", "version = v1.0.0"))
-        self.assertEqual(self.combined()["version"], "1.0.0")
+        self.install(MOD, self.ini.replace(f"version = {VERSION}", f"version = v{VERSION}"))
+        self.assertEqual(self.combined()["version"], VERSION)
 
     def test_external_conflict_evidence(self):
         guest = self.combined()
@@ -136,7 +156,7 @@ class UnifiedHunts(unittest.TestCase):
         for order in ((guest, peer), (peer, guest)):
             rows = scan({m["id"]: m for m in order})
             self.assertEqual({i["rule"] for i in rows}, {"id", "arc-entry"})
-            self.assertTrue(all(i["level"] == "block" and MOD + "@1.0.0" in i["key"] for i in rows))
+            self.assertTrue(all(i["level"] == "block" and f"{MOD}@{VERSION}" in i["key"] for i in rows))
 
     def test_invalid_declarations_and_retired_forms(self):
         original = load(ROOT / "mods" / MOD / "mod.json")
@@ -162,7 +182,7 @@ class UnifiedHunts(unittest.TestCase):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.touch()
         row, = preview(self.catalog, folder=self.root, ids=[MOD])["modules"]
-        self.assertEqual((row["catalog_version"], row["changes"]), ("1.0.0", {}))
+        self.assertEqual((row["catalog_version"], row["changes"]), (VERSION, {}))
         self.assertEqual(row["files"], {"added": [], "not_seen": []})
         content = [dict(type=c["type"], id=n) for c in self.combined()["claims"]
                    if c["type"] in {"species", "item", "quest", "map"}
@@ -171,7 +191,7 @@ class UnifiedHunts(unittest.TestCase):
         raw = dict(format="mhguxx-rm-compat", schema=1, platform="windows", launcher="1.1",
                    game="1.4.0", api=1, native_abi=17, hook_stats=False, registrations=[],
                    claims=[], conflicts=[], modules=[
-                       dict(id=MOD, version="1.0.0", state="loaded", order=1, kind="wasm",
+                       dict(id=MOD, version=VERSION, state="loaded", order=1, kind="wasm",
                             hooks_disabled=False, batch="registered", batch_rc=0,
                             accepted_batches=1, notes_incomplete=False, content=content)])
         path = self.root / "capture.json"

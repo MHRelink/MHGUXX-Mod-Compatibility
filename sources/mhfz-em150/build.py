@@ -87,7 +87,7 @@ def build():
     shots=frost.patterns(rows,emd,data)
     assert all(s['clip'] in ids and 0<=s['frame']<data['clips'][s['clip']] and s['delay']>=0 for s in shots)
     cues,audio=frost.emit_sound(q,original,MOD,OUT,data,ids)
-    fx=frost.emit_scene(q,original,MOD,OUT,data,inputs,cues,shots,rows)
+    fx=frost.emit_scene(q,original,MOD,OUT,data,inputs,cues,shots,rows,emd,sdt)
     audit=dict(ai=ai,shots=shots,src=rows,particles=fx,audio=audio,cues=cues)
     (OUT/'combat.json').write_text(json.dumps(audit,separators=(',',':'),allow_nan=False)+'\n')
     # Retain GU's jump solver after an airborne kill. A separate terminal

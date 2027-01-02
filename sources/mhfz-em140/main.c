@@ -24,6 +24,7 @@ typedef struct { uint8_t pos, neg, turn, min_angle, skip_broken, probe; } Macro;
 typedef struct {
     unsigned instance, channels, fury, seed, ticket, phase, follow, pending, runs;
     int angle, turned;
+    FzLock lock;
 } Dragon;
 static Dragon dragons[2];
 
@@ -137,6 +138,7 @@ FZ_THINK(silver)(RmMonsterExchangeV2 *exchange_data) {
     if (view->size!=sizeof *view || view->version!=2 || !f->instance || (flags&RM_MONSTER_REPLICA)) return RM_MONSTER_DEFAULT;
     pose.size=sizeof pose;pose.version=1;pose.flags=0;
     if (rm_monster_pose_v1(&pose)) pose.joint_count=0;
+    fz_fx_camera(&pose);
     trace_hunt(view);
     unsigned zen=f->species==586;
     Dragon *d=&dragons[zen];
@@ -158,6 +160,7 @@ FZ_THINK(silver)(RmMonsterExchangeV2 *exchange_data) {
         request(d,1);
         rm_log(0,RM_STR("em140: active")); sound(f,21);
     }
+    int focus=fz_target(&d->lock,view);
     if (flags&(RM_MONSTER_RETIRED|RM_MONSTER_SUSPEND|RM_MONSTER_SLAIN|RM_MONSTER_AREA_CHANGED|RM_MONSTER_REACTION))
         d->channels=d->pending=d->runs=0;
     if (flags&(RM_MONSTER_RETIRED|RM_MONSTER_SUSPEND|RM_MONSTER_SLAIN)) {
@@ -188,9 +191,14 @@ FZ_THINK(silver)(RmMonsterExchangeV2 *exchange_data) {
     }
     d->channels=f->open_channels;
     if (!(flags&RM_MONSTER_TARGET)) {d->pending=d->runs=0;return RM_MONSTER_DEFAULT;}
+    if (focus==FZ_LOCKED) fz_windup(view,out);
     if (move==1 && (f->sample>=2 || (flags&RM_MONSTER_END))) return select_move(d,view,zen);
     if (d->pending && move>=7 && move<=9) {
-        if (f->sample>=16 && f->delta>0) {
+        if (focus==FZ_LOCKED) {
+            out->flags|=RM_CONTROL_TURN;
+            out->turn_degrees=fz_live_turn(f,out->speed,16,54);
+            d->turned+=units(out->turn_degrees);
+        } else if (f->sample>=16 && f->delta>0 && focus==FZ_ORIGINAL) {
             int total=f->sample>=54 ? d->angle : (int)(d->angle*(f->sample-16)/38);
             out->flags|=RM_CONTROL_TURN; out->turn_degrees=(total-d->turned)*(360.f/65536); d->turned=total;
         }

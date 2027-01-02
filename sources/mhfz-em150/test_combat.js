@@ -76,7 +76,15 @@ const rm={
     return 0
  },
  rm_monster_trace_v1(p,out){
-    const ray=F(p,11);assert.equal(ray[4],ray[7]);assert.equal(ray[6],ray[9]);assert.equal(ray[5]-ray[8],1400);
+    const ray=F(p,11);
+    if(ray[5]===ray[8]){
+        assert(move===130 && sample>=252);
+        assert(Math.abs(Math.hypot(ray[7]-ray[4],ray[9]-ray[6])-7000)<.01);
+        assert.equal(ray[10],0);
+        probes++;
+        return 0;
+    }
+    assert.equal(ray[4],ray[7]);assert.equal(ray[6],ray[9]);assert.equal(ray[5]-ray[8],1400);
     U(out,3)[2]=1;F(out,8).set([ray[4],24,ray[6]],5);probes++;return 0
  },
  rm_monster_action_v1(p){

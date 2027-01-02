@@ -103,7 +103,7 @@ The [asong-hp source](asong-hp/) is maintained here with upstream MIT notices. Q
 
 [任务与登记补丁](../docs/fz-monters/README.md) · [共享构建说明](../shared/fz-monters/README.md) · [GU 稀有度与权重](../shared/fz-monters/src/shared/gu_balance.py)
 
-**[mhfz-em140 1.0.0](../mods/mhfz-em140/mod.json)** 使用[一个 WASM 入口](../shared/fz-monters/src/combat/main.c)链接下表三个控制器，随包附带独立酒馆。与现有武器包共用司银龙素材。安装前移出旧版目录。
+**[mhfz-em140 1.2.0](../mods/mhfz-em140/mod.json)** 使用[一个 WASM 入口](../shared/fz-monters/src/combat/main.c)链接下表三个控制器，支持[怪物自动锁敌和补充特效](../shared/fz-monters/docs/特效还原.md)，随包附带独立酒馆。与现有武器包共用司银龙素材。安装前移出旧版目录。
 
 The [single-WASM build](../shared/fz-monters/tools/package_wasm.py) provides all six hunts under `mhfz-em140`. The following table lists the original component versions.
 

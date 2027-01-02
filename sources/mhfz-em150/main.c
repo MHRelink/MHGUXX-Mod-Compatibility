@@ -55,6 +55,7 @@ FZ_INIT(frost, samples) {
 typedef struct {
     unsigned instance,seed,pending,after,finish,runs,channels,detached;
     float height,angle,turned,fury;
+    FzLock lock;
 } State;
 static State actor;
 
@@ -163,8 +164,10 @@ FZ_THINK(frost)(RmMonsterExchangeV2 *x) {
         request(32);
         rm_log(0,RM_STR("em150: active"));
     }
+    int focus=fz_target(&actor.lock,v);
     pose.size=sizeof pose;pose.version=1;pose.flags=0;
     if(rm_monster_pose_v1(&pose))pose.joint_count=0;
+    fz_fx_camera(&pose);
     trace_hunt(v);
     scene(f);
     hunter_frost(v);
@@ -205,9 +208,14 @@ FZ_THINK(frost)(RmMonsterExchangeV2 *x) {
         actor.pending=actor.after=actor.finish=actor.runs=0;
         return RM_MONSTER_DEFAULT;
     }
+    if(focus==FZ_LOCKED)fz_windup(v,o);
     if(m==7 && (f->sample>=2 || flags&RM_MONSTER_END))return select_move(v);
     if((m==8||m==9) && actor.pending) {
-        if(f->delta>0) {
+        if(focus==FZ_LOCKED) {
+            o->flags|=RM_CONTROL_TURN;
+            o->turn_degrees=fz_live_turn(f,o->speed,10,68);
+            actor.turned+=o->turn_degrees;
+        } else if(f->delta>0 && focus==FZ_ORIGINAL) {
             float desired=actor.angle*clamp((f->sample-10)/58,0,1);
             o->flags|=RM_CONTROL_TURN;o->turn_degrees=clamp(desired-actor.turned,-180,180);
             actor.turned+=o->turn_degrees;

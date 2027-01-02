@@ -1,8 +1,10 @@
-# 边境六项讨伐任务 · FZ Monters 单 WASM 1.0.0
+# 边境六项讨伐任务 · FZ Monters 单 WASM 1.2.0
 
-将一个 ZIP 内的 `mhfz-em140/` 1.0.0 和 `hunt-collections/` 1.3.0 放进 `runtime_mods/`，在 MHGU 1.4.0 的集会酒馆选择「任务柜台 → 旧时代怪物」。三个战斗控制器共同使用[一个 WASM 入口](../../shared/fz-monters/src/combat/main.c)。原版酒馆仍独立加载。凍王龍的「雪山冻王」跟随原版任务 11408 开放。
+将一个 ZIP 内的 `mhfz-em140/` 1.2.0 和 `hunt-collections/` 1.3.0 放进 `runtime_mods/`，在 MHGU 1.4.0 的集会酒馆选择「任务柜台 → 旧时代怪物」。三个战斗控制器共同使用[一个 WASM 入口](../../shared/fz-monters/src/combat/main.c)。原版酒馆仍独立加载。凍王龍的「雪山冻王」跟随原版任务 11408 开放。
 
 **更新前移出旧 `mhfz-em140/`，并停用 `hypnoc-forest`、`mhfz-em150` 和过渡版 `fz-monters`。** 现有 `frontier-five` 2.2.1 通过可选依赖 `mhfz-em140 >=0.8.0` 识别六项任务包中的司银龙素材。武器和 ZX 配方仍归武器包所有。
+
+六只怪物会自动锁定同区猎人，无需开关键，不影响玩家镜头。新版补齐冻王龙的冰墙与落冰、两种司银龙的银池与刃痕，以及三种眠鸟的睡眠雾。兼容宿主可直接绘制主体。额外的冰晶、雾气和飞溅需要在 Relink 开启 Effekseer Vulkan 后端。详见[特效范围与限制](../../shared/fz-monters/docs/特效还原.md)。
 
 [构建说明](../../shared/fz-monters/README.md) · [安装与换版](../../shared/fz-monters/docs/安装与切换.md) · [登记快照](../../catalog/monster-ports.json) · [兼容报告](../../REPORT.md)
 
@@ -71,9 +73,22 @@ python3 -B tools/ports.py ../fz-ports-review
 | 司银龙的激流玉 | 2% | 无 | 1% |
 | 眠鸟的豪嘴 | 5% | 破嘴 30% | 1% |
 
-### 1.0.0 单 WASM 验证
+### 1.2.0 单 WASM 验证
 
 [合并版登记](../../mods/mhfz-em140/mod.json)使用 `unified_wasm` 引用三个版本固定的独立组件。全库扫描和预留沿用原归属，每项只计一次。运行 `python3 -B tools/compat.py --installed 运行模组目录` 时，工具按版本、后端、入口和互斥声明识别合并版，对 166 条资源路径和 12 个怪物与任务 ARC 中的 136 条成员路径做登记冲突检查。实际文件请另用打包校验与 ARC 核对工具比对。只给 `--mods` 且没有安装清单时按独立版计算。F1 快照按版本和后端识别，提供安装目录时还会核对入口。合并版采样增加的内容需要先确认归属，草稿保留各组件原登记。
+
+本次只更新合并版。三个独立版的登记、任务、素材和 ARC 占用不变。使用 [Relink 4671b272](https://github.com/a3905579045-alt/MHGUXX-Relink/tree/4671b27290944e7595393b7e3caafe2c8776b958) 和 217 项本地输入从本库源码重建，ZIP 与本地交付包逐字节相同。SDK 检查为 0 错误、0 警告。联合 WASM 测试覆盖六只怪物和四个猎人槽位，WAMR 执行了 8,914 次回调。
+
+在 Wine 11 下使用独立存档副本、`hunt-collections` 1.3.0 和 `frontier-five` 2.2.1。两种设置都加载 3 个模块、0 失败，ZX 防具配方启用，正常退出。
+
+| 启用顺序 | 宿主实际顺序 | 本次观察 |
+|---|---|---|
+| mhfz-em140 → hunt-collections → frontier-five | 同左 | 酒馆显示 6/6 条任务，G★1 到 G★4 分别为 2、1、1、2 条 |
+| frontier-five → hunt-collections → mhfz-em140 | hunt-collections → mhfz-em140 → frontier-five | 快速进入 11914002，辿异种司银龙锁定猎人，场景提交成功并开始攻击 |
+
+另在 Linux Vulkan 下以正式战斗包单独进入 11915001，确认冻王龙锁定猎人。未测试其他特效模组同时占用播放端口、原生 Windows、Android 真机、实际联机、锻造或完整结算。
+
+### 历史单 WASM 1.0.0 验证
 
 Wine 11 下使用独立存档副本和 `frontier-five` 2.2.1 测试。两种启用顺序均加载三个模块，怪物与武器登记成功，武器识别外部司银龙素材并启用 ZX 配方。酒馆保留七个原挂钩，四个星级分别显示 2、1、1、2 个任务。
 

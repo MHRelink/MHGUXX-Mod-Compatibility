@@ -49,6 +49,9 @@ def build_wasm(stage, relink):
     literal = json.dumps(blob.decode('utf-8'), ensure_ascii=False)
     (out/'registration.h').write_text('static const char content[]='+literal+';\n', encoding='utf-8')
     shutil.copyfile(ROOT/'src/combat/mod.ini', folder/'mod.ini')
+    # Optional Effekseer V1 assets. They are supplementary and the existing
+    # scene path remains available on old hosts.
+    shutil.copytree(ROOT/'assets/vfx/effects', folder/'effects', symlinks=True)
     compile_guest(ROOT/'src/combat/main.c', out, folder/ENTRY, objects=objects, relink=relink)
     return folder.parent, env
 
@@ -89,7 +92,7 @@ def pack(path, runtime, hashes, notice):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--relink', type=Path,
-                        default=os.getenv('RELINK_SOURCE') or ROOT.parent/'MHGUXX-Relink',
+                        default=os.getenv('FZ_RELINK_SOURCE') or os.getenv('RELINK_SOURCE') or ROOT.parent/'MHGUXX-Relink',
                         help='MHGUXX-Relink source checkout with the V2 monster API')
     parser.add_argument('--out', type=Path, default=DEFAULT, help='destination ZIP')
     parser.add_argument('--test', action='store_true', help='exercise the linked guest with Node')

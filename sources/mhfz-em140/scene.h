@@ -3,7 +3,7 @@
 // Timed and moving visual effects are independent of GU attack slots.
 // In particular a short capsule must not kill an emitter's delayed layers.
 enum { FOLLOW=8, JOINT_BASIS=256, GROUND=512, WORLD=1024 };
-typedef struct { const Shot *shot;float p[3],end[3],yaw,age;int fired; } Burst;
+typedef struct { const Shot *shot;float p[3],end[3],yaw,age;int fired,splashed; } Burst;
 typedef struct {
     const Effect *event;
     unsigned route,seed,slot,trail;
@@ -104,8 +104,7 @@ static void volley(Timeline *sc,const RmMonsterFrameV1 *f,const Volley *v,float 
     }
     // The extra aimed blade is conditional on a live hunter in front.
     // Use the local area mask, never an AI target that could be a Palico.
-    world.size=sizeof world;world.version=1;
-    if(rm_monster_world_v1(&world))return;
+    if(!fz_read_world())return;
     Basis m=heading(f->yaw);
     for(unsigned j=0;j<LENGTH(world.hunter);j++)if(world.hunters&(1u<<j)){
         const float *p=world.hunter[j];
@@ -151,20 +150,30 @@ static void trails(Timeline *sc) {
     for(unsigned i=0;i<LENGTH(sc->effect);i++){
         Particle *b=&sc->effect[i];
         if(!b->life||b->age<0||b->age==b->previous)continue;
+        if(b->route==FX_LAND && b->previous<0 && b->age<6)
+            fz_fx_play(FZ_EDGE,b->p,b->yaw,.85f);
         const Route *r=&routes[b->route];
         for(unsigned j=r->child;j<r->child+r->children;j++){
             const Child *c=&children[j];
             emit_children(sc,b,c->delay,c->until,c->period,c->route,c->offset);
         }
-        if(b->trail)emit_children(sc,b,0,b->life,10,b->trail,zero);
+        if(b->trail==FX_SKIM) {
+            // update_14 samples the terrain every fifth 30 Hz tick.
+            // Trail positions remain on the floor when the missile moves.
+            float t=b->previous<0?0:10*(1+(unsigned)(b->previous/10));
+            if(t<=b->age) {
+                float p[3]={b->p[0],ground_y(b->p[0],b->p[1],b->p[2]),b->p[2]};
+                spawn(sc,FX_SKIM,p,b->yaw,b->age-t,0);
+            }
+        } else if(b->trail)emit_children(sc,b,0,b->life,10,b->trail,zero);
         b->previous=b->age;
     }
 }
 static void stationary(Timeline *sc,const Burst *b,const RmMonsterFrameV1 *f) {
     const Shot *s=b->shot;
     if(!s->route)return;
-    if(s->shell==142){
-        // Zenith Z42. The streak and the repeated 1171:6 callbacks use
+    if(s->shell==142 || s->shell==23){
+        // Standard 23 and Zenith Z42. The streak and the repeated 1171:6 callbacks use
         // the same frozen strike point, ahead of joint 22. Don't sample
         // stale coordinates before clip 150 initializes it at 140.
         static const float zero[3]={0,0,0};
@@ -174,8 +183,10 @@ static void stationary(Timeline *sc,const Burst *b,const RmMonsterFrameV1 *f) {
         p[2]+=reach*smooth_sin(f->yaw+90);
         p[1]=ground_y(p[0],f->position[1],p[2]);
         spawn(sc,s->route,p,b->yaw,f->sample-s->frame,0);
+        fz_fx_play(FZ_EDGE,p,b->yaw,1.4f);
         for(unsigned t=s->frame;t<168;t+=10)spawn(sc,FX_TAIL,p,0,f->sample-t,0);
     }else if(s->shell==12){
+        fz_fx_play(FZ_EDGE,b->p,b->yaw,1);
         Particle *p=spawn(sc,s->route,b->p,b->yaw,0,100);
         if(!p)return;
         p->trail=FX_SWEEP;
@@ -187,6 +198,8 @@ static void stationary(Timeline *sc,const Burst *b,const RmMonsterFrameV1 *f) {
         float wait=(s->shell==8||s->shell==131)?s->delay-20.f:0;
         unsigned limit=routes[s->route].life>=900?s->delay+s->life:0;
         spawn(sc,s->route,b->p,b->yaw,-wait,limit);
+        if(s->shell==103 || s->shell==118 || s->shell==124 || s->shell==5 || s->shell==130)
+            fz_fx_play(FZ_SPLASH,b->p,b->yaw,1);
     }
 }
 static int launch(Timeline *scene,Burst *b) {
@@ -207,6 +220,7 @@ static int launch(Timeline *scene,Burst *b) {
         if(p){
             p->slot=slot+1;
             if(r->shell==7)p->trail=FX_COLUMN;
+            if(r->shell==14 || r->shell==145)p->trail=FX_SKIM;
         }
     }
     if(tracing)rm_log(0,fly?"em140: missile":"em140: capsule",14);
@@ -259,7 +273,27 @@ static void run_scene(unsigned zen,const RmMonsterFrameV1 *f,RmMonsterControlV2 
     for(unsigned i=0;i<LENGTH(sc->active);i++) {
         Burst *b=&sc->active[i];if(!b->shot)continue;
         RmMonsterActionStateV1 state={.size=sizeof state,.version=1};
-        if(rm_monster_action_state_v1(i,&state)||state.status!=RM_ACTION_ACTIVE){
+        int rc=rm_monster_action_state_v1(i,&state);
+        unsigned shell=b->shot->shell;
+        int contact=!rc && (state.status==RM_ACTION_TERRAIN || state.status==RM_ACTION_HIT);
+        if(!rc && shell==4 && !b->splashed && (state.status==RM_ACTION_ACTIVE || contact)) {
+            // update_4 freezes a silver pool when the projectile has
+            // travelled 2000 units from the owner. Honor an earlier GU hit.
+            float x=state.end[0]-f->position[0],z=state.end[2]-f->position[2];
+            if(contact || x*x+z*z>=FX_POOL_RANGE*FX_POOL_RANGE) {
+                float p[3]={state.end[0],ground_y(state.end[0],f->position[1],state.end[2]),state.end[2]};
+                spawn(sc,FX_POOL,p,b->yaw,-dt,0);
+                fz_fx_play(FZ_SPLASH,p,b->yaw,1.4f);
+                b->splashed=1;
+            }
+        }
+        if(contact && shell==34 && state.status==RM_ACTION_TERRAIN) {
+            spawn(sc,FX_LAND,state.end,b->yaw,-dt,0);
+            fz_fx_play(FZ_SPLASH,state.end,b->yaw,1);
+        }
+        if(contact && (shell==7 || shell==14 || shell==145 || shell==117))
+            fz_fx_play(FZ_EDGE,state.end,b->yaw,1);
+        if(rc || state.status!=RM_ACTION_ACTIVE){
             if(state.status==RM_ACTION_REJECTED)rm_log(1,RM_STR("em140: live row rejected"));
             if(tracing && state.status==RM_ACTION_HIT)rm_log(0,RM_STR("em140: projectile hit"));
             b->shot=0;continue;
@@ -274,7 +308,7 @@ static void run_scene(unsigned zen,const RmMonsterFrameV1 *f,RmMonsterControlV2 
         const Shot *r=&shots[i];if(r->zen!=zen||r->move!=move||prev>=r->frame||at<r->frame)continue;
         unsigned j=0;while(j<LENGTH(sc->pending)&&sc->pending[j].shot)j++;
         if(j==LENGTH(sc->pending)){rm_log(1,RM_STR("em140: pending full"));break;}
-        Burst *b=&sc->pending[j];b->shot=r;b->age=0;b->fired=0;b->yaw=f->yaw+r->angle;
+        Burst *b=&sc->pending[j];b->shot=r;b->age=0;b->fired=b->splashed=0;b->yaw=f->yaw+r->angle;
         anchor(b->p,f,r->joint,r->offset);
         if(r->shell==124)memcpy(b->p,f->target,sizeof b->p);
         if(!dot(r->velocity,r->velocity))stationary(sc,b,f);

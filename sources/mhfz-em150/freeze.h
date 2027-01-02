@@ -20,6 +20,8 @@ static void frost_transition(unsigned clip,const float *p) {
         frost.effort=10;
         frost.time=240;
         emit(frost_routes[1],p,0,0,0);
+        emit(frost_routes[3],p,0,0,120);
+        fz_fx_play(FZ_RIME,p,0,.65f);
         snow.shell=(Plume){.route=frost_routes[0],.seed=mix(++snow.serial)};
     }
     char note[]="em150: hunter 190";
@@ -114,8 +116,7 @@ static void hunter_frost(const RmMonsterViewV2 *v) {
        sig&RM_HUNTER_COLD_IMMUNE || !v->hunter_hp || !(f->delta>=0 && f->delta<=8)) {
         stop_freeze();frost=(FrostState){0};return;
     }
-    world.size=sizeof world;world.version=1;
-    if(rm_monster_world_v1(&world)||world.instance!=f->instance||world.target_kind!=1||
+    if(!fz_read_world()||world.instance!=f->instance||world.target_kind!=1||
        world.target>=4||!(world.hunters&(1u<<world.target))) {
         stop_freeze();frost=(FrostState){0};return;
     }

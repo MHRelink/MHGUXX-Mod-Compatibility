@@ -233,4 +233,7 @@ def prepare(ai,verified):
     hde,hts,directions,ids=attacks(src,active)
     for seq in combined:
         for r in seq:r['row']=ids.index(r['shell'])
-    return dict(src=src,shots=combined,ids=ids,turns=TURNS,audio=CUES,hits=[],moves=[],volleys=blade_volleys(e)), (hde,hts,directions)
+    pool_range=u16(e,1641408+135*40+34)
+    assert pool_range==2000
+    return dict(src=src,shots=combined,ids=ids,turns=TURNS,audio=CUES,hits=[],moves=[],volleys=blade_volleys(e),
+                pool_range=pool_range), (hde,hts,directions)

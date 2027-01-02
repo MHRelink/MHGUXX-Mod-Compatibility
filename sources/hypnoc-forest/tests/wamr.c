@@ -161,6 +161,8 @@ static void action(wasm_exec_env_t e,uint64_t *a){
     if (p->kind==RM_ACTION_LAUNCH){
         assert(p->data.attack.row==14 && p->data.attack.radius==150);
         launches++;
+    } else if (p->kind==RM_ACTION_TARGET) {
+        assert(!p->slot && p->data.target.mode==RM_TARGET_LOCK && !p->data.target.hunter);
     } else if (p->kind==RM_ACTION_RELOCATE) {
         const RmMonsterExchangeV2 *x=memory(exchange,sizeof *x);
         assert(p->slot==8 && p->data.relocate.species==x->view.base.species);
