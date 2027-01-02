@@ -22,6 +22,12 @@
 --     bundled effect\xr_ax\particles PEL, the official particle-unit calls,
 --     and rm.hook(base+0x32a104, rm.BEFORE) for safe release tracking
 --   * rm.guest_* for the local hunter/part/action fields
+--   * optional rm.shared_get('counter-support-rm.helpers'): the official
+--     host shared store lets counter-support-rm publish its helper actors.
+--     Only this optional binary roster extends the gauge to additional
+--     per-actor states; without the key the original local-player-only path
+--     is unchanged.  Helper passes do not drive FX, sound or the HUD; those
+--     stay owned by the primary local-player state.
 --
 -- The gauge maintains fuel 0..100, accel 0..100, the port's overheat loan
 -- extension, Full Accel state, hit recovery and per-action fuel costs.
@@ -719,6 +725,171 @@ local function new_state(actor)
 end
 
 local state = new_state(0)
+-- Helper integration lives in one table: keeping these values out of the
+-- already nearly full 200-local main chunk is required by Lua 5.4.
+ACCEL_HELPER = ACCEL_HELPER or {}
+local hx = ACCEL_HELPER
+hx.primary_state = state
+hx.helper_states = hx.helper_states or {}
+hx.helper_roster = hx.helper_roster or {}
+hx.helper_roster_at = hx.helper_roster_at or -100000
+hx.helper_roster_sig = hx.helper_roster_sig or ''
+hx.HELPER_KEY = 'counter-support-rm.helpers'
+hx.HELPER_POLL_FRAMES = 30
+hx.HELPER_MAX = 3
+local SPLAYER = 0x1885b58
+hx.SPLAYER_SLOTS = 0x1c
+hx.QUEST_PTR = 0x188ad90
+hx.ACTOR_MODE = 0x13c8
+
+function hx.state_for_actor(actor)
+  if state.active and state.actor == actor then return state end
+  if hx.primary_state.active and hx.primary_state.actor == actor then return hx.primary_state end
+  local st = hx.helper_states[actor]
+  if st and st.active and st.actor == actor then return st end
+  return nil
+end
+
+-- counter-support-rm publishes an optional helper roster through the official
+-- host shared store.  Without that key (or with an invalid/stale roster) the
+-- mod behaves exactly as before: only the primary local hunter has a state.
+-- Binary protocol: a first 16-byte record whose first u32 is `count` (0..3),
+-- followed by `count` 16-byte records {u32 actor,u32 slot,u32 weapon_or_style,
+-- u32 flags}.  For compatibility a bare u32 count prefix followed by the same
+-- records is also accepted.  count=0, a missing key, or a malformed value
+-- disables helpers.
+function hx.read_helper_roster(local_actor)
+  local now = frame_counter
+  if now - hx.helper_roster_at < hx.HELPER_POLL_FRAMES then return end
+  hx.helper_roster_at = now
+  local next_roster = {}
+  local quest, raw = 0, nil
+  local published = 0
+  if local_actor ~= 0 then
+    local qptr = read_u32(base + hx.QUEST_PTR)
+    if qptr > 0x10000 and qptr < 0xeffff000 then
+      quest = read_u32(qptr + 0xe0)
+    end
+    if quest ~= 0 and rm.shared_get then
+      local ok, value = pcall(rm.shared_get, hx.HELPER_KEY)
+      if ok and type(value) == 'string' and #value >= 16 and #value <= 4096 then
+        raw = value
+      end
+    end
+  end
+  if raw then
+    local count = string.unpack('<I4', raw, 1)
+    local first_record = nil
+    if count <= hx.HELPER_MAX then
+      if #raw >= 16 * (count + 1) then
+        first_record = 17
+      elseif count > 0 and #raw >= 4 + 16 * count then
+        first_record = 5
+      end
+    end
+    if first_record then
+      published = count
+      local seen = {}
+      for index = 1, count do
+        local actor, slot, weapon_or_style, flags =
+          string.unpack('<I4I4I4I4', raw, first_record + 16 * (index - 1))
+        if slot >= 0 and slot <= 3 and actor ~= 0 and actor ~= local_actor
+            and not seen[actor] then
+          local sp = read_u32(base + SPLAYER)
+          local slot_actor = sp ~= 0
+            and read_u32(sp + hx.SPLAYER_SLOTS + 4 * slot) or 0
+          if slot_actor == actor and read_u32(actor + hx.ACTOR_MODE) == 0 then
+            seen[actor] = true
+            next_roster[#next_roster + 1] = {
+              actor = actor,
+              slot = slot,
+              weapon_or_style = weapon_or_style,
+              flags = flags,
+            }
+          end
+        end
+      end
+    else
+      log_once('helper-bad-roster:' .. tostring(#raw) .. ':' .. tostring(count),
+        string.format(
+          'accel-axe-gauge: ignored malformed helper roster bytes=%d count=%d',
+          #raw, count))
+    end
+  end
+  local sig = string.format('q%d:p%d:n%d', quest, published, #next_roster)
+  for _, entry in ipairs(next_roster) do
+    sig = sig .. string.format(':%08x@%d', entry.actor, entry.slot)
+  end
+  if sig ~= hx.helper_roster_sig then
+    local had = hx.helper_roster_sig ~= ''
+    hx.helper_roster_sig = sig
+    if had or #next_roster > 0 or published > 0 then
+      rm.log('info', string.format(
+        'accel-axe-gauge: helper roster quest=%d published=%d accepted=%d',
+        quest, published, #next_roster))
+    end
+  end
+  hx.helper_roster = next_roster
+end
+
+-- Optional reverse channel for the helper AI. Counter-support uses it to
+-- withhold fuel-costly patterns before the tank can reach zero/overheat.
+-- No other mod is required: without a reader this publishes nothing unless
+-- counter-support-rm is actually loaded, and the standalone path is unchanged.
+hx.ENERGY_KEY = 'accel-axe-official.helper-energy'
+hx.energy_at = hx.energy_at or -1000
+hx.energy_sig = hx.energy_sig or ''
+function hx.publish_energy()
+  if not rm.shared_set or not rm.mod_loaded then return end
+  local ok_mod, loaded = pcall(rm.mod_loaded, 'counter-support-rm')
+  if not ok_mod or not loaded then return end
+  if frame_counter - hx.energy_at < 15 then return end
+  hx.energy_at = frame_counter
+  local entries = {}
+  for actor, st in pairs(hx.helper_states) do
+    if actor ~= 0 and st and st.active then
+      entries[#entries + 1] = {
+        actor = actor,
+        fuel = st.fuel or 0.0,
+        accel = st.accel or 0.0,
+        overheat = st.overheat or 0.0,
+        flags = (st.full_accel and 1 or 0)
+          | (((st.overburn or 0.0) > 0.0) and 2 or 0),
+      }
+    end
+  end
+  table.sort(entries, function(a, b) return a.actor < b.actor end)
+  local parts = {}
+  for i, e in ipairs(entries) do
+    parts[i] = string.format('%08x:%.1f:%.1f:%.1f:%u',
+      e.actor, e.fuel, e.accel, e.overheat, e.flags)
+  end
+  local sig = tostring(#entries) .. '|' .. table.concat(parts, ',')
+  if sig == hx.energy_sig then return end
+  hx.energy_sig = sig
+  local chunks = { string.pack('<I4I4', 0x41455831, #entries) }
+  for _, e in ipairs(entries) do
+    chunks[#chunks + 1] = string.pack('<I4fffI4',
+      e.actor, e.fuel, e.accel, e.overheat, e.flags)
+  end
+  local ok, err = pcall(rm.shared_set, hx.ENERGY_KEY, table.concat(chunks))
+  if not ok then
+    hx.energy_sig = ''
+    log_once('helper-energy-write-fail',
+      'accel-axe-gauge: helper energy publish failed: ' .. tostring(err))
+  end
+end
+
+-- Temporarily make a per-actor state the legacy `state` view for callbacks
+-- that predate the actor table.  Always restored, including on error.
+function hx.with_active_state(st, fn)
+  local previous = state
+  state = st
+  local results = table.pack(pcall(fn))
+  state = previous
+  if not results[1] then error(results[2]) end
+  return table.unpack(results, 2, results.n)
+end
 
 -- ---------------------------------------------------------------------------
 -- Strong armor.  The host port used GU's in-place guard eligibility
@@ -793,53 +964,61 @@ end
 local function on_strong_armor_eligible(call)
   local actor = rm.call_arg(call, 0)
   if type(actor) ~= 'number' or actor == 0 then return rm.call_next(call) end
-  local rule, move = strong_armor_for_actor(actor)
-  if not rule then return rm.call_next(call) end
-  local angle = rm.call_arg(call, 1)
-  if type(angle) ~= 'number' then angle = read_u16(actor + 12824) end
-  local guardable = actor_guardable(actor, angle & 0xffff, 0x8000)
-  log_once('strong-armor-query:' .. tostring(actor) .. ':' .. tostring(move),
-    string.format(
-      'accel-axe-gauge: STRONG ARMOR QUERY move=%d guardable=%s; in-place all-direction guard policy',
-      move, tostring(guardable)))
-  rm.call_skip(call, guardable and 1 or 0)
+  local st = hx.state_for_actor(actor)
+  if not st or not st.active then return rm.call_next(call) end
+  return hx.with_active_state(st, function()
+    local rule, move = strong_armor_for_actor(actor)
+    if not rule then return rm.call_next(call) end
+    local angle = rm.call_arg(call, 1)
+    if type(angle) ~= 'number' then angle = read_u16(actor + 12824) end
+    local guardable = actor_guardable(actor, angle & 0xffff, 0x8000)
+    log_once('strong-armor-query:' .. tostring(actor) .. ':' .. tostring(move),
+      string.format(
+        'accel-axe-gauge: STRONG ARMOR QUERY move=%d guardable=%s; in-place all-direction guard policy',
+        move, tostring(guardable)))
+    rm.call_skip(call, guardable and 1 or 0)
+  end)
 end
 
 local function on_strong_armor_settle(call)
   local actor = rm.call_arg(call, 0)
   if type(actor) ~= 'number' or actor == 0 then return rm.call_next(call) end
-  local rule, move, frame = strong_armor_for_actor(actor)
-  if not rule then return rm.call_next(call) end
-  local angle = read_u16(actor + 12824)
-  if not actor_guardable(actor, angle, 0x8000) then
-    log_once('strong-armor-rejected:' .. tostring(actor) .. ':' .. tostring(move),
+  local st = hx.state_for_actor(actor)
+  if not st or not st.active then return rm.call_next(call) end
+  return hx.with_active_state(st, function()
+    local rule, move, frame = strong_armor_for_actor(actor)
+    if not rule then return rm.call_next(call) end
+    local angle = read_u16(actor + 12824)
+    if not actor_guardable(actor, angle, 0x8000) then
+      log_once('strong-armor-rejected:' .. tostring(actor) .. ':' .. tostring(move),
+        string.format(
+          'accel-axe-gauge: STRONG ARMOR REJECT move=%d frame=%.1f reason=unguardable',
+          move, frame))
+      rm.call_skip(call, 0)
+      return
+    end
+    local damage_ptr = rm.call_arg(call, 2)
+    local special_ptr = rm.call_arg(call, 3)
+    if type(damage_ptr) ~= 'number' or damage_ptr == 0 then
+      return rm.call_next(call)
+    end
+    local before = read_i32(damage_ptr)
+    local after = 0
+    if before > 0 then
+      after = math.floor((before + math.floor(rule.divisor / 2)) / rule.divisor)
+      if after < 1 then after = 1 end
+    end
+    write_i32(damage_ptr, after)
+    if type(special_ptr) == 'number' and special_ptr ~= 0 then
+      rm.guest_write_bytes(special_ptr, string.char(0))
+    end
+    log_once('strong-armor-hit:' .. tostring(actor) .. ':' .. tostring(move)
+        .. ':' .. tostring(before) .. ':' .. tostring(after),
       string.format(
-        'accel-axe-gauge: STRONG ARMOR REJECT move=%d frame=%.1f reason=unguardable',
-        move, frame))
-    rm.call_skip(call, 0)
-    return
-  end
-  local damage_ptr = rm.call_arg(call, 2)
-  local special_ptr = rm.call_arg(call, 3)
-  if type(damage_ptr) ~= 'number' or damage_ptr == 0 then
-    return rm.call_next(call)
-  end
-  local before = read_i32(damage_ptr)
-  local after = 0
-  if before > 0 then
-    after = math.floor((before + math.floor(rule.divisor / 2)) / rule.divisor)
-    if after < 1 then after = 1 end
-  end
-  write_i32(damage_ptr, after)
-  if type(special_ptr) == 'number' and special_ptr ~= 0 then
-    rm.guest_write_bytes(special_ptr, string.char(0))
-  end
-  log_once('strong-armor-hit:' .. tostring(actor) .. ':' .. tostring(move)
-      .. ':' .. tostring(before) .. ':' .. tostring(after),
-    string.format(
-      'accel-axe-gauge: STRONG ARMOR HIT move=%d frame=%.1f divisor=%d damage=%d->%d stamina_sharpness=skipped',
-      move, frame, rule.divisor, before, after))
-  rm.call_skip(call, 1)
+        'accel-axe-gauge: STRONG ARMOR HIT move=%d frame=%.1f divisor=%d damage=%d->%d stamina_sharpness=skipped',
+        move, frame, rule.divisor, before, after))
+    rm.call_skip(call, 1)
+  end)
 end
 
   local eligible_handle, eligible_err = rm.hook(
@@ -1664,31 +1843,34 @@ local function attack_action(g)
 end
 
 local function on_damage(call)
-  if not state.active or state.actor == 0 then return end
   local h = rm.hit_context and rm.hit_context(call) or nil
   if not h then return end
-  if h.attacker ~= state.actor then return end
-  if type(h.damage) ~= 'number' or h.damage <= 0 then return end
-  if not state.move then return end
+  local st = hx.state_for_actor(h.attacker)
+  if not st or not st.active then return end
+  return hx.with_active_state(st, function()
+    if h.attacker ~= state.actor then return end
+    if type(h.damage) ~= 'number' or h.damage <= 0 then return end
+    if not state.move then return end
 
-  local bonus = state.full_accel and attack_bonus_pct(state) or 0
-  if AIR_ATTACKS[state.move] then
-    bonus = bonus + (state.air_charge_bonus_pct or 0)
-  end
-  local mult = state.attack_mult_pct or 100
-  if bonus > 0 or mult ~= 100 then
-    local raw = tonumber(rm.call_arg(call, 2)) or 0
-    if raw > 0 then
-      -- Full Accel bonus and the charge-release multiplier combine.
-      local scaled = math.floor(raw * (100 + bonus) * mult / 10000)
-      if scaled < 1 then scaled = 1 end
-      rm.call_set_arg(call, 2, scaled)
+    local bonus = state.full_accel and attack_bonus_pct(state) or 0
+    if AIR_ATTACKS[state.move] then
+      bonus = bonus + (state.air_charge_bonus_pct or 0)
     end
-  end
+    local mult = state.attack_mult_pct or 100
+    if bonus > 0 or mult ~= 100 then
+      local raw = tonumber(rm.call_arg(call, 2)) or 0
+      if raw > 0 then
+        -- Full Accel bonus and the charge-release multiplier combine.
+        local scaled = math.floor(raw * (100 + bonus) * mult / 10000)
+        if scaled < 1 then scaled = 1 end
+        rm.call_set_arg(call, 2, scaled)
+      end
+    end
 
-  if state.move == 30 then
-    state.air_slash_hit = true
-  end
+    if state.move == 30 then
+      state.air_slash_hit = true
+    end
+  end)
 end
 
 -- Successful contacts report one game.hit call per resolved target hit.  The
@@ -1697,34 +1879,37 @@ end
 -- still be rewritten), so the meter follows the contact timing while all
 -- damage multipliers stay on the damage callback.
 local function on_contact(call)
-  if not state.active or state.actor == 0 then return end
   local contact = rm.call_arg(call, 1)
   if type(contact) ~= 'number' or contact == 0 then return end
-  if read_u32(contact + 12) ~= state.actor then return end
-  -- The MHXR HIT rows carry 0xFE in two GU hit-class bytes:
-  --   attack+0x52 = hit-impact VFX class.  GU treats 0 and 0xFE as
-  --                 "no native hit effect" and rejects the contact before
-  --                 its hit-impact effect dispatcher runs; that dispatcher
-  --                 also records GU's native critical-hit marker.
-  --   attack+0x55 = hit-impact SE class.  GU's native hit-SE dispatcher
-  --                 accepts only 0..0x13 and returns silently for 0xFE.
-  -- Restore the stock cutting classes for our own direct melee contacts.
-  -- GU still decides affinity, critical hits and every native hit VFX/SE.
-  if read_u8(contact + 0x52) == 0xFE
-      and read_u8(contact + 0x6d) == 1
-      and read_u8(contact + 0x10) == 0 then
-    rm.guest_write_bytes(contact + 0x52, string.pack('<I2', 2))
-    log_once('hit_effect_class',
-      'accel-axe-gauge: restored GU native hit effect class 0xfe -> 2')
-    if read_u8(contact + 0x55) == 0xFE then
-      rm.guest_write_bytes(contact + 0x55, string.pack('<I1', 0))
-      log_once('hit_se_class',
-        'accel-axe-gauge: restored GU native hit sound class 0xfe -> 0')
+  local st = hx.state_for_actor(read_u32(contact + 12))
+  if not st or not st.active then return end
+  return hx.with_active_state(st, function()
+    if read_u32(contact + 12) ~= state.actor then return end
+    -- The MHXR HIT rows carry 0xFE in two GU hit-class bytes:
+    --   attack+0x52 = hit-impact VFX class.  GU treats 0 and 0xFE as
+    --                 "no native hit effect" and rejects the contact before
+    --                 its hit-impact effect dispatcher runs; that dispatcher
+    --                 also records GU's native critical-hit marker.
+    --   attack+0x55 = hit-impact SE class.  GU's native hit-SE dispatcher
+    --                 accepts only 0..0x13 and returns silently for 0xFE.
+    -- Restore the stock cutting classes for our own direct melee contacts.
+    -- GU still decides affinity, critical hits and every native hit VFX/SE.
+    if read_u8(contact + 0x52) == 0xFE
+        and read_u8(contact + 0x6d) == 1
+        and read_u8(contact + 0x10) == 0 then
+      rm.guest_write_bytes(contact + 0x52, string.pack('<I2', 2))
+      log_once('hit_effect_class',
+        'accel-axe-gauge: restored GU native hit effect class 0xfe -> 2')
+      if read_u8(contact + 0x55) == 0xFE then
+        rm.guest_write_bytes(contact + 0x55, string.pack('<I1', 0))
+        log_once('hit_se_class',
+          'accel-axe-gauge: restored GU native hit sound class 0xfe -> 0')
+      end
     end
-  end
-  if not state.move or not attack_action(state) then return end
-  local gain_fuel, gain_accel = state.hit_fuel, state.hit_accel
-  gain_on_hit(state, gain_fuel, gain_accel)
+    if not state.move or not attack_action(state) then return end
+    local gain_fuel, gain_accel = state.hit_fuel, state.hit_accel
+    gain_on_hit(state, gain_fuel, gain_accel)
+  end)
 end
 
 -- The closest official post-hit stage: the whole GU
@@ -2087,8 +2272,44 @@ end
 
 start_content_move = function(actor, move, kind, flags)
   if not rm.guest_call then return false end
+  -- Offline helper actors live in the quest party without the local-control
+  -- bit. GU accepts a content action entered from a stock idle state for the
+  -- local hunter, but reverts it on the following tick for a party actor.
+  -- Hold the bit only for the action-entry call (as the helper host's input
+  -- bridge already does for pad/move calls), then restore it immediately.
+  -- The primary local hunter already has the bit and is never changed.
+  local local_word = read_u32(actor + 0x13cc)
+  local helper_entry = (local_word & 1) == 0
+  -- Safety net for an offline helper driven by counter-support-rm.  The
+  -- helper AI already withholds fuel-costly patterns from its telemetry
+  -- (with a reserve), so this normally never fires.  It protects the tank
+  -- against a stale telemetry sample or an unexpected derivation reaching
+  -- the action entry: never let a helper start an action whose entry cost
+  -- could exhaust the remaining fuel and overheat, and never start another
+  -- paid action while overheated.  The local player's path is unchanged.
+  if helper_entry and state and state.active and state.actor == actor then
+    local need = (ACTION_COST[logic_move_of(move)] or 0.0)
+      + (MOBILITY_COST[move] or 0.0)
+    if need > 0.0 then
+      local fuel = state.fuel or 0.0
+      local overheat = state.overheat or 0.0
+      if overheat > 0.0 or fuel + 0.001 < need + 2.0 then
+        local key = 'helper-fuel-guard:' .. tostring(move) .. ':' .. tostring(kind)
+        if state.gate_log_key ~= key or frame_counter - state.gate_log_frame >= 30 then
+          state.gate_log_key = key
+          state.gate_log_frame = frame_counter
+          rm.log('info', string.format(
+            'accel-axe-gauge: HELPER FUEL GUARD withheld %s move=%d fuel=%.1f need=%.1f overheat=%.1f actor=%08x',
+            tostring(kind), move, fuel, need, overheat, actor))
+        end
+        return false
+      end
+    end
+  end
+  if helper_entry then write_u32(actor + 0x13cc, local_word | 1) end
   local ok = pcall(rm.guest_call, base + 0x2ab670, actor, 0x10,
     0x8000 + move, flags or 0)
+  if helper_entry then write_u32(actor + 0x13cc, local_word) end
   local g2, a2 = read_actor(actor)
   local started = ok and g2 == 0x10 and a2 == 0x8000 + move
   if started then
@@ -3928,27 +4149,7 @@ end
 
 local art_request, art_poll
 
-local function update(dt)
-  frame_counter = frame_counter + 1
-  art_poll()
-  if fx then fx.poll() end
-  if sfx then sfx.poll() end
-  local actor = find_local_actor()
-  if actor == 0 or not is_accel_actor(actor) then
-    state.active = false
-    state.actor = 0
-    state.air_dash_limit_lockout = false
-    state.air_r_buffer = false
-    state.ledge_air_attack = nil
-    local shared = rawget(_G, 'ACCEL_AXE_SHARED')
-    if type(shared) == 'table' then
-      shared.actor = 0
-      shared.full_accel = false
-      shared.overheat = false
-    end
-    if fx then fx.stop_all() end
-    return
-  end
+local function update_actor(actor, dt, is_helper)
   local group, action_no, frame, drawn, move = read_actor(actor)
 
   if state.actor ~= actor then
@@ -3956,20 +4157,20 @@ local function update(dt)
     state = new_state(actor)
     state.active = true
     rm.log('info', string.format(
-      'accel-axe-gauge: init actor=%08x fuel=100 accel=0 skill=%d',
-      actor, state.charge_skill))
+      'accel-axe-gauge: init actor=%08x fuel=100 accel=0 skill=%d%s',
+      actor, state.charge_skill, is_helper and ' helper' or ''))
   end
   state.active = true
   state.air_prev_vy = state.air_vy or 0.0
   state.air_vy = read_f32(actor + 4116)
-  art_request()
+  if not is_helper then art_request() end
   if fx then fx.prepare() end
   state.group = group
   state.action_no = action_no
   local previous_frame = state.frame
   state.frame = frame
   state.drawn = drawn
-  sync_shared_state(state)
+  if not is_helper then sync_shared_state(state) end
 
   -- The native 1:6 transition owns the roll action, but its direct entry
   -- always requests the forward clip.  Re-issue the chosen authored clip at
@@ -4168,6 +4369,80 @@ local function update(dt)
     if frame >= 96.0 and frame < 118.0 then rate = rate * 0.85 end
   end
   set_motion_rate(actor, rate)
+end
+
+local function update(dt)
+  frame_counter = frame_counter + 1
+  art_poll()
+  if fx then fx.poll() end
+  if sfx then sfx.poll() end
+  local actor = find_local_actor()
+  state = hx.primary_state
+  if actor == 0 or not is_accel_actor(actor) then
+    state.active = false
+    state.actor = 0
+    state.air_dash_limit_lockout = false
+    state.air_r_buffer = false
+    state.ledge_air_attack = nil
+    local shared = rawget(_G, 'ACCEL_AXE_SHARED')
+    if type(shared) == 'table' then
+      shared.actor = 0
+      shared.full_accel = false
+      shared.overheat = false
+    end
+    if fx then fx.stop_all() end
+  else
+    update_actor(actor, dt, false)
+    hx.primary_state = state
+  end
+
+  -- Helper extension.  No helper state is created unless the optional roster
+  -- key names a live helper slot in the current quest and that actor really
+  -- carries the Accel Axe.  Sound/FX modules are local-player singletons, so
+  -- they are disabled for the helper pass to keep the primary presentation
+  -- untouched.
+  state = hx.primary_state
+  hx.read_helper_roster(actor)
+  local keep = {}
+  for _, entry in ipairs(hx.helper_roster) do
+    local helper_actor = entry.actor
+    if helper_actor ~= actor then
+      local is_accel_ok, is_accel = pcall(is_accel_actor, helper_actor)
+      if is_accel_ok and is_accel then
+        keep[helper_actor] = true
+        local helper_state = hx.helper_states[helper_actor]
+        if not helper_state then
+          helper_state = new_state(helper_actor)
+          hx.helper_states[helper_actor] = helper_state
+          rm.log('info', string.format(
+            'accel-axe-gauge: helper init actor=%08x slot=%d skill=%d',
+            helper_actor, entry.slot, helper_state.charge_skill))
+        end
+        local saved_fx, saved_sfx = fx, sfx
+        fx, sfx = nil, nil
+        state = helper_state
+        local ok, err = pcall(update_actor, helper_actor, dt, true)
+        if not ok then
+          log_once('helper-update-fail:' .. tostring(helper_actor) .. ':' .. tostring(err),
+            'accel-axe-gauge: helper update failed actor=' .. tostring(helper_actor)
+              .. ': ' .. tostring(err))
+          state.active = false
+          hx.helper_states[helper_actor] = nil
+        else
+          hx.helper_states[helper_actor] = state
+        end
+        fx, sfx = saved_fx, saved_sfx
+      end
+    end
+  end
+  for helper_actor, helper_state in pairs(hx.helper_states) do
+    if not keep[helper_actor] then
+      helper_state.active = false
+      hx.helper_states[helper_actor] = nil
+    end
+  end
+  hx.publish_energy()
+  state = hx.primary_state
 end
 
 -- Foreground energy gauge.
@@ -4404,50 +4679,53 @@ do
 -- The closest official post-hit stage: the whole
     -- GU hit function has completed, so its own resolution cannot overwrite
     -- the mount value.  arg1 is the contact (owner at +12), arg2 the target.
-    if not state.active or state.actor == 0 then return end
-    if state.move ~= 30 and state.move ~= 31 then return end
     local contact = rm.call_arg(call, 1)
     if type(contact) ~= 'number' or contact == 0 then return end
-    if read_u32(contact + 12) ~= state.actor then return end
+    local st = hx.state_for_actor(read_u32(contact + 12))
+    if not st or not st.active then return end
     local target = rm.call_arg(call, 2)
     if type(target) ~= 'number' or target == 0 then return end
-    if not rm.guest_call then return end
-  local tag = state.dash_fall_mount_val or 48
-    for i, offset in ipairs({ 0x81558, 0x813e0, 0x80ef8 }) do
-      local ok, value = pcall(rm.guest_call, base + offset, target)
-      if not ok or type(value) ~= 'number' or value ~= 0 then
+    return hx.with_active_state(st, function()
+      if state.move ~= 30 and state.move ~= 31 then return end
+      if read_u32(contact + 12) ~= state.actor then return end
+      if not rm.guest_call then return end
+      local tag = state.dash_fall_mount_val or 48
+      for i, offset in ipairs({ 0x81558, 0x813e0, 0x80ef8 }) do
+        local ok, value = pcall(rm.guest_call, base + offset, target)
+        if not ok or type(value) ~= 'number' or value ~= 0 then
+          rm.log('info', string.format(
+            'accel-axe-gauge: MOUNT skip move=%d tag=%d reason=predicate%d target=%08x',
+            state.move, tag, i, target))
+          return
+        end
+      end
+      -- The custom weapon type has no actor effect bank, so no native yellow
+      -- flash is requested.  Only the simulation owner queues mount buildup.
+      if read_u8(target + 29728) == 0 then
         rm.log('info', string.format(
-          'accel-axe-gauge: MOUNT skip move=%d tag=%d reason=predicate%d target=%08x',
-          state.move, tag, i, target))
+          'accel-axe-gauge: MOUNT visual-only move=%d tag=%d target=%08x',
+          state.move, tag, target))
         return
       end
-    end
-    -- The custom weapon type has no actor effect bank, so no native yellow
-    -- flash is requested.  Only the simulation owner queues mount buildup.
-    if read_u8(target + 29728) == 0 then
+      local status = read_u32(target + 5160)
+      if status == 0 then
+        rm.log('info', string.format(
+          'accel-axe-gauge: MOUNT no-status move=%d tag=%d target=%08x',
+          state.move, tag, target))
+        return
+      end
+      local rider = read_u8(state.actor + 0x1051)
+      local before = read_i16(status + 0x4da)
+      local after = math.min(32767, before + tag)
+      rm.guest_write_bytes(status + 0x4da, string.pack('<i2', after))
+      if read_u8(status + 0x4e5) == 0xff then
+        rm.guest_write_bytes(status + 0x4e5, string.char(rider))
+      end
+      rm.guest_write_bytes(target + 0x1432, string.char(rider))
       rm.log('info', string.format(
-        'accel-axe-gauge: MOUNT visual-only move=%d tag=%d target=%08x',
-        state.move, tag, target))
-      return
-    end
-    local status = read_u32(target + 5160)
-    if status == 0 then
-      rm.log('info', string.format(
-        'accel-axe-gauge: MOUNT no-status move=%d tag=%d target=%08x',
-        state.move, tag, target))
-      return
-    end
-    local rider = read_u8(state.actor + 0x1051)
-    local before = read_i16(status + 0x4da)
-    local after = math.min(32767, before + tag)
-    rm.guest_write_bytes(status + 0x4da, string.pack('<i2', after))
-    if read_u8(status + 0x4e5) == 0xff then
-      rm.guest_write_bytes(status + 0x4e5, string.char(rider))
-    end
-    rm.guest_write_bytes(target + 0x1432, string.char(rider))
-    rm.log('info', string.format(
-      'accel-axe-gauge: MOUNT move=%d tag=%d buildup=%d->%d rider=%d target=%08x',
-      state.move, tag, before, after, rider, target))
+        'accel-axe-gauge: MOUNT move=%d tag=%d buildup=%d->%d rider=%d target=%08x',
+        state.move, tag, before, after, rider, target))
+    end)
   end)
   if not mount_handle then
     rm.log('error', 'accel-axe-gauge: game.hit AFTER hook failed: ' ..
@@ -4460,44 +4738,48 @@ end
 -- rejected input never starts the action and is never charged.
 local function on_action_change(call)
   local actor = rm.call_arg(call, 0)
-  local group = rm.call_arg(call, 1)
-  local slot = rm.call_arg(call, 2)
-  -- GU consumes B before this host-frame controller sees the native bank.
-  -- Without a pre-GU input filter, holding R while pressing B therefore
-  -- starts the stock roll first and only then queues our Jet Jump.  Vet that
-  -- exact transition at the public action entry: when the live raw chord is
-  -- R+B, suppress the roll and let controller_frame start the jump this
-  -- same host frame.  Plain B still reaches GU's roll untouched.
-  if state.active and state.drawn and actor == state.actor
-      and group == 1 and slot == 6 then
-    local pad = read_pad(actor)
-    if (pad.r_down or pad.r_p) and (pad.b_down or pad.b_p) then
-      rm.call_skip(call, 0)
-      rm.log('info',
-        'accel-axe-gauge: intercepted native roll for R+B -> Jet Jump')
-      return
-    end
-  end
-  if group == 0x10 and slot >= 0x8000 and slot <= 0x80ff
-      and state.active and actor == state.actor then
-    local move = slot - 0x8000
-    local reason = gate_denial(move, state.move)
-    if reason then
-      rm.call_skip(call, 0)
-      local gate_key = tostring(move) .. ':' .. reason
-      if state.gate_log_key ~= gate_key
-          or frame_counter - state.gate_log_frame >= 30 then
-        state.gate_log_key = gate_key
-        state.gate_log_frame = frame_counter
-        rm.log('info', string.format(
-          'accel-axe-gauge: GATE DENIED action=%d fuel=%.1f accel=%.1f full=%s overheat=%.0f reason=%s',
-          move, state.fuel, state.accel, tostring(state.full_accel),
-          state.overheat, reason))
+  local st = hx.state_for_actor(actor)
+  if not st or not st.active then return rm.call_next(call) end
+  return hx.with_active_state(st, function()
+    local group = rm.call_arg(call, 1)
+    local slot = rm.call_arg(call, 2)
+    -- GU consumes B before this host-frame controller sees the native bank.
+    -- Without a pre-GU input filter, holding R while pressing B therefore
+    -- starts the stock roll first and only then queues our Jet Jump.  Vet that
+    -- exact transition at the public action entry: when the live raw chord is
+    -- R+B, suppress the roll and let controller_frame start the jump this
+    -- same host frame.  Plain B still reaches GU's roll untouched.
+    if state.active and state.drawn and actor == state.actor
+        and group == 1 and slot == 6 then
+      local pad = read_pad(actor)
+      if (pad.r_down or pad.r_p) and (pad.b_down or pad.b_p) then
+        rm.call_skip(call, 0)
+        rm.log('info',
+          'accel-axe-gauge: intercepted native roll for R+B -> Jet Jump')
+        return
       end
-      return
     end
-  end
-  rm.call_next(call)
+    if group == 0x10 and slot >= 0x8000 and slot <= 0x80ff
+        and state.active and actor == state.actor then
+      local move = slot - 0x8000
+      local reason = gate_denial(move, state.move)
+      if reason then
+        rm.call_skip(call, 0)
+        local gate_key = tostring(move) .. ':' .. reason
+        if state.gate_log_key ~= gate_key
+            or frame_counter - state.gate_log_frame >= 30 then
+          state.gate_log_key = gate_key
+          state.gate_log_frame = frame_counter
+          rm.log('info', string.format(
+            'accel-axe-gauge: GATE DENIED action=%d fuel=%.1f accel=%.1f full=%s overheat=%.0f reason=%s',
+            move, state.fuel, state.accel, tostring(state.full_accel),
+            state.overheat, reason))
+        end
+        return
+      end
+    end
+    rm.call_next(call)
+  end)
 end
 
 local change_handle, change_err = rm.hook(base + 0x2ab670, rm.AROUND, 0, on_action_change)
@@ -4518,6 +4800,9 @@ end
 local airborne_dispatch_handle, airborne_dispatch_err = rm.hook(
   base + 0x282da8, rm.AROUND, 1000, function(call)
     local actor = rm.call_arg(call, 0)
+    local st = hx.state_for_actor(actor)
+    if not st or not st.active then return rm.call_next(call) end
+    return hx.with_active_state(st, function()
     local restore_pressed = nil
     if state.active and actor == state.actor then
       local g, a = read_u16(actor + ACTOR_ACTION), read_u16(actor + ACTOR_ACTION_NO)
@@ -4670,6 +4955,7 @@ local airborne_dispatch_handle, airborne_dispatch_err = rm.hook(
         string.pack('<H', restore_pressed))
     end
     return result
+    end)
   end)
 if not airborne_dispatch_handle then
   rm.log('info', 'accel-axe-gauge: airborne dispatch guard unavailable: '
@@ -4688,19 +4974,23 @@ end
 local function on_actor_integrate(call)
   local actor = rm.call_arg(call, 0)
   if type(actor) ~= 'number' or actor == 0 then return end
-  if not state.active or actor ~= state.actor or state.move ~= 30 then return end
-  if state.air_inherit_vy == nil or not state.air_inherit_pending then return end
-  local vy = read_f32(actor + 4116)
-  if math.abs(vy) < 0.05 then
-    rm.guest_write_bytes(actor + 4116,
-      string.pack('<f', state.air_inherit_vy))
-    state.air_inherit_pending = false
-    if math.abs(state.air_inherit_vy) >= 0.05 then
-      rm.log('info', string.format(
-        'accel-axe-gauge: AIR_INHERIT injected vy=%.2f actor=%08x',
-        state.air_inherit_vy, actor))
+  local st = hx.state_for_actor(actor)
+  if not st or not st.active then return end
+  return hx.with_active_state(st, function()
+    if actor ~= state.actor or state.move ~= 30 then return end
+    if state.air_inherit_vy == nil or not state.air_inherit_pending then return end
+    local vy = read_f32(actor + 4116)
+    if math.abs(vy) < 0.05 then
+      rm.guest_write_bytes(actor + 4116,
+        string.pack('<f', state.air_inherit_vy))
+      state.air_inherit_pending = false
+      if math.abs(state.air_inherit_vy) >= 0.05 then
+        rm.log('info', string.format(
+          'accel-axe-gauge: AIR_INHERIT injected vy=%.2f actor=%08x',
+          state.air_inherit_vy, actor))
+      end
     end
-  end
+  end)
 end
 local air_integrate_handle, air_integrate_err = rm.hook(
   base + 0x539f4c, rm.BEFORE, 0, on_actor_integrate)
@@ -4728,8 +5018,11 @@ end
 do
   local handle, err = rm.hook(base + 0x539f4c, rm.AROUND, 0, function(call)
     local actor = rm.call_arg(call, 0)
-    if type(actor) ~= 'number' or actor == 0 or not state.active
-        or actor ~= state.actor
+    if type(actor) ~= 'number' or actor == 0 then return rm.call_next(call) end
+    local st = hx.state_for_actor(actor)
+    if not st or not st.active then return rm.call_next(call) end
+    return hx.with_active_state(st, function()
+    if actor ~= state.actor
         or (state.move ~= 26 and state.move ~= 110) then
       return rm.call_next(call)
     end
@@ -4781,6 +5074,7 @@ do
         segment, frame, y, new_vy, forward, read_u16(actor + 4076) or 0))
     end
     return result
+    end)
   end)
   if not handle then
     rm.log('info', 'accel-axe-gauge: Air Dash movement hook unavailable: '

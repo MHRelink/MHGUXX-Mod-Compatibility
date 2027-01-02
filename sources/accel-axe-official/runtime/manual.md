@@ -29,7 +29,7 @@ Full Accel中{X}+{A}	Spinning Burst（消耗整条 Full Accel）
 特殊攻击键	爆速满/Full Accel 中发动或关闭
 
 【喷射冲刺与Dash Charge】
-同向双推{ANALOG}	Jet Dash
+同向双推{ANALOG}	Jet Dash（冲刺中推{ANALOG}可调整方向，与喷射起跳相同）
 长按{R}+双推{ANALOG}	蓄力冲刺
 喷射冲刺中按{R}	Pivot 变向（消耗 4 机动燃料）
 蓄力冲刺中按{R}	蓄力冲刺斩（附带后续强化）

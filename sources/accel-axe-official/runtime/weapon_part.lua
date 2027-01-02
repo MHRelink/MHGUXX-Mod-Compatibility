@@ -31,9 +31,12 @@ local ACTOR_PRIMARY = 9120
 local ACTOR_SECONDARY = 9124
 local ACTOR_ACTION = 0x2506
 local ACTOR_ACTION_NO = 0x250a
+local ACTOR_TOWN_IDLE = 0x03e8
 local ACTOR_FRAME = 1280
 local ACTOR_FRAME_END = 1284
 local ACTOR_DRAWN = 10057
+local ACTOR_SHEATH_1 = 0x4b5
+local ACTOR_SHEATH_2 = 0x114c
 local ACTOR_EQUIPMENT = 5060
 local ACTOR_IDLE_BLEND = 4340
 local ACTOR_MOTION_RATE = 5296
@@ -121,6 +124,30 @@ end
 local function hunter_is_female(actor)
   local equipment = rm.guest_read_u32(actor + ACTOR_EQUIPMENT) or 0
   return equipment ~= 0 and u8(equipment + 1240) == 1
+end
+
+-- Visiting the older villages (Yukumo, Pokke, Kokoto) can leave PL_FLAGS bit
+-- 0 set after the town transition even though the actor is already in the
+-- sheathed idle (1:1000).  The game's separate weapon-visible bytes say fully
+-- stowed in that state: +0x4b5 = 0 and +0x114c = 0.  Genuine drawn states keep
+-- at least one of those two bytes non-zero (the host probe measured 5/1 for a
+-- stock Hammer; this Accel Axe style shows 15/0 while drawn).  Use the pair to
+-- decide the pose, so a stale logical bit cannot hold the axe in one hand
+-- while the hunter is sheathed.
+local function actor_pose_drawn(flags, actor)
+  -- 1:1000 is GU's sheathed town idle.  On a slower startup the display
+  -- bytes can themselves still contain transient non-zero values during the
+  -- first frames in that action, so the display-byte guard alone can attach
+  -- the axe to the left hand briefly.  Trust the action itself here: this
+  -- idle is sheathed regardless of any stale actor bytes.
+  if (u16(actor + ACTOR_ACTION) or 0) == 1
+      and (u16(actor + ACTOR_ACTION_NO) or 0) == ACTOR_TOWN_IDLE then
+    return false
+  end
+  if (flags % 2) == 0 then return false end
+  local sheath1 = u8(actor + ACTOR_SHEATH_1) or 0
+  local sheath2 = u8(actor + ACTOR_SHEATH_2) or 0
+  return sheath1 ~= 0 or sheath2 ~= 0
 end
 
 local function apply_socket(part, actor, socket)
@@ -618,9 +645,10 @@ local native_request_handle, native_request_err = rm.hook(
     local actor = rm.call_arg(call, 0)
     local info = hunter_maps[actor]
     if not info then return end
-    local request = rm.call_arg(call, 2)
-    local flags = u8(actor + ACTOR_DRAWN) or 0
-    local slot
+  local request = rm.call_arg(call, 2)
+  local flags = u8(actor + ACTOR_DRAWN) or 0
+  local pose_drawn = actor_pose_drawn(flags, actor)
+  local slot
     if request == 5001 then
       slot = info.idle
     elseif request == 5004 then
@@ -632,13 +660,13 @@ local native_request_handle, native_request_err = rm.hook(
     elseif request == 5009 then
       slot = info.moving
     elseif request == 5012 then
-      if (flags & 1) == 0 then return end
+      if not pose_drawn then return end
       slot = info.roll_left
     elseif request == 5013 then
-      if (flags & 1) == 0 then return end
+      if not pose_drawn then return end
       slot = info.roll_right
     elseif request == 28 then
-      if (flags & 1) == 0 then return end
+      if not pose_drawn then return end
       local group = u16(actor + ACTOR_ACTION) or 0
       local action = u16(actor + ACTOR_ACTION_NO) or 0
       if group ~= 1 or action ~= 6 then return end
@@ -661,7 +689,7 @@ local native_request_handle, native_request_err = rm.hook(
     -- Idle/walk are drawn-locomotion choices only.  Draw and the two
     -- sheathe requests must be substituted before GU changes the drawn bit,
     -- otherwise the default body clip is already committed.
-    if (request == 5001 or request == 5004) and (flags & 1) == 0 then
+    if (request == 5001 or request == 5004) and not pose_drawn then
       return
     end
     local mapped = info.bank * 1000 + slot
@@ -989,7 +1017,7 @@ local function on_part_update(call)
   local act_no = u16(actor + ACTOR_ACTION_NO) or 0
   local frame = f32(actor + ACTOR_FRAME) or 0.0
   local flags = u8(actor + ACTOR_DRAWN) or 0
-  local drawn = (flags % 2) == 1
+  local drawn = actor_pose_drawn(flags, actor)
   local move = nil
   if act == 0x10 and act_no >= 0x8000 then move = act_no - 0x8000 end
   local previous = previous_action[actor]

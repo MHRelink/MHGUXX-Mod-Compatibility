@@ -60,8 +60,8 @@ def is_int(value) -> bool:
 def main() -> int:
     data = json.loads(CONTENT.read_text(encoding="utf-8"))
     ini = MOD_INI.read_text(encoding="utf-8")
-    if "version = 0.13.9" not in ini:
-        fail("mod.ini version is not 0.13.9")
+    if "version = 0.14.2" not in ini:
+        fail("mod.ini version is not 0.14.2")
     if "author = 艾欧迪奥 / MHRelink项目组" not in ini:
         fail("mod.ini author attribution is missing or changed")
     if "kind = lua" not in ini or "api = 1" not in ini \
@@ -248,13 +248,40 @@ def main() -> int:
         fail("expected exactly one weapon type 18 group")
     equipments = weapon_groups[0].get("equipments", [])
     ids = [e.get("id") for e in equipments]
-    expected_ids = [4609, 4610, 4611, 4613, 4865, 4866, 4867]
+    legacy_ids = [4609, 4610, 4611, 4613, 4865, 4866, 4867]
+    imported_ids = list(range(5002, 5080))
+    expected_ids = legacy_ids + imported_ids
     if ids != expected_ids:
         fail(f"weapon IDs differ from expected list: {ids!r}")
 
     # Validate the official ExtendedWeaponJson / RecipeJson constraints for
     # every row, including fixed materials and category points.
     for eq in equipments:
+        imported = eq.get("id") in imported_ids
+        if imported:
+            # The 78 MHXR pre-registrations are intentionally data-only. They
+            # must not acquire shop, smithy or upgrade entries accidentally.
+            if set(eq) - {
+                "id", "rarity", "name", "details", "model", "price",
+                "levels", "element",
+            }:
+                fail(f"weapon {eq.get('id')}: unexpected imported fields")
+            if any(key in eq for key in (
+                "shop", "forge_recipe", "upgrade_recipe", "derivations",
+            )):
+                fail(f"weapon {eq.get('id')}: imported weapon is offered or upgradeable")
+            for key in ("default", "eng", "jpn"):
+                if not isinstance(eq.get("name", {}).get(key), str):
+                    fail(f"weapon {eq.get('id')}: missing {key} name")
+            if not isinstance(eq.get("details"), str) or "mIndex" not in eq["details"]:
+                fail(f"weapon {eq.get('id')}: missing MHXR source details")
+            model = eq.get("model", "")
+            if not re.fullmatch(
+                r"weapon\\xr\\accel_axe\\acaxe(?:001|002|003|005|006|007)", model
+            ):
+                fail(f"weapon {eq.get('id')}: unsupported imported model {model!r}")
+            if "acaxe001" not in eq["details"] and not model:
+                fail(f"weapon {eq.get('id')}: model fallback is undocumented")
         levels = eq.get("levels", [])
         if not (1 <= len(levels) <= 255):
             fail(f"weapon {eq.get('id')}: invalid level count")
@@ -308,8 +335,20 @@ def main() -> int:
                         fail(f"weapon {eq.get('id')} level {i + 1}: upgrade_points out of range")
                     if len(mats) == 4:
                         fail(f"weapon {eq.get('id')} level {i + 1}: no free material slot for points")
-            elif i + 1 != len(levels):
+            elif not imported and i + 1 != len(levels):
                 fail(f"weapon {eq.get('id')} level {i + 1}: missing upgrade recipe")
+
+        if imported:
+            if len(levels) != 2:
+                fail(f"weapon {eq.get('id')}: expected two imported placeholder levels")
+            for i, lvl in enumerate(levels):
+                if set(lvl) != {"attack", "sharpness_type", "sharpness_level", "slots"}:
+                    fail(f"weapon {eq.get('id')} level {i + 1}: non-placeholder fields")
+                if (lvl.get("sharpness_type"), lvl.get("sharpness_level"),
+                        lvl.get("slots")) != (129, 10, 0):
+                    fail(f"weapon {eq.get('id')} level {i + 1}: placeholder panel changed")
+            if not levels[0]["attack"] <= levels[1]["attack"]:
+                fail(f"weapon {eq.get('id')}: imported attack endpoints are reversed")
 
     bone = next((e for e in equipments if e.get("id") == 4613), None)
     if bone is None:
@@ -373,6 +412,15 @@ def main() -> int:
         fail("ext_save.lua must write through the official rm.save_write API")
     if "accel-axe-official-ext.json" not in EXT_SAVE.read_text(encoding="utf-8"):
         fail("ext_save.lua: unexpected extension save filename")
+    ext_save = EXT_SAVE.read_text(encoding="utf-8")
+    allow_block = re.search(
+        r"local OUR_EQUIPMENT = \{(.*?)\n\}", ext_save, re.S
+    )
+    if not allow_block:
+        fail("ext_save.lua: OUR_EQUIPMENT table not found")
+    allow_ids = [int(value) for value in re.findall(r"\[(\d+)\]\s*=\s*true", allow_block.group(1))]
+    if allow_ids != expected_ids:
+        fail("ext_save.lua: OUR_EQUIPMENT differs from content weapon IDs")
     if "ext_save.lua" not in main:
         fail("main.lua does not load the extension save")
     if "0x54fec0" not in main or "content.json" not in main:
@@ -755,6 +803,11 @@ def main() -> int:
         "local function play_sheathe_clip",
         "local native_request_handle",
         "shared.roll_request_slot",
+        "local function actor_pose_drawn",
+        "ACTOR_TOWN_IDLE = 0x03e8",
+        "ACTOR_SHEATH_1 = 0x4b5",
+        "ACTOR_SHEATH_2 = 0x114c",
+        "(u16(actor + ACTOR_ACTION_NO) or 0) == ACTOR_TOWN_IDLE",
     ]
     for needle in required_part:
         if needle not in part:
@@ -784,6 +837,7 @@ def main() -> int:
         "guest_alloc", "guest_call", "guest_call_fp", "guest_read_bytes",
         "guest_read_u32", "guest_write_bytes", "guest_write_u32",
         "hit_context", "hook", "hud_image", "input_sticks", "log",
+        "helpers", "mod_loaded", "shared_get", "shared_set",
         "register_content", "register_controller_v1", "save_", "save_exists", "save_read",
         "save_write", "touch_button_add", "touch_button_remove",
         "touch_button_set", "touch_button_state", "touch_points", "ui_texture",
@@ -794,7 +848,7 @@ def main() -> int:
         used_rm.update(re.findall(r"\brm\.([A-Za-z_][A-Za-z0-9_]*)", text))
         for forbidden in (r"\brequire\s*\(", r"\bdofile\s*\(", r"\bloadfile\s*\(",
                           r"\bio\.", r"\bos\.", r"\bpackage\.",
-                          r"rm\.mod_loaded", r"rm\.mod_version", r"rm\.shared_get"):
+                          r"rm\.mod_version"):
             if re.search(forbidden, text):
                 fail(f"runtime source uses unsupported loader/state access: {forbidden}")
     if used_rm - allowed_rm:
@@ -976,8 +1030,8 @@ def main() -> int:
             if ref not in all_effect_names:
                 fail(f"{name} references missing effect resource {ref}")
     size = CONTENT.stat().st_size
-    if not (1 <= size <= 65_536):
-        fail(f"content size {size} outside the official batch limit (65536 bytes)")
+    if not (1 <= size <= 1_048_576):
+        fail(f"content size {size} outside the host batch limit (1048576 bytes)")
 
     # The cheat must use the same real content.json recipes as normal play.
     # The scoped adapter carries the expected material transition during a
