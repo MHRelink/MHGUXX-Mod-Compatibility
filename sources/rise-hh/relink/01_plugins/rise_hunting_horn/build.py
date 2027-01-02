@@ -11,8 +11,11 @@ SDK=ROOT/'.tools/relink-runtime-sdk/1.0-preview-abi17-992/runtime'
 def menu_failure_text(s):
     # W12 requires every registered entry. The legacy settings screen cannot
     # recover a failed Relink startup.
-    return s.replace('forge_log(2,"[hh] style menu incompatible, use Forge settings");',
-                     'forge_log(3,"[hh] style menu +%x incompatible, rolling back",menu_hooks[i].address);')
+    target='forge_log(3,"[hh] style menu +%x incompatible, rolling back",menu_hooks[i].address);'
+    for legacy in ('Forge settings','the mod settings panel'):
+        s=s.replace(f'forge_log(2,"[hh] style menu incompatible, use {legacy}");',target)
+    if s.count(target)!=1:raise ValueError('W12 menu signature diagnostic drift')
+    return s
 
 def prepare(d):
     import songs

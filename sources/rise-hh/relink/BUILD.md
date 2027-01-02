@@ -1,12 +1,12 @@
-# 曙光狩猎笛 / Sunbreak Hunting Horn · v0.5-Relink
+# 曙光狩猎笛 / Sunbreak Hunting Horn · v0.6-Relink
 
-`rise-hh` · `0.5.0` · MHGU 1.4.0 · Relink ABI 17 · Windows x64 `horn.dll` · Android ARM64 `librise_hh.so`
+`rise-hh` · `0.6.0` · MHGU 1.4.0 · Relink ABI 17 · Windows x64 `horn.dll` · Android ARM64 `librise_hh.so`
 
 [入口 / Entry](01_plugins/rise_hunting_horn/horn.c) · [宿主 / Host](01_plugins/rise_hunting_horn/native.c) · [mod.ini](01_plugins/rise_hunting_horn/mod.ini) · [hooks.csv](hooks.csv) · [资源 / Assets](footprint.json) · [预留 / Plan](../../../reservations/rise-hh.json)
 
-v0.5 仅在 MOT149 首尾各六帧以同一左腕的待机握点作过渡，不变更指令、判定或共享资源。
+v0.6 仅更新笛的私有特效表、非音乐请求增益、动作内触发和菜单异常诊断。私有组 2 共 48 项，0x4c00–0x4c2f，旧编号不变。无新增 Hook、共享写入或全局 ID。需要本地 Switch 转储、texture2ddecoder 和现有转换工具。源码不含游戏素材。
 
-Version 0.5 eases the left-hand mount over the first and last six frames of Melodic Slap. Inputs, hitboxes and shared resources are unchanged.
+Version 0.6 revises private W12 visual effects, non-musical request gains, action cues and menu diagnostics. Group 2 contains 48 local requests, 0x4c00–0x4c2f. Existing IDs, hooks and shared writes are unchanged. Asset generation needs local Switch data, texture2ddecoder and the existing toolchain. No game assets are included.
 
 ## 开发快照 / Development snapshot
 

@@ -1,4 +1,4 @@
-"""Private HH world emitters. Original masks, native GU sprite and
+"""Private HH world emitters. Switch textures and GU masks, native GU sprite and
 polyline formats. No replacement of the equipment's effect banks."""
 from pathlib import Path
 import sys,struct
@@ -6,6 +6,17 @@ import numpy as np
 from source import HERE,task
 sys.path.insert(0,str(HERE.parent/'rise_charge_blade'))
 from rebuild_gu_vfx import NATIVE_ARC,entries,EFX,PEL,EAN,TEX,pel_groups
+# Some Linux builds of REasy omit the optional fastmesh extension.
+# These transcoders import its name but only use EFX, TEX and UVS readers.
+try:
+    from file_handlers.mesh.mesh_file import MeshFile
+except ImportError as exc:
+    if 'fastmesh could not be loaded' not in str(exc):raise
+    import types
+    def no_mesh(*a,**kw):raise RuntimeError('REasy fastmesh required for generic meshes')
+    unused=types.ModuleType('file_handlers.mesh.mesh_file')
+    unused.MeshFile=no_mesh
+    sys.modules[unused.__name__]=unused
 from build_wire_fx import glow_effect
 from build_wire_line import line_effect,line_atlas
 from polish_fx import tex,put,finish,rgba,stationary_card
@@ -13,7 +24,19 @@ PREFIX='effect/rise_hh/'
 PEL_KEY='effect/pel/rise_hh/voice'
 START=0x4c00
 
-def masks():
+def masks(d):
+    from source_fx import artwork
+    for name,art in artwork(d):
+        if name in ('aiki_line','shard'):
+            # Compensate for the narrow HDR core on GU's alpha pass.
+            art[:,:,3]=art[:,:,3]**.45
+        if name in ('line','flash'):
+            # EFX scales these round UVs anisotropically on the horizontal axis.
+            from PIL import Image
+            strip=np.asarray(Image.fromarray(np.uint8(255*art)).resize((256,20),Image.Resampling.LANCZOS))/255.
+            art[:,:,3]=0
+            art[118:138]=strip
+        yield name,tex(art)
     y,x=(np.mgrid[:256,:256]+.5-128)/128
     r=np.hypot(x,y);a=np.arctan2(y,x)
     def soft(t,w):return np.exp(-(t/w)**2)
@@ -45,12 +68,6 @@ def masks():
     yield 'egg',light(weave+.82*ring(.82,.02)+.64*ring(.4,.021)+.91*soft(r,.34))
     yield 'burst',light(arc(.83,.3,2.2,.021)+arc(.74,3.5,1.75,.035)+.55*ring(.51,.019)
              +soft(r,.35)+.84*soft(np.sin(5*a+1.5*r)*r,.03)*soft(r,.52))
-    wings=np.zeros_like(r)
-    for sign in (-1,1):
-        u=x*sign-.26;v=y+.2
-        wings+=soft((u-v)/1.4,.46)*soft((u+v)/1.4,.085)*np.clip(5*(x*sign),0,1)
-    yield 'point',light(wings+.39*soft(r,.52)+.82*soft(x,.073)*soft(y,.33)+soft(r,.11))
-
 # name, shape, colour, visible diameter in GU units, hold, fade
 SPECS=(
     ('SOUND','wave','dafff8c4',260,2,11),
@@ -68,7 +85,7 @@ SPECS=(
     ('GOLD','pulse','ffda75df',175,3,14),
     ('TRIO','wave','ffee97e1',340,3,18),
     ('RAGE','burst','ff7e48f6',365,3,18),
-    ('WIRE','point','8dfff2ff',104,6,9),
+    ('WIRE','bug0','e5fffdff',92,5,2),
     ('LINK','focus','a9ffead4',146,2,9),
     ('SPIKE','focus','ffe896f8',129,5,12),
     ('SEED','seed','7cffead9',123,10,4),
@@ -83,9 +100,26 @@ SPECS=(
     ('BLAST3','burst','ff9464ff',740,4,18),
     ('SWAP_RED','focus','ff747bfe',240,5,15),
     ('SWAP_BLUE','focus','83b8fffe',240,5,15),
-    ('AIKI','burst','adfbfffa',328,3,15),
-    ('AIKI_WAVE','wave','eaffffea',424,2,14),
-    ('IMPACT','wave','f4deb996',185,1,7),
+    ('AIKI','aiki_line','fff2bbff',520,6,7),
+    ('AIKI_WAVE','aiki_core','eafffffa',195,6,7),
+    ('IMPACT','hit','f4deb996',135,1,7),
+)
+# Append after LINE so every pre-existing local PEL number remains stable.
+EXTRA=(
+    ('WING','bug1','e5fffdff',92,5,2),
+    ('DUST','powder','9effeff0',21,1,9),
+    ('ARRIVE','finish','afffffd0',113,0,8),
+    ('READY','ready','fff6cbe0',32,10,7),
+    ('SIGN_RED','sign','ff424eac',192,0,30),
+    ('SIGN_BLUE','sign','4886ffac',192,0,30),
+    ('BOOK_LINE','line','f4f8ffe4',325,0,16),
+    ('BOOK_CORE','core','fff9e5ea',104,0,6),
+    ('NOTE','impact','defffbd7',138,1,8),
+    ('COCOON','cocoon','81fff591',94,6,6),
+    ('BLOOM','bloom','fcffe77d',110,6,6),
+    ('FLASH','flash','feffeff2',340,0,9),
+    ('SHARD','shard','82fffaff',216,1,6),
+    ('SPRAY','spray','a8ffdbdd',15,0,20),
 )
 def build(d,out):
     horn=entries((NATIVE_ARC/'shell/pl/w12.arc').read_bytes())
@@ -99,7 +133,7 @@ def build(d,out):
     if len(payload)!=160 or payload[54:56]!=b'\x01\x04':raise ValueError(('GU template',len(payload)))
     flash=com['effect/cm/cm139_000',EFX][1]
     members={}
-    num=len(SPECS)+1
+    num=len(SPECS)+1+len(EXTRA)
     if num>48:raise ValueError('reserved PEL range')
     bank=bytearray(horn['effect/pel/pl/w12_000',PEL][1][:8]+struct.pack('<3I',0,0,num))
     ids=[]
@@ -114,18 +148,20 @@ def build(d,out):
     page=com['effect/base/cm300_101',EAN]
     if page[1][:4]!=b'EAN\x00' or struct.unpack_from('<2I',page[1],24)!=(128,128):
         raise ValueError('Expected single cm300_101 page with 256px mask')
-    for name,data in masks():
+    for name,data in masks(d):
         path=PREFIX+'map_'+name
         put(members,path,TEX,data)
         members[path,EAN]=page
-    for name,shape,color,size,hold,fade in SPECS:
+    def card(name,shape,color,size,hold,fade):
         atlas=PREFIX+'map_'+shape
         if (atlas,TEX) not in members or (atlas,EAN) not in members:raise ValueError(atlas)
         effect=glow_effect(flash,hold,fade,rgba(color),1.,atlas)
         add(name,stationary_card(effect,size))
+    for spec in SPECS:card(*spec)
     atlas=PREFIX+'thread'
     for kind,data in zip((TEX,EAN),line_atlas((140,255,255,255,140)),strict=True):put(members,atlas,kind,data)
-    add('LINE',line_effect(flash,ref['effect/cm/cm120_070',EFX][1],128,atlas,13,2.95,3,0xffe6ff9d))
+    add('LINE',line_effect(flash,ref['effect/cm/cm120_070',EFX][1],128,atlas,13,3.85,3,0xffe6ff9d))
+    for spec in EXTRA:card(*spec)
     put(members,PEL_KEY,PEL,bytes(bank))
     out.mkdir(parents=True,exist_ok=True)
     finish(members,PEL_KEY,out/'rise_hh_fx.arc')

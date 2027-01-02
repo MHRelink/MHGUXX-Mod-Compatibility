@@ -5,7 +5,8 @@ enum CordKind { C_NONE,C_DASH,C_HANG,C_ESCAPE,C_SLIDE,C_LEAP,C_QUAKE };
 static struct {
     Word actor,manager,proof,child;
     unsigned area,kind;
-    float at[3],age;
+    float at[3],age,wrist[3];
+    bool sampled;
     bool visible;
 } cord;
 static bool own_cord(Word a){
@@ -46,7 +47,10 @@ static void place_thread(Word g,Word effect){
         if(!(gap>=-350&&gap<=350))return;
         v[i]=cord.at[i]-x[i];square+=v[i]*v[i];
     }
+    cord.sampled=false;
     if(!(square>100&&square<9000000))return;
+    for(unsigned i=0;i<3;i++)cord.wrist[i]=x[i];
+    cord.sampled=true;
     for(unsigned i=0;i<13;i++){
         float t=i/12.f;
         float slack=t*(1.f-t)*(kind==C_QUAKE?9.f:kind==C_HANG?13.f:23.f);
@@ -104,13 +108,36 @@ static void move_cord(Word a,float dt){
         Word proof=light(a,FX_LINE,from);
         if(!proof)return;
         cord.actor=a;cord.kind=kind;cord.proof=proof;cord.manager=fx.manager;
-        cord.area=B(a,0x1054);cord.age=0;cord.visible=false;
+        cord.area=B(a,0x1054);cord.age=0;cord.visible=cord.sampled=false;
         if(!keep)light(a,FX_LINK,from);
     }
     float elapsed=cord.age;
     cord.age+=dt;
-    if(!elapsed||(unsigned)(elapsed/12)!=(unsigned)(cord.age/12))
-        light(a,kind==C_QUAKE?FX_SPIKE:FX_WIRE,cord.at);
+    if(kind==C_QUAKE){
+        if(!elapsed||(unsigned)(elapsed/12)!=(unsigned)(cord.age/12))light(a,FX_SPIKE,cord.at);
+        return;
+    }
+    unsigned beat=(unsigned)(cord.age/5);
+    if(!elapsed||(unsigned)(elapsed/5)!=beat)
+        light(a,beat&1?FX_WING:FX_WIRE,cord.at);
+    // One validated wrist sample per update. Never allocate in the draw hook.
+    if(cord.sampled&&kind!=C_HANG&&elapsed<24&&
+       (unsigned)(elapsed/3)!=(unsigned)(cord.age/3)){
+        float t=cord.age/24.f;
+        if(t>1)t=1;
+        float at[3];
+        for(unsigned i=0;i<3;i++)at[i]=cord.wrist[i]+t*(cord.at[i]-cord.wrist[i]);
+        light(a,FX_DUST,at);
+        if(t>=1){
+            light(a,FX_ARRIVE,cord.at);
+            for(unsigned j=0;j<4;j++){
+                unsigned angle=j*16384+4096;
+                float dot[]={cord.at[0]+42*hm_hud_sine(angle),cord.at[1]+43*hm_hud_sine(angle+16384),cord.at[2]};
+                light(a,FX_SPRAY,dot);
+            }
+        }
+    }
+    cord.sampled=false;
 }
 static void lights_tick(Word a,float dt){
     if(!a||!dt||action_locked(a))return;
@@ -130,5 +157,6 @@ static void lights_tick(Word a,float dt){
         float at[]={q->pos[0],q->pos[1]+60.f,q->pos[2]};
         unsigned id=j?(q->age<BLOOM_START?FX_WAIT:FX_EGG0+egg_rank(q->energy)):FX_SEED;
         light(a,id,at);
+        light(a,j?FX_BLOOM:FX_COCOON,at);
     }
 }

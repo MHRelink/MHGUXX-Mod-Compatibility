@@ -207,7 +207,8 @@ static void enter_pose(Word a,unsigned id,float start,unsigned blend,bool cmd,st
     air_start(a,id);
     spend(m);
     swap_pending=swap_id(id)&&!swap_id(prev);
-    if(swap_pending)swap_area=B(a,0x1054);
+    book_stage=0;
+    if(swap_pending){swap_area=B(a,0x1054);side_glints(a,FX_READY);}
     start_audio(a,motid[clip],start,first,swap_pending);
     start_view(a,motid[clip],start,first);
     start_cost(a,m,first,automatic);
@@ -255,8 +256,15 @@ static void update(Word a){
     curve(a,m,f);
     if(swap_pending&&f>=30){
         swap_pending=false;se.committed=true;apply_page(!page);
+        book_stage=1;
         chest_light(a,page?FX_SWAP_BLUE:FX_SWAP_RED);
         TRACE("[hh] swap=%u echo=%u swing=%u slap=%u silk=%u/%u",page,echo,double_swing,melodic_slap,silk_x,silk_a);
+    }
+    if(book_stage&&swap_id(node))book_layers(a,f);
+    // Only an accepted collision sets stage 4, never a manual evade.
+    if(book_stage==4&&node==2930&&f>=20){
+        book_stage=0;
+        if(B(a,0x1054)==swap_area)side_glints(a,FX_SHARD);
     }
     if(travelling(node)){field_step(a,m,f,dt);return;}
     if(air_tick(a,dt))return;
