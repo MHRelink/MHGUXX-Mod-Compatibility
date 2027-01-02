@@ -2,7 +2,7 @@
 
 原包检查 / Base releases · [补丁方案 / Patches](docs/fixes.md) · [补丁后报告 / Patched report](PATCHED.md)
 
-自制 31 · RM-API 13 · 合计 44 个 Runtime MOD。共 1098 条入口和补丁记录，555 条资源路径。
+自制 32 · RM-API 13 · 合计 45 个 Runtime MOD。共 1098 条入口和补丁记录，575 条资源路径。
 
 **0 组需要处理，共 0 条阻断规则命中，其中 0 条未登记。** 另有 698 条复核提示、4 条分范围共享记录。
 
@@ -156,6 +156,7 @@ Blockers include reserved ranges. Review-only overlaps and missing observations 
 | team | [cb-combat](mods/cb-combat/mod.json) | 凌光盾斧 | 4.1 | native | 79 | 23 |
 | team | [free-transmog](mods/free-transmog/mod.json) | 自由幻化 | 2.1 | native | 36 | 84 |
 | team | [guild-medal](mods/guild-medal/mod.json) | 公会奖章 · 救世的猎人 | 1.2.1 | native | 3 | 1 |
+| team | [hd_world](mods/hd_world/mod.json) | HD World 古代林画面重制 | 1.0.3 | native | 0 | 20 |
 | team | [hunt-collections](mods/hunt-collections/mod.json) | 怪猎任务合集 | 1.3.0 | native | 7 | 0 |
 | team | [hypnoc-forest](mods/hypnoc-forest/mod.json) | 树海眠鸟三种 · Hypnocatrice Trio | 0.4.0 | wasm / native (Win64) | 0 | 130 |
 | team | [mhfz-em140](mods/mhfz-em140/mod.json) | 司银龙 · 雪山流银 | 0.8.0 | wasm / native (Win64) | 0 | 24 |
