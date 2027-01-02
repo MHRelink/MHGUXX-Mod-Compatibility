@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "hd_world",
+  "name": "HD World 古代林画面重制",
+  "version": "1.0.3",
+  "owner": "GEARINGZHAO",
+  "group": "engine",
+  "kind": "engine-module",
+  "game": "1.4.0",
+  "api": 0,
+  "evidence": {
+    "hooks": "No hooks or patches in the game image (main). Author's declaration for release 1.0.3, not an export from the hook manager. Host renderer functions are redirected in memory, see notes.",
+    "resources": "All 20 partial ARC of the public package 1.0.3, with every changed member. SHA-256 d83b068ae1f399ce6a6ad2763316cf724059d515031aa1e4da66c911e8173937.",
+    "content": "No item, equipment, quest, monster, map, animation or save IDs are added."
+  },
+  "claims": [],
+  "files": [
+    "romfs/nativeNX/arc/stage/m01d/a00.arc",
+    "romfs/nativeNX/arc/stage/m01d/a01.arc",
+    "romfs/nativeNX/arc/stage/m01d/a02.arc",
+    "romfs/nativeNX/arc/stage/m01d/a03.arc",
+    "romfs/nativeNX/arc/stage/m01d/a06.arc",
+    "romfs/nativeNX/arc/stage/m01d/a07.arc",
+    "romfs/nativeNX/arc/stage/m01d/a08.arc",
+    "romfs/nativeNX/arc/stage/m01d/a09.arc",
+    "romfs/nativeNX/arc/stage/m01d/a11.arc",
+    "romfs/nativeNX/arc/stage/m01d/m01d.arc",
+    "romfs/nativeNX/arc/stage/m01n/a00.arc",
+    "romfs/nativeNX/arc/stage/m01n/a01.arc",
+    "romfs/nativeNX/arc/stage/m01n/a02.arc",
+    "romfs/nativeNX/arc/stage/m01n/a03.arc",
+    "romfs/nativeNX/arc/stage/m01n/a06.arc",
+    "romfs/nativeNX/arc/stage/m01n/a07.arc",
+    "romfs/nativeNX/arc/stage/m01n/a08.arc",
+    "romfs/nativeNX/arc/stage/m01n/a09.arc",
+    "romfs/nativeNX/arc/stage/m01n/a11.arc",
+    "romfs/nativeNX/arc/stage/m01n/m01n.arc"
+  ],
+  "archives": {
+    "romfs/nativeNX/arc/stage/m01d/a00.arc": [
+      "stage/m01d/m01a00d/m01a00d"
+    ],
+    "romfs/nativeNX/arc/stage/m01d/a01.arc": [
+      "stage/m01d/m01a01d/m01a01d"
+    ],
+    "romfs/nativeNX/arc/stage/m01d/a02.arc": [
+      "stage/m01d/m01a02d/m01a02d"
+    ],
+    "romfs/nativeNX/arc/stage/m01d/a03.arc": [
+      "stage/m01d/m01a03d/m01a03d"
+    ],
+    "romfs/nativeNX/arc/stage/m01d/a06.arc": [
+      "stage/m01d/m01a06d/m01a06d"
+    ],
+    "romfs/nativeNX/arc/stage/m01d/a07.arc": [
+      "stage/m01d/m01a07d/m01a07d"
+    ],
+    "romfs/nativeNX/arc/stage/m01d/a08.arc": [
+      "stage/m01d/m01a08d/m01a08d"
+    ],
+    "romfs/nativeNX/arc/stage/m01d/a09.arc": [
+      "stage/m01d/m01a09d/m01a09d"
+    ],
+    "romfs/nativeNX/arc/stage/m01d/a11.arc": [
+      "stage/m01d/m01a11d/m01a11d"
+    ],
+    "romfs/nativeNX/arc/stage/m01d/m01d.arc": [
+      "stage/m01d/hdbed-pebbles_BM",
+      "stage/m01d/hdbed-pebbles_NM",
+      "stage/m01d/m01d-item/m01d-item",
+      "stage/m01d/m01d-item/m01d-item_box00_BM",
+      "stage/m01d/m01d-item/m01d-item_box01_BM",
+      "stage/m01d/m01d-item/m01d-item_hati01_BM",
+      "stage/m01d/m01d-item/m01d-item_hati02_BM",
+      "stage/m01d/m01d-item/m01d-item_hati04_BM",
+      "stage/m01d/m01d-item/m01d-item_hone00_BM",
+      "stage/m01d/m01d-item/m01d-item_hone01_BM",
+      "stage/m01d/m01d-item/m01d-item_kinoko03_BM",
+      "stage/m01d/m01d-item/m01d-item_kinoko05_BM",
+      "stage/m01d/m01d-item/m01d-item_kinoko06_BM",
+      "stage/m01d/m01d-item/m01d-item_kumonosu00_BM",
+      "stage/m01d/m01d-item/m01d-item_kusa10_BM",
+      "stage/m01d/m01d-item/m01d-item_kusa11_BM",
+      "stage/m01d/m01d-item/m01d-item_mi00_BM",
+      "stage/m01d/m01d-item/m01d-item_mi01_BM",
+      "stage/m01d/m01d-item/m01d-item_mi02_BM",
+      "stage/m01d/m01d-item/m01d-item_ore01_BM",
+      "stage/m01d/m01d-item/m01d-item_ore03_BM",
+      "stage/m01d/m01d-item/m01d-item_ore04_BM",
+      "stage/m01d/m01d-item/m01d-item_tuchi00_BM",
+      "stage/m01d/m01d-item/m01d-item_uroko00_BM"
+    ],
+    "romfs/nativeNX/arc/stage/m01n/a00.arc": [
+      "stage/m01n/m01a00n/m01a00n",
+      "stage/m01n/m01a00n/m01a00n-vr"
+    ],
+    "romfs/nativeNX/arc/stage/m01n/a01.arc": [
+      "stage/m01n/m01a01n/m01a01n"
+    ],
+    "romfs/nativeNX/arc/stage/m01n/a02.arc": [
+      "stage/m01n/m01a02n/m01a02n"
+    ],
+    "romfs/nativeNX/arc/stage/m01n/a03.arc": [
+      "stage/m01n/m01a03n/m01a03n"
+    ],
+    "romfs/nativeNX/arc/stage/m01n/a06.arc": [
+      "stage/m01n/m01a06n/m01a06n"
+    ],
+    "romfs/nativeNX/arc/stage/m01n/a07.arc": [
+      "stage/m01n/m01a07n/m01a07n"
+    ],
+    "romfs/nativeNX/arc/stage/m01n/a08.arc": [
+      "stage/m01n/m01a08n/m01a08n"
+    ],
+    "romfs/nativeNX/arc/stage/m01n/a09.arc": [
+      "stage/m01n/m01a09n/m01a09n"
+    ],
+    "romfs/nativeNX/arc/stage/m01n/a11.arc": [
+      "stage/m01n/m01a11n/m01a11n"
+    ],
+    "romfs/nativeNX/arc/stage/m01n/m01n.arc": [
+      "stage/m01n/hdbed-pebbles_BM",
+      "stage/m01n/hdbed-pebbles_NM",
+      "stage/m01n/m01a08n/m01a08n-black00_BM"
+    ]
+  },
+  "notes": [
+    "MHGURecomp engine module (engine_modules/hd_world/hd_world.dll) without mod.ini, plus a resource mod. Registered as group=engine, kind=engine-module, api=0 (does not use the RM API).",
+    "The package ships partial archives below romfs/nativeNX/partial/hd-world-ancient-forest/. They are listed here under the archives that they change, so that overlaps are found.",
+    "Members are listed by name. Some archives change two resource types with the same name. Types: https://github.com/GEARINGZHAO/MHGU-HD-World/blob/main/compat/archives.json",
+    "Windows x64 and Vulkan. In memory it redirects host renderer functions: draw, clear, end of pass, camera projection, shader translation and resource reads. The picture changes only in Ancient Forest (m01d, m01n).",
+    "Untested together with diffuse-gi, anime-toon or other scene filters and renderer hooks.",
+    "Relink 1.1: one area checked. Source is not published."
+  ]
+}
