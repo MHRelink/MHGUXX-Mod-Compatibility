@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "id": "frontier-five",
-  "name": "边境极之型（11 风格）",
-  "version": "2.0.1",
+  "name": "边境极之型 · 武器、11 风格与防具",
+  "version": "2.2.1",
   "owner": "MHRelink (owner unassigned)",
   "group": "rm-api",
   "kind": "wasm",
   "game": "1.4.0",
   "api": 1,
   "evidence": {
-    "hooks": "GU 1.4.0. Linux Relink/WAMR and ARM replay with simulated game services. 36 controller requests at 36 locations, eight RM callbacks and 35 managed 8-byte redirects. No shield-axe vtable replacement.",
-    "resources": "13 digest-checked Newtype assets and three weapon archives. Private W02 and W12 banks. Decoded W02/W12 delta members checked against the package. W03 retains the 2.0.0 archive and member list.",
-    "content": "Eight linked Newtype descriptors and three RM styles. W16/W17, icons 254/255 and four equipment IDs. Accel Axe and all Hagyoku controllers and resources removed."
+    "hooks": "GU 1.4.0. 36 original controller sites, 35 managed redirects, 8 original RM callbacks. 13 ZX callbacks and queued game.update counted as one after for review. Entry points checked against the built WebAssembly module.",
+    "resources": "13 digest-checked Newtype assets and three weapon archives. Private W02 and W12 banks. Decoded W02/W12 delta members checked against the package. W03 retains the 2.0.0 archive and member list. 20 armor archives under hzx, measured from the ARC directories. MOD and MRL share one logical stem.",
+    "content": "Eight linked Newtype descriptors and three RM styles. W16/W17, icons 254/255 and four equipment IDs. Accel Axe and all Hagyoku controllers and resources removed. ZX 1586/1587, five slots each, trait claims 671/672, host-assigned models. References existing mhfz-em140 materials only when present. No monster, item, or quest ownership."
   },
   "claims": [
     {
@@ -47,6 +47,16 @@
       "type": "equipment",
       "first": 4353,
       "last": 4354
+    },
+    {
+      "type": "equipment",
+      "first": 1586,
+      "last": 1587
+    },
+    {
+      "type": "trait",
+      "first": 671,
+      "last": 672
     }
   ],
   "archives": {
@@ -734,9 +744,118 @@
       "sound/se/pl/cn_horn/we08/v15",
       "sound/se/pl/cn_horn/we08/v16",
       "sound/se/pl/cn_horn/we08/v17"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/f/2247/arm.arc": [
+      "player/mod/hzx/f/f_arm2247",
+      "player/mod/hzx/f/f_arm2247_BM0",
+      "player/mod/hzx/f/f_arm2247_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/f/2247/body.arc": [
+      "player/mod/hzx/f/f_body2247",
+      "player/mod/hzx/f/f_body2247_BM0",
+      "player/mod/hzx/f/f_body2247_BM1",
+      "player/mod/hzx/f/f_body2247_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/f/2247/helm.arc": [
+      "player/mod/hzx/f/f_helm2247",
+      "player/mod/hzx/f/f_helm2247_BM0",
+      "player/mod/hzx/f/f_helm2247_BM1",
+      "player/mod/hzx/f/f_helm2247_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/f/2247/leg.arc": [
+      "player/mod/hzx/f/f_leg2247",
+      "player/mod/hzx/f/f_leg2247_BM0",
+      "player/mod/hzx/f/f_leg2247_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/f/2247/wst.arc": [
+      "player/mod/hzx/f/f_wst2247",
+      "player/mod/hzx/f/f_wst2247_BM0",
+      "player/mod/hzx/f/f_wst2247_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/f/2248/arm.arc": [
+      "player/mod/hzx/f/f_arm2248",
+      "player/mod/hzx/f/f_arm2248_BM0",
+      "player/mod/hzx/f/f_arm2248_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/f/2248/body.arc": [
+      "player/mod/hzx/f/f_body2248",
+      "player/mod/hzx/f/f_body2248_BM0",
+      "player/mod/hzx/f/f_body2248_BM1",
+      "player/mod/hzx/f/f_body2248_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/f/2248/helm.arc": [
+      "player/mod/hzx/f/f_helm2248",
+      "player/mod/hzx/f/f_helm2248_BM0",
+      "player/mod/hzx/f/f_helm2248_BM1",
+      "player/mod/hzx/f/f_helm2248_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/f/2248/leg.arc": [
+      "player/mod/hzx/f/f_leg2248",
+      "player/mod/hzx/f/f_leg2248_BM0",
+      "player/mod/hzx/f/f_leg2248_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/f/2248/wst.arc": [
+      "player/mod/hzx/f/f_wst2248",
+      "player/mod/hzx/f/f_wst2248_BM0",
+      "player/mod/hzx/f/f_wst2248_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/m/2247/arm.arc": [
+      "player/mod/hzx/m/m_arm2247",
+      "player/mod/hzx/m/m_arm2247_BM0",
+      "player/mod/hzx/m/m_arm2247_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/m/2247/body.arc": [
+      "player/mod/hzx/m/m_body2247",
+      "player/mod/hzx/m/m_body2247_BM0",
+      "player/mod/hzx/m/m_body2247_BM1",
+      "player/mod/hzx/m/m_body2247_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/m/2247/helm.arc": [
+      "player/mod/hzx/m/m_helm2247",
+      "player/mod/hzx/m/m_helm2247_BM0",
+      "player/mod/hzx/m/m_helm2247_BM1",
+      "player/mod/hzx/m/m_helm2247_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/m/2247/leg.arc": [
+      "player/mod/hzx/m/m_leg2247",
+      "player/mod/hzx/m/m_leg2247_BM0",
+      "player/mod/hzx/m/m_leg2247_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/m/2247/wst.arc": [
+      "player/mod/hzx/m/m_wst2247",
+      "player/mod/hzx/m/m_wst2247_BM0",
+      "player/mod/hzx/m/m_wst2247_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/m/2248/arm.arc": [
+      "player/mod/hzx/m/m_arm2248",
+      "player/mod/hzx/m/m_arm2248_BM0",
+      "player/mod/hzx/m/m_arm2248_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/m/2248/body.arc": [
+      "player/mod/hzx/m/m_body2248",
+      "player/mod/hzx/m/m_body2248_BM0",
+      "player/mod/hzx/m/m_body2248_BM1",
+      "player/mod/hzx/m/m_body2248_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/m/2248/helm.arc": [
+      "player/mod/hzx/m/m_helm2248",
+      "player/mod/hzx/m/m_helm2248_BM0",
+      "player/mod/hzx/m/m_helm2248_BM1",
+      "player/mod/hzx/m/m_helm2248_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/m/2248/leg.arc": [
+      "player/mod/hzx/m/m_leg2248",
+      "player/mod/hzx/m/m_leg2248_BM0",
+      "player/mod/hzx/m/m_leg2248_S"
+    ],
+    "romfs/nativeNX/arc/player/com/hzx/m/2248/wst.arc": [
+      "player/mod/hzx/m/m_wst2248",
+      "player/mod/hzx/m/m_wst2248_BM0",
+      "player/mod/hzx/m/m_wst2248_S"
     ]
   },
   "conflicts": [
+    "mhfz-harudo-zx",
     "frontier-trio",
     "frontier-twins",
     "frontier-styles"
@@ -776,7 +895,9 @@
     "已移除速爆斧（爆速斧）18 和霸玉 50033–50039，以及相应的装备、资源和回调。升级前换回原生装备与风格，备份存档及扩展档，整体移出旧版目录。",
     "W02、W12 分别使用 fz19_hammer、fz19_horn 独立动作库。共享容器仍需复核。",
     "0x308b3c 仅在风格接管时返回，0x2f0670 保留下游调用。两处共享入口继续列入复核。",
-    "GU 适配层管理 0x177290、0x177334 和 0x16c2f4，未计入本模块 43 条登记。"
+    "GU 适配层管理 0x177290、0x177334 和 0x16c2f4，未计入本模块 57 条登记。",
+    "同一 WASM 注册风格、剑士与射手防具。外部可选 mhfz-em140 0.8.0 及以上提供生产、强化所需掉落。未加载时保留已持有防具和技能，不提交配方。",
+    "游戏技能位图只写本体效果。对本地五件套临时调整会心输入，保留下游调用。game.update 仅用于本地计时。旧 mhfz-harudo-zx 不可并用。"
   ],
   "files": [
     "romfs/nativeNX/GUI/frontier_magnet_spike/icon.tex",
@@ -790,6 +911,26 @@
     "romfs/nativeNX/arc/frontier/sa.arc",
     "romfs/nativeNX/arc/frontier/sns.arc",
     "romfs/nativeNX/arc/frontier/tonfa.arc",
+    "romfs/nativeNX/arc/player/com/hzx/f/2247/arm.arc",
+    "romfs/nativeNX/arc/player/com/hzx/f/2247/body.arc",
+    "romfs/nativeNX/arc/player/com/hzx/f/2247/helm.arc",
+    "romfs/nativeNX/arc/player/com/hzx/f/2247/leg.arc",
+    "romfs/nativeNX/arc/player/com/hzx/f/2247/wst.arc",
+    "romfs/nativeNX/arc/player/com/hzx/f/2248/arm.arc",
+    "romfs/nativeNX/arc/player/com/hzx/f/2248/body.arc",
+    "romfs/nativeNX/arc/player/com/hzx/f/2248/helm.arc",
+    "romfs/nativeNX/arc/player/com/hzx/f/2248/leg.arc",
+    "romfs/nativeNX/arc/player/com/hzx/f/2248/wst.arc",
+    "romfs/nativeNX/arc/player/com/hzx/m/2247/arm.arc",
+    "romfs/nativeNX/arc/player/com/hzx/m/2247/body.arc",
+    "romfs/nativeNX/arc/player/com/hzx/m/2247/helm.arc",
+    "romfs/nativeNX/arc/player/com/hzx/m/2247/leg.arc",
+    "romfs/nativeNX/arc/player/com/hzx/m/2247/wst.arc",
+    "romfs/nativeNX/arc/player/com/hzx/m/2248/arm.arc",
+    "romfs/nativeNX/arc/player/com/hzx/m/2248/body.arc",
+    "romfs/nativeNX/arc/player/com/hzx/m/2248/helm.arc",
+    "romfs/nativeNX/arc/player/com/hzx/m/2248/leg.arc",
+    "romfs/nativeNX/arc/player/com/hzx/m/2248/wst.arc",
     "romfs/nativeNX/arc/player/quest/w02.arc",
     "romfs/nativeNX/arc/player/quest/w03.arc",
     "romfs/nativeNX/arc/player/quest/w12.arc",

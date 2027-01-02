@@ -1,1 +1,1 @@
-"""Local build and verification helpers for Frontier 2.0.1."""
+"""Local build and verification helpers for Frontier weapons, styles and armor."""

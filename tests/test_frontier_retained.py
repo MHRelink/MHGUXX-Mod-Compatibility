@@ -10,7 +10,7 @@ SOURCE = ROOT / "sources/frontier-five"
 sys.path.insert(0, str(ROOT / "tools"))
 from checks import scan
 from ports import attach
-from registry import load, read_hooks, read_manifest, registry, resource, validate_data
+from registry import Hook, load, read_hooks, read_manifest, registry, resource, validate_data
 
 
 def footprint(folder):
@@ -31,6 +31,14 @@ class RetainedVariant(unittest.TestCase):
         manifest = read_manifest(SOURCE / "mod.ini")
         self.assertEqual(manifest["load_order"]["after"], "gu-levels")
         self.assertEqual(set(manifest["conflicts"]), set(self.mod["conflicts"]))
+        self.assertIn("mhfz-harudo-zx", manifest["conflicts"])
+        self.assertEqual(dict(manifest["optional_dependencies"]), {"mhfz-em140": ">=0.8.0"})
+        self.assertNotIn("dependencies", manifest)
+        self.assertFalse(self.mod.get("requires"))
+        self.assertEqual(load(SOURCE / "整合包.json"), {
+            "title": "边境极之型", "version": self.mod["version"], "id": "frontier-five",
+            "kind": "wasm", "optional_dependencies": dict(manifest["optional_dependencies"]),
+        })
 
     def test_content(self):
         meta = read_manifest(SOURCE / "mod.ini")["mod"]
@@ -43,7 +51,8 @@ class RetainedVariant(unittest.TestCase):
         self.assertEqual(ids, {
             "style": {*range(10, 18), *(s["id"] for s in styles)},
             "weapon_type": {16, 17}, "weapon_icon": {254, 255},
-            "equipment": {4097, 4098, 4353, 4354},
+            "equipment": {1586, 1587, 4097, 4098, 4353, 4354},
+            "trait": {671, 672},
         })
         self.assertEqual([(s["id"], len(s["moves"])) for s in styles],
                          [(51002, 30), (51003, 28), (51212, 41)])
@@ -51,7 +60,14 @@ class RetainedVariant(unittest.TestCase):
         self.assertEqual(sum(p.endswith(".nro") for p in inputs), 8)
         resources = {resource(p.split("/romfs/")[1]) for p in inputs if not p.endswith(".nro")}
         resources.update(f"arc/player/quest/w{w:02}.arc" for w in (2, 3, 12))
-        self.assertEqual(resources, set(map(resource, self.mod["files"])))
+        armor = {f"arc/player/com/hzx/{gender}/{model}/{part}.arc"
+                 for gender in ("f", "m") for model in (2247, 2248)
+                 for part in ("helm", "body", "arm", "wst", "leg")}
+        self.assertEqual(resources | armor, set(map(resource, self.mod["files"])))
+        arcs = {resource(k): set(map(resource, v)) for k, v in self.mod["archives"].items()}
+        self.assertEqual(sum(len(arcs[k]) for k in armor), 68)
+        for key in armor:
+            self.assertTrue(all("hzx/" in v for v in arcs[key]), key)
 
     def test_sites(self):
         sites = load(SOURCE / "guest/sites.json")
@@ -60,11 +76,32 @@ class RetainedVariant(unittest.TestCase):
         self.assertEqual(offsets, {int(s, 0) for s in load(SOURCE / "guest/gates.json")})
         hooks = self.mod["hooks"]
         self.assertEqual(Counter((h.kind, h.size) for h in hooks),
-                         {("hook", 4): 8, ("patch", 8): 35})
+                         {("hook", 4): 22, ("patch", 8): 35})
         self.assertEqual({h.start for h in hooks if h.kind == "patch"}, offsets - {0x308b3c})
         self.assertEqual({h.start for h in hooks if h.kind == "hook"}, {
             0x308b3c, 0x2b8178, 0x2f0670, 0x11cac78, 0xb8692c, 0xa9958c, 0xa9a280, 0xc90380,
+            0x9d6f8, 0xcf4f0, 0xdf824, 0xe0e54, 0xe0e7c, 0x17885c, 0x2ad288,
+            0x2d6634, 0x3da8fc, 0x5801a8, 0x580520, 0x6307c4, 0x63136c, 0xb84114,
         })
+
+    def test_zx_ownership_and_shared_writes(self):
+        mods = registry()
+        attach(mods, load(ROOT / "catalog/monster-ports.json"), ownership=True)
+        pair = {key: mods[key] for key in ("frontier-five", "mhfz-em140")}
+        self.assertEqual(scan(pair), [])
+        self.assertEqual(scan({"frontier-five": self.mod}), [])
+        peer = deepcopy(mods["mhfz-em140"])
+        peer["claims"].extend([dict(type="equipment", first=1587), dict(type="trait", first=671)])
+        peer["hooks"].append(Hook(0x2ad288, "hook", "around", 30, 4, "r1"))
+        path = "romfs/nativeNX/arc/player/com/hzx/f/2247/arm.arc"
+        entry = self.mod["archives"][path][0]
+        peer["files"].append(path)
+        peer["archives"][path] = [entry]
+        for order in [(peer, self.mod), (self.mod, peer)]:
+            issues = scan({m["id"]: m for m in order})
+            self.assertEqual({f["target"] for f in issues if f["level"] == "block"}, {
+                "equipment:1587", "trait:671", "+0x2ad288:r1", resource(path) + "#" + resource(entry),
+            })
 
     def test_private_motion_banks(self):
         release = registry()["frontier-five"]

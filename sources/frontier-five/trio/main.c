@@ -286,6 +286,8 @@ RM_EXPORT("trio_frame") void trio_frame(int call) {
     }
 }
 
+int register_loadout(const char *styles, unsigned size);
+
 int register_styles(void) {
     base=rm_game_base();
     failed=false;
@@ -300,10 +302,10 @@ int register_styles(void) {
         return 2;
     }
     int guard=rm_hook_add_addr(base+GUARD,RM_AROUND,0,RM_STR("trio_guard"),0);
-    if (guard<1 || rm_register_content(RM_STR(content))!=0) {
+    if (guard<1 || register_loadout(RM_STR(content))!=0) {
         if (guard>0) {
             rm_hook_remove(guard);
-            rm_log(2,RM_STR("rm_register_content rejected the style batch (under 64 KiB). Check Relink GU content support."));
+            rm_log(2,RM_STR("frontier-five: equipment and style registration failed."));
         } else rm_log(2,RM_STR("guard hook failed; no styles queued"));
         rm_hook_remove(frame);
         return 3;

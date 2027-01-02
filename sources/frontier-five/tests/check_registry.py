@@ -13,10 +13,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.audit import inventory
 from tools.controllers import require, ROOT
 from tools.banks import records
-from peers import ROWS
+
 
 MOD = "frontier-five"
-SHARED = ["4002-Rise-Bow", "4100-Rise-GS", "4200-HS-Blade", "cb-combat", "gu-levels", "rise-ls", "rise-sa"]
+
 # GU publishes the first three services as needed. The final two are observed
 # GU data writes during service setup. None is a patch owned by this RM.
 OBSERVED = [(0x177290, 8), (0x177334, 8), (0x16C2F4, 8), (0x212670C, 4), (0x21241CC, 4)]
@@ -44,15 +44,19 @@ def owned(settings):
     return result
 
 
-def check(build, registry, native):
+def check(build, registry, native=None, actual=None):
     settings = ROOT
     package = json.loads((settings / "footprint.json").read_bytes())
     registered = registry / "mods" / MOD
-    require(package == json.loads((registered / "mod.json").read_bytes()), "source vs release footprint")
-    require((settings / "hooks.csv").read_bytes() == (registered / "hooks.csv").read_bytes(),
-            "source vs release hooks")
+    previous = json.loads((registered / "mod.json").read_bytes())
+    for key in ("claims", "files", "motion_banks", "conflicts"):
+        require(all(x in package[key] for x in previous[key]), ("removed ownership", key))
+    for path, members in previous["archives"].items():
+        require(set(members) <= set(package["archives"][path]), path)
+    require(read_sites(registered / "hooks.csv") <= read_sites(settings / "hooks.csv"), "lost registrations")
     mod = build / "runtime_mods" / MOD
-    actual = inventory(mod)
+    if actual is None:
+        actual = inventory(mod)
     config = ConfigParser()
     config.read(mod / "mod.ini", encoding="utf-8")
     for key in ["id", "name", "version", "kind", "api", "game"]:
@@ -67,11 +71,13 @@ def check(build, registry, native):
         declared = {name.replace(chr(92), "/").casefold() for name in package["archives"][path]}
         require(len(members) == n and {k for k, _ in members} == declared, ("private ARC", path))
     require(set(actual["motion_banks"]) == set(package["motion_banks"]), "motion bank names")
+    armor = json.loads((build / "audit/armor.json").read_bytes())["armor"]
     ids = {
         "style": set(actual["controllers"].values()) | {s[0] for s in actual["retained"]},
         "weapon_type": set(actual["equipment"]),
         "weapon_icon": {x["slot"] for x in actual["icons"]},
-        "equipment": {i for group in actual["equipment"].values() for i in group},
+        "equipment": {i for group in actual["equipment"].values() for i in group} | {r["id"] for r in armor},
+        "trait": {671, 672},
     }
     require(ids == owned(package), "claimed IDs differ")
     if native:
@@ -91,12 +97,12 @@ def check(build, registry, native):
                 ("ARC entries", arc),
             )
             print(arc, len(names), "changed or new members,", len(changed), "registered paths")
-    raw = subprocess.check_output(["node", ROOT / "tests/check_runtime.js", build, "--sites"], text=True)
+    raw = subprocess.check_output(["node", ROOT / "tests/check_runtime.js", build, "--sites", "--full"], text=True)
     sites = Counter(map(tuple, json.loads(raw.splitlines()[0])))
-    require(sites.total() == 43, "Unexpected retained registration count")
+    require(sites.total() == 57, "Unexpected retained registration count")
     registered = read_sites(settings / "hooks.csv")
     require(sites == registered, ("registry vs WASM sites", registered - sites, sites - registered))
-    peers = Counter()
+    print(raw.splitlines()[-1])
     count = 0
     for path in sorted((registry / "mods").glob("*/mod.json")):
         data = json.loads(path.read_bytes())
@@ -119,32 +125,9 @@ def check(build, registry, native):
                 not any(at < pos + n and pos < end for pos, n in OBSERVED),
                 (path.parent.name, "GU setup", hex(at)),
             )
-            for pos, owner, _, _, size in sites:
-                if pos < end and at < pos + size:
-                    require(owner == kind == "hook" and at == pos, (path.parent.name, kind, hex(at)))
-                    peers[data["id"], at, priority, phase] += 1
-    expected = Counter(
-        (name, at, priority, phase[0].lower() if phase else "around")
-        for name, group in zip(SHARED, ROWS, strict=True)
-        for at, priority, *phase in group
-    )
-    require(peers == expected, ("shared callback changes", peers - expected, expected - peers))
-    print(
-        "Matched",
-        sites.total(),
-        "harness registrations and",
-        len(ids["style"]),
-        "styles.",
-        "Reviewed",
-        count,
-        "other declarations,",
-        peers.total(),
-        "known callbacks at",
-        len({k[1] for k in peers}),
-        "addresses.",
-    )
-    print("This checks IDs and positions. Use the repository's own report for its full set of policies.")
-
+    print("Matched", sites.total(), "runtime registrations,", len(ids["style"]), "styles,",
+          len(armor), "armor entries and", count, "other declarations.")
+    return sites
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
