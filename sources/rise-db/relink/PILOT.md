@@ -3,6 +3,15 @@
 ## 现行开发预留 / Current development reservation
 
 
+
+狂化奋斗续航（核心 2.5、双刀 3.3）
+钢壳的恩惠 3 级以上，喝下 GU 活力剂后，钢壳基础回复从每秒 1 点提升至 2 点。只在原生药效期间生效。体力回复量提升 3 级和苍书狂化修正后，平均每秒回复 1.95 点。狂化 2 级未受击时每秒消耗 2 点。受击会加快消耗，必要时切回朱书重置。活力剂不增加气血吸血量，也不为气血觉醒提供进度。
+气血只接受本机可确认的单独结算。每次双刀读取前若有多次命中，只取首个命中已破坏部位的有效失血量。冷却 0.2 秒内的后续命中不会补发。无法拆分的合并结算跳过，狂龙症仍累计可归属的动作值。
+
+Berserk and Strife sustain (core 2.5, DB 3.3)
+With Kushala Blessing 3+, a GU Immunizer doubles passive recovery while its native timer is active. Recovery Up 3 and blue Berserk yield 1.95 HP/s against 2 HP/s base drain at Berserk 2. Swap back to red after taking damage to reset faster drain. Immunizer neither boosts Blood Rite nor charges Awakening.
+Per DB poll, only the first confirmed local hit on a previously broken part supplies Blood Rite. Hits inside the 0.2 s cooldown are discarded. Ambiguous aggregates remain excluded. Frenzy retains all attributable motion values.
+
 破坏王、气血与气血觉醒（核心 2.3、双刀 3.2）
 
 破坏王使用 GU 的部位判定。1/2/3 级分别按 1.10/1.20/1.30 结算可破坏部位的积蓄，怪物体力伤害不变。前两级需要 Relink 的浮点返回值接口与可归属的命中，特殊怪物和合并命中未完整验证。原生破坏王只经过一次技能查询判定。接入时双刀自行处理体力回复量提升，原生回复强化关闭。

@@ -92,6 +92,7 @@ static void db_vital_step(Word a,float dt){
         TRACE("[db] awakening expired");
     }
     if(db_v.cooldown>0)db_v.cooldown-=dt;
+    if(rite&&loss)TRACE("[db] rite loss=%u ready=%u",loss,(unsigned)(db_v.cooldown<=0));
     if(rite&&loss&&db_v.cooldown<=0){
         db_v.cooldown=12;
         unsigned cents=loss*(unsigned[]){0,3,6,10}[rite];
@@ -160,7 +161,13 @@ static void db_vital_step(Word a,float dt){
     if(!interval||hp>=H(a,0x13d8)){
         db_v.regen=0;
         if(hp>=H(a,0x13d8))db_v.rem=0;
-    }else if((db_v.regen+=dt)>=interval){
+        return;
+    }
+    /* GU owns Immunizer duration. Advance only Kushala's clock at
+       double speed, retaining partial progress when the buff expires.
+       Never scale ordinary red recovery, Blood Rite or the drain. */
+    float step=(!red&&F(a,0x13ec)>0.f)?2.f*dt:dt;
+    if((db_v.regen+=step)>=interval){
         db_v.regen-=interval;
         if(red){
             Word survived=0;

@@ -6,9 +6,9 @@ typedef uintptr_t Word;
 static Word owner=1,quest_slot,selected,db_vitals,pulse;
 static unsigned quest_ended,paused,blue,cleanses,der;
 static uint16_t data[0x3000/2];
-static float timer;
+static float timer,immunizer;
 #define H(a,i) data[((void)(a),(i)/2)]
-#define F(a,i) timer
+#define F(a,i) (*((i)==0x13ec?&immunizer:&timer))
 #define TRACE(...) ((void)0)
 #define db_scroll_level(x) der
 #define db_external() 1
@@ -85,5 +85,27 @@ int main(void){
     pulse=400;tick(1);assert(HP==64&&db_v.blood==39*4000);
     tick(12);pulse=120;tick(1);assert(HP==75&&db_v.stage==1);
     db_vital_reset();assert(!db_v.blood&&!db_v.stage);
+    /* 20 seconds of uncapped blue recovery. No double application,
+       no credit to Awakening, and no timer write. */
+    for(unsigned active=0;active<=1;active++){
+        db_vital_reset();HP=20;blue=1;db_vitals=3|(3<<4)|(3<<7)|(3<<11);
+        immunizer=active?18000.f:0.f;
+        tick(1200);assert(HP==(active?59:39)&&db_v.rem==(active?0u:2000u));
+        assert(!db_v.blood&&immunizer==(active?18000.f:0.f));
+    }
+    db_vital_reset();HP=20;blue=0;db_vitals=3<<4;
+    H(owner,0x13da)=20;tick(20);immunizer=0;
+    tick(19);assert(HP==20);tick(1);assert(HP==21);
+    immunizer=60;paused=1;tick(60);paused=0;
+    der=1;tick(60);der=0;assert(HP==21);
+    db_vitals=2<<4;tick(60);assert(HP==21);
+    db_vitals=(3<<4)|(3<<2);H(owner,0x13da)=30;
+    tick(29);assert(HP==21);tick(1);assert(HP==22);
+    db_vital_reset();db_vitals=(3<<7)|(3<<11);HP=30;
+    pulse=50;tick(1);assert(HP==35);
+    tick(10);pulse=90;tick(1);assert(HP==35);
+    pulse=40;tick(1);assert(HP==39&&db_v.blood==9*4000);
+    assert(db_v.cooldown==12);tick(12);assert(HP==39);
+    puts("PASS Immunizer, expiration, phase isolation and 11/12 tick multi-hit");
     puts("PASS fractions, cooldown, pause, floor, red speed, stages, cure and reset");
 }
