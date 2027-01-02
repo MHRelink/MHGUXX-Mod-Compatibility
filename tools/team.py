@@ -122,6 +122,8 @@ def parse(argv):
     check.add_argument("--base", help="also list source changes and affected modules since a PR base")
     listing = commands.add_parser("list", help="find sources, build instructions and planned work")
     listing.add_argument("id", nargs="?", help="show ownership and hook details for one runtime ID")
+    plan = commands.add_parser("plan", help="show registration, source and review steps without writing")
+    plan.add_argument("id", help="runtime ID (new or existing)")
     reserve = commands.add_parser("reserve", help="preview or create a reservation")
     reserve.add_argument("id")
     reserve.add_argument("--owner", required=True)
@@ -143,7 +145,8 @@ def parse(argv):
     source.add_argument("--permission", help="basis for publication and team editing, required for --from")
     source.add_argument("--uses", action="append", help="shared library ID, repeatable")
     source.add_argument("--shared", action="store_true", help="register a reusable library")
-    for sub in (listing, check, reserve, source):
+    source.add_argument("--dry-run", action="store_true", help="validate and preview all destination files without writing")
+    for sub in (listing, plan, check, reserve, source):
         sub.add_argument("--json", action="store_true")
     return parser.parse_args(argv)
 
@@ -152,11 +155,20 @@ def run(argv=None, root=ROOT):
     args = parse(argv)
     mods, plans = registry(root), read_plans(root)
     releases = len(mods)
-    attach(mods, load(root / "catalog/monster-ports.json"), ownership=True)
+    ports = load(root / "catalog/monster-ports.json")
+    attach(mods, ports, ownership=True)
     owners = mods.keys() | plans.keys()
     if args.command == "source":
-        path = register_source(source_for(args), owners, folder=args.folder, shared=args.shared, root=root)
-        result = {"created": path.relative_to(root).as_posix()}
+        preview_or_path = register_source(source_for(args), owners, folder=args.folder, shared=args.shared,
+                                          root=root, dry_run=args.dry_run)
+        result = preview_or_path if args.dry_run else {"created": preview_or_path.relative_to(root).as_posix()}
+    elif args.command == "plan":
+        from onboarding import plan_registration, show_plan
+
+        result = plan_registration(args.id, mods, plans, ports, projects(owners, root), root)
+        if not args.json:
+            show_plan(result)
+            return 0
     elif args.command == "list":
         catalog = projects(owners, root)
         rows = inventory(mods, plans, catalog, args.id)
