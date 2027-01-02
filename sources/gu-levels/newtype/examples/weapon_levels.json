@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "priority": 10,
+  "equipment": [
+    {"weapon_type": 0, "id": 1, "slots": [3, 2, 1]},
+    {"weapon_type": 0, "id": 20, "slots": [3, 2, 0], "skills": [{"tree": 18, "level": 2}]},
+    {"weapon_type": 7, "id": 108, "slots": [4, 3, 2], "skills": [{"tree": 70, "level": 1}]},
+    {"weapon_type": 16, "id": 4097, "slots": [4, 3, 2], "skills": [{"tree": 18, "level": 1}]},
+    {"weapon_type": 17, "id": 4353, "slots": [4, 2, 1]}
+  ]
+}

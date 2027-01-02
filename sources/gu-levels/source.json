@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "id": "gu-levels",
-  "entry": "points-free/registry.wat",
+  "entry": "newtype/src/lib.rs",
   "build": "README.md",
   "authors": [
     "a3905579045-alt",
     "super-wzk",
     "mhgu-mods contributors"
   ],
-  "permission": "Owner-authorized WAT maintenance source for the two standalone 0.9.28 variants. Original MIT notice retained in LICENSE. See the repository LICENSE for MulanPSL-2.0. Game assets excluded."
+  "permission": "Owner a3905579045-alt authorized public maintenance of the 0.9.28 WAT variants and publication of the graded equipment test source. Retain the MIT notices in LICENSE and newtype/vendor/mhgu-ui/LICENSE, and attribution in newtype/NOTICE. Repository contributions follow the root LICENSE (MulanPSL-2.0). No game assets or generated tables included."
 }

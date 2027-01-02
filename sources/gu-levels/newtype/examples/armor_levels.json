@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "priority": 10,
+  "equipment": [
+    {"kind": 1, "id": 1, "slots": [4, 3, 2]},
+    {"kind": 1, "id": 2, "slots": [4, 2, 0], "skills": [{"tree": 18, "level": 1}, {"tree": 70, "level": 2}]},
+    {"kind": 1, "id": 746, "slots": [4, 3, 2], "skills": [{"tree": 18, "level": 1}, {"tree": 71, "level": 1}]},
+    {"kind": 1, "id": 1031, "slots": [3, 2, 1]}
+  ]
+}

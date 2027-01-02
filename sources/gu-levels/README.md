@@ -1,4 +1,10 @@
-# 秘传珠 gu-levels · 0.9.28 独立版维护工程
+# gu-levels · 秘传珠与分级装饰品
+
+[分级装饰品 0.10.0-test.4](newtype/README.md) 在本地使用 GU 1.4.0 和已导出的等级制资源构建。它与下列版本共用运行 ID，一次只能启用一份。正式兼容登记仍为 0.9.28。测试版的新增占用见[开发预留](../../reservations/gu-levels.json)。
+
+The [graded equipment test build](newtype/README.md) shares the existing ID. The released variants and optional Sunbreak build still use their original commands below.
+
+## 0.9.28 独立版维护工程
 
 后续在这里修改模组本体。默认构建两个独立版，均允许免素材。每次只启用一个版本，运行 ID 均为 `gu-levels`。适用于 GU 1.4.0 和支持 1 MiB 内容登记的 Relink。
 

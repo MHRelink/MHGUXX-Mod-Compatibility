@@ -1,0 +1,11 @@
+分级装饰品 · 上游项目署名
+
+mhgu-mods  /  super-wzk 和 mhgu-mods 贡献者
+Copyright (c) 2026 super-wzk and mhgu-mods contributors
+https://github.com/super-wzk/mhgu-mods
+对应提交 83a8bdde2ea706d1be91d05efe0fcab9605e05e7
+参考分支 https://github.com/a3905579045-alt/mhgu-mods
+
+本模组使用上游 crates/mhgu-ui 的界面绘制和交互代码，装备、技能树与孔位界面参考上游 equipment-newtype 的设计。适配由本项目在 MHGUXX-Relink Runtime Mods 上实现，安装包不包含上游的装备插件。
+
+完整 MIT 许可与适用范围见同目录 LICENSE-mhgu-ui.txt（源码目录 vendor/mhgu-ui/LICENSE）。授权仅覆盖上游原创代码和文档。游戏素材权利归 CAPCOM 及各自权利人，其他第三方材料沿用各自的署名与许可。
