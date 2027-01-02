@@ -12,6 +12,7 @@ static SbEquipmentSnapshot item;
 #define TWO {MOVE,MOVE}
 static const SbAction db_actions[SB_ACTIONS][SB_OPTIONS]={TWO,TWO,TWO,{MOVE,MOVE,MOVE},TWO};
 static SbSnapshot answer;
+static unsigned awakening;
 static unsigned mantle_tag,powder,conditions,conversion;
 static unsigned mail,der,swap_tag,vital_tag,steel;
 static unsigned trigger,foray,tag;
@@ -69,6 +70,11 @@ static int resolve(const SbRequest *r,SbSnapshot *out){
                 d->dragon_tag=SB_DRAGON_TAG;d->conversion=conversion;d->furious=2;
                 d->heart=1;d->resist[4]=-15;d->resist[3]=-2;d->resist[0]=45;
                 out->size=sizeof *d;
+                if(awakening){
+                    assert(capacity>=sizeof(SbBloodSnapshot));
+                    SbBloodSnapshot *b=(SbBloodSnapshot *)out;
+                    b->blood_tag=SB_BLOOD_TAG;b->awakening=awakening;out->size=sizeof *b;
+                }
             }
         }
     }
@@ -197,6 +203,9 @@ int main(int argc,char **argv){
     assert(!peek_word(1,10));
     conversion=3;assert((depart()&3)==SB_LOADOUT);
     assert(peek_word(1,10)==0xf11b&&peek_word(1,11)==0xfe00002d&&!peek_word(0,10));
+    awakening=3;assert((depart()&3)==SB_LOADOUT&&peek_word(1,6)>>11==3);
+    awakening=4;assert((depart()&3)==SB_LOADOUT&&!(peek_word(1,6)>>11));
+    awakening=0;
     conversion=4;assert((depart()&3)==SB_LOADOUT&&!peek_word(1,10)&&!peek_word(1,11));
     conversion=0;
     conditions=6;

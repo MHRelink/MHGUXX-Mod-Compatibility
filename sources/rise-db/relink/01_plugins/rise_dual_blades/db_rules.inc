@@ -104,7 +104,7 @@ static bool use_quest_style(bool hunt,bool local,Word record){
         db_dragon=quest_rise&&db_external()?db_rules(selected,10,0,0):0;
         if((db_dragon&~0xff7fu)||((db_dragon>>4)&7)>5||!(db_dragon&15))db_dragon=0;
         db_resists=db_dragon?db_rules(selected,11,0,0):0;
-        if(db_vitals>>11||((db_vitals>>4)&7)>4)db_vitals=0;
+        if(db_vitals>>13||((db_vitals>>4)&7)>4)db_vitals=0;
         db_link_books=0;
         if(quest_rise&&db_mode()>=DB_LINK_LOCAL){
             Word books=db_rules(selected,DB_ACTIONS,0,0);

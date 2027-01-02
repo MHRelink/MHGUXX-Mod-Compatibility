@@ -4,10 +4,16 @@ static struct DbVital {
     Word actor;
     unsigned failed,progress,clears,infected,rem,internal;
     bool red_phase;
+    unsigned blood,stage; /* 4000 units per HP, separate from healing remainder */
+    float awake;
     float regen,drain,window,cooldown;
 } db_v;
 static bool db_internal_heal(void){return db_v.internal;}
-static void db_vital_reset(void){db_v=(struct DbVital){0};}
+static void db_vital_reset(void){
+    /* Freestanding guest image has no libc memset. */
+    volatile unsigned char *bytes=(volatile unsigned char *)&db_v;
+    for(unsigned i=0;i<sizeof db_v;i++)bytes[i]=0;
+}
 static bool db_vital_local(Word a){
     return db_vitals&&db_external()&&!db_skills_inactive()&&quest_slot==selected&&
            selected<3&&db_berserk_local(a);
@@ -16,20 +22,41 @@ static unsigned db_vital_up(Word a){
     return !db_v.internal&&db_vital_local(a)?db_vitals&3u:0;
 }
 static unsigned db_infection(Word a){
-    return db_v.actor==a&&db_v.infected&&db_vital_local(a)?db_vitals>>9:0;
+    return db_v.actor==a&&db_v.infected&&db_vital_local(a)?((db_vitals>>9)&3u):0;
 }
 static float db_frenzy_cost(Word a){
     return 1.f-.1f*db_infection(a);
 }
 static unsigned db_cured_affinity(Word a){
     return db_v.actor==a&&db_v.window>0&&!db_v.failed&&!db_v.infected&&db_vital_local(a)?
-           ((db_vitals>>9)==1?20:25):0;
+           ((((db_vitals>>9)&3u))==1?20:25):0;
+}
+static unsigned db_heal_units(unsigned cents,bool blue){
+    return cents*(10+(db_vitals&3u))*(blue?3:4);
+}
+static unsigned db_awake_bonus(Word a,bool element){
+    if(!db_v.stage||db_v.actor!=a||!db_vital_local(a))return 0;
+    unsigned rank=(db_vitals>>11)&3u;
+    if(db_v.stage==1)return (unsigned[]){0,5,5,15}[rank];
+    return rank==3&&element?30:(unsigned[]){0,10,20,40}[rank];
+}
+/* Count only qualifying Blood Rite pulses, after healing modifiers but
+ * before the HP cap. The second threshold replaces the first timer. */
+static void db_blood_credit(Word a,unsigned cents){
+    if(!(db_vitals&(3u<<11))||db_v.stage==2)return;
+    db_v.blood+=db_heal_units(cents,db_berserk_active(a));
+    unsigned stage=db_v.blood>=150*4000?2:db_v.blood>=50*4000?1:0;
+    if(stage>db_v.stage){
+        db_v.stage=stage;
+        db_v.awake=1800;
+        TRACE("[db] awakening stage=%u units=%u raw=%u element=%u",stage,db_v.blood,db_awake_bonus(a,false),db_awake_bonus(a,true));
+    }
 }
 static unsigned db_vital_amount(Word a,unsigned cents,bool blue){
     unsigned hp=H(a,0x13d6),cap=H(a,0x13d8);
     if(hp>=cap){db_v.rem=0;return 0;}
     if(cents>100000)cents=100000;
-    unsigned sum=cents*(10+(db_vitals&3u))*(blue?3:4)+db_v.rem;
+    unsigned sum=db_heal_units(cents,blue)+db_v.rem;
     unsigned whole=sum/4000;
     db_v.rem=whole>=cap-hp?0:sum%4000;
     return whole>cap-hp?cap-hp:whole;
@@ -54,15 +81,22 @@ static void db_vital_step(Word a,float dt){
         db_vital_reset();return;
     }
     if(!db_vital_local(a)||!(dt>0.f&&dt<=6.f))return;
-    if(db_v.actor!=a)db_v=(struct DbVital){.actor=a};
+    if(db_v.actor!=a){db_vital_reset();db_v.actor=a;}
     unsigned speed=(db_vitals>>2)&3,kush=(db_vitals>>4)&7;
-    unsigned rite=(db_vitals>>7)&3,lust=db_vitals>>9;
+    unsigned rite=(db_vitals>>7)&3,lust=((db_vitals>>9)&3u);
     Word pulse=(rite||lust)?db_rules(selected,DB_PULSE,0,0):0;
     unsigned mv=pulse>>16,loss=pulse&65535;
+    if(db_v.stage&&(db_v.awake-=dt)<=0){
+        db_v.stage=db_v.blood=0;
+        db_v.awake=0;
+        TRACE("[db] awakening expired");
+    }
     if(db_v.cooldown>0)db_v.cooldown-=dt;
     if(rite&&loss&&db_v.cooldown<=0){
         db_v.cooldown=12;
-        db_grant(a,loss*(unsigned[]){0,3,6,10}[rite],112);
+        unsigned cents=loss*(unsigned[]){0,3,6,10}[rite];
+        db_blood_credit(a,cents);
+        db_grant(a,cents,112);
     }
     if(db_v.window>0&&(db_v.window-=dt)<=0){
         db_v.failed=db_v.infected;
