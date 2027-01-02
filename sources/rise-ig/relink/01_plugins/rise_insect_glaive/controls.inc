@@ -7,13 +7,13 @@ struct Keys {
 };
 static struct {const struct Gate *g;struct Keys keys;struct KinLink link;} queue;
 static struct KinLink pair_link,mark_link;
-static bool stow_pending;
+static bool stow_pending,dance_hold;
 static Word stow_held;
 static Word mark_chord;
 static bool mark_release;
 static struct {Word bits,edge,mod,pair;float delay,hold;bool spent,tap,valid,read,giveback;} buttons;
 static void abandon_input(void){
-    queue.g=0;stow_pending=false;stow_held=0;
+    queue.g=0;stow_pending=false;stow_held=0;dance_hold=false;
     mark_chord=0;mark_release=false;
     buttons.pair=0;buttons.tap=false;buttons.spent=true;
 }
@@ -277,7 +277,11 @@ static bool commit(Word a,const struct Gate *g,const struct Keys *key){
     if(g->to==4082||g->to==280||g->to==4013||g->to==4205||g->to==317||
        (g->to==296&&key->k))limit=180;
     if(g->to==275||g->to==236||g->to==2960||g->to==2944)limit=0;
-    if(g->to==235&&(node==4176||node==4177||node==4178))
+    /* Finish the turn at takeoff. A last-frame reversal can outlast the
+       dance interpolation. Retain the current yaw if the stick is neutral. */
+    if(node==4134&&(dest==4083||dest==4091||dest==4140)){
+        if(H(a,0x1410)>=50&&!(buttons.bits&0x100))face(a,intent(a,false));
+    }else if(g->to==235&&(node==4176||node==4177||node==4178))
         face(a,key->moving?key->yaw:pose_heading(a,F(a,0x500)));
     else if(limit&&g->angle){
         /* Command direction is captured on the edge. A NowLever event
@@ -293,6 +297,19 @@ static bool commit(Word a,const struct Gate *g,const struct Keys *key){
 static bool command(Word a,unsigned source,float f){
     const struct Move *m=move(source);
     struct Keys key=read_input(a);
+    /* A press during the rise can overlap F20 even though the edge
+       arrived early. Require a fresh press in this dance and continued
+       hold through the pre-input boundary. Never repeat a prior A. */
+    if(source==4134&&node==4134){
+        if(buttons.spent||buttons.pair||queue.g||!buttons.valid||
+           !(buttons.bits&A)||((buttons.bits|buttons.edge)&(0x100|X|Y|ROLL|R|ZR|ZL)))
+            dance_hold=false;
+        else if(buttons.edge&A) dance_hold=key.cmd==1&&f>=10.f&&f<20.f;
+        else if(dance_hold&&f>=20.f){
+            dance_hold=false;
+            if(!key.cmd)key.cmd=1;
+        }
+    }
     if(queue.g&&queue.link.actor&&!same_kin_link(a,&queue.link))queue.g=0;
     if(buttons.edge)stow_pending=false;
     /* A held control remains eligible only after an unclaimed edge in

@@ -152,10 +152,44 @@ static void kin_follow(Word a){
     F(k,0x40)=wx;F(k,0x44)=wy;F(k,0x48)=wz;F(k,0x4c)=0;
     if(call(0x481a78,k,0,0,0)||!kin_current(a)||!kin_open(a,kin_window(r,t)))kin_finish(a);
 }
+/* The wrist is off the optical axis. Steer the initial departure toward
+   the ray, then let GU finish at the unchanged far endpoint. Preserve
+   native contact, speed, interception and changes of destination. */
+static Word sight_step(Word k){
+    sight_apply(k);
+    if(!k||sight.link.insect!=k||!sight.launched)return stock_delivery(k);
+    float dx=sight.x-F(k,0x40),dy=sight.y-F(k,0x44),dz=sight.z-F(k,0x48);
+    float ahead=dx*sight.dx+dy*sight.dy+dz*sight.dz;
+    float depth=SIGHT_RANGE-ahead;
+    if(!(depth<SIGHT_RELEASE&&depth> -110.f)||F(k,0x15c0)!=sight.x||
+       F(k,0x15c4)!=sight.y||F(k,0x15c8)!=sight.z){
+        sight.link.insect=0;return stock_delivery(k);
+    }
+    if(B(k,5)!=2)return stock_delivery(k);
+    Word yaw=U(k,0xfec);
+    /* Keep the steering point ahead as the shell crosses the axis. */
+    float lead=clampf(10.f*F(k,0x1c),10.f,60.f);
+    float back=clampf(ahead-lead,0.f,SIGHT_RANGE-SIGHT_JOIN);
+    dx-=back*sight.dx;dy-=back*sight.dy;dz-=back*sight.dz;
+    Word up=wire_aim_heading(-dy,wire_length(dx,0,dz),0);
+    Word side=wire_aim_heading(dx,dz,yaw);
+    U(k,0xfe8)=up;U(k,0xfec)=side;
+    Word result=stock_delivery(k);
+    if(same_kin_link(owner,&sight.link)&&H(k,0x15bc)==1&&H(k,0x15be)<=1&&B(k,5)==2){
+        /* GU updates yaw during travel but keeps the initial pitch. Leave a
+           safe course even if the player cancels before the next tick. */
+        if(U(k,0xfe8)==up&&F(k,0x15c0)==sight.x&&F(k,0x15c4)==sight.y&&F(k,0x15c8)==sight.z){
+            dx=sight.x-F(k,0x40);dy=sight.y-F(k,0x44);dz=sight.z-F(k,0x48);
+            U(k,0xfe8)=wire_aim_heading(-dy,wire_length(dx,0,dz),0);
+        }
+        if(U(k,0xfec)==side)U(k,0xfec)=yaw;
+    }
+    return result;
+}
 static Word kin_motion(Word k){
     if(!pair.active||!k||pair.kin!=k){
         if(quick_hold(k)||dust_hold(k))return k;
-        Word result=stock_delivery(k);
+        Word result=sight_step(k);
         if(quick.mode&&quick.kin==k&&owner)quick_prepare(owner);
         return result;
     }
