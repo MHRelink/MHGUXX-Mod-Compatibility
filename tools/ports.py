@@ -204,6 +204,27 @@ def _filter_retired_archives(m, table):
     m["archives"] = {p: v for p, v in m["archives"].items() if resource(p) not in drop}
 
 
+def unified_build(mods, meta):
+    """Project one linked guest from the already expanded standalone releases."""
+    alt = meta["unified_wasm"]
+    parts = [mods[k] for k in alt["components"]]
+    # This variant only combines hook-free controllers. Don't silently drop a
+    # future dependency, write, compatibility restriction or overlapping path.
+    for part in parts:
+        ensure(not any(part.get(k) for k in ("hooks", "exports", "requires", "conflicts",
+                                             "original_tables", "motion_banks")),
+               f"{part['id']}: review unified WASM compatibility before changing controllers")
+    build = {k: v for k, v in meta.items() if k not in {"windows_native", "unified_wasm"}}
+    build.update(name=alt["name"], version=alt["version"], conflicts=alt["conflicts"])
+    for k in ("claims", "files"):
+        build[k] = [value for part in parts for value in part[k]]
+    ensure(len(set(map(resource, build["files"]))) == len(build["files"]),
+           f"{meta['id']}: duplicate unified WASM resource")
+    for k in ("archives", "port_members"):
+        build[k] = {name: value for part in parts for name, value in part[k].items()}
+    return build
+
+
 def attach(mods, table, *, ownership=False):
     """Keep retired ownership for planning, excluding inactive content from play."""
     active, deps = routes(table)
@@ -268,6 +289,16 @@ def attach(mods, table, *, ownership=False):
                 seen.add(resource(name))
         if state != "retired":
             target["hooks"].extend(parse_hook(h) for h in entry["hooks"])
+
+    # Preserve each reservation once. A retired or pending component cannot
+    # attest to the complete installed build.
+    if not ownership:
+        for m in mods.values():
+            if alt := m.get("unified_wasm"):
+                keys = alt["components"].keys()
+                if keys <= active and all(p.get("state", "active") == "active"
+                                          for p in table.values() if p["runtime"] in keys):
+                    m["_unified_wasm"] = unified_build(mods, m)
 
 
 if __name__ == "__main__":

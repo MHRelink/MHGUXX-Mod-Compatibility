@@ -99,7 +99,7 @@ def interface(wasm):
     return sorted(imports), sorted(exports)
 
 
-def inventory(mod):
+def inventory(mod, asset_dir=ROOT / "assets"):
     expected = {"mod.ini": digest(ROOT / "mod.ini"), "mod.wasm": None}
     for group in manifest().values():
         for rel, size, h in group.values():
@@ -107,7 +107,7 @@ def inventory(mod):
                 continue
             expected[(NX / rel).as_posix()] = h
     for w in BANKS:
-        p = ROOT / "assets" / ("w02-private.arc" if w == 2 else f"w{w:02}.arc")
+        p = asset_dir / ("w02-private.arc" if w == 2 else f"w{w:02}.arc")
         path = ARC / f"w{w:02}.arc"
         if w == 12:
             # Compare the decoded entries, independent of zlib version.
@@ -117,6 +117,11 @@ def inventory(mod):
             expected[path.as_posix()] = None
         else:
             expected[path.as_posix()] = digest(p)
+    hzx = NX / "arc/player/com/hzx"
+    for gender in ("f","m"):
+        for model in ("2247","2248"):
+            for part in ("helm","body","arm","wst","leg"):
+                expected[(hzx / gender / model / (part+".arc")).as_posix()] = None
     actual = {p.relative_to(mod).as_posix(): digest(p) for p in mod.rglob("*") if p.is_file()}
     require(set(actual) == set(expected), set(actual) ^ set(expected))
     for path, h in expected.items():
@@ -140,7 +145,15 @@ def inventory(mod):
         trio[2]["motion_banks"] == [HORN] and all(8000 <= m["motion"] < 8128 for m in trio[2]["moves"]),
         "Horn bank ownership",
     )
-    require(len(imports) == 21 and len(exports) == 10, ("WASM interface changed", imports, exports))
+    armor_imports={"rm_mod_loaded","rm_catalog_v1","rm_style_query_v1","rm_hit_context",
+                   "rm_call_set_result","rm_hook_add","rm_event_add"}
+    armor_exports={"zx_defense","zx_skills","zx_message","zx_page","zx_active","zx_view","zx_piece",
+                   "zx_tick","zx_critical","zx_damage","zx_edge","zx_polish"}
+    require(len(imports) == 21+len(armor_imports) and armor_imports <= set(imports), imports)
+    require(len(exports) == 10+len(armor_exports) and armor_exports <= set(exports), exports)
+    require(wasm.count(b',"armor":[')==2,"Missing full or recipe-free ZX catalog")
+    require(wasm.count(b'"forge_recipe":')==5 and wasm.count(b'"upgrade_recipe":')==25,
+            "unexpected number of armor recipes")
     gear = {}
     tables = []
     for p in sorted((mod / NX / "table").rglob("*.json")):
@@ -154,7 +167,7 @@ def inventory(mod):
     pel = 0
     assets = {}
     for p in sorted((mod / NX / "arc").rglob("*.arc")):
-        if p.parent == (mod / ARC):
+        if p.parent == (mod / ARC) or p.is_relative_to(mod / hzx):
             continue
         for name, kind, raw, off in records(p.read_bytes()):
             require("tarnished" not in name.casefold(), ("Excluded asset", name))

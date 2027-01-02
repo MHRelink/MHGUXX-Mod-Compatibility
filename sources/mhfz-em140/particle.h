@@ -34,18 +34,40 @@ typedef struct {
 static Bank bank;
 #define ATLAS_BYTES (4*ATLAS_SIDE*ATLAS_SIDE)
 _Static_assert(sizeof(Key)==56 && sizeof(Drift)==36 && sizeof(Vertex)==24,"particle layout");
-_Static_assert(LODS==LENGTH(mesh[0].lod) && sizeof samples>=ATLAS_BYTES,"particle storage");
+_Static_assert(LODS==LENGTH(mesh[0].lod) && (SAMPLE_COUNT+1)*2>=ATLAS_BYTES,"particle storage");
 #ifndef FX_FILE
 #define FX_FILE "silver"
 #define FX_OWNER "em140"
+#define FX_HALF 0
 #endif
 static int textured;
 static int load_particles(void) {
-    if (rm_asset_read(RM_STR(FX_FILE ".bin"),&bank,sizeof bank)!=(int)offsetof(Bank,pad) ||
-        rm_asset_read(RM_STR(FX_FILE ".rgba"),samples,sizeof samples)!=ATLAS_BYTES) return 0;
+    if (rm_asset_read(RM_STR(FX_FILE ".bin"),&bank,sizeof bank)!=(int)offsetof(Bank,pad)) return 0;
+#ifndef FZ_UNIFIED
+    if (rm_asset_read(RM_STR(FX_FILE ".rgba"),samples,sizeof samples)!=ATLAS_BYTES) return 0;
+#else
+    _Static_assert(ATLAS_SIDE==FZ_SIDE, "Combined atlas tile size");
+    _Static_assert(SAMPLE_COUNT<=FZ_MAX_SAMPLES, "PCM page exceeds shared buffer");
+#endif
     for (unsigned i=0;i<INDICES;i++) if (bank.index[i]>=VERTS) return 0;
     for (unsigned i=0;i<KEYS;i++) if (bank.key[i].model>=LENGTH(mesh)) return 0;
     return 1;
+}
+
+static int upload_atlas(void) {
+#ifdef FZ_UNIFIED
+    return fz_atlas_ready();
+#else
+    return !rm_scene_atlas_v1(ATLAS_SIDE,ATLAS_SIDE,samples,ATLAS_BYTES);
+#endif
+}
+
+static inline float atlas_v(float v) {
+#ifdef FZ_UNIFIED
+    return (v+FX_HALF)*.5f;
+#else
+    return v;
+#endif
 }
 
 // Keep the original rounded sine for attack shapes and projectile directions.
@@ -238,7 +260,7 @@ static void warning(const float at[3],float size,float strength) {
         RmSceneVertexV1 *v=&list[i];v->rgba=0x98d8ff00u|(unsigned)strength;
         v->clip[0]=q[0]+size*uv[i][0]*cam.fx;v->clip[1]=q[1]+size*uv[i][1]*cam.fy;
         v->clip[2]=(q[2]-cam.near)*cam.zScale;v->clip[3]=q[2];
-        v->uv[0]=(64+63*uv[i][0])/1024.f;v->uv[1]=(960-63*uv[i][1])/1024.f;
+        v->uv[0]=(64+63*uv[i][0])/1024.f;v->uv[1]=atlas_v((960-63*uv[i][1])/1024.f);
     }
 }
 
@@ -262,6 +284,7 @@ static void triangles(const Draw *job,Range range) {
             out->clip[h]=c[3][h]+c[0][h]*p[0]+c[1][h]*p[1]+c[2][h]*p[2];
             out->uv[h]=clamp(job->uv[h]+v->uv[h],m->low[h],m->high[h]);
         }
+        out->uv[1]=atlas_v(out->uv[1]);
         unsigned color=0;
         for(int j=0;j<4;j++)color=(color<<8)|(unsigned)(v->rgba[j]*job->color[j]+.5f);
         out->rgba=color;

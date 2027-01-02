@@ -1,4 +1,4 @@
-"""Checks for the frontier-five 2.0.1 metadata and shared GU sites."""
+"""Checks for the frontier-five 2.2.1 metadata and shared GU sites."""
 from collections import Counter
 from pathlib import Path
 import sys
@@ -16,7 +16,7 @@ class Frontier(unittest.TestCase):
         self.mod = self.mods["frontier-five"]
 
     def test_identity_and_ownership(self):
-        self.assertEqual((self.mod["version"], self.mod["kind"]), ("2.0.1", "wasm"))
+        self.assertEqual((self.mod["version"], self.mod["kind"]), ("2.2.1", "wasm"))
         actual = {}
         for c in self.mod["claims"]:
             actual.setdefault(c["type"], set()).update(range(c["first"], c.get("last", c["first"])+1))
@@ -24,15 +24,16 @@ class Frontier(unittest.TestCase):
             "style": {*range(10, 18), 51002, 51003, 51212},
             "weapon_type": {16, 17},
             "weapon_icon": {254, 255},
-            "equipment": {4097, 4098, 4353, 4354},
+            "equipment": {1586, 1587, 4097, 4098, 4353, 4354},
+            "trait": {671, 672},
         })
-        self.assertEqual(len(set(map(resource, self.mod["files"]))), 16)
+        self.assertEqual(len(set(map(resource, self.mod["files"]))), 36)
         self.assertEqual(len(set(map(resource, self.mod["motion_banks"]))), 27)
 
     def test_registrations(self):
         hooks = self.mod["hooks"]
         self.assertEqual(Counter((h.kind, h.size) for h in hooks),
-                         {("hook", 4): 8, ("patch", 8): 35})
+                         {("hook", 4): 22, ("patch", 8): 35})
         shared = {0x2F0670, 0x308B3C}
         group = {h.start: h.phase for h in hooks if h.start in shared}
         self.assertEqual(group, {offset: "around" for offset in shared})

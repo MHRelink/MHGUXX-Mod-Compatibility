@@ -8,7 +8,9 @@ const {resolve} = require('node:path');
 const root = resolve(process.argv[2]);
 const read = name => readFileSync(resolve(root, name));
 const table = name => JSON.parse(readFileSync(resolve(__dirname, '../guest', name)));
-const batch = read('audit/content.json');
+const styles = JSON.parse(read('audit/content.json'));
+const armor = JSON.parse(read('audit/armor.json'));
+const retained = JSON.parse(read('audit/armor-owned.json'));
 const src = JSON.parse(read('audit/controllers.json'));
 const program = new WebAssembly.Module(read('runtime_mods/frontier-five/mod.wasm'));
 const requests = table('sites.json');
@@ -23,7 +25,8 @@ assert.equal(requests.length,36);
 assert.equal(src.length,8);
 
 function test(mode, failAt=0) {
-    const hooks = new Map(), patches = new Map(), log = [];
+    const hooks = new Map(), patches = new Map(), log = [], traits=[];
+    const withFz = mode==='ok';
     const game = Buffer.alloc(0x1800000), header = Buffer.alloc(36);
     let code, mem, initialized=0, queued=0, attempts=0, calls=0, next=0, skip=0;
     let forwarded, returnValue;
@@ -50,7 +53,27 @@ function test(mode, failAt=0) {
     Object.assign(rm,{
         rm_log(level,p,n){log.push([level,label(p,n)]);},
         rm_game_base:()=>addr,
-        rm_register_content(p,n){assert.deepEqual(mem.subarray(p,p+n),batch);queued++;return 0;},
+        rm_mod_loaded(p,n){assert.equal(label(p,n),'mhfz-em140');return +withFz;},
+        rm_catalog_v1(p){
+            assert.equal(mem.readUInt32LE(p),8296);
+            assert.equal(mem.readUInt32LE(p+4),1);
+            assert.equal(label(p+36,6),'trait\x00');
+            traits.push(mem.readUInt32LE(p+8));
+            return 0;
+        },
+        rm_register_content(p,n){
+            assert.deepEqual(JSON.parse(label(p,n)),{...styles,...(withFz?armor:retained)});
+            queued++;
+            return 0;
+        },
+        rm_hook_add(p,n,phase,priority,fn,len,flags){
+            assert.equal(label(p,n),'game.hit.damage');
+            return rm.rm_hook_add_addr(addr+0x9d6f8,phase,priority,fn,len,flags);
+        },
+        rm_event_add(p,n,priority,fn,len){
+            assert.equal(label(p,n),'game.update');
+            return rm.rm_hook_add_addr(addr+0x3da8fc,3,priority,fn,len,0);
+        },
         rm_hook_add_addr(p,phase,priority,fn,n,flags){
             assert.equal(flags,0);
             assert(!hooks.has(p-addr));
@@ -111,7 +134,9 @@ function test(mode, failAt=0) {
     mem=Buffer.from(e.memory.buffer);
     assert.equal(e.rmod_init(),0);
     assert.equal(queued,1);
-    assert.equal(hooks.size,8);
+    assert.equal(hooks.size,22);
+    assert.deepEqual(traits,[671,672]);
+    for(const [, ,name] of hooks.values())assert.equal(typeof e[name],'function',name);
     e.frontier_start(9);
     e.frontier_start(9);
     if(mode!=='ok'){
@@ -145,6 +170,8 @@ function test(mode, failAt=0) {
         }
     }
 }
-for(const mode of ['ok','host','foreign','mismatch']) test(mode);
+test('ok');
+if (process.argv.includes('--sites') && !process.argv.includes('--full')) process.exit(0);
+for(const mode of ['host','foreign','mismatch']) test(mode);
 for(let i=1;i<=35;i++) test('fail',i);
 console.log('39/39 RM harness checks passed, including 35 managed patch failure points.');

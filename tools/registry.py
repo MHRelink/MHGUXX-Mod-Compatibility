@@ -37,7 +37,7 @@ FIELDS = ["offset", "kind", "phase", "priority", "size", "writes", "scope", "dis
 PHASE = {"1": "before", "2": "around", "3": "after", "4": "replace"}
 GROUPS = {"team", "rm-api", "engine"}
 EXTRA = {"notes", "abi", "exports", "requires", "conflicts", "port", "original_tables", "motion_banks",
-         "windows_native"}
+         "windows_native", "unified_wasm"}
 NEEDED = {
     "schema",
     "id",
@@ -88,9 +88,33 @@ def is_windows_build(meta, entry):
     return bool(alt and entry == (alt["entry"], str(alt["abi"])))
 
 
-def installed_build(meta, entry):
-    """Select a declared backend for this installation without changing shared ownership."""
-    if not is_windows_build(meta, entry):
+def manifest_build(cfg):
+    """Keep entry points local. A capture alone only reports the kind and version."""
+    m = cfg["mod"]
+    if m["kind"] == "wasm":
+        return {"_wasm_entry": (m.get("wasm"), any(k.startswith("native") for k in m),
+                                dict(cfg["conflicts"]) if "conflicts" in cfg else {})}
+    return {"_windows_entry": entry} if (entry := windows_entry(m)) else {}
+
+
+def installed_build(meta, row):
+    """Resolve a versioned installation without reassigning the individual ports."""
+    # Existing rebuild tools pass windows_entry() directly (a tuple or None).
+    # A legacy entry never supplies evidence for the unified WASM variant.
+    if row is None or isinstance(row, tuple):
+        row = {"_windows_entry": row}
+    unified = meta.get("_unified_wasm")
+    alt = meta.get("unified_wasm")
+    if alt and "_wasm_entry" in row and row["_wasm_entry"][0] == alt["entry"]:
+        ensure(same_field("version", row.get("version"), alt["version"]),
+               f"{meta['id']}: version differs from unified WASM entry")
+    if (unified and row.get("kind") == "wasm"
+            and same_field("version", row.get("version"), unified["version"])):
+        if "_wasm_entry" in row:
+            ensure(row["_wasm_entry"] == (alt["entry"], False, dict.fromkeys(alt["conflicts"], "*")),
+                   f"{meta['id']}: unified WASM entry or conflicts differ from catalog")
+        return unified
+    if not is_windows_build(meta, row.get("_windows_entry")):
         return meta
     alt = meta["windows_native"]
     result = dict(meta, kind="native", abi=[alt["abi"], alt["abi"]], exports=alt["exports"])
@@ -329,6 +353,22 @@ def validate_data(meta):
         )
     if "port" in meta:
         ensure(meta["port"] == meta["id"], "foreign port ID")
+    if "unified_wasm" in meta:
+        alt = meta["unified_wasm"]
+        ensure(meta["kind"] == "wasm" and "port" in meta and isinstance(alt, dict)
+               and set(alt) == {"name", "version", "entry", "components", "conflicts"}
+               and clean(alt["name"]) and clean(alt["version"]) and VERSION.fullmatch(alt["version"])
+               and not same_field("version", alt["version"], meta["version"])
+               and clean(alt["entry"]) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*\.wasm", alt["entry"]),
+               "invalid unified WASM build")
+        parts, conflicts = alt["components"], alt["conflicts"]
+        ensure(isinstance(parts, dict) and len(parts) > 1 and parts.get(meta["id"]) == meta["version"]
+               and all(isinstance(k, str) and MODULE_ID.fullmatch(k) and clean(v)
+                       and VERSION.fullmatch(module_version(v)) for k, v in parts.items()),
+               "invalid unified WASM components")
+        ensure(isinstance(conflicts, list) and all(clean(k) and MODULE_ID.fullmatch(k) for k in conflicts)
+               and len(set(conflicts)) == len(conflicts) and meta["id"] not in conflicts
+               and parts.keys() - {meta["id"]} <= set(conflicts), "invalid unified WASM conflicts")
     if "windows_native" in meta:
         alt = meta["windows_native"]
         ensure(meta["kind"] == "wasm" and "port" in meta and "exports" not in meta
@@ -404,4 +444,10 @@ def registry(root=ROOT):
             raise ValueError(f"{d.name}: {e}") from e
         result[d.name] = m
     ensure(result, "empty registry")
+    for meta in result.values():
+        for key, version in meta.get("unified_wasm", {}).get("components", {}).items():
+            part = result.get(key, {})
+            ensure(part.get("port") == key and part["version"] == version
+                   and all(part[k] == meta[k] for k in ("kind", "owner", "game", "api", "group")),
+                   f"{meta['id']}: missing or incompatible unified WASM component {key}@{version}")
     return result

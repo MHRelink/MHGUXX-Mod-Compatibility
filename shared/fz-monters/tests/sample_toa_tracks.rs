@@ -6,9 +6,13 @@ use std::{
 fn main() {
     let mut json: serde_json::Value =
         serde_json::from_slice(&fs::read(env::args().nth(1).unwrap()).unwrap()).unwrap();
-    let bank: Bank =
-        serde_json::from_value(json["monsters"][0]["controller"]["reaction_tracks"].take())
-            .unwrap();
+    let toa = json["monsters"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|m| m["id"] == 150)
+        .unwrap();
+    let bank: Bank = serde_json::from_value(toa["controller"]["reaction_tracks"].take()).unwrap();
     let mut out = io::BufWriter::new(io::stdout().lock());
     for (i, n) in [79, 179, 113, 177, 11, 117].into_iter().enumerate() {
         let track = i as u32 + 190;

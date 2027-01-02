@@ -1,8 +1,8 @@
-# FZ Monters 2027.01.01-toa.1 · 构建与配重
+# FZ Monters · mhfz-em140 1.0.0 单 WASM 与酒馆
 
 [六条任务、登记补丁和验证范围](../../docs/fz-monters/README.md) · [眠鸟](../../sources/hypnoc-forest/) · [司银龙](../../sources/mhfz-em140/) · [凍王龍](../../sources/mhfz-em150/)
 
-**整合包已包含凍王龍 0.2.0。** 两种后端均无需再叠加单怪升级。运行时请使用 [MHGUXX-Relink f937972f](https://github.com/a3905579045-alt/MHGUXX-Relink/commit/f937972f7d74fa47bf6d2605a903dc1b1f914beb) 或具备相同原地反应接口的版本。只检查原生 ABI 17 无法确认支持。六条任务、101 种素材和酒馆表保持不变。
+用[打包脚本](tools/package_wasm.py)把三个控制器和[统一入口](src/combat/main.c)链接成一个 `mhfz-em140/fz-monters.wasm`。[清单](src/combat/mod.ini)沿用司银龙运行 ID。原有「边境极之型」2.2.1 可直接登记 ZX 防具配方。独立的 `hunt-collections/` 与战斗目录同级，使用原版 1.3.0 清单、DLL 和 SO。安装前请先阅读[更新和回退说明](docs/安装与切换.md)。
 
 ## 从仓库重建
 
@@ -10,11 +10,28 @@
 
 本仓库提供三个模块的 C 控制器、任务、掉落、构建脚本、查询页模板和测试。[输入清单](inputs.json)仅列出本地依赖的相对路径与 SHA-256。准备自己有权使用的 2027.01.01-toa.1 整合工程目录或本地源码 ZIP。所需输入包括已转换的模型和动作、树海、音效、物品样本、任务模板、SDK、原版酒馆和登记工具。本版还需要凍王龍的 12 路猎人曲线和匹配的 Relink SDK 输入。仅有旧版 0.1.0 的工程无法通过摘要校验。请把私有输入和输出放在仓库之外。
 
-在兼容库根目录运行。可将 `--inputs` 的值替换为解压后的工程根目录。输出必须是尚不存在的新目录。
+在兼容库根目录运行。可将 `--inputs` 的值替换为解压后的工程根目录。输出必须是尚不存在的新目录。另需本地 [MHGUXX-Relink 源码及其 SDK](https://github.com/a3905579045-alt/MHGUXX-Relink/tree/a233ccde70e5955e40bb6512ca22aeda9ed41357)，支持 V2、`reaction_tracks`、命令 32 和原生 ABI 17。
 
 ```bash
 python3 -B shared/fz-monters/assemble.py --inputs "../FZ Monters/dist/FZ-Monters-Source-2027.01.01-toa.1.zip" --out ../fz-work
 cd ../fz-work
+python3 -B tools/package_wasm.py --relink ../MHGUXX-Relink --test
+```
+
+输出仅有 `dist/纯WASM/FZ-Monters-WASM.zip`。LLVM 21.1.8 下重建的 ZIP SHA-256 为 `7a7fe4df88919fe4c71ad9d18c41fe20e625c9b9217c67f69c3e37b0bff77f29`。默认检查两份清单、全部资源和压缩包回读。`--test` 还会在同一个 WASM 实例内切换任务，并执行三个控制器的 Node.js 测试。可加 `--rust --wamr` 运行[额外验证](docs/重建与校验.md)。
+
+将成品解压至空目录 `../fz-unpacked` 后，在兼容库根目录执行以下命令。若要检查混装，在独立目录中放入已有的武器包及其他模组，再将 `--installed` 指向该目录。
+
+```bash
+python3 -B shared/fz-monters/verify_archives.py ../fz-work --unified ../fz-unpacked
+python3 -B tools/compat.py --installed ../fz-unpacked
+```
+
+## 历史版 2027.01.01-toa.1 的独立控制器
+
+以下命令只用于从已组装的工作目录回归旧版 WASM 和 Windows x64 构建。不要将旧版叠加到 1.0.0。
+
+```bash
 python3 -B build.py --win64
 python3 -B tools/material_guide.py
 python3 -B tests/check_weights.py
@@ -32,7 +49,7 @@ python3 -B tools/package.py
 | Windows x64 | `cebb8481b5085e1ccb286a8969bce2947c1dd0ac76bfb2b7c57d0e5a39691e6b` |
 | WASM | `bf1d3ffd6547a7c3a594da48f53172b5375486d211d38021082a5003b7d73698` |
 
-## 核对 ARC 成员
+## 核对历史版 ARC 成员
 
 打包后回到兼容库根目录执行。工具只读本地输入和两个解压版，校验文件摘要后逐项比对六个怪物 ARC 和六个任务 ARC。控制台只打印模块名和计数。
 

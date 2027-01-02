@@ -103,10 +103,14 @@ The [asong-hp source](asong-hp/) is maintained here with upstream MIT notices. Q
 
 [任务与登记补丁](../docs/fz-monters/README.md) · [共享构建说明](../shared/fz-monters/README.md) · [GU 稀有度与权重](../shared/fz-monters/src/shared/gu_balance.py)
 
+**[mhfz-em140 1.0.0](../mods/mhfz-em140/mod.json)** 使用[一个 WASM 入口](../shared/fz-monters/src/combat/main.c)链接下表三个控制器，随包附带独立酒馆。与现有武器包共用司银龙素材。安装前移出旧版目录。
+
+The [single-WASM build](../shared/fz-monters/tools/package_wasm.py) provides all six hunts under `mhfz-em140`. The following table lists the original component versions.
+
 | 运行模块 / Module | 版本 / Version | 形态 / Forms | 源码 / Source |
 |---|---|---|---|
 | [hypnoc-forest](hypnoc-forest/) | [0.4.0](../mods/hypnoc-forest/mod.json) | 眠鸟、苍眠鸟、苍白眠鸟 / Hypnocatrice trio | [控制器](hypnoc-forest/main.c) · [任务](hypnoc-forest/build.py) |
 | [mhfz-em140](mhfz-em140/) | [0.8.0](../mods/mhfz-em140/mod.json) | 司银龙与辿异种 / Harudomerugu and Zenith | [控制器](mhfz-em140/main.c) · [任务](mhfz-em140/build.py) |
 | [mhfz-em150](mhfz-em150/) | [0.2.0](../mods/mhfz-em150/mod.json) | 凍王龍 / Toa Tesukatora | [控制器](mhfz-em150/main.c) · [任务](mhfz-em150/build.py) |
 
-Each runtime has a WASM build and a Windows x64 ABI 17 build. Use one per installation. Both builds of [mhfz-em150](mhfz-em150/) include six solo hunter reactions. They need a Relink host with `reaction_tracks` and action 32. The source tree contains no client dumps, game assets or packaged mods.
+Each standalone component has a WASM build and a Windows x64 ABI 17 build. Use one per installation. Both builds of [mhfz-em150](mhfz-em150/) include six solo hunter reactions. They need a Relink host with `reaction_tracks` and action 32. The source tree contains no client dumps, game assets or packaged mods.

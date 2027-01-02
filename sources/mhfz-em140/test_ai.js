@@ -5,12 +5,12 @@ const path = require('node:path');
 const build = process.env.FZ_BUILD || path.resolve(__dirname,'../../build');
 const read = file => fs.readFileSync(path.join(build, file.startsWith('runtime_mods/') ? '' : 'shiginryu', file));
 const ai = JSON.parse(read('ai.json'));
-const wasm = read('runtime_mods/mhfz-em140/shiginryu.wasm');
+const {asset,wasm} = require('../../tests/wasm_fixture.cjs')(build,'silver');
 let ptr, content, selected, wall=false, probes=0;
 const text = (p,n) => Buffer.from(guest.memory.buffer,p,n).toString();
 const guest = new WebAssembly.Instance(new WebAssembly.Module(wasm),{rm:{
-    rm_asset_read:(p,n,dst,len)=>{const a=read('runtime_mods/mhfz-em140/'+text(p,n));assert(a.length<=len); new Uint8Array(guest.memory.buffer,dst,len).set(a); return a.length;},
-    rm_event_add:()=>1,rm_pcm_v1:()=>0,rm_scene_atlas_v1:()=>0,rm_scene_submit_v1:()=>0,rm_setting_bool:()=>1,rm_config_get_bool:()=>0,
+    rm_asset_read:(p,n,dst,len)=>{const a=asset(text(p,n));assert(a.length<=len); new Uint8Array(guest.memory.buffer,dst,len).set(a); return a.length;},
+    rm_monster_combat_v1:()=>assert.fail('hypnoc dispatch'),rm_event_add:()=>1,rm_pcm_v1:()=>0,rm_scene_atlas_v1:()=>0,rm_scene_submit_v1:()=>0,rm_setting_bool:()=>1,rm_config_get_bool:()=>0,
     rm_monster_pose_v1:()=>-1,rm_monster_world_v1:()=>-1,rm_monster_action_v1:()=>0,rm_monster_action_state_v1:()=>-1,
     rm_register_monsters_v2(p,n,x) { ptr=x; content=JSON.parse(text(p,n)); return 0; },
     rm_log(level,p,n) { const msg=text(p,n); if(msg.includes('table')) selected=msg; },
@@ -21,7 +21,7 @@ const guest = new WebAssembly.Instance(new WebAssembly.Module(wasm),{rm:{
     }
 }}).exports;
 assert.equal(guest.rmod_init(),0);
-assert.deepEqual(content,JSON.parse(read('content.json')));
+assert.deepEqual(content,JSON.parse(asset('content.json')));
 const u=new Uint32Array(guest.memory.buffer,ptr,125), f=new Float32Array(guest.memory.buffer,ptr,125);
 const spawn=512, entry=1, end=2, target=4, angry=16, reaction=32, none=-1;
 function frame(move,flags=target,sample=2,angle=0) {
@@ -41,7 +41,7 @@ assert.equal(rows.length,70); assert(rows.every(r=>r.length===32));
 assert(wasm.includes(Buffer.from(rows.flat())));
 let checks=0;
 for(const zen of [0,1]) {
-    const moves=new Map(content.monsters[zen].controller.moves.map(m=>[m.id,m]));
+    const moves=new Map(content.monsters.find(m=>m.id===(zen?586:330)).controller.moves.map(m=>[m.id,m]));
     for(const [id,to] of Object.entries(ai.chain)) if(moves.has(+id)) assert.equal(moves.get(+id).next,to);
     for(const [id,cut] of Object.entries(ai.cut)) assert.equal(moves.get(+id).end,cut);
     for(const rage of [0,1]) for(const dist of [0,600,600.1,1200,1200.1,2500,2500.1,4000,4000.1]) {

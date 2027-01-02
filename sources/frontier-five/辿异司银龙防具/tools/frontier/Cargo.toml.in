@@ -1,0 +1,10 @@
+[package]
+name="harudo-source"
+version="1.0.0"
+edition="2024"
+
+[dependencies]
+mhfz-resource = { path = "@CONV@/tools/mhfz-resource" }
+mhgu-resource = { path = "@CONV@/crates/mhgu-resource" }
+anyhow = "1"
+glam = "0.33"

@@ -74,10 +74,9 @@ def check_icon(nx, tex, tag, code):
         check(sha256(raw[:16] + bytes(4) + raw[20:]).hexdigest() == OLD_TEX, icon)
 
 
-def check_hunt(nx, entry, monster, row, owner):
+def check_hunt(nx, entry, monster):
     qid = entry['quest_id']
     species, rank, stage, area, mirror, code, tag, title = HUNTS[qid]
-    check(row == [owner, str(qid), str(species), 'mh.legacy', str(rank), str(stage)], row)
     check(monster['id'] == entry['required_species'] == species, qid)
     check(entry['star'] == 10 + rank and entry['icons'] == [code], qid)
     check(entry['unlock'] == {'kind': 'mirror', 'quest_id': mirror}, qid)
@@ -163,7 +162,9 @@ def check_runtime(runtime, variant):
             qid = hunt['quest_id']
             check(qid not in seen, qid)
             seen.add(qid)
-            check_hunt(folder / 'romfs/nativeNX', hunt, actor, rows[qid], mod)
+            species, rank, stage = HUNTS[qid][:3]
+            check(rows[qid] == [mod, str(qid), str(species), 'mh.legacy', str(rank), str(stage)], rows[qid])
+            check_hunt(folder / 'romfs/nativeNX', hunt, actor)
     check(seen == HUNTS.keys() and seen <= rows.keys(), seen)
     command = [sys.executable, '-B', ROOT / 'vendor/relink/rmod_check.py',
                *(runtime / mod for mod in VERSIONS)]

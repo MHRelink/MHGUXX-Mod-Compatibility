@@ -23,7 +23,7 @@ def varint(value):
     return out + bytes([value])
 
 
-def example(folder, *, extra=(), count=69, ref=8000, last=42, bad=False, version="2.0.1"):
+def example(folder, *, extra=(), count=69, ref=8000, last=42, bad=False, version="2.2.1"):
     (folder / "mod.ini").write_text(
         f"[mod]\nid = frontier-five\nversion = {version}\ngame = 1.4.0\nkind = wasm\napi = 1\nwasm = mod.wasm\n")
     batch = {"icons": [], "styles": [{"weapon": 2, "id": 51002, "motion_banks": [hammer.INTEGRATED],
@@ -57,7 +57,7 @@ class HammerPrivate(unittest.TestCase):
             rise = root / "rise-hammer"
             frontier.mkdir()
             rise.mkdir()
-            example(frontier, version="v2.0.1 ; current")
+            example(frontier, version="v2.2.1 ; current")
             (rise / "mod.ini").write_text(
                 "[mod]\nid=rise-hammer\nversion=0.8.9\nkind=native\ngame=1.4.0\napi=1\n")
             ids = [frontier.name, rise.name]
@@ -82,6 +82,19 @@ class HammerPrivate(unittest.TestCase):
             hammer.verify_integrated(folder)
             with self.assertRaises(ValueError):
                 hammer.build(folder, folder.parent / "unused", folder, folder, folder)
+
+    def test_exact_version_and_legacy_integrated_releases(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            for version in ("2.0.1", "2.2.0"):
+                with self.subTest(version=version):
+                    example(folder, version=version)
+                    hammer.verify_integrated(folder, version)
+                    with self.assertRaises(ValueError):
+                        hammer.verify_integrated(folder, "2.2.1")
+            example(folder, version="2.2.2")
+            with self.assertRaises(ValueError):
+                hammer.verify_integrated(folder, "2.2.2")
 
     def test_no_other_shared_motion_or_hit_shapes(self):
         with tempfile.TemporaryDirectory() as temp:

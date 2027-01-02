@@ -32,6 +32,15 @@ An external Forge jewel build is not a Runtime ID and is not registered here. It
 | 现行源码与清单 | 任务合集按 1.3.0 的 7 个入口登记。怪物血条使用 HUD 接口。六只怪物关联 Monster-Ports，并对照 content.json 的物种和任务。 |
 | 资源 | 只录入路径和已确认修改的内部条目。秘传珠的三份语言 ARC 已确认修改 Kitchen。未声明的 ARC 条目、裸内存改写、延迟挂载与配置分支仍需复核。 |
 
+## 边境极之型 2.2.1 / Frontier 2.2.1
+
+- `frontier-five` 保留原 11 风格和 43 条入口及补丁。新增 13 个防具链式回调及 1 个排队更新事件，合计 57 行。武器和防具只提交一次内容。观测与验证范围见[本版记录](../sources/frontier-five/验证记录.md)。
+- 新增防具系列 1586、1587 和技能 671、672，20 个专用 ARC 的 68 个逻辑路径来自成员表。沿用独立 W02 和 W12 动作库。怪物、素材与任务编号由原项目持有，武器包不分发这些内容。没有可选的 `mhfz-em140` 时保留已有防具，省略 ZX 配方。
+- 斩味变化按有符号 32 位值判断。WASM 模拟验证外部恢复、固定消耗、会心输入的条件还原和两种嵌套顺序。兼容检查保留共享回调与 ARC 提示。
+- Wine 11 隔离运行点数制秘传珠 0.9.28、司银龙 0.8.0 WASM 和本版武器包。正反启用名单均由宿主将武器包排在两个依赖之后。一次通过加工商强化 ZX 轻甲并保存，另一次用本地观测模块记录太刀五件套效果。安卓真机与联机未测。
+
+Frontier 2.2.1 retains the original 11 styles and private hammer and horn banks. The same WASM adds two armor series and 20 dedicated archives. The monster and quest modules remain external. Two list orders were exercised offline with the points variant of gu-levels and the WASM build of mhfz-em140 on Wine. Android hardware and multiplayer remain untested.
+
 ## 边境武器风格 2.0.1 / Frontier 2.0.1
 
 - `frontier-five` 保持原运行 ID，正式登记改为 11 风格版。保留 Newtype 风格 10–17，以及极之型 51002、51003、51212。速爆斧风格 18 和全部 50033–50039 霸玉风格已从登记、控制器、资源、图标、装备和动作库中删除。
@@ -39,7 +48,7 @@ An external Forge jewel build is not a Runtime ID and is not registered here. It
 - W16/W17 保留四件装备和两个图标。W02 使用 `player\mot\fz19_hammer` 私有动作库，W12 使用 `player\mot\fz19_horn` 私有动作库。三个 RM 风格共 99 招，W12 保留 60 个动作槽和 154 个带类型成员。
 - 本地复编从完整 2.0.0 玩家包中严格提取 8 个保留控制器段，并核对原包 ZIP、WASM、13 个 Newtype 资源和每个控制器段摘要。最终 2.0.1 WASM、ZIP、RMOD 和源码包均由构建脚本生成。该复编输入是已链接控制器段，不替代缺失的指定 Newtype 7z 原始包。
 - 兼容登记复核为 40 个模块、0 条阻断、652 条提示。保留 `after = gu-levels` 和旧模块互斥配置。两处共享入口仍列入复核，未新增豁免。
-- 见[完整验证记录](../sources/frontier-five/验证记录.md)。Linux Relink/WAMR 和 ARM 隔离回放覆盖三种秘传珠 0.9.28 成品，每种各测两种启用名单顺序。宿主实际先加载秘传珠。每组登记 684 个物品并核对 35 处补丁，512 次防御组合和 12 次长枪防御均保留下游调用。追加六个模拟模块的两种顺序中，每组斩斧 16 次调用有 4 次接管、12 次透传。接管时宿主按预期报告短路。
+- 2.0.1 当时的 Linux Relink/WAMR 和 ARM 隔离回放覆盖三种秘传珠 0.9.28 成品，每种各测两种启用名单顺序。宿主实际先加载秘传珠。每组登记 684 个物品并核对 35 处补丁，512 次防御组合和 12 次长枪防御均保留下游调用。追加六个模拟模块的两种顺序中，每组斩斧 16 次调用有 4 次接管、12 次透传。接管时宿主按预期报告短路。
 - 另用 GU 交易逻辑核对 25 笔购买、制作和强化。游戏分发、部分原生服务及玩家状态由测试环境提供。未实测其他六个模组的完整玩法、Windows、Android、联机或旧档迁移。
 
 ### 历史记录 / Frontier 2.0.0

@@ -95,7 +95,7 @@ def prepare_assets(stock, asset_dir):
     )
 
 
-def emit(out, mod):
+def emit(out, mod, assets=ROOT / "assets"):
     (mod / ARC).mkdir(parents=True, exist_ok=True)
     data = json.loads((ROOT / "trio/styles.json").read_bytes())
     assert [(s["id"], s["weapon"], len(s["moves"])) for s in data["styles"]] == [
@@ -108,7 +108,7 @@ def emit(out, mod):
     for s in data["styles"]:
         w = s["weapon"]
         name = f"w{w:02}"
-        path = ROOT / f"assets/{name}.arc"
+        path = assets / f"{name}.arc"
         src = path.read_bytes()
         assert sha256(src).hexdigest() == BANKS[w][1], path
         files = {(n, k): b for n, k, b, _ in records(src)}
@@ -126,7 +126,7 @@ def emit(out, mod):
         lmt = files[r"player\mot\%s\%s" % (name, name), 0x76820D81]
         (hdp,) = (b for b in files.values() if b[:3] == b"HDP")
         if w == 2:
-            src = (ROOT / "assets/w02-private.arc").read_bytes()
+            src = (assets / "w02-private.arc").read_bytes()
             assert sha256(src).hexdigest() == "4fba3187c4644c2fc446c7992e5ef6e130e69d80c739b24951c2816431cd3db9"
             private = {(n, k): b for n, k, b, _ in records(src)}
             base = Motions(lmt)

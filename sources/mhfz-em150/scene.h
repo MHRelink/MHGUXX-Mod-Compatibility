@@ -1,6 +1,7 @@
 // Use the common Frontier renderer and em150's own texture atlas and motion events.
 #define FX_FILE "frost"
 #define FX_OWNER "em150"
+#define FX_HALF 1
 #include "../shiginryu/particle.h"
 
 typedef struct {
@@ -161,8 +162,13 @@ static void scene(const RmMonsterFrameV1 *f) {
     unsigned interrupted=flags&(RM_MONSTER_REACTION|RM_MONSTER_RIDING) && !slain;
     if(interrupted && snow.move)clear_field(flags);
     if(!textured && pose.flags&RM_POSE_CAMERA_V1) {
-        textured=!rm_scene_atlas_v1(ATLAS_SIDE,ATLAS_SIDE,samples,ATLAS_BYTES);
+        textured=upload_atlas();
+#ifdef FZ_UNIFIED
+        static int warned;
+        if(!textured&&!warned){warned=1;rm_log(1,RM_STR("em150: atlas rejected"));}
+#else
         if(!textured)rm_log(1,RM_STR("em150: atlas rejected"));
+#endif
     }
     snow.ready=textured && (pose.flags&RM_POSE_CAMERA_V1);
     if(snow.ready){snow.view=pose;snow.elapsed+=f->delta;}
@@ -215,7 +221,7 @@ static void scene(const RmMonsterFrameV1 *f) {
     }
     children_at_sample();
 }
-RM_EXPORT("draw_frost") void draw_frost(int kind) {
+FZ_FRAME("draw_frost") void draw_frost(int kind) {
     if(kind!=1 || !snow.ready)return;
     snow.ready=0;
     float elapsed=snow.elapsed;

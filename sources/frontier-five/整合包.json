@@ -1,0 +1,7 @@
+{
+  "title": "边境极之型",
+  "version": "2.2.1",
+  "id": "frontier-five",
+  "kind": "wasm",
+  "optional_dependencies": {"mhfz-em140": ">=0.8.0"}
+}

@@ -1,29 +1,29 @@
-# 边境极之型（11 风格） 2.0.1
+# 边境极之型 2.2.1
 
-适用 MHGU 1.4.0。使用支持 Runtime Mods API 1、RUG1 和独立动作库的 Relink。运行 ID 为 `frontier-five`。
+MHGU 1.4.0 · MHGUXX-Relink Runtime Mods API 1 · `frontier-five`
 
-| 风格 ID | 保留内容 |
+[安装与升级](辿异司银龙防具/docs/说明.txt) · [防具制作、强化与技能](辿异司银龙防具/docs/防具制作与强化.md) · [兼容与验证](辿异司银龙防具/docs/兼容与验证.md) · [完整复编](整合复编.md)
+
+玩家只安装 `边境极之型_单WASM_2.2.1.zip`。电脑和安卓共用这个 ZIP。包内的一个 WASM 负责武器、11 个风格、制作与强化、辿异司银龙 ZX 防具以及套装技能。资源与入口都在 `runtime_mods/frontier-five/` 下。已用 Wine 离线运行 Windows x64 版 Relink，安卓未做真机测试。
+
+| 编号 | 内容 |
 |---|---|
-| 10–15 | 极之型大剑、双剑、太刀、斩斧、片手剑、铳枪 |
-| 16、17 | 磁斩锤、穿龙棍及四件装备 |
-| 51002、51003、51212 | 极之型大锤、长枪、狩猎笛 |
+| 风格 10–15 | 极之型大剑、双剑、太刀、斩斧、片手剑、铳枪 |
+| 风格 16、17 | 磁斩锤、穿龙棍及四件武器 |
+| 风格 51002、51003、51212 | 极之型大锤、长枪、狩猎笛 |
+| 防具系列 1586、1587 | 剑士和射手各五件，男女共 20 份模型 |
+| 扩展技能 671、672 | 剑神+3、幕无强化 |
 
-本版移除了旧版 19 风格中的速爆斧（爆速斧，18）和全部霸玉风格（50033–50039），以及它们的控制器、装备、图标、动作库和资源。**极之型斩斧 13 仍然保留。**
+已有的独立司银龙包 `mhfz-em140` 0.8.0 或以上提供怪物素材。单独使用武器包时保留武器、风格和已有防具。启用司银龙包并重启后开放 ZX 生产、强化配方。原怪物包、酒馆任务合集与自定义任务表均保持独立。
 
-## 安装与回退
+升级时备份后替换 `frontier-five`，同一 ID 只安装一份。秘传珠 `gu-levels` 可选，加载在本包前面。保留 Relink 的 ARC 合并功能。
 
-1. 退出游戏，先备份模组、配置、主存档及 Relink 扩展档。若角色还在用已移除的内容，请在旧版中换回原生装备与风格，另存一套完整备份。本包不会自动迁移旧档。
-2. 将旧的 `runtime_mods/frontier-five` 整个移出加载目录，同时移出同 ID 的旧 RMOD。避免覆盖解压后残留旧资源。停用 `frontier-trio`、`frontier-twins`、`frontier-styles` 及重复提供相同内容的旧插件。
-3. **单 WASM ZIP 和 RMOD 二选一。** 将玩家 ZIP 解压到 Relink 用户目录，确认只有一层 `runtime_mods/frontier-five/mod.ini`。也可以通过支持 RMOD 的管理器导入同版 RMOD。源码 ZIP 仅供复编。
-4. 如同时使用秘传珠 0.9.28，三种独立包只选一份。使用支持 1 MiB 内容批次的宿主，保持 `gu-levels` 先于 `frontier-five` 加载。秘传珠另行提供。
-5. 先用新角色离线测试。遇到登记失败、装备错位或物品异常，退出且不要保存。回退时移出新版，恢复同一时间点的旧包、配置和完整存档。
+在源码目录运行 `bash 本地复编.sh`。外部输入路径和 Windows、安卓通用构建方法见 [REBUILD.md](REBUILD.md)。原武器代码由 super-wzk 和 mhgu-mods 贡献者提供，见 [MIT 许可](docs/LICENSE)。Relink SDK 采用[木兰宽松许可证 2.0](tools/relink/LICENSE)。游戏资源的权利归各自权利人所有，源码 ZIP 不含模型原档、原版客户端或存档。
 
-大锤和狩猎笛分别使用 `player/mot/fz19_hammer` 和 `player/mot/fz19_horn`。两者各自与其他模组共用 ARC 容器，需保留 Relink 的合并功能。不要再套用 1.2.0 锤补丁。
+## 2.2.1 兼容更新
 
-构建与测试见 [REBUILD.md](REBUILD.md) 和 [验证记录](验证记录.md)。源码中的 `footprint.json`、`hooks.csv` 与兼容库 `mods/frontier-five/` 的正式登记一致。原代码与文档采用 MIT 许可，Relink SDK 采用木兰宽松许可证 2.0。源码中保留原许可，交付目录另附两份许可。游戏资源的权利归各自权利人所有。
+共享斩味接口读取完整的有符号 32 位变化量，避免将正回复值截断成负数。大锤与狩猎笛继续使用各自的独立动作库。兼容登记保留原武器入口，新增两系防具、两个技能、20 个模型路径与 14 条回调或事件登记。武器包只引用已有的怪物素材编号。
 
 ## Installation
 
-Use Relink for GU 1.4.0 with RUG1 and private motion banks. This release keeps 11 styles, including Extreme Switch Axe, and removes Accel Axe and all seven Hagyoku styles. Back up the complete mod setup, main save and sidecars. Switch to native gear and styles in the previous version before upgrading. Move the entire old folder and any duplicate package out of the loader.
-
-Install one player ZIP or RMOD. If using gu-levels 0.9.28, select one standalone variant and load it first. Use a fresh offline character. Old saves are not migrated automatically. Exit without saving if anything looks wrong. Restore the original packages and their matching backups together to roll back.
+Use the same player ZIP on desktop and Android with a WASM-enabled Relink for MHGU 1.4.0. Close the game, back up saves and sidecars, and replace the old `frontier-five` directory. Keep your existing monster and quest packages. The separate `mhfz-em140` module (0.8.0 or later) supplies ZX crafting materials. Existing armor remains available without it. Android hardware is untested.

@@ -47,7 +47,7 @@ class SourceAssets(unittest.TestCase):
         })
         self.assertEqual(sum(len(e["levels"]) for t in self.equipment for e in t["equipments"]), 23)
         self.assertEqual([r[0] for r in report["retained"]], [51002, 51003, 51212])
-        self.assertEqual(len(report["files"]), 18)
+        self.assertEqual(len(report["files"]), 38)
         self.assertEqual(report["references"], asset_refs.check(self.assets, self.equipment))
 
     def test_excluded_content(self):

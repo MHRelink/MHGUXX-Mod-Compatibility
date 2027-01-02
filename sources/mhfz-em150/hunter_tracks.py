@@ -7,6 +7,7 @@ from bisect import bisect_right
 from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
 from math import cos, sin, tau
+from os import getenv
 from pathlib import Path
 from struct import pack, unpack_from
 from zlib import compress, decompress
@@ -128,7 +129,9 @@ def _translations(axes, frames):
 
 def import_tracks(payload):
     layers = _unpack(payload)
-    helper = Path(__file__).resolve().parents[2] / 'vendor/relink/rmod_grip.py'
+    source = getenv('FZ_RELINK_SOURCE')
+    helper = (Path(source) / 'sdk/runtime-mod/rmod_grip.py' if source else
+              Path(__file__).resolve().parents[2] / 'vendor/relink/rmod_grip.py')
     spec = spec_from_file_location('rmod_grip', helper)
     sdk = module_from_spec(spec)
     spec.loader.exec_module(sdk)

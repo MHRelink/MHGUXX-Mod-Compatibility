@@ -14,8 +14,8 @@ from pathlib import Path
 import solutions
 from checks import assess, classify, exclusive_pairs, scan
 from ports import attach, snapshot
-from registry import (MODULE_ID, ROOT, ensure, installed_build, load, read_manifest, registry,
-                      same_field, windows_entry)
+from registry import (MODULE_ID, ROOT, ensure, installed_build, load, manifest_build, read_manifest,
+                      registry, same_field)
 
 
 def markdown(mods, issues, pending, overlays=(), installed=False, exclusive=()):
@@ -127,6 +127,19 @@ def markdown(mods, issues, pending, overlays=(), installed=False, exclusive=()):
             len(m["hooks"]),
             len(m["files"]),
         )
+    variants = [m for m in selected.values() if "_unified_wasm" in m]
+    if variants and not installed:
+        out += [
+            "", "## 合并版 / Unified WASM builds", "",
+            "上表按独立模块统计。用 `--installed` 检查合并版，按实际版本合并占用。不要同时启用旧模块。",
+            "Use `--installed` for the combined build. Its components are counted only once above.", "",
+            "| 运行 ID | 版本 | 名称 | 入口 | 资源 | 禁止同开 |",
+            "|---|---|---|---|---:|---|",
+        ]
+        for m in sorted(variants, key=lambda m: m["id"]):
+            build = m["_unified_wasm"]
+            row(m["id"], build["version"], build["name"], m["unified_wasm"]["entry"],
+                len(build["files"]), ", ".join(build["conflicts"]))
     return "\n".join(out) + "\n"
 
 
@@ -230,8 +243,9 @@ def check_install(folder, selected):
     for k, m in selected.items():
         if m["group"] == "ports":
             continue
-        pairs = read_manifest(folder / k / "mod.ini")["mod"]
-        m = resolved[k] = installed_build(m, windows_entry(pairs))
+        cfg = read_manifest(folder / k / "mod.ini")
+        pairs = cfg["mod"]
+        m = resolved[k] = installed_build(m, {**pairs, **manifest_build(cfg)})
         for key in ("id", "version", "kind", "game", "api"):
             value = pairs.getint(key) if key == "api" else pairs.get(key)
             if not same_field(key, value, m[key]):

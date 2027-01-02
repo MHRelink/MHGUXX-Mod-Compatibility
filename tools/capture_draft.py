@@ -6,8 +6,8 @@ from tempfile import TemporaryDirectory
 
 from observed import capture, compare
 from ports import attach
-from registry import (ROOT, ensure, is_windows_build, load, registry, resource, same_field, save,
-                      validate_data, write_hooks)
+from registry import (ROOT, ensure, installed_build, is_windows_build, load, registry, resource,
+                      same_field, save, validate_data, write_hooks)
 
 
 def extra_hooks(observed, existing):
@@ -66,6 +66,17 @@ def build(data, ident, registrations, ports, *, group=None, owner=None):
         if ident in ports:
             meta["port"] = ident
         warnings.append("新登记需补齐名称、依赖、资源归属及适用的 ABI 范围。")
+    # Combined observations cannot establish which component owns an addition.
+    # Keep the component declarations intact and put all deltas in review.json.
+    if "unified_wasm" in meta:
+        if installed_build(old, row) is old.get("_unified_wasm"):
+            warnings.append("合并版的增量请按来源分别复核，草稿保留各组件登记。")
+            return meta, prior_hooks, dict(schema=1, mode="draft", host=host, review=review,
+                                           warnings=warnings, new_module=False, appended_hooks=[])
+        standalone = row["kind"] == "wasm" or is_windows_build(meta, row.get("_windows_entry"))
+        if not standalone or not same_field("version", meta["version"], row["version"]):
+            review["previous_unified_wasm"] = meta.pop("unified_wasm")
+            warnings.append("组件版本或后端已变化，请复核合并版登记。")
     # Preserve the canonical WASM registration only for an identified, matching release.
     alternate = False
     if "windows_native" in meta:
