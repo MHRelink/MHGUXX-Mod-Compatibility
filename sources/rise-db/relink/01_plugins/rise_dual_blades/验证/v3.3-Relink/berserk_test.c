@@ -54,6 +54,9 @@ static unsigned db_vital_up(Word a){(void)a;return 0;}
 static unsigned db_vital_scale(Word a,unsigned n,bool blue){(void)a;(void)blue;return n;}
 static unsigned db_mantles,db_dragon;
 static unsigned db_mantle_damage(Word a,unsigned n){(void)a;return n;}
+static Word db_vitals,quest_slot,selected;
+static bool db_external(void){return true;}
+static bool db_skills_inactive(void){return false;}
 #include "../../db_berserk.inc"
 static Word call(Word off,Word a,Word b,Word c,Word d){
     if(off==0x276278){assert(a==manager&&!b&&!c&&!d);return view_actor;}
@@ -225,6 +228,46 @@ int main(void){
     assert(!db_berserk.actor&&!H(a,0x13d6));
     start(120,120,1);quest_ended=true;ticks(60,1.f);
     assert(!db_berserk.actor&&!db_strife_affinity(a)&&H(a,0x13d6)==120);
+    quest_ended=false;
+    for(unsigned lv=1;lv<=3;lv++){
+        unsigned threshold=88-8*lv;
+        db_vitals=0x8000|(lv<<13);
+        db_life_reset();start(threshold,threshold,0);
+        take(a,160,2,true);
+        assert(H(a,0x13d6)==1&&db_life.spent);
+        H(a,0x2506)=512;db_life_step(a,1.f,false);assert(db_life.spent);H(a,0x2506)=0;
+        H(a,0x13d6)=100;
+        take(a,160,2,true);
+        assert(!H(a,0x13d6));
+        db_life_step(a,1.f,false);
+        assert(!db_life.spent);
+        start(threshold-1,150,0);take(a,160,2,true);
+        assert(!H(a,0x13d6)&&!db_life.spent);
+    }
+    db_life_reset();start(100,100,2);
+    B(a,0x29b8)=4;F(a,0x29c0)=58;
+    db_life_step(a,1.f,false);
+    assert(db_life.bank==15&&!F(a,0x29c0));
+    db_bleed_action(a,5);
+    for(int i=0;i<120;i++)db_life_step(a,1.f,true);
+    assert(db_life.bank==21);
+    db_berserk_hp(a,(Word)-2,0,0);
+    assert(db_life.bank==21&&H(a,0x13d6)==98);
+    take(a,39,2,true);
+    assert(!db_life.bank&&db_berserk.twice_rate==8&&!db_life.spent);
+    for(int i=0;i<14;i++)db_bleed_action(a,5);
+    assert(db_life.bank==60);
+    B(a,0x29b8)=0;db_life_step(a,1.f,false);
+    assert(!db_life.bank&&db_life.boost==3600.f);
+    page=0;ticks(1,0.f);
+    H(a,0x13d6)=80;
+    take(a,160,2,true);
+    assert(db_life.spent&&H(a,0x13d6)==1);
+    db_life_reset();db_vitals=0;start(80,80,0);
+    B(a,0x29b8)=4;F(a,0x29c0)=58;
+    db_life_step(a,1.f,true);
+    assert(!db_life.bank&&F(a,0x29c0)==58);
+    printf("PASS Guts 80/72/64, single use, blue priority, bleed cap, cure, independent mode\n");
     printf("PASS Strife 0-3, 89/90 boundary, stamina cap/recovery, faint dispatch and quest exit\n");
     return 0;
 }

@@ -88,17 +88,90 @@ static void db_berserk_protect_guts(Word a,unsigned damage){
         U(a,0x2878)=1;db_berserk_guts|=2;
     }
 }
+/* Only the optional Sunbreak survival snapshot grants ownership.
+ * Transient state belongs to one life, not a scroll or equipment record. */
+static struct {
+    Word actor;
+    unsigned bank;
+    bool bleeding,spent;
+    float move,boost;
+} db_life;
+static bool db_life_local(Word a){
+    return (db_vitals&0x8000u)&&db_berserk_ready&&db_external()&&
+           quest_slot==selected&&selected<3&&!db_skills_inactive()&&db_berserk_local(a);
+}
+static void db_life_reset(void){
+    db_life.actor=db_life.bank=0;
+    db_life.bleeding=db_life.spent=false;
+    db_life.move=db_life.boost=0.f;
+}
+static void db_life_sync(Word a){
+    if(db_life.actor!=a){db_life_reset();db_life.actor=a;}
+    bool bleeding=(int8_t)B(a,0x29b8)>0;
+    if(bleeding){
+        /* Only GU's action damage timer. Never touch its cure timer,
+           fire or poison. GU's timer threshold exceeds a full actor tick. */
+        F(a,0x29c0)=0.f;
+        if(!db_life.bleeding){
+            db_life.bank=15;
+            TRACE("[db] bleed start bank=15");
+        }
+    }else if(db_life.bleeding){
+        TRACE("[db] bleed cleared bank=%u",db_life.bank);
+        db_life.bank=0;db_life.move=0.f;db_life.boost=3600.f;
+    }
+    db_life.bleeding=bleeding;
+}
+static void db_bleed_action(Word a,unsigned add){
+    if(!add||!db_life_local(a))return;
+    db_life_sync(a);
+    if(!db_life.bleeding||db_life.bank>=60)return;
+    db_life.bank+=add;
+    if(db_life.bank>60)db_life.bank=60;
+    TRACE("[db] bleed add=%u bank=%u",add,db_life.bank);
+}
+static void db_life_step(Word a,float dt,bool running){
+    if(!db_life_local(a)){
+        if(quest_ended||(a&&a==owner&&U(a,0)==base+VT&&
+           ((int16_t)H(a,0x13d6)<=0||H(a,0x2506)==256)))db_life_reset();
+        return;
+    }
+    if(!(dt>0.f&&dt<=6.f))return;
+    if(db_life.boost>0.f)db_life.boost-=dt;
+    db_life_sync(a);
+    if(!running||!db_life.bleeding){db_life.move=0.f;return;}
+    if((db_life.move+=dt)>=120.f){
+        db_life.move-=120.f;db_bleed_action(a,1);
+    }
+}
+static unsigned db_life_contact(Word a,unsigned damage,bool blue,Word mode){
+    if(!damage||!db_life_local(a))return damage;
+    db_life_sync(a);
+    if(db_life.bank){
+        TRACE("[db] bleed contact base=%u extra=%u",damage,db_life.bank);
+        damage+=db_life.bank;db_life.bank=0;
+    }
+    unsigned lv=(db_vitals>>13)&3u,hp=H(a,0x13d6);
+    if(!blue&&lv&&!db_life.spent&&hp>=88-8*lv&&damage>=hp){
+        if(mode==2)db_berserk_protect_guts(a,damage);
+        db_life.spent=true;
+        TRACE("[db] guts lv=%u hp=%u damage=%u",lv,hp,damage);
+        return hp-1;
+    }
+    return damage;
+}
+
 /* The existing DB damage path opens this scope only after Redirection,
  * Vault and the queued dodge check have had a chance to consume the hit. */
 static Word db_berserk_damage(Call next,Word a,Word b,Word c,Word d){
-    if(!db_berserk_active(a)&&a&&a==owner&&((db_mantles&15)||(db_dragon&12))&&B(a,0x31e0)&&(int16_t)H(a,0x321c)>0){
+    if(!db_berserk_active(a)&&!db_life_local(a)&&a&&a==owner&&((db_mantles&15)||(db_dragon&12))&&B(a,0x31e0)&&(int16_t)H(a,0x321c)>0){
         Word prior=db_berserk_contact;
         db_berserk_contact=a;
         Word ret=next(a,b,c,d);
         if(db_berserk_contact==a)db_berserk_contact=prior;
         return ret;
     }
-    if(!db_berserk_active(a)||!B(a,0x31e0)||(int16_t)H(a,0x321c)<=0)return next(a,b,c,d);
+    if((!db_berserk_active(a)&&!db_life_local(a))||!B(a,0x31e0)||(int16_t)H(a,0x321c)<=0)return next(a,b,c,d);
     Word old=db_berserk_contact,equip=U(a,0x13c4);
     unsigned saved=db_berserk_guts,area=B(a,0x1054);
     db_berserk_contact=a;db_berserk_guts=0;
@@ -107,7 +180,7 @@ static Word db_berserk_damage(Call next,Word a,Word b,Word c,Word d){
     unsigned held=db_berserk_guts;
     db_berserk_contact=old;
     db_berserk_guts=saved;
-    if(a!=owner||quest_ended||area_paused||db_berserk.actor!=a)return result;
+    if(a!=owner||quest_ended||area_paused||(db_berserk.actor!=a&&db_life.actor!=a))return result;
     Word manager=U(base,0x1885b58);
     if(!manager||call(0x276278,manager,0,0,0)!=a||B(a,0x1054)!=area||U(a,0x13c4)!=equip)return result;
     if((held&1)&&U(a,0x2874)==1)U(a,0x2874)=0;
@@ -121,7 +194,7 @@ static Word db_berserk_damage(Call next,Word a,Word b,Word c,Word d){
 static Word db_berserk_hp(Word a,Word amount,Word mode,Word d){
     bool blue=db_berserk_active(a);
     if(a&&a==db_berserk_contact&&(int32_t)amount<0&&(mode==1||mode==2))
-        amount=0u-db_mantle_damage(a,0u-amount);
+        amount=0u-db_life_contact(a,db_mantle_damage(a,0u-amount),blue,mode);
     if((int32_t)amount>0&&db_internal_heal())return call(0x2a451c,a,amount,mode,d);
     if(!blue){
         if((int32_t)amount>0&&db_vital_up(a))amount=db_vital_scale(a,amount,false);

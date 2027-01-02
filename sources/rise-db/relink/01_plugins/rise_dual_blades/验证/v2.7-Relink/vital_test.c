@@ -27,6 +27,7 @@ static void call(Word addr,Word a,unsigned amount,Word ptr,int mode){
     H(a,0x13d6)+=amount;
 }
 static void db_wire_grant(Word a){(void)a;}
+static struct {Word actor;float boost;} db_life;
 #include "../../db_vital.inc"
 static void tick(unsigned ticks){while(ticks--)db_vital_step(owner,1);}
 #define HP H(owner,0x13d6)
@@ -106,6 +107,12 @@ int main(void){
     tick(10);pulse=90;tick(1);assert(HP==35);
     pulse=40;tick(1);assert(HP==39&&db_v.blood==9*4000);
     assert(db_v.cooldown==12);tick(12);assert(HP==39);
+    db_vital_reset();db_vitals=0x8000u;HP=30;H(owner,0x13da)=40;
+    db_life.actor=owner;db_life.boost=3600;immunizer=60;
+    tick(59);assert(HP==30);tick(1);assert(HP==31);
+    db_vital_reset();db_vitals|=3<<4;H(owner,0x13da)=31;
+    tick(29);assert(HP==31);tick(1);assert(HP==32);
+    db_life.boost=0;immunizer=0;tick(59);assert(HP==32);tick(1);assert(HP==33);
     puts("PASS Immunizer, expiration, phase isolation and 11/12 tick multi-hit");
     puts("PASS fractions, cooldown, pause, floor, red speed, stages, cure and reset");
 }

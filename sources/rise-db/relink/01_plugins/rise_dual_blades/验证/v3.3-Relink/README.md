@@ -12,7 +12,11 @@ gcc -std=c11 -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitiz
 - 覆盖 1/30/60 分档、同时存在两种根性标记、已消费标记、所有权变化、四倍扣血、独立异常扣血、切书、力尽及同一角色恢复体力。测试中的根性是 GU 生存标记，不表示已实现曙光毅力。
 - Covers damage thresholds, both native survival flags, stale ownership, spent charges, 4× drain, independent status damage, page changes, faint and actor reuse. These flags do not implement Sunbreak Guts.
 
-## 隔离运行记录 / Isolated game observations
+v3.4 新增配装毅力（80/72/64 体力门槛、每条命一次）、狂化优先、裂伤累积和解除、独立模式回退测试。下方为 v3.3 历史记录，不代表 v3.4 的配装模式。
+
+The v3.4 fixture also checks planner Guts (80/72/64 HP, once per life), Berserk priority, bleed buildup and cure, and standalone fallback. The observations below predate the survival extension.
+
+## v3.3 隔离运行记录 / Isolated game observations
 
 Linux Wine, Windows x64 Relink, MHGU 1.4.0, quest 636. Paired with Sunbreak 2.5. No Android gameplay claim.
 
