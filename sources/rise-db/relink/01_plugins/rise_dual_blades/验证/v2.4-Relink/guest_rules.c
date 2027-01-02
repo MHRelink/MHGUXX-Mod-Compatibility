@@ -104,6 +104,10 @@ static void modes(void){
     puts("PASS local on/off, GU, linked local, role and quest lock, non-Guild, other weapon, owner reports");
 }
 static void skills(void){
+    /* 120 x 1.15 x 1.05 = 144.9. Apply the +0.1 cutoff before flat adds. */
+    assert(db_scaled_element(1200000,1.f,1.15f*1.05f)==145);
+    assert(db_scaled_element(1199999,1.f,1.15f*1.05f)==144);
+    assert(db_scaled_element(480000,1.35f,1.f)+4==68);
     db_skills.skills[0]=(3u<<10)|(2u<<12);
     struct DbTalentFile saved=db_skills;
     village(DB_LINK_SKILLS);

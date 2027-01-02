@@ -81,6 +81,15 @@ static Word db_offense_collision(Word manager){
     return result;
 }
 
+/* Keep the +0.1 cutoff exact for decimal stance and skill rates.
+ * The weapon term and the two rates each use units of 1/10000.
+ * VFP double keeps the bounded products exact without a 64-bit divide. */
+static unsigned db_scaled_element(unsigned weapon,float mode,float skills){
+    unsigned stance=(unsigned)(mode*10000.f+.5f);
+    unsigned bonus=(unsigned)(skills*10000.f+.5f);
+    return (unsigned)(((double)weapon*stance*bonus+1.0e11)/1.0e12);
+}
+
 /* 176da8 reads the native raw / 100, before 178030 takes the element
  * multiplier and sharpness and 17885c rolls affinity. GU has already
  * copied +50 by then. Adjust +94 on this hand only, not the cached value. */
@@ -163,7 +172,7 @@ static float db_offense_physical(Word a,Word hit,float rate){
             if(base&&element>=sheet&&element<=sheet+4){
                 /* The hand already carries its motion and stance. Replace
                    the latter once. Preserve Coalescence as a flat delta. */
-                unsigned value=(unsigned)(base*.0001f*mode*strife+.10001f)
+                unsigned value=db_scaled_element(base,mode,strife)
                     +(basis>>24)+(element-sheet)+add;
                 p->scaled=p->element*((float)value/(element*mode));
             }else p->scaled=p->element*(strife+(float)add/(element*mode));
