@@ -8,6 +8,7 @@
 
 | 要做什么 / Task | 第一步 / First step |
 |---|---|
+| 查 Akumi-xu 的版本、源码和下载 / Releases and sources | [按运行 ID 查询 / Browse by ID](docs/akumi-relink.md) |
 | 让 AI 登记或更新 MOD / Register with AI | [复制提示词 / Copy prompt](docs/ai-registration.md#prompt) · [AI 工作说明 / Agent instructions](AGENTS.md) |
 | 上传授权源码或只关联 GitHub / Import or link code | [预览要公开的文件或链接 / Preview before sharing](docs/ai-registration.md#source) |
 | 查已安装的 MOD / Check installed mods | [组合检查 / Check a selection](#查自己的组合--check-a-selection) · [运行时排查 / Diagnose](#运行时诊断--runtime-diagnostics) |
