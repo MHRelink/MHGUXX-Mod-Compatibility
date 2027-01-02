@@ -60,7 +60,8 @@ static bool climb_motion(Word a,unsigned n,unsigned entry,unsigned blend){
     if(!cell)return false;
     PlayMotion native=(PlayMotion)(uintptr_t)(base+0x2a1d8c);
     native(a,0,5000+cell,blend?0x81:0,blend>2?blend-2.f:0.f,(float)entry,1.f);
-    if(!climb_attached(a)||H(a,0x4b4)!=0x500+cell||
+    /* The same slot may have been restarted at another frame by GU. */
+    if(!climb_attached(a)||H(a,0x4b4)!=0x500+cell||F(a,0x500)!=(float)entry||
        U(bank,8+4*cell)!=ptr||clip_row(idx)!=ptr){
         if(runner.actor==a)runner.actor=0;
         return true;

@@ -16,7 +16,8 @@ static bool swap_pending,stow_pending;
 /* Redirection lives on one bound swap and its automatic recoil. Only a
    confirmed hit advances serial. Manual Swap Evade never does. */
 static struct {
-    unsigned area,serial;
+    unsigned area,serial,ring,tag,request;
+    bool braced;
     bool automatic,confirm,align;
 } redirection;
 /* Only defer a single attack when there is a competing two-button

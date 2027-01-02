@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "rise-db",
+  "owner": "Akumi-xu",
+  "purpose": "W11 合气 Lv1，仅本地已确认疾替受击调用链，沿用笛棍护甲查询 / conditional swap armor, calls next first",
+  "hooks": [
+    {
+      "offset": "0x2f147c",
+      "kind": "hook",
+      "phase": "around",
+      "priority": 0,
+      "size": 4
+    }
+  ]
+}

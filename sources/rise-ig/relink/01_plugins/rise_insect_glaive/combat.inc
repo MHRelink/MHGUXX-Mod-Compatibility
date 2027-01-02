@@ -233,7 +233,16 @@ static Word struck(Word a,Word h,Word target,Word kind){
             TRACE("[ig] hit n=%u req=%u id=%u target=%x part=%u zone=%u hp=%d stage=%u pos=%d,%d,%d",
                 node,req,c->id,target,B(U(h,0xac),8),B(U(h,0xac),6),(int)U(target,0x17b0),dances,
                 (int)F(h,0x20),(int)F(h,0x24),(int)F(h,0x28));
-            if((req==12||req==43||req==47)&&aerial_count<AERIAL_LIMIT)bounce=4134;
+            if(c->count==1)follow_contact(a,target,req,h);
+            if((req==12||req==43||req==47)&&aerial_count<AERIAL_LIMIT){
+                bounce=4134;
+                if(node==4094&&!aerial_count&&c->count==1){
+                    return_path.target=target;return_path.uid=U(target,0x1428);
+                    return_path.pose=U(target,0x494);return_path.map=U(target,0x498);
+                    return_path.reverse=H(a,0xfec)+32768;
+                    return_path.valid=true;
+                }
+            }
             if(req==49||req==50){
                 kin_harvest(a,target,U(h,0xac));
                 if(aerial_count<AERIAL_LIMIT&&slashes<=SLASH_LAST_INDEX)bounce=4105;

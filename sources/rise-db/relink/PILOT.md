@@ -2,12 +2,27 @@
 
 ## 现行开发预留 / Current development reservation
 
+
+破坏王、气血与气血觉醒（核心 2.3、双刀 3.2）
+
+破坏王使用 GU 的部位判定。1/2/3 级分别按 1.10/1.20/1.30 结算可破坏部位的积蓄，怪物体力伤害不变。前两级需要 Relink 的浮点返回值接口与可归属的命中，特殊怪物和合并命中未完整验证。原生破坏王只经过一次技能查询判定。接入时双刀自行处理体力回复量提升，原生回复强化关闭。
+气血只算本机单次确认命中前已破坏的部位。对应部位的破坏表门槛、独立破坏阶段或同步确认的破坏标记可作为依据。普通硬直不算。按实际失血的 3/6/10% 回复，间隔 0.2 秒。先乘回复量提升的 1.1/1.2/1.3，再乘狂化苍书的 0.75。
+气血觉醒累计上述修正后、体力上限截断前的吸血。满血也计入，钢壳、药物和普通回复不计，未模拟劫血异常。累计 50 点后攻击和属性各加 5/5/15，累计 150 点后改为攻击加 10/20/40、属性加 10/20/30。各档持续 30 秒，升档重计，满档不续。仅元素攻击获得属性加成。任务结束清空。
+
+Partbreaker, Blood Rite and Blood Awakening (core 2.3, DB 3.2)
+
+Partbreaker uses GU's eligibility and a single skill answer. Eligible part damage scales by 1.10/1.20/1.30 without increasing HP damage. Ranks 1–2 need the RM float result API and attributable hits. Special monsters and aggregated hits have limited coverage. DB owns Recovery Up while linked.
+Blood Rite requires a confirmed local hit on a previously broken part. Use species thresholds, independent stages or confirmed break flags, never a flinch alone. Recover 3/6/10% of HP lost every 0.2 s at most. Apply Recovery Up and then blue Berserk ×0.75.
+Blood Awakening counts modified drain before the HP cap, even at full HP. No potions, passive healing or Bloodblight. At 50 HP gain 5/5/15 raw and element. At 150 replace with 10/20/40 raw and 10/20/30 element. Each stage lasts 30 s. Promotion restarts the timer, further drain at stage two does not. Elemental hands only for element. Reset at quest end.
+
+RM ABI 1 · SbBloodSnapshot extends SbDragonSnapshot with SB_BLOOD_TAG and rank 0–3. Short replies retain the earlier fields. The paired client requires Blood Rite, packs rank into bits 11–12 of its private vital word and masks Bloodlust separately. Core +0x6c208 AFTER 40 uses rm_native_call_f32_get/set during the local game.hit.settle scope. No saved skill bits, part HP or equipment writes.
+
 天衣无缝、风绕、粉尘绕与狂龙症【翔】（核心 1.7、双刀 2.8）
-天衣无缝从首次确认命中大型怪物起算。保持近身，1 级约 30 秒、2 至 3 级约 15 秒启动。双刀动作耐力消耗减半，减免一次受击伤害，切书回复最多 50 点斩味。3 级免耐力与命中斩味消耗，切书清除五属性异常。远离目标或被击飞会失效。
+天衣无缝从首次确认命中大型怪物起算。保持近身，1 级约 30 秒、2 至 3 级约 15 秒启动。双刀动作耐力消耗减半，减免一次受击伤害，切书回复最多 50 点斩味。3 级免耐力与命中斩味消耗，切书清除五属性异常、毒、裂伤和爆破。因祸得福只在检测到异常解除时刷新 30 秒，不叠层。普通红血与钢壳回复切换时重新计时。远离目标或被击飞会失效。
 风绕沿用双刀已有铁虫丝技计时与 20、40 次命中档位。粉尘绕按本机可归属的 75、56、38 次命中蓄满，橙粉 20 秒、蓝粉 10 秒。橙粉受击吹飞时、蓝粉下次命中时向 GU 提交一次伤害。以出发配装攻击力的 30% 或 125% 计算，仍受任务防御影响。多目标按最近命中的一只结算，不模拟范围爆炸或粒子。狂龙症【翔】须配合【蚀】，克服后新增独立第四格翔虫，持续 30、60、90 秒，连续收刀 1、3、3 秒后消失。
 
 Heaven-Sent, Wind Mantle, Powder Mantle and Frenzied Bloodlust (core 1.7, DB 2.8)
-Stay near the last confirmed large monster after landing a hit. Heaven-Sent activates in 30/15/15 seconds. It halves DB stamina costs and one incoming hit. Swapping restores up to 50 sharpness. Rank 3 prevents stamina and melee sharpness loss and clears elemental blights on swap. Distance and knockback cancel it.
+Stay near the last confirmed large monster after landing a hit. Heaven-Sent activates in 30/15/15 seconds. It halves DB stamina costs and one incoming hit. Swapping restores up to 50 sharpness. Rank 3 prevents stamina and melee sharpness loss and clears elemental blights, poison, bleed and blast on swap. Coalescence refreshes a single 30s window on observed recovery. Red health and Kushala restart their timers on transition. Distance and knockback cancel it.
 Wind Mantle reuses DB Silkbind recovery at 20/40 hits. Powder Mantle needs 75/56/38 attributed hits. Orange lasts 20 seconds and triggers on damaging knockback. Blue lasts 10 seconds and triggers on the next hit. One GU damage request uses 30% or 125% of departure attack before quest defense. Only the last target is considered. No area blast or particle effect. Overcoming Bloodlust opens a fourth independent Wirebug slot for 30/60/90 seconds with Frenzied Bloodlust. Sheathing for 1/3/3 seconds removes it.
 
 SbMantleSnapshot is optional. The weapon consumes confirmed contact counts once via SB_MANTLE_POLL. No new hook. The core suppresses the local melee cost at the existing EDGE_CHANGE scope before checking other savings. DB uses the existing damage callback, clears the low ten elemental blight bits at actor+0x2850 on rank 3 swaps, and grants its own fourth wire timer. A burst sets status+1092 pending and submits damage via +0x9d6f8. No direct enemy HP writes. gu-levels shares damage BEFORE 0 and settlement AFTER 0. Unattributed bursts do not feed the contact counter.
@@ -16,7 +31,7 @@ SbMantleSnapshot is optional. The weapon consumes confirmed contact counts once 
 
 双刀配装的生存技能（核心 1.6、双刀 2.7）
 钢壳的恩惠 3 级起每秒基础回复 1 点，普通红血、感染及伏魔期间暂停。回复速度只加快普通红血回复。体力回复量提升按 10%、20%、30% 修正，狂化再乘 75%，保留小数。气血（血气）按破坏部位实际失血的 3%、6%、10% 回复，间隔 0.2 秒。只认本机单次明确命中和已确认的破坏阶段，普通怯硬不触发。部分怪物的专用、延迟破坏标记及合并命中可能漏判。
-狂龙症【蚀】以首次可归属的大型怪物命中模拟进入战斗。感染每秒扣 1 点，调整攻击、属性、异常、双刀耐力消耗及回避窗口。累计动作值 600 起，后续每次加 100，上限 1000。克服后回复红血，狂化时回满，触发因祸得福，获得 20/25/25 点会心，持续 60/60/90 秒。120 秒未克服则重置，尚未模拟发病惩罚。钢壳 4 级的热伤害免疫未接入。
+狂龙症【蚀】以首次可归属的大型怪物命中模拟进入战斗。感染每秒扣 1 点，调整攻击、属性、异常、双刀耐力消耗及回避窗口。累计动作值 600 起，后续每次加 100，上限 1000。克服后回复红血，狂化时回满，触发因祸得福，获得 20/25/25 点会心，持续 60/60/90 秒。120 秒未克服则重置，尚未模拟发病惩罚。钢壳 4 级通过 GU 耐暑（16）抵御环境暑热，不免疫火属性攻击。
 
 Survival skills with core 1.6 and DB 2.7
 Kushala Blessing 3+ heals 1 base HP/s outside ordinary red recovery, infection and Dereliction. Recovery Speed accelerates ordinary red only. Recovery Up adds 10/20/30% before Berserk’s 0.75 multiplier. Blood Rite heals 3/6/10% of confirmed local damage on broken parts with a 0.2s cooldown. Ambiguous bundles, plain staggers and unverified species-specific breaks give no credit.

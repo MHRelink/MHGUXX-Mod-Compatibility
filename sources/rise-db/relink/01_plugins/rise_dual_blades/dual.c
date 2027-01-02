@@ -236,6 +236,10 @@ EXPORT unsigned init(void){
     if(!camera_site(site,0xe92d4070,0xe1a04000))return 0;
     db_add_hook((void*)site,(void*)light_check,(void**)&native_flinch);
     if(!native_flinch)return 0;
+    site=base+0x2f147c;
+    if(!camera_site(site,0xe92d4070,0xe1a06001))return 0;
+    db_add_hook((void*)site,(void*)db_redirect_armor,(void**)&db_native_armor);
+    if(!db_native_armor)return 0;
     site=base+0x2ee508;
     if(!((U(site,0)==0xe92d4ff0&&U(site,4)==0xe28db01c)||
          (U(site,0)==0xe51ff004&&U(site,4)&&!(U(site,4)&3))))return 0;
@@ -262,7 +266,7 @@ EXPORT unsigned init(void){
     if(!arts_ready)return 0;
     install_menu();
     install_status();
-    db_log(1,"[db] v2.4 initialized");
+    db_log(1,"[db] v3.2 initialized");
     return installed;
 }
 EXPORT void hm_update(void){world_update();}

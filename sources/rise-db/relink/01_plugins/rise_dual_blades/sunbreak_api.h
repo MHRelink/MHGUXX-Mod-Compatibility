@@ -69,6 +69,25 @@ typedef struct {
     SbVitalSnapshot vital;
     uint32_t mantle_tag,powder,heaven,extra_wire,attack;
 } SbMantleSnapshot;
+/* Keep the v1 redirection byte restricted to 0/2 for older clients. */
+enum { SB_CONDITION_TAG=0x53424332 };
+typedef struct {
+    SbMantleSnapshot mantle;
+    uint32_t condition_tag,latent,redirect;
+} SbConditionSnapshot;
+/* Signed, unconverted loadout values. Never derive attack from a GU buff. */
+enum { SB_DRAGON_TAG=0x53424431 };
+typedef struct {
+    SbConditionSnapshot condition;
+    uint32_t dragon_tag,conversion,furious,heart;
+    int32_t resist[5];
+} SbDragonSnapshot;
+/* Optional departure-only extension. Earlier clients keep the same prefix. */
+enum { SB_BLOOD_TAG=0x53424231 };
+typedef struct {
+    SbDragonSnapshot dragon;
+    uint32_t blood_tag,awakening;
+} SbBloodSnapshot;
 /* pulse: count in low byte, hit part in 8..10, GU enemy ID in 16..31.
  * No guest addresses cross the service boundary. */
 

@@ -39,7 +39,7 @@ static uint32_t bind_guest(RmGuestCallbackFn fn,void *user,uint32_t original) {
  * sprint amounts and the signed hunter HP delta in a guarded packet.
  * All four argument registers and stack arguments of every other
  * downstream module stay under the current Relink chain's ownership. */
-enum { UNKNOWN_HOOK=-2, KEEP_ARGS=-1, HOOK_COUNT=24, PATCH_COUNT=10 };
+enum { UNKNOWN_HOOK=-2, KEEP_ARGS=-1, HOOK_COUNT=26, PATCH_COUNT=11 };
 static int edited_register(uint32_t offset){
     switch(offset){
     case 0x2a5ce4: return PACE_FEE;
@@ -49,7 +49,7 @@ static int edited_register(uint32_t offset){
     case 0x2f0c9c: case 0x2a2720: return 1;
     case 0x6394b8: return 2;
     case 0x0e79c8: case 0x0e7a6c: case 0x2878a0:
-    case 0x16b15c: case 0x3078b8: case 0x482924:
+    case 0x2f7124: case 0x17cf40: case 0x16b15c: case 0x3078b8: case 0x482924:
     case 0x21a90: case 0x22350: case 0xab1bec:
     case 0x548b7c: case 0x5490fc: case 0x62fb78: case 0x633450:
         return KEEP_ARGS;
@@ -80,6 +80,13 @@ static void around_arm(RmCallHandle *call,const RmHostApi *api,void *user) {
         if(frame.b->edit==PACE_PUSH&&info.entry_lr==base_arm+ENTRY_w13_walk_back)
             frame.site=PACE_ESCAPE_PUSH;
         if(!pace_site(frame.b->edit,frame.site,frame.arg.value)){
+            api->call_next(api,call);return;
+        }
+    }
+    /* Direct riding requests and unknown callers always pass through. */
+    if(frame.b->site==0x2f7124){
+        RmCallOrigin source={sizeof source,RM_CALL_ORIGIN_VERSION};
+        if(stride_origin(api,call,&source)||source.entry_lr!=api->game_base(api)+0x29bd84){
             api->call_next(api,call);return;
         }
     }

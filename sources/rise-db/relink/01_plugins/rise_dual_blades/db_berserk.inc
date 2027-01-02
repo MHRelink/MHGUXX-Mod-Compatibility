@@ -91,7 +91,7 @@ static void db_berserk_protect_guts(Word a,unsigned damage){
 /* The existing DB damage path opens this scope only after Redirection,
  * Vault and the queued dodge check have had a chance to consume the hit. */
 static Word db_berserk_damage(Call next,Word a,Word b,Word c,Word d){
-    if(!db_berserk_active(a)&&a&&a==owner&&(db_mantles&15)&&B(a,0x31e0)&&(int16_t)H(a,0x321c)>0){
+    if(!db_berserk_active(a)&&a&&a==owner&&((db_mantles&15)||(db_dragon&12))&&B(a,0x31e0)&&(int16_t)H(a,0x321c)>0){
         Word prior=db_berserk_contact;
         db_berserk_contact=a;
         Word ret=next(a,b,c,d);

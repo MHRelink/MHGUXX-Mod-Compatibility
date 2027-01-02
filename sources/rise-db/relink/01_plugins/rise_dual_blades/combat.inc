@@ -59,7 +59,9 @@ static float __attribute__((pcs("aapcs-vfp"))) db_physical(Word hit){
             (unsigned)(rate*DB_KijinJyuAttackRate*1000.f+.5f));
         rate*=DB_KijinJyuAttackRate;
     }
-    if(db_effective_bits()||(db_external()&&(db_policy&((3u<<22)|(15u<<26)))))rate=db_offense_physical(a,hit,rate);
+    if(db_effective_bits()||(db_external()&&!db_skills_inactive()&&
+       ((db_policy&((3u<<22)|(15u<<26)))||(db_vitals>>9)||(db_mantles>>18)||db_dragon)))
+        rate=db_offense_physical(a,hit,rate);
     if(c->aerial&&!db_native_air(hit)&&call(0x2864c4,a,199,0,0)==1){
         TRACE("[db] airborne node=%u id=%u channel=%u raw1000=%u->%u",node,c->id,
               (unsigned)(c-contacts),(unsigned)(rate*1000.f+.5f),(unsigned)(rate*1100.f+.5f));

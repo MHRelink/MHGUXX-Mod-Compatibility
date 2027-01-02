@@ -2,6 +2,7 @@
    contact, a carried extract, and a later delivery at the arm. */
 static bool glide_reticle;
 static struct Glide {
+    struct InsectRay ray;
     Word insect,gear;
     unsigned area,prior,work;
     bool out,launch,aim,marked,armed,back,wall,hit,adjusted;
@@ -62,10 +63,10 @@ static void glide_start(Word a,unsigned id){
     if(out){
         glide_focus(a,F(k,0x40),F(k,0x44),F(k,0x48));
     }else{
-        if(glide_reticle&&camera_ray(a,GLIDE_LENGTH,id==4207,&yaw,&x,&y,&z)){
-            glide.aim=true;
-            glide_focus(a,F(a,0x40)+x*GLIDE_LENGTH,F(a,0x44)+GLIDE_HEIGHT+y*GLIDE_LENGTH,
-                        F(a,0x48)+z*GLIDE_LENGTH);
+        if(glide_reticle&&insect_ray(a,&glide.ray,&x,&y,&z)){
+            trace_aim(a,id);
+            glide.aim=glide_focus(a,x+glide.ray.x*GLIDE_LENGTH,
+                y+glide.ray.y*GLIDE_LENGTH,z+glide.ray.z*GLIDE_LENGTH);
         }else glide.marked=glide_marker(a,k);
         if(!directed){
             flight_x=F(a,0x40)+hm_hud_sine(yaw)*GLIDE_LENGTH;
@@ -152,6 +153,20 @@ static void supplement_reel(Word k,float dt,float speed,float *ox,float *oy,floa
 static void glide_reel(Word k,float dt){
     supplement_reel(k,dt,node==4204?GLIDE_FAST:GLIDE_BACK,&glide.ox,&glide.oy,&glide.oz);
 }
+/* Glide adds a long native step. Approach the ray before switching to
+   the far point, using the same terrain sweep and flight budget. */
+static void glide_bearing(Word k,float step){
+    if(!glide.aim||glide.hit||glide.back||F(k,0x15c0)!=glide.x||
+       F(k,0x15c4)!=glide.y||F(k,0x15c8)!=glide.z)return;
+    float x=glide.x-F(k,0x40),y=glide.y-F(k,0x44),z=glide.z-F(k,0x48);
+    struct InsectRay d=glide.ray;
+    float along=x*d.x+y*d.y+z*d.z;
+    if(!(along>0.f&&along<GLIDE_LENGTH+200.f))return;
+    float back=clampf(along-step,0.f,GLIDE_LENGTH-80.f);
+    x-=back*d.x;y-=back*d.y;z-=back*d.z;
+    U(k,0xfe8)=wire_aim_heading(-y,wire_length(x,0,z),0);
+    U(k,0xfec)=wire_aim_heading(x,z,H(k,0xfec));
+}
 static void glide_step(Word a,float f,float dt){
     if(!glide_owned(a))return;
     Word k=glide.insect,h=k+0x13a8;
@@ -179,8 +194,11 @@ static void glide_step(Word a,float f,float dt){
                 float add=clampf(GLIDE_SPEED*(dt<step?dt:step)-dist,0,left>0?left:0);
                 if(dist>.01f&&add>0){
                     typedef void (__attribute__((pcs("aapcs-vfp"))) *Fly)(Word,float);
+                    glide_bearing(k,add);
                     ((Fly)(uintptr_t)(base+0x48151c))(k,add/step);
                     glide.path+=add;
+                    if(!glide_owned(a))return;
+                    glide_bearing(k,GLIDE_LENGTH);
                     glide.wall=call(0x481a78,k,0,0,0)!=0;
                 }
                 glide.ox=F(k,0x40);glide.oy=F(k,0x44);glide.oz=F(k,0x48);

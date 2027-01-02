@@ -45,12 +45,13 @@ static unsigned db_scroll_level(unsigned shift){
     return db_external()&&!db_skills_inactive()&&selected<3&&quest_slot==selected?
            (db_policy>>shift)&3u:0;
 }
+#include "db_dragon.inc"
 enum { DB_MAIL_SHIFT=26, DB_DERELICTION_SHIFT=28 };
 static Word db_checked_policy(Word word){
     if((word&3u)!=DB_LINK_SKILLS)return word&3u;
     unsigned bits=(word>>2)&0xffffu,redirect=(word>>20)&3u;
     if(word>>30)return DB_GU;
-    if((redirect!=0&&redirect!=2)||db_talent_at(bits,DB_HELLION)>1||
+    if(redirect>2||db_talent_at(bits,DB_HELLION)>1||
        db_talent_at(bits,DB_BERSERK)>2)return DB_GU;
     return word;
 }
@@ -74,7 +75,7 @@ static bool use_quest_style(bool hunt,bool local,Word record){
         }
         quest_slot=3;
         quest_rise=false;
-        db_quest_bits=0;db_vitals=db_mantles=0;
+        db_quest_bits=0;db_vitals=db_mantles=db_dragon=db_resists=0;
         db_gear=(struct DbGear){0};
         db_last_status=~0u;
     }
@@ -99,8 +100,11 @@ static bool use_quest_style(bool hunt,bool local,Word record){
         quest_rise=db_wants_style(local)&&(!record||(status&DB_GUILD));
         db_vitals=quest_rise&&db_external()?db_rules(selected,DB_VITAL,0,0):0;
         db_mantles=quest_rise&&db_external()?db_rules(selected,8,0,0):0;
-        if(db_mantles>>18||!(db_mantles>>6))db_mantles=0;
-        if(db_vitals>>11||((db_vitals>>4)&7)>4)db_vitals=0;
+        if((db_mantles>>18)>5||!((db_mantles>>6)&4095))db_mantles=0;
+        db_dragon=quest_rise&&db_external()?db_rules(selected,10,0,0):0;
+        if((db_dragon&~0xff7fu)||((db_dragon>>4)&7)>5||!(db_dragon&15))db_dragon=0;
+        db_resists=db_dragon?db_rules(selected,11,0,0):0;
+        if(db_vitals>>13||((db_vitals>>4)&7)>4)db_vitals=0;
         db_link_books=0;
         if(quest_rise&&db_mode()>=DB_LINK_LOCAL){
             Word books=db_rules(selected,DB_ACTIONS,0,0);

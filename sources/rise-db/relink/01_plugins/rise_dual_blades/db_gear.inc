@@ -9,7 +9,9 @@ static struct DbGearPass {
 
 static bool db_gear_enter(Word manager){
     unsigned mail=db_scroll_level(DB_MAIL_SHIFT);
-    if((!db_gear.raw&&!mail)||db_pass.actor||selected>=3||quest_slot!=selected||
+    bool dragon=db_dragon&&db_external()&&!db_skills_inactive()&&db_d.actor==owner&&
+                !area_paused&&!quest_ended&&(!page||(db_dragon&3));
+    if((!db_gear.raw&&!mail&&!dragon)||db_pass.actor||selected>=3||quest_slot!=selected||
        !manager||manager!=U(base,0x1857830))return false;
     Word m=U(base,0x1885b58),a=m?call(0x2772c4,m,0,0,0):0;
     if(!a||a!=(db_gear.raw?db_gear.actor:owner)||U(a,0)!=base+VT||U(a,0x13c8)||(int16_t)H(a,0x13d6)<=0)return false;
@@ -24,6 +26,10 @@ static bool db_gear_enter(Word manager){
         db_pass.old[i]=H(info,at);
         int v=(int16_t)db_pass.old[i];
         if(db_gear.raw)v=i?db_gear.resist[i-1]:(int)db_gear.defense;
+        if(dragon&&a==owner){
+            if(!i&&!page)v+=10*((db_dragon>>2)&3);
+            if(i)v=!page&&(db_dragon&3)?0:db_dragon_resist(a,i-1);
+        }
         if(mail){
             if(i&&page==1)v-=(int[]){0,10,25,50}[mail];
             if(!i&&!page){v-=(int[]){0,50,75,100}[mail];if(v<1)v=1;}
