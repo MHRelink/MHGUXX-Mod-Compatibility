@@ -71,14 +71,13 @@ for name in names:
          0xe1a00006,0xe1a01005,0xe1a02004,0xe12fff37,0xe2451007,0xe351000e,0x92441c01,0x91a01421])
         && !runtime_chain(base+EQUIPMENT_ENTRY,''')
   p.write_text(text+guard,'utf8')
- subprocess.run(['cargo-forge.exe','forge','build','--release'],cwd=out,env=dict(os.environ,CARGO_TARGET_DIR=str(out/'target'),CARGO_NET_OFFLINE='true'),check=True)
+ subprocess.run(['cargo','build','--release'],cwd=out,env=dict(os.environ,CARGO_TARGET_DIR=str(out/'target'),CARGO_NET_OFFLINE='true'),check=True)
  dest=run/'mixed-inputs'/name/'romfs/nativeNX/plugins'
  dest.mkdir(exist_ok=True,parents=True)
- shutil.copyfile(out/(name+'.nro'),dest/(name+'.nro'))
+ shutil.copyfile(out/'target/armv7a-none-eabi/release'/('lib'+name+'.so'),dest/(name+'.elf'))
  if name in monsters:
   shutil.copyfile(src/(name+'.ini'),dest/(name+'.ini'))
  meta[name]={'version':version}
 (run/'mixed-inputs/sources.json').write_text(json.dumps(meta))
 targets=['Windows','Android'] if flags else ['Windows']
 subprocess.run([sys.executable,'-B',here/'build.py',run,sys.argv[2],*targets,'--mixed'],check=True)
-

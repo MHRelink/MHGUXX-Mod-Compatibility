@@ -20,7 +20,7 @@
   "claims": [],
   "archives": {},
   "notes": [
-    "Optional Windows companion gu_native_cheat_menu."
+    "The Relink build uses runtime services without the legacy cheat bridge or plugin discovery."
   ],
   "files": []
 }
