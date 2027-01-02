@@ -129,7 +129,21 @@ static void db_mantle_step(Word a,float dt){
         }
         if(db_m.heaven&&db_m.book!=page){
             heal_edge(a,50);
-            if(heaven==3)U(a,0x2850)&=~0x3ffu;
+            if(heaven==3){
+                /* Keep the core's observed falling edge as the only recovery
+                   signal. Do not consume the separate Bloodlust hit pulse. */
+                if(U(a,0x2850)&0x3ffu)U(a,0x2850)&=~0x3ffu;
+                static const unsigned blight_offsets[]={0x28ec,0x28f4,0x28f8,0x28fc,0x2900};
+                for(unsigned i=0;i<5;i++)
+                    if(F(a,blight_offsets[i])>0)F(a,blight_offsets[i])=0;
+                if((int16_t)H(a,0x28e0)>0){
+                    H(a,0x28e0)=0; /* blast */
+                    F(a,0x28e4)=0;
+                    B(a,0x28e8)=0;
+                }
+                if((int16_t)H(a,0x288c)>0)H(a,0x288c)=0; /* poison */
+                if((int8_t)B(a,0x29b8)>0)B(a,0x29b8)=0;  /* bleed */
+            }
             TRACE("[db] heaven swap edge=%u",U(a,0x2774));
         }
     }

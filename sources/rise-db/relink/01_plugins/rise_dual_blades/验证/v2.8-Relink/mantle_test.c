@@ -14,10 +14,12 @@ static Word *word(Word a,Word i){
     return &ptr;
 }
 #define U(a,i) (*word(a,i))
-#define H(a,i) ((void)(a),(i)==0x13d6?test_hp:(i)==0x1b6?10:0)
+static uint16_t timers[0x3000/2]={[0x1b6/2]=10};
+#define H(a,i) timers[((void)(a),(i)/2)]
 static unsigned char status[1600]={[416]=1};
 #define B(a,i) status[((void)(a),(i)%1600)]
-#define F(a,i) (*((i)==0x13e0?&stamina:(i)==0x13e4?&test_cap:((a)==3&&far)?&distant:&zero))
+static float effects[0x3000/4];
+#define F(a,i) (*((i)>=0x28e4?&effects[(i)/4]:(i)==0x13e0?&stamina:(i)==0x13e4?&test_cap:((a)==3&&far)?&distant:&zero))
 static float test_cap=100,distant=4000;
 #define TRACE(...) ((void)0)
 #define db_external() (!invalid)
@@ -37,6 +39,7 @@ static bool db_mantle_knockback(Word a){return a==owner&&falling;}
 static void tick(unsigned n){while(n--)db_mantle_step(owner,1);}
 static void hit(unsigned n){pulse=(10u<<16)|(2u<<8)|n;tick(1);}
 int main(void){
+    H(owner,0x13d6)=test_hp;
     for(unsigned i=1;i<=3;i++){
         db_mantle_reset();page=0;flags=0x7ff;damage=edge=falling=0;out=1;
         db_mantles=i|(i<<2)|(i<<4)|(310<<6);
@@ -44,7 +47,18 @@ int main(void){
         hit(need-1);assert(!db_m.dust);hit(1);assert(db_m.dust==1);
         tick(wait-3);assert(!db_heaven(owner));tick(1);
         assert(db_heaven_rate(owner)==(i==3?0.f:.5f));
-        page=1;tick(2);assert(edge==50&&flags==(i==3?0x400:0x7ff));
+        H(owner,0x288c)=H(owner,0x28e0)=123;
+        for(unsigned off=0x28e4;off<=0x2900;off+=4)F(owner,off)=120;
+        B(owner,0x28e8)=6;
+        B(owner,0x29b8)=1;
+        page=1;tick(2);
+        assert(H(owner,0x288c)==(i==3?0:123)&&H(owner,0x28e0)==(i==3?0:123));
+        assert(B(owner,0x28e8)==(i==3?0:6));
+        for(unsigned off=0x28e4;off<=0x2900;off+=4)
+            assert(F(owner,off)==(i==3&&off!=0x28e8&&off!=0x28f0?0:120));
+        assert(B(owner,0x29b8)==(i==3?0:1));
+        H(owner,0x288c)=32;tick(1);assert(H(owner,0x288c)==32);
+        assert(edge==50&&flags==(i==3?0x400:0x7ff));
         assert(db_mantle_damage(owner,40)==20&&db_mantle_damage(owner,40)==40);
         falling=1;tick(1);assert(!db_heaven(owner));falling=0;
         if(i!=1)assert(damage==93);
