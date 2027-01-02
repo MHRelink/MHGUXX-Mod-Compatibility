@@ -67,5 +67,23 @@ int main(void){
     paused=1;tick(100);paused=0;
     tick(5398);assert(db_v.failed);tick(1);assert(!db_v.failed);
     pulse=1<<16;tick(1);assert(db_infection(owner));
+    for(unsigned lv=1;lv<=3;lv++){
+        db_vital_reset();HP=100;blue=0;
+        db_vitals=(lv<<11)|(3<<7);
+        pulse=499;tick(1);assert(!db_v.stage&&db_v.blood==499*400&&!db_infection(owner));
+        pulse=1000;tick(11);assert(!db_v.stage);
+        pulse=1;tick(1);assert(db_v.stage==1&&HP==100&&db_v.awake==1800);
+        assert(db_awake_bonus(owner,false)==(lv==3?15:5));
+        tick(1799);pulse=1000;tick(1);assert(db_v.stage==1&&db_v.blood==400000);
+        tick(12);pulse=500;tick(1);
+        assert(db_v.stage==2&&db_v.awake==1800);
+        assert(db_awake_bonus(owner,false)==(10u<<(lv-1))&&db_awake_bonus(owner,true)==10*lv);
+        tick(12);pulse=1000;tick(1);assert(db_v.awake==1787);
+        tick(1787);assert(!db_v.blood&&!db_awake_bonus(owner,true));
+    }
+    db_vital_reset();HP=25;blue=1;db_vitals=3|(3<<7)|(3<<11);
+    pulse=400;tick(1);assert(HP==64&&db_v.blood==39*4000);
+    tick(12);pulse=120;tick(1);assert(HP==75&&db_v.stage==1);
+    db_vital_reset();assert(!db_v.blood&&!db_v.stage);
     puts("PASS fractions, cooldown, pause, floor, red speed, stages, cure and reset");
 }

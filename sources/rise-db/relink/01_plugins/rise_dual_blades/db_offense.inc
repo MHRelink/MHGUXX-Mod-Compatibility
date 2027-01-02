@@ -97,6 +97,7 @@ static float db_offense_physical(Word a,Word hit,float rate){
     if(p->hit)db_offense_restore(a,p);
     unsigned level=db_level(DB_BURST),count=db_offense_hit_count();
     unsigned atk=db_offense.adrenaline>0.f?rush[db_level(DB_ADRENALINE)]:0,add=0;
+    atk+=db_awake_bonus(a,false);
     if(level&&count){
         atk+=count>=DB_BURST_HITS?raw[level]:5;
         add=count>=DB_BURST_HITS?elm[level]:5;
@@ -124,7 +125,7 @@ static float db_offense_physical(Word a,Word hit,float rate){
     unsigned bonus=(unsigned[]){0,5,7,10}[infection];
     if(elemental){
         unsigned converted=db_dragon_element(a);
-        add+=bonus+converted;
+        add+=bonus+converted+db_awake_bonus(a,true);
         if(db_dragon)TRACE("[db] dragon blue=%u hits=%u converted=%u def=%u res=%d,%d,%d,%d,%d free=%u",
             page,db_d.hits,converted,H(U(a,0x13c4),0x34a),(int16_t)H(U(a,0x13c4),0x34c),
             (int16_t)H(U(a,0x13c4),0x34e),(int16_t)H(U(a,0x13c4),0x350),
